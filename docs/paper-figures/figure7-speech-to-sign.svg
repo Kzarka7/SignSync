@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1270" viewBox="0 0 920 1270" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="920" height="1270" fill="#fff"/>
+<rect x="320" y="13" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="40.25" font-size="15" text-anchor="middle" fill="#111" >Start</text>
+<rect x="250" y="88" width="260" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="115.25" font-size="15" text-anchor="middle" fill="#111" >Capture microphone audio</text>
+<rect x="230" y="162" width="300" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="185.75" font-size="15" text-anchor="middle" fill="#111" >Send audio to the local</text>
+<text x="380" y="204.75" font-size="15" text-anchor="middle" fill="#111" >recognition server</text>
+<rect x="220" y="247" width="320" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="270.75" font-size="15" text-anchor="middle" fill="#111" >Convert speech to text with</text>
+<text x="380" y="289.75" font-size="15" text-anchor="middle" fill="#111" >offline speech recognition</text>
+<polygon points="380,335 480,375 380,415 280,375" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="370.75" font-size="15" text-anchor="middle" fill="#111" >Transcript</text>
+<text x="380" y="389.75" font-size="15" text-anchor="middle" fill="#111" >returned?</text>
+<rect x="570" y="347" width="220" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="680" y="370.75" font-size="15" text-anchor="middle" fill="#111" >Show not understood;</text>
+<text x="680" y="389.75" font-size="15" text-anchor="middle" fill="#111" >listen again</text>
+<polygon points="256,449 530,449 504,501 230,501" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="470.75" font-size="15" text-anchor="middle" fill="#111" >Display transcript</text>
+<text x="380" y="489.75" font-size="15" text-anchor="middle" fill="#111" >on timeline</text>
+<rect x="210" y="537" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="560.75" font-size="15" text-anchor="middle" fill="#111" >Normalize text (lowercase,</text>
+<text x="380" y="579.75" font-size="15" text-anchor="middle" fill="#111" >remove punctuation, split words)</text>
+<polygon points="380,628 515,670 380,712 245,670" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="665.75" font-size="15" text-anchor="middle" fill="#111" >Word or phrase in</text>
+<text x="380" y="684.75" font-size="15" text-anchor="middle" fill="#111" >sign library?</text>
+<rect x="240" y="747" width="280" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="770.75" font-size="15" text-anchor="middle" fill="#111" >Retrieve matching</text>
+<text x="380" y="789.75" font-size="15" text-anchor="middle" fill="#111" >avatar animation(s)</text>
+<polygon points="581,749 805,749 779,801 555,801" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="680" y="770.75" font-size="15" text-anchor="middle" fill="#111" >Show as text only</text>
+<text x="680" y="789.75" font-size="15" text-anchor="middle" fill="#111" >(no sign available)</text>
+<rect x="250" y="838" width="260" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="865.25" font-size="15" text-anchor="middle" fill="#111" >Queue animations in order</text>
+<polygon points="256,919 530,919 504,971 230,971" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="940.75" font-size="15" text-anchor="middle" fill="#111" >Play avatar at the set</text>
+<text x="380" y="959.75" font-size="15" text-anchor="middle" fill="#111" >signing speed</text>
+<rect x="400" y="1019" width="280" height="52" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="540" y="1040.75" font-size="15" text-anchor="middle" fill="#111" >Log translation and time</text>
+<text x="540" y="1059.75" font-size="15" text-anchor="middle" fill="#111" >to the session</text>
+<polygon points="540,1102 630,1140 540,1178 450,1140" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="540" y="1135.75" font-size="15" text-anchor="middle" fill="#111" >Session</text>
+<text x="540" y="1154.75" font-size="15" text-anchor="middle" fill="#111" >ended?</text>
+<rect x="480" y="1208" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="540" y="1235.25" font-size="15" text-anchor="middle" fill="#111" >End</text>
+<path d="M380,57 L380,88" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,132 L380,162" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,218 L380,247" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,303 L380,335" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M480,375 L570,375" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="505" y="365" font-size="14" fill="#111">No</text>
+<path d="M680,347 L680,110 L512,110" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,415 L380,449" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="388" y="437" font-size="14" fill="#111">Yes</text>
+<path d="M380,501 L380,537" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,593 L380,628" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,712 L380,747" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="388" y="735" font-size="14" fill="#111">Yes</text>
+<path d="M515,670 L680,670 L680,749" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="590" y="660" font-size="14" fill="#111">No</text>
+<path d="M380,803 L380,838" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,882 L380,919" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,971 L480,1019" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M680,801 L620,1019" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M540,1071 L540,1102" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M630,1140 L870,1140" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="650" y="1130" font-size="14" fill="#111">No</text>
+<path d="M870,1140 L870,70 L440,70 L440,86" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M540,1178 L540,1208" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="548" y="1199" font-size="14" fill="#111">Yes</text>
+</svg>

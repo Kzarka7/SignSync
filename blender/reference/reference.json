@@ -1,0 +1,47 @@
+{
+ "px_per_m": 467.77777777777777,
+ "panels": {
+  "front": {
+   "crop_size": [
+    385,
+    895
+   ],
+   "fig_x": [
+    30,
+    354
+   ],
+   "fig_y_bottom_based": [
+    22,
+    864
+   ]
+  },
+  "side": {
+   "crop_size": [
+    213,
+    894
+   ],
+   "fig_x": [
+    30,
+    182
+   ],
+   "fig_y_bottom_based": [
+    21,
+    863
+   ]
+  },
+  "back": {
+   "crop_size": [
+    386,
+    895
+   ],
+   "fig_x": [
+    30,
+    355
+   ],
+   "fig_y_bottom_based": [
+    24,
+    864
+   ]
+  }
+ }
+}

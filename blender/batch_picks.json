@@ -1,0 +1,498 @@
+{
+ "rule": "per sign: takes with the majority hand count; most frames with the active hand(s) detected on every pose frame; signer right hand preferred (side by nearest pose wrist). IDLE_MOVEMENT and REST are not signs; AGAIN, MOTHER, FATHER come from blender/clips; YES, FAMILY and the numbers were baked earlier.",
+ "root": "C:\\Users\\johng\\Documents\\Softwares\\SignSync Dataset\\samples",
+ "picks": {
+  "BAD": {
+   "file": "BAD-df449f42-c56e-4b9e-b68d-60cee80b121b.json",
+   "two_handed": true,
+   "pose_frames": 53
+  },
+  "BOY": {
+   "file": "BOY-bf26c6ba-8248-45c6-a617-565ada69993d.json",
+   "two_handed": false,
+   "pose_frames": 58
+  },
+  "CAN": {
+   "file": "CAN-2f2966f7-6a43-45d0-b5fe-f42a1f028d37.json",
+   "two_handed": true,
+   "pose_frames": 47
+  },
+  "CANT": {
+   "file": "CANT-b15d5619-7c09-4649-a647-fb70d9ef0874.json",
+   "two_handed": true,
+   "pose_frames": 44
+  },
+  "COME": {
+   "file": "COME-2256e511-5669-4d41-840c-cc43c2eaa718.json",
+   "two_handed": true,
+   "pose_frames": 43
+  },
+  "COMMUNICATION": {
+   "file": "COMMUNICATION-071eaa6e-7dd5-4db9-9c44-209e7beaddc9.json",
+   "two_handed": true,
+   "pose_frames": 62
+  },
+  "CORRECT": {
+   "file": "CORRECT-3b9ef12e-b209-4b09-9009-2815cd974866.json",
+   "two_handed": true,
+   "pose_frames": 85
+  },
+  "DAY": {
+   "file": "DAY-0ac1f74e-7db8-41bf-8e9f-0ae0040d3495.json",
+   "two_handed": true,
+   "pose_frames": 60
+  },
+  "DEAF": {
+   "file": "DEAF-51e1736d-055e-478f-bd12-474979d1a671.json",
+   "two_handed": false,
+   "pose_frames": 89
+  },
+  "DONT_KNOW": {
+   "file": "DONT_KNOW-5f1bf5fe-5cff-4adb-aff3-40b0215d26dd.json",
+   "two_handed": false,
+   "pose_frames": 48
+  },
+  "DONT_UNDERSTAND": {
+   "file": "DONT_UNDERSTAND-06f0906f-29db-44ed-8a14-8fd071300897.json",
+   "two_handed": false,
+   "pose_frames": 82
+  },
+  "DOWN": {
+   "file": "DOWN-1ef35807-a5a6-4249-aa54-c5639d3ee562.json",
+   "two_handed": false,
+   "pose_frames": 44
+  },
+  "DRINK": {
+   "file": "DRINK-d788c3f8-41d2-470b-80fc-94f8ed76e905.json",
+   "two_handed": false,
+   "pose_frames": 58
+  },
+  "EAT": {
+   "file": "EAT-b00e2d0c-2ae9-4533-b3b6-1f3eeb4f9d49.json",
+   "two_handed": false,
+   "pose_frames": 56
+  },
+  "FAST": {
+   "file": "FAST-3a8e4244-3994-47b6-8c4b-e13354b6d438.json",
+   "two_handed": false,
+   "pose_frames": 72
+  },
+  "FINE": {
+   "file": "FINE-bbe5f946-1096-421a-9fd2-fbffcfcb034e.json",
+   "two_handed": false,
+   "pose_frames": 58
+  },
+  "FRIDAY": {
+   "file": "FRIDAY-278bae17-3795-4550-bb8a-6a0af9dab7ab.json",
+   "two_handed": false,
+   "pose_frames": 90
+  },
+  "FRIEND": {
+   "file": "FRIEND-3e3ec0eb-9451-41ed-b8d4-7b7562a9a05b.json",
+   "two_handed": true,
+   "pose_frames": 42,
+   "note": "2026-12-07: replaces 1737566d (fastest hand flip of all takes, wrist twist 41/51 deg/frame); this take flips the same way at 20/12"
+  },
+  "GIRL": {
+   "file": "GIRL-7a77584a-8e94-472a-b6f7-31cd145d2f2d.json",
+   "two_handed": false,
+   "pose_frames": 56
+  },
+  "GO": {
+   "file": "GO-17cda58d-7f75-4401-b5aa-8d7f13c770ed.json",
+   "two_handed": true,
+   "pose_frames": 34
+  },
+  "GOOD": {
+   "file": "GOOD-f19f180e-6b94-400d-9418-1ca37b3006f3.json",
+   "two_handed": true,
+   "pose_frames": 56
+  },
+  "GOOD_AFTERNOON": {
+   "file": "GOOD_AFTERNOON-5bdf2802-aab1-4423-ae6a-3246b947c39f.json",
+   "two_handed": false,
+   "pose_frames": 88
+  },
+  "GOOD_EVENING": {
+   "file": "GOOD_EVENING-f3cd6674-960e-4e4e-9306-ca18762c1417.json",
+   "two_handed": false,
+   "pose_frames": 80
+  },
+  "GOOD_MORNING": {
+   "file": "GOOD_MORNING-20a32d58-d17b-4510-8709-f58c8e5128cc.json",
+   "two_handed": false,
+   "pose_frames": 88
+  },
+  "GRANDFATHER": {
+   "file": "GRANDFATHER-69e2f903-de44-4ff5-bb4e-5766867b668b.json",
+   "two_handed": false,
+   "pose_frames": 72
+  },
+  "GRANDMOTHER": {
+   "file": "GRANDMOTHER-4a1158ac-57df-4d59-9d04-45b1b865808f.json",
+   "two_handed": false,
+   "pose_frames": 78
+  },
+  "HAPPY": {
+   "file": "HAPPY-34cf8f04-2a51-4c76-bd5b-96ca682f812f.json",
+   "two_handed": true,
+   "pose_frames": 47
+  },
+  "HARD_OF_HEARING": {
+   "file": "HARD_OF_HEARING-d9d3ad50-63f7-4cae-8ca5-4817c4947a40.json",
+   "two_handed": false,
+   "pose_frames": 51
+  },
+  "HAVE": {
+   "file": "HAVE-2d8eed6d-d42b-4da6-8f74-e71a66ab545d.json",
+   "two_handed": true,
+   "pose_frames": 46
+  },
+  "HEARING": {
+   "file": "HEARING-250d1de1-6eea-46d7-980f-6ee414016063.json",
+   "two_handed": false,
+   "pose_frames": 61
+  },
+  "HELLO": {
+   "file": "HELLO-64c692b7-da66-4f60-81ed-d6bc0f324ef3.json",
+   "two_handed": false,
+   "pose_frames": 31
+  },
+  "HELP": {
+   "file": "HELP-e9713fc5-f58b-46d3-8f71-7b966786f908.json",
+   "two_handed": true,
+   "pose_frames": 42
+  },
+  "HOW": {
+   "file": "HOW-2ebda074-bbb3-4797-af5c-576d4258e0fe.json",
+   "two_handed": true,
+   "pose_frames": 35
+  },
+  "IX-1": {
+   "file": "IX-1-fc5555cc-4a8d-4ea1-9367-6ca523643c65.json",
+   "two_handed": false,
+   "pose_frames": 63
+  },
+  "IX-1pl": {
+   "file": "IX-1pl-ad1eec85-e31f-46ba-943c-67b3e7a216d5.json",
+   "two_handed": false,
+   "pose_frames": 84
+  },
+  "IX-2": {
+   "file": "IX-2-83aaa28e-efe5-4d48-a41f-c33074dc7e18.json",
+   "two_handed": false,
+   "pose_frames": 86
+  },
+  "IX-2pl": {
+   "file": "IX-2pl-5b9c5f41-732a-4219-9461-d7ada9089edf.json",
+   "two_handed": false,
+   "pose_frames": 80
+  },
+  "IX-3": {
+   "file": "IX-3-f6d73d47-f1e5-4d58-a745-b0034eef8dac.json",
+   "two_handed": false,
+   "pose_frames": 79
+  },
+  "IX-3pl": {
+   "file": "IX-3pl-42941fe2-5ebf-477b-8d07-fbc955236a06.json",
+   "two_handed": false,
+   "pose_frames": 78
+  },
+  "KNOW": {
+   "file": "KNOW-959f13dd-a168-4da5-946c-21fe8b6836a8.json",
+   "two_handed": false,
+   "pose_frames": 49
+  },
+  "LEARN": {
+   "file": "LEARN-48a6b0e0-dd13-452f-a6f3-9ac1204b7916.json",
+   "two_handed": true,
+   "pose_frames": 40
+  },
+  "LEFT": {
+   "file": "LEFT-2835750a-67db-478e-8423-0d602c557f06.json",
+   "two_handed": false,
+   "pose_frames": 45
+  },
+  "MAYBE": {
+   "file": "MAYBE-da00a4eb-53cb-4313-aae1-0b84a27d7c6c.json",
+   "two_handed": true,
+   "pose_frames": 80
+  },
+  "MONDAY": {
+   "file": "MONDAY-0d0d003f-fdbf-4e09-99f8-2376bf987bdd.json",
+   "two_handed": false,
+   "pose_frames": 59
+  },
+  "MONEY": {
+   "file": "MONEY-8af34e10-d601-482a-9336-457447963c3a.json",
+   "two_handed": true,
+   "pose_frames": 65
+  },
+  "NAME": {
+   "file": "NAME-2ec550d7-0177-4ccc-a2d6-c1c444cd6f34.json",
+   "two_handed": true,
+   "pose_frames": 44
+  },
+  "NEED": {
+   "file": "NEED-1d757564-537c-4a80-ad91-a1fc17b2fd8b.json",
+   "two_handed": false,
+   "pose_frames": 47
+  },
+  "NO": {
+   "file": "NO-2408897e-e006-4597-a551-a5d7167d4cad.json",
+   "two_handed": false,
+   "pose_frames": 37
+  },
+  "NOT_FINE": {
+   "file": "NOT_FINE-ef5b2cf5-4312-483e-8063-c57b01be3a3f.json",
+   "two_handed": false,
+   "pose_frames": 76
+  },
+  "NUMBER": {
+   "file": "NUMBER-b6d87330-fc83-4480-a380-0a2e01c03eb8.json",
+   "two_handed": true,
+   "pose_frames": 37
+  },
+  "PARENTS": {
+   "file": "PARENTS-2cbce1d0-390f-48c9-bf8d-72c101e7cdec.json",
+   "two_handed": false,
+   "pose_frames": 76
+  },
+  "PERSON": {
+   "file": "PERSON-5e521ad5-63dc-4b82-b909-ab05a7e72d66.json",
+   "two_handed": true,
+   "pose_frames": 52
+  },
+  "PLEASE": {
+   "file": "PLEASE-03d79eed-8718-4c2d-9797-033bbec04cc4.json",
+   "two_handed": false,
+   "pose_frames": 63
+  },
+  "POSS-1": {
+   "file": "POSS-1-ce805df3-550e-4545-859b-611b4abc9dab.json",
+   "two_handed": false,
+   "pose_frames": 74
+  },
+  "POSS-1pl": {
+   "file": "POSS-1pl-5584f8cb-64bb-47e5-82c8-e51c71d5ef02.json",
+   "two_handed": false,
+   "pose_frames": 67
+  },
+  "POSS-2": {
+   "file": "POSS-2-a5af3d6c-faa6-486a-bba0-5cd78d6e2e8b.json",
+   "two_handed": false,
+   "pose_frames": 28,
+   "note": "2026-12-07: replaces dd487672, whose wrist depth started ~11 cm inside the chest (89 face-contact frames, elbow pole flip in the lead-in); screened 60 takes for body penetration, this one starts outside"
+  },
+  "POSS-2pl": {
+   "file": "POSS-2pl-6c8b0d27-d74c-443b-8384-304d130a6780.json",
+   "two_handed": false,
+   "pose_frames": 66
+  },
+  "POSS-3": {
+   "file": "POSS-3-c3a30fb4-b791-4ffb-a954-230cce90348b.json",
+   "two_handed": false,
+   "pose_frames": 79
+  },
+  "POSS-3pl": {
+   "file": "POSS-3pl-17fc095a-ba17-4753-8168-7f39a4c2fb69.json",
+   "two_handed": false,
+   "pose_frames": 80
+  },
+  "RIGHT": {
+   "file": "RIGHT-1aedde80-2e63-47d9-95e9-d7c124208261.json",
+   "two_handed": false,
+   "pose_frames": 49
+  },
+  "ROOM": {
+   "file": "ROOM-7818235e-84ac-4e1f-814f-9496a9689d00.json",
+   "two_handed": true,
+   "pose_frames": 58
+  },
+  "SAD": {
+   "file": "SAD-290361e1-6ef7-48d7-a559-efdac57e2b17.json",
+   "two_handed": true,
+   "pose_frames": 68
+  },
+  "SATURDAY": {
+   "file": "SATURDAY-3658e08e-a298-419e-bad7-7e6bc8425e07.json",
+   "two_handed": true,
+   "pose_frames": 86
+  },
+  "SCHOOL": {
+   "file": "SCHOOL-eaa38e88-0ac5-460b-9103-dbf300bcc996.json",
+   "two_handed": true,
+   "pose_frames": 65
+  },
+  "SICK": {
+   "file": "SICK-51b4043e-2896-4728-9e63-8dc355e34b96.json",
+   "two_handed": true,
+   "pose_frames": 78
+  },
+  "SIGN": {
+   "file": "SIGN-99cdd8cb-ad33-4c99-81ec-6beb46b8b2a9.json",
+   "two_handed": true,
+   "pose_frames": 39
+  },
+  "SLOW": {
+   "file": "SLOW-1ff46fd0-65f0-4ad8-b12c-701125cbfec0.json",
+   "two_handed": true,
+   "pose_frames": 56
+  },
+  "SORRY": {
+   "file": "SORRY-fbeb5f31-2971-46b9-b38b-a85e0c1f5586.json",
+   "two_handed": false,
+   "pose_frames": 58
+  },
+  "STAY": {
+   "file": "STAY-6cafe94d-44cc-488b-aad4-721f5bae77c9.json",
+   "two_handed": true,
+   "pose_frames": 30
+  },
+  "STOP": {
+   "file": "STOP-fbb0ea82-7251-4048-acb7-19b9ad555a94.json",
+   "two_handed": true,
+   "pose_frames": 44
+  },
+  "STUDENT": {
+   "file": "STUDENT-f1a80c21-7119-45e9-857f-655b792739a4.json",
+   "two_handed": true,
+   "pose_frames": 68
+  },
+  "SUNDAY": {
+   "file": "SUNDAY-90143b88-6870-47fb-835a-21c639f19e55.json",
+   "two_handed": true,
+   "pose_frames": 110
+  },
+  "TEACHER": {
+   "file": "TEACHER-936e3e83-9821-49ce-8a66-7e652afb8689.json",
+   "two_handed": true,
+   "pose_frames": 54
+  },
+  "THANK_YOU": {
+   "file": "THANK_YOU-a55460f1-713c-485c-8c3d-dd6de65bab3e.json",
+   "two_handed": false,
+   "pose_frames": 42
+  },
+  "THURSDAY": {
+   "file": "THURSDAY-6ae8eb53-1f80-4496-93ab-10b1963b0766.json",
+   "two_handed": false,
+   "pose_frames": 69
+  },
+  "TIRED": {
+   "file": "TIRED-5ba4be23-6d6f-42c2-ad41-eb26892444e0.json",
+   "two_handed": false,
+   "pose_frames": 69
+  },
+  "TODAY": {
+   "file": "TODAY-f980dc58-7221-4acb-8174-63eb6d08bddd.json",
+   "two_handed": true,
+   "pose_frames": 55
+  },
+  "TOMORROW": {
+   "file": "TOMORROW-a59436ec-6a5a-41d5-9a51-9a66865d4b35.json",
+   "two_handed": false,
+   "pose_frames": 60
+  },
+  "TUESDAY": {
+   "file": "TUESDAY-6d11c2cd-510a-48d4-ab8f-17ad4cfb6ea5.json",
+   "two_handed": false,
+   "pose_frames": 95
+  },
+  "UNDERSTAND": {
+   "file": "UNDERSTAND-3f646f5b-48d7-4d4a-90f9-3ca0f0886fb1.json",
+   "two_handed": false,
+   "pose_frames": 88
+  },
+  "UP": {
+   "file": "UP-11b15a44-d45d-4310-9dfd-c66cd301b6b8.json",
+   "two_handed": false,
+   "pose_frames": 44
+  },
+  "WAIT": {
+   "file": "WAIT-7f827762-f741-497d-b527-614a5df6d225.json",
+   "two_handed": false,
+   "pose_frames": 58
+  },
+  "WANT": {
+   "file": "WANT-0d225c30-93ac-4643-bd26-73088e1a071c.json",
+   "two_handed": true,
+   "pose_frames": 46
+  },
+  "WATER": {
+   "file": "WATER-65501474-6352-4bf7-b19c-c236b1198861.json",
+   "two_handed": false,
+   "pose_frames": 68
+  },
+  "WAVE_GREETING": {
+   "file": "WAVE_GREETING-8b1f23f5-e3a0-4f2e-9e6e-cb666a49dfab.json",
+   "two_handed": false,
+   "pose_frames": 55
+  },
+  "WEDNESDAY": {
+   "file": "WEDNESDAY-675342a2-800c-466b-ab20-230c81c28777.json",
+   "two_handed": false,
+   "pose_frames": 109
+  },
+  "WEEK": {
+   "file": "WEEK-497eea23-792e-4162-9509-2a67d66b6dee.json",
+   "two_handed": true,
+   "pose_frames": 57
+  },
+  "WELCOME": {
+   "file": "WELCOME-82761458-bac5-472b-adeb-25636b847176.json",
+   "two_handed": false,
+   "pose_frames": 36
+  },
+  "WHAT": {
+   "file": "WHAT-b69b6734-3744-4257-8619-27c36a1fbc6f.json",
+   "two_handed": false,
+   "pose_frames": 42
+  },
+  "WHEN": {
+   "file": "WHEN-66c4fd28-a067-4f07-9bbf-47ea5d17c1af.json",
+   "two_handed": false,
+   "pose_frames": 46
+  },
+  "WHERE": {
+   "file": "WHERE-3b4afaa5-7360-484b-8bcd-dc3ac86a329c.json",
+   "two_handed": true,
+   "pose_frames": 54
+  },
+  "WHICH": {
+   "file": "WHICH-5bc472a3-edf5-4b76-a7a6-e90427152308.json",
+   "two_handed": true,
+   "pose_frames": 48
+  },
+  "WHO": {
+   "file": "WHO-8ed960fb-47db-469d-b06c-ced2a39b726b.json",
+   "two_handed": false,
+   "pose_frames": 42
+  },
+  "WHY": {
+   "file": "WHY-56006938-cc10-4135-b971-0b947e9b91a6.json",
+   "two_handed": false,
+   "pose_frames": 46
+  },
+  "WITH": {
+   "file": "WITH-14be4794-dcef-4903-adfc-9f7fe7bd019e.json",
+   "two_handed": true,
+   "pose_frames": 58
+  },
+  "WITHOUT": {
+   "file": "WITHOUT-3e3689c4-c38b-4187-8241-0b134e5d5ab7.json",
+   "two_handed": true,
+   "pose_frames": 49
+  },
+  "WRONG": {
+   "file": "WRONG-92095890-2937-4d81-ac99-98e65241ab7c.json",
+   "two_handed": false,
+   "pose_frames": 78
+  },
+  "YESTERDAY": {
+   "file": "YESTERDAY-8b98a9fd-5195-42b1-9b1c-6ae3eec5e8d4.json",
+   "two_handed": false,
+   "pose_frames": 73
+  }
+ }
+}

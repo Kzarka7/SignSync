@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1580" viewBox="0 0 920 1580" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="920" height="1580" fill="#fff"/>
+<rect x="360" y="13" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="40.25" font-size="15" text-anchor="middle" fill="#111" >Start</text>
+<rect x="290" y="88" width="260" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="115.25" font-size="15" text-anchor="middle" fill="#111" >Capture webcam frame</text>
+<rect x="270" y="162" width="300" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="185.75" font-size="15" text-anchor="middle" fill="#111" >Detect hand and pose</text>
+<text x="420" y="204.75" font-size="15" text-anchor="middle" fill="#111" >landmarks in the browser</text>
+<polygon points="420,250 515,290 420,330 325,290" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="285.75" font-size="15" text-anchor="middle" fill="#111" >Hand</text>
+<text x="420" y="304.75" font-size="15" text-anchor="middle" fill="#111" >detected?</text>
+<rect x="585" y="262" width="230" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="700" y="285.75" font-size="15" text-anchor="middle" fill="#111" >Treat as idle;</text>
+<text x="700" y="304.75" font-size="15" text-anchor="middle" fill="#111" >no prediction</text>
+<rect x="260" y="368" width="320" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="395.25" font-size="15" text-anchor="middle" fill="#111" >Add landmarks to the 40-step window</text>
+<polygon points="420,438 545,480 420,522 295,480" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="475.75" font-size="15" text-anchor="middle" fill="#111" >150 ms since the</text>
+<text x="420" y="494.75" font-size="15" text-anchor="middle" fill="#111" >last prediction?</text>
+<rect x="260" y="557" width="320" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="580.75" font-size="15" text-anchor="middle" fill="#111" >Send window to the local</text>
+<text x="420" y="599.75" font-size="15" text-anchor="middle" fill="#111" >recognition server</text>
+<rect x="250" y="642" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="665.75" font-size="15" text-anchor="middle" fill="#111" >Extract features and classify</text>
+<text x="420" y="684.75" font-size="15" text-anchor="middle" fill="#111" >(signs, letters, pronouns)</text>
+<polygon points="420,730 580,775 420,820 260,775" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="770.75" font-size="15" text-anchor="middle" fill="#111" >Confidence ≥ minimum</text>
+<text x="420" y="789.75" font-size="15" text-anchor="middle" fill="#111" >confidence (default 75%)?</text>
+<polygon points="420,855 590,900 420,945 250,900" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="895.75" font-size="15" text-anchor="middle" fill="#111" >Same sign for the acceptance</text>
+<text x="420" y="914.75" font-size="15" text-anchor="middle" fill="#111" >speed (default 300 ms)?</text>
+<rect x="270" y="983" width="300" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1010.25" font-size="15" text-anchor="middle" fill="#111" >Confirm sign as a new segment</text>
+<polygon points="286,1059 580,1059 554,1111 260,1111" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1080.75" font-size="15" text-anchor="middle" fill="#111" >Show caption on the</text>
+<text x="420" y="1099.75" font-size="15" text-anchor="middle" fill="#111" >conversation timeline</text>
+<polygon points="420,1145 525,1185 420,1225 315,1185" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1180.75" font-size="15" text-anchor="middle" fill="#111" >Speech</text>
+<text x="420" y="1199.75" font-size="15" text-anchor="middle" fill="#111" >output on?</text>
+<polygon points="286,1259 580,1259 554,1311 260,1311" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1280.75" font-size="15" text-anchor="middle" fill="#111" >Speak caption with</text>
+<text x="420" y="1299.75" font-size="15" text-anchor="middle" fill="#111" >text-to-speech</text>
+<rect x="270" y="1349" width="300" height="52" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1370.75" font-size="15" text-anchor="middle" fill="#111" >Log sign, confidence,</text>
+<text x="420" y="1389.75" font-size="15" text-anchor="middle" fill="#111" >and time to the session</text>
+<polygon points="420,1432 510,1470 420,1508 330,1470" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1465.75" font-size="15" text-anchor="middle" fill="#111" >Session</text>
+<text x="420" y="1484.75" font-size="15" text-anchor="middle" fill="#111" >ended?</text>
+<rect x="360" y="1528" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="420" y="1555.25" font-size="15" text-anchor="middle" fill="#111" >End</text>
+<path d="M420,57 L420,88" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,132 L420,162" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,218 L420,250" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M515,290 L585,290" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="535" y="280" font-size="14" fill="#111">No</text>
+<path d="M700,262 L700,110 L552,110" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,330 L420,368" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="355" font-size="14" fill="#111">Yes</text>
+<path d="M420,412 L420,438" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M545,480 L870,480" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="560" y="470" font-size="14" fill="#111">No</text>
+<path d="M420,522 L420,557" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="545" font-size="14" fill="#111">Yes</text>
+<path d="M420,613 L420,642" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,698 L420,730" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M580,775 L870,775" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="600" y="765" font-size="14" fill="#111">No: reset agreement</text>
+<path d="M420,820 L420,855" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="843" font-size="14" fill="#111">Yes</text>
+<path d="M590,900 L870,900" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="610" y="890" font-size="14" fill="#111">No</text>
+<path d="M420,945 L420,983" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="968" font-size="14" fill="#111">Yes</text>
+<path d="M420,1027 L420,1059" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,1111 L420,1145" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,1225 L420,1259" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="1247" font-size="14" fill="#111">Yes</text>
+<path d="M315,1185 L170,1185 L170,1375 L268,1375" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="230" y="1175" font-size="14" fill="#111">No</text>
+<path d="M420,1311 L420,1349" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M420,1401 L420,1432" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M510,1470 L870,1470" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="530" y="1460" font-size="14" fill="#111">No</text>
+<path d="M870,1470 L870,70 L470,70 L470,86" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M420,1508 L420,1528" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="428" y="1522" font-size="14" fill="#111">Yes</text>
+</svg>

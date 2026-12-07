@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="520" viewBox="0 0 1320 520" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#222;stroke-width:1.4}
+      .sub{fill:#f3f6fa;stroke:#222;stroke-width:1.4}
+      .t{font-size:16px;fill:#111;text-anchor:middle}
+      .ar{stroke:#222;stroke-width:1.5;fill:none}
+    </style>
+  </defs>
+  <rect width="1320" height="520" fill="#fff"/>
+
+  <rect x="595" y="16" width="130" height="44" fill="#1f4e79" stroke="#222" stroke-width="1.4"/>
+  <text x="660" y="44" class="t" fill="#fff" style="fill:#fff">SignSync</text>
+
+  <!-- branches -->
+  <line class="ar" x1="660" y1="60" x2="150" y2="118" marker-end="url(#a)"/>
+  <line class="ar" x1="660" y1="60" x2="405" y2="118" marker-end="url(#a)"/>
+  <line class="ar" x1="660" y1="60" x2="660" y2="118" marker-end="url(#a)"/>
+  <line class="ar" x1="660" y1="60" x2="915" y2="118" marker-end="url(#a)"/>
+  <line class="ar" x1="660" y1="60" x2="1170" y2="118" marker-end="url(#a)"/>
+
+  <rect class="box" x="70" y="120" width="160" height="42"/><text class="t" x="150" y="147">Dashboard</text>
+  <rect class="box" x="325" y="120" width="160" height="42"/><text class="t" x="405" y="147">Live Conversation</text>
+  <rect class="box" x="580" y="120" width="160" height="42"/><text class="t" x="660" y="147">History</text>
+  <rect class="box" x="835" y="120" width="160" height="42"/><text class="t" x="915" y="147">FAQ</text>
+  <rect class="box" x="1090" y="120" width="160" height="42"/><text class="t" x="1170" y="147">Settings</text>
+
+  <!-- Dashboard -->
+  <line class="ar" x1="150" y1="162" x2="150" y2="208" marker-end="url(#a)"/>
+  <rect class="sub" x="40" y="210" width="220" height="104"/>
+  <text class="t" x="150" y="236">Conversation insights</text>
+  <text class="t" x="150" y="258">Recent sessions</text>
+  <text class="t" x="150" y="280">Frequently used phrases</text>
+  <text class="t" x="150" y="302">Quick start</text>
+
+  <!-- Live -->
+  <line class="ar" x1="405" y1="162" x2="405" y2="208" marker-end="url(#a)"/>
+  <rect class="sub" x="300" y="210" width="210" height="62"/>
+  <text class="t" x="405" y="236">Step 1: Device check</text>
+  <text class="t" x="405" y="258">(camera, mic, speaker)</text>
+  <line class="ar" x1="405" y1="272" x2="405" y2="306" marker-end="url(#a)"/>
+  <rect class="sub" x="300" y="308" width="210" height="42"/>
+  <text class="t" x="405" y="335">Step 2: Live conversation</text>
+  <line class="ar" x1="405" y1="350" x2="405" y2="384" marker-end="url(#a)"/>
+  <rect class="sub" x="275" y="386" width="260" height="104"/>
+  <text class="t" x="405" y="412">Camera view and sign recognition</text>
+  <text class="t" x="405" y="434">Captions with speech output</text>
+  <text class="t" x="405" y="456">Avatar panel (speech-to-sign)</text>
+  <text class="t" x="405" y="478">Quick phrases</text>
+
+  <!-- History -->
+  <line class="ar" x1="660" y1="162" x2="660" y2="208" marker-end="url(#a)"/>
+  <rect class="sub" x="565" y="210" width="190" height="62"/>
+  <text class="t" x="660" y="236">Search and filter</text>
+  <text class="t" x="660" y="258">Review or export</text>
+
+  <!-- FAQ -->
+  <line class="ar" x1="915" y1="162" x2="915" y2="208" marker-end="url(#a)"/>
+  <rect class="sub" x="800" y="210" width="230" height="104"/>
+  <text class="t" x="915" y="236">6 guides: how to use,</text>
+  <text class="t" x="915" y="258">privacy, common FSL phrases,</text>
+  <text class="t" x="915" y="280">tutorial videos,</text>
+  <text class="t" x="915" y="302">emergency phrases, support</text>
+
+  <!-- Settings -->
+  <line class="ar" x1="1170" y1="162" x2="1170" y2="208" marker-end="url(#a)"/>
+  <rect class="sub" x="1075" y="210" width="190" height="126"/>
+  <text class="t" x="1170" y="236">General</text>
+  <text class="t" x="1170" y="258">Accessibility</text>
+  <text class="t" x="1170" y="280">Camera and microphone</text>
+  <text class="t" x="1170" y="302">Recognition</text>
+  <text class="t" x="1170" y="324">Privacy</text>
+</svg>

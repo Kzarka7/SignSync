@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="930" viewBox="0 0 1400 930" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#222;stroke-width:1.6}
+      .t{font-size:19px;fill:#111;text-anchor:middle}
+      .lt{font-size:20px;fill:#111;text-anchor:middle}
+      .note{font-size:15px;fill:#222}
+      .ar{stroke:#222;stroke-width:1.8;fill:none}
+    </style>
+  </defs>
+  <rect width="1400" height="930" fill="#fff"/>
+
+  <!-- laptop boundary -->
+  <rect x="12" y="10" width="1376" height="910" rx="14" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="10 7"/>
+  <text x="700" y="34" class="lt" font-weight="bold">Desktop computer (localhost) – the whole system runs offline</text>
+
+  <!-- Presentation -->
+  <rect x="70" y="48" width="1300" height="122" rx="18" fill="#eaf2fa" stroke="#2b5788" stroke-width="2"/>
+  <text x="720" y="74" class="lt">Presentation layer (user interface pages)</text>
+  <rect class="box" x="120" y="92" width="200" height="60"/><text class="t" x="220" y="128">Dashboard</text>
+  <rect class="box" x="370" y="92" width="200" height="60"/><text class="t" x="470" y="119">Live</text><text class="t" x="470" y="142">Conversation</text>
+  <rect class="box" x="620" y="92" width="200" height="60"/><text class="t" x="720" y="128">History</text>
+  <rect class="box" x="870" y="92" width="200" height="60"/><text class="t" x="970" y="128">FAQ</text>
+  <rect class="box" x="1120" y="92" width="200" height="60"/><text class="t" x="1220" y="128">Settings</text>
+
+  <line class="ar" x1="720" y1="172" x2="720" y2="218" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="note" x="736" y="192">user actions ↓</text>
+  <text class="note" x="736" y="211">captions, avatar signs, history ↑</text>
+
+  <!-- Client services -->
+  <rect x="70" y="220" width="1300" height="140" rx="18" fill="#edf5e9" stroke="#3d6e1f" stroke-width="2"/>
+  <text x="720" y="246" class="lt">Client services layer (web browser)</text>
+  <rect class="box" x="93" y="266" width="190" height="72"/><text class="t" x="188" y="297">Camera and</text><text class="t" x="188" y="320">landmark service</text>
+  <rect class="box" x="306" y="266" width="190" height="72"/><text class="t" x="401" y="297">Recognition client</text><text class="t" x="401" y="320">(acceptance rules)</text>
+  <rect class="box" x="519" y="266" width="190" height="72"/><text class="t" x="614" y="297">Speech output</text><text class="t" x="614" y="320">(text-to-speech)</text>
+  <rect class="box" x="731" y="266" width="190" height="72"/><text class="t" x="826" y="297">Microphone</text><text class="t" x="826" y="320">capture</text>
+  <rect class="box" x="944" y="266" width="190" height="72"/><text class="t" x="1039" y="297">Avatar player</text><text class="t" x="1039" y="320">(3D mannequin)</text>
+  <rect class="box" x="1157" y="266" width="190" height="72"/><text class="t" x="1252" y="297">Session</text><text class="t" x="1252" y="320">manager</text>
+
+  <line class="ar" x1="720" y1="362" x2="720" y2="408" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="note" x="736" y="382">WebSocket: landmark windows, audio ↓   predictions, transcripts ↑</text>
+  <text class="note" x="736" y="401">REST: sessions and settings</text>
+
+  <!-- Server -->
+  <rect x="70" y="410" width="1300" height="150" rx="18" fill="#fdf3e1" stroke="#a5680a" stroke-width="2"/>
+  <text x="720" y="436" class="lt">Server layer (Python FastAPI recognition server)</text>
+  <rect class="box" x="93" y="454" width="190" height="86"/><text class="t" x="188" y="492">WebSocket and</text><text class="t" x="188" y="515">REST interface</text>
+  <rect class="box" x="306" y="454" width="190" height="86"/><text class="t" x="401" y="492">Feature</text><text class="t" x="401" y="515">extraction</text>
+  <rect class="box" x="519" y="454" width="190" height="86"/><text class="t" x="614" y="480">Recognition models</text><text class="t" x="614" y="503">(100 signs, A–Z,</text><text class="t" x="614" y="526">12 pronouns)</text>
+  <rect class="box" x="731" y="454" width="190" height="86"/><text class="t" x="826" y="492">Offline speech</text><text class="t" x="826" y="515">recognition</text>
+  <rect class="box" x="944" y="454" width="190" height="86"/><text class="t" x="1039" y="492">Word-to-sign</text><text class="t" x="1039" y="515">matching</text>
+  <rect class="box" x="1157" y="454" width="190" height="86"/><text class="t" x="1252" y="492">Session and</text><text class="t" x="1252" y="515">settings service</text>
+
+  <line class="ar" x1="720" y1="562" x2="720" y2="608" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="note" x="736" y="582">loads models and animations</text>
+  <text class="note" x="736" y="601">reads and writes sessions and settings</text>
+
+  <!-- Data -->
+  <rect x="70" y="610" width="1300" height="130" rx="18" fill="#fdf8e4" stroke="#9a7a12" stroke-width="2"/>
+  <text x="720" y="636" class="lt">Data layer (local files on the computer)</text>
+  <rect class="box" x="130" y="654" width="250" height="68"/><text class="t" x="255" y="683">Trained models,</text><text class="t" x="255" y="706">labels and scalers</text>
+  <rect class="box" x="440" y="654" width="250" height="68"/><text class="t" x="565" y="683">MediaPipe</text><text class="t" x="565" y="706">model files</text>
+  <rect class="box" x="750" y="654" width="250" height="68"/><text class="t" x="875" y="683">3D avatar and</text><text class="t" x="875" y="706">sign animations</text>
+  <rect class="box" x="1060" y="654" width="250" height="68"/><text class="t" x="1185" y="683">SQLite database</text><text class="t" x="1185" y="706">(history, settings)</text>
+
+  <!-- Platform -->
+  <rect x="70" y="780" width="1300" height="120" rx="18" fill="#f1edf7" stroke="#5b3f8f" stroke-width="2"/>
+  <text x="720" y="806" class="lt">Platform layer (desktop computer hardware and browser)</text>
+  <rect class="box" x="120" y="824" width="200" height="56"/><text class="t" x="220" y="858">Webcam</text>
+  <rect class="box" x="370" y="824" width="200" height="56"/><text class="t" x="470" y="858">Microphone</text>
+  <rect class="box" x="620" y="824" width="200" height="56"/><text class="t" x="720" y="858">Speaker</text>
+  <rect class="box" x="870" y="824" width="200" height="56"/><text class="t" x="970" y="858">Monitor</text>
+  <rect class="box" x="1120" y="824" width="200" height="56"/><text class="t" x="1220" y="847">Web browser</text><text class="t" x="1220" y="870">(Chrome / Edge)</text>
+
+  <!-- platform to client lane -->
+  <path class="ar" d="M70,840 L42,840 L42,290 L68,290" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="note" transform="translate(34,565) rotate(-90)" text-anchor="middle">camera frames, audio ↑   speech, display ↓</text>
+</svg>

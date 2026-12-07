@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1190" viewBox="0 0 900 1190" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="900" height="1190" fill="#fff"/>
+<rect x="320" y="13" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="40.25" font-size="15" text-anchor="middle" fill="#111" >Start</text>
+<rect x="220" y="82" width="320" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="105.75" font-size="15" text-anchor="middle" fill="#111" >Load approved samples from</text>
+<text x="380" y="124.75" font-size="15" text-anchor="middle" fill="#111" >the training manifest</text>
+<rect x="210" y="167" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="190.75" font-size="15" text-anchor="middle" fill="#111" >Convert landmarks to 40-step</text>
+<text x="380" y="209.75" font-size="15" text-anchor="middle" fill="#111" >feature sequences</text>
+<rect x="240" y="253" width="280" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="280.25" font-size="15" text-anchor="middle" fill="#111" >Augment training samples</text>
+<rect x="200" y="327" width="360" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="350.75" font-size="15" text-anchor="middle" fill="#111" >Split into folds by signer or</text>
+<text x="380" y="369.75" font-size="15" text-anchor="middle" fill="#111" >recording round</text>
+<rect x="220" y="418" width="320" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="445.25" font-size="15" text-anchor="middle" fill="#111" >Train the model on the other folds</text>
+<rect x="220" y="493" width="320" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="520.25" font-size="15" text-anchor="middle" fill="#111" >Evaluate on the held-out fold</text>
+<polygon points="380,567 480,605 380,643 280,605" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="600.75" font-size="15" text-anchor="middle" fill="#111" >All folds</text>
+<text x="380" y="619.75" font-size="15" text-anchor="middle" fill="#111" >done?</text>
+<polygon points="380,668 495,710 380,752 265,710" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="705.75" font-size="15" text-anchor="middle" fill="#111" >Meets target</text>
+<text x="380" y="724.75" font-size="15" text-anchor="middle" fill="#111" >accuracy?</text>
+<rect x="565" y="682" width="250" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="690" y="705.75" font-size="15" text-anchor="middle" fill="#111" >Adjust features or model,</text>
+<text x="690" y="724.75" font-size="15" text-anchor="middle" fill="#111" >or collect more samples</text>
+<rect x="200" y="787" width="360" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="810.75" font-size="15" text-anchor="middle" fill="#111" >Choose the confidence threshold</text>
+<text x="380" y="829.75" font-size="15" text-anchor="middle" fill="#111" >from held-out predictions</text>
+<rect x="210" y="878" width="340" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="905.25" font-size="15" text-anchor="middle" fill="#111" >Train the final model on all samples</text>
+<rect x="210" y="952" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="975.75" font-size="15" text-anchor="middle" fill="#111" >Validate in Recognition Lab</text>
+<text x="380" y="994.75" font-size="15" text-anchor="middle" fill="#111" >with replayed videos</text>
+<rect x="210" y="1037" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="1060.75" font-size="15" text-anchor="middle" fill="#111" >Deploy model files to the</text>
+<text x="380" y="1079.75" font-size="15" text-anchor="middle" fill="#111" >local recognition server</text>
+<rect x="320" y="1128" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="380" y="1155.25" font-size="15" text-anchor="middle" fill="#111" >End</text>
+<path d="M380,57 L380,82" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,138 L380,167" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,223 L380,253" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,297 L380,327" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,383 L380,418" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,462 L380,493" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,537 L380,567" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M280,605 L150,605 L150,440 L218,440" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="215" y="595" font-size="14" fill="#111">No</text>
+<path d="M380,643 L380,668" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="388" y="660" font-size="14" fill="#111">Yes</text>
+<path d="M495,710 L565,710" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="510" y="700" font-size="14" fill="#111">No</text>
+<path d="M690,682 L690,110 L542,110" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,752 L380,787" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="388" y="775" font-size="14" fill="#111">Yes</text>
+<path d="M380,843 L380,878" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,922 L380,952" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,1008 L380,1037" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M380,1093 L380,1128" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+</svg>

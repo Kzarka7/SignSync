@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1010" viewBox="0 0 800 1010" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="800" height="1010" fill="#fff"/>
+<rect x="340" y="18" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="45.25" font-size="15" text-anchor="middle" fill="#111" >Start</text>
+<rect x="250" y="98" width="300" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="125.25" font-size="15" text-anchor="middle" fill="#111" >Open SignSync dashboard</text>
+<polygon points="276,176 550,176 524,224 250,224" fill="#dce9f6" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="205.25" font-size="15" text-anchor="middle" fill="#111" >Click Start conversation</text>
+<rect x="250" y="257" width="300" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="280.75" font-size="15" text-anchor="middle" fill="#111" >Check camera, microphone,</text>
+<text x="400" y="299.75" font-size="15" text-anchor="middle" fill="#111" >and speaker</text>
+<polygon points="400,343 530,385 400,427 270,385" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="380.75" font-size="15" text-anchor="middle" fill="#111" >All required</text>
+<text x="400" y="399.75" font-size="15" text-anchor="middle" fill="#111" >devices available?</text>
+<rect x="560" y="357" width="200" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="660" y="380.75" font-size="15" text-anchor="middle" fill="#111" >Allow access and</text>
+<text x="660" y="399.75" font-size="15" text-anchor="middle" fill="#111" >recheck devices</text>
+<rect x="270" y="463" width="260" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="490.25" font-size="15" text-anchor="middle" fill="#111" >Begin conversation</text>
+<rect x="230" y="542" width="340" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="565.75" font-size="15" text-anchor="middle" fill="#111" >Run sign-to-speech and</text>
+<text x="400" y="584.75" font-size="15" text-anchor="middle" fill="#111" >speech-to-sign together</text>
+<polygon points="400,635 500,670 400,705 300,670" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="675.25" font-size="15" text-anchor="middle" fill="#111" >End session?</text>
+<polygon points="400,738 550,780 400,822 250,780" fill="#fff3cd" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="775.75" font-size="15" text-anchor="middle" fill="#111" >Save conversations</text>
+<text x="400" y="794.75" font-size="15" text-anchor="middle" fill="#111" >automatically on?</text>
+<rect x="80" y="857" width="260" height="56" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="210" y="880.75" font-size="15" text-anchor="middle" fill="#111" >Save session to History</text>
+<text x="210" y="899.75" font-size="15" text-anchor="middle" fill="#111" >(local database)</text>
+<rect x="480" y="863" width="220" height="44" fill="#ffffff" stroke="#222" stroke-width="1.4"/>
+<text x="590" y="890.25" font-size="15" text-anchor="middle" fill="#111" >Discard session data</text>
+<rect x="340" y="948" width="120" height="44" rx="16" fill="#e6e6e6" stroke="#222" stroke-width="1.4"/>
+<text x="400" y="975.25" font-size="15" text-anchor="middle" fill="#111" >End</text>
+<path d="M400,62 L400,96" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M400,142 L400,174" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M400,224 L400,255" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M400,313 L400,341" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M530,385 L558,385" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="535" y="375" font-size="14" fill="#111">No</text>
+<path d="M660,357 L660,285 L552,285" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M400,427 L400,461" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="408" y="450" font-size="14" fill="#111">Yes</text>
+<path d="M400,507 L400,540" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M400,598 L400,633" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M300,670 L170,670 L170,570 L228,570" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="235" y="660" font-size="14" fill="#111">No</text>
+<path d="M400,705 L400,736" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="408" y="727" font-size="14" fill="#111">Yes</text>
+<path d="M325,801 L235,855" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="250" y="822" font-size="14" fill="#111">Yes</text>
+<path d="M475,801 L565,861" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<text x="530" y="822" font-size="14" fill="#111">No</text>
+<path d="M210,913 L350,952" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+<path d="M590,907 L450,952" fill="none" stroke="#222" stroke-width="1.5"  marker-end="url(#ah)"/>
+</svg>

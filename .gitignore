@@ -27,3 +27,7 @@ skills-lock.json
 # Blender autosaves and local mannequin backups
 *.blend1
 Frontend/public/models/mannequin_backup_*.blend
+
+# Blender renders (regenerable); keep the approval list
+/blender/renders/**/*.png
+/blender/renders/**/*.mp4
