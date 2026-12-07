@@ -24,4 +24,5 @@ Commit the pending changes in source control and explain where each commit went 
 ## Branch sync (follow-up)
 - NF `aaa46ac`: `.gitignore` now ignores `*.blend1` and `mannequin_backup_*.blend`; added this note.
 - Merged NF into each branch, taking NF's version for every file: main `4af1596`, pipeline `f881216`, ui-ux `399e96d`. All four branches are pushed and have identical files.
+- Later: deleted `pipeline` and `ui-ux` (on GitHub and locally) after tagging them `archive/pipeline` and `archive/ui-ux` (tags pushed). Only `NF` and `main` remain.
 - Before the merge, the only files main had that NF lacked were `.obsidian/graph.json` and `workspace.json` (editor state that NF already ignores).
