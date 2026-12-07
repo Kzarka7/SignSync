@@ -17,7 +17,7 @@ export default function DashboardPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <PageHeader
-        title={getGreeting(new Date().getHours())}
+        title={t(getGreeting(new Date().getHours()))}
         description={t("Start a conversation whenever you need it. Session setup checks your camera and microphone before you begin.")}
       />
 

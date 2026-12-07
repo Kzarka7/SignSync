@@ -21,6 +21,14 @@ export const FIL: Record<string, string> = {
   'App v0.2.1': 'App v0.2.1',
 
   // --- Dashboard ---
+  'Good morning': 'Magandang umaga',
+  'Good afternoon': 'Magandang hapon',
+  'Good evening': 'Magandang gabi',
+  'Good night': 'Magandang gabi',
+  'conversation': 'usapan',
+  'conversations': 'usapan',
+  '1 hand': '1 kamay',
+  '{n} hands': '{n} kamay',
   'Start a conversation whenever you need it. Session setup checks your camera and microphone before you begin.':
     'Magsimula ng usapan kahit kailan. Sinusuri ng Session setup ang iyong kamera at mikropono bago ka magsimula.',
   'Start a conversation': 'Magsimula ng usapan',

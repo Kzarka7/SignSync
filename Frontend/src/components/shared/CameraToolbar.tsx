@@ -61,7 +61,7 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
         <div className="ml-auto flex min-w-0 max-w-full flex-col items-end gap-2">
           {topRightContent}
           {live && handCount > 0 && <span className={cameraControlClass}>
-            {handCount} {handCount === 1 ? 'hand' : 'hands'}
+            {handCount === 1 ? t('1 hand') : t('{n} hands', { n: handCount })}
             {handCount === 1 && live.latest.singleHandSide && ` · ${live.latest.singleHandSide}`}
           </span>}
         </div>

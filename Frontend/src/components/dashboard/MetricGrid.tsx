@@ -44,7 +44,7 @@ export default function MetricGrid() {
           <p className="mt-4 text-sm font-bold uppercase tracking-wide text-text-2">{t("Sessions this week")}</p>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-4xl font-bold tracking-tight text-ink">{sessionsThisWeek}</span>
-            <span className="text-base font-medium text-text-2">{sessionsThisWeek === 1 ? 'conversation' : 'conversations'}</span>
+            <span className="text-base font-medium text-text-2">{sessionsThisWeek === 1 ? t('conversation') : t('conversations')}</span>
           </div>
           <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-text-2"><Activity size={15} aria-hidden="true" />{" "}{t("Completed since Monday")}</p>
         </div>
