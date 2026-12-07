@@ -80,3 +80,7 @@ export function applyCorrection(messages: ConversationMessage[], messageId: stri
     return text === original ? { ...rest, text } : { ...rest, text, correctedFrom: original }
   })
 }
+
+export function replaceCorrections(corrections: SignCorrection[], storage: Storage | null = defaultStorage()) {
+  writeCorrections(corrections, storage)
+}

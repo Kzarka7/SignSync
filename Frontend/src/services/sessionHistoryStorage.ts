@@ -57,3 +57,8 @@ export function deleteSession(id: string): void {
 export function clearSessions(): void {
   writeAll([])
 }
+
+// Replaces the whole local list (used by historySync after merging with the server).
+export function replaceSessions(sessions: SavedSession[]): void {
+  writeAll(sessions)
+}

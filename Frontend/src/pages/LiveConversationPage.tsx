@@ -9,8 +9,8 @@ import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useAvatarRenderer } from '../hooks/useAvatarRenderer'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
-import { saveSession } from '../services/sessionHistoryStorage'
-import { saveCorrection, textToLabel } from '../services/signCorrections'
+import { textToLabel } from '../services/signCorrections'
+import { saveCorrectionSynced, saveSessionSynced } from '../services/historySync'
 import { SavedSession } from '../types/session'
 import { ConversationMessage } from '../types/message'
 import LiveTopbar from '../components/live/LiveTopbar'
@@ -24,6 +24,8 @@ import SpeechSubtitle from '../components/live/SpeechSubtitle'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
 import { useBackendHealth } from '../hooks/useBackendHealth'
+import { replayText } from '../services/speech/replayText'
+import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
 
 const ECHO_GUARD_TAIL_MS = 300
@@ -108,7 +110,7 @@ export default function LiveConversationPage() {
   // model's guess next to the real sign for later dataset review.
   function handleCorrect(message: ConversationMessage, correctedLabel: string) {
     const predictedLabel = textToLabel(message.correctedFrom ?? message.text)
-    saveCorrection({
+    saveCorrectionSynced({
       messageId: message.id,
       sessionId: useSessionStore.getState().sessionId ?? message.sessionId,
       predictedLabel,
@@ -148,7 +150,7 @@ export default function LiveConversationPage() {
       phrasesUsed: messages.filter((m) => m.source === 'phrase').map((m) => m.text),
       avgConfidence,
     }
-    saveSession(completedSession)
+    saveSessionSynced(completedSession)
 
     resetSessionSetup() 
     navigate(`/summary/${completedSession.id}`)
@@ -248,7 +250,8 @@ export default function LiveConversationPage() {
         </div>
 
         <div className="col-span-2">
-          <ConversationTimeline messages={messages} onCorrect={handleCorrect} />
+          <ConversationTimeline messages={messages} onCorrect={handleCorrect}
+            onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))} />
         </div>
       </div>
     </div>

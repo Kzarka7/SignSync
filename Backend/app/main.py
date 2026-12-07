@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 
 logging.basicConfig(level=logging.INFO)
-from app.routers import sessions, messages, phrases, device, settings as settings_router
+from app.routers import sessions, corrections, phrases, device
 from app.ws import translate
 
 app = FastAPI(
@@ -28,10 +28,9 @@ app.add_middleware(
 # Every router here is mounted under /api, matching VITE_API_BASE_URL =
 # http://localhost:8000/api in the frontend's client.ts.
 app.include_router(sessions.router, prefix="/api")
-app.include_router(messages.router, prefix="/api")
+app.include_router(corrections.router, prefix="/api")
 app.include_router(phrases.router, prefix="/api")
 app.include_router(device.router, prefix="/api")
-app.include_router(settings_router.router, prefix="/api")
 
 # Mounted at the root, not under /api, matching VITE_WS_URL =
 # ws://localhost:8000/ws/translate.

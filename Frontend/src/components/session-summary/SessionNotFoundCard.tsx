@@ -5,8 +5,8 @@ interface SessionNotFoundCardProps {
   onBackToHistory: () => void
 }
 
-// Shown when the route's sessionId doesn't resolve to anything in either
-// saved session history or the mock/demo sessions service.
+// Shown when the route's sessionId isn't in the local History copy or on
+// the backend (historySync.ts).
 export default function SessionNotFoundCard({ onBackToHistory }: SessionNotFoundCardProps) {
   return (
     <Card className="max-w-xl border-border p-5 shadow-sm sm:p-6">

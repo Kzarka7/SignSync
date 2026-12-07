@@ -22,9 +22,9 @@ with no component changes required.
 
 ```
 src/services/
-  api/            REST-shaped calls (sessions, messages, phrases, device
-                  snapshot, settings). Each function checks VITE_USE_MOCKS
-                  and either returns local JSON or calls FastAPI.
+  api/            REST-shaped calls (phrases, device snapshot). Each
+                  checks VITE_USE_MOCKS and returns local JSON or calls FastAPI.
+  historySync.ts  History + corrections: local copy synced to /api.
   ws/             translationSocket.ts defines ITranslationSocket. Today,
                   MockTranslationSocket emits the demo conversation on an
                   interval. Later, RealTranslationSocket opens a native
@@ -37,23 +37,24 @@ src/services/
 ```
 
 `src/types/` doubles as the informal API contract — `ConversationMessage`,
-`ConversationSession`, `DeviceStatus`, `QuickPhrase`, `AppSettings` are the
+`ConversationSession`, `DeviceStatus`, `QuickPhrase`, `SavedSession` are the
 shapes both the mocks and the future FastAPI responses must satisfy.
 
-## Switching from mocks to the real backend
+## Data: what is real and what is still mocked
 
-1. Stand up FastAPI with routes matching the comments in each
-   `src/services/api/*Service.ts` file (e.g. `GET /api/sessions`,
-   `GET /api/sessions/{id}/messages`, `GET/PUT /api/settings`).
-2. Implement the WebSocket endpoint referenced in `translationSocket.ts`
-   (`/ws/translate`), emitting `{ type: 'translation', payload: ConversationMessage }`.
-3. Implement MediaPipe Holistic in `RealCameraDetectionService`, mapping
-   hand/face landmark presence and frame brightness into `DeviceStatus`.
-4. Copy `.env.example` to `.env` and set `VITE_USE_MOCKS=false`,
-   `VITE_API_BASE_URL`, and `VITE_WS_URL`.
-
-No component or page needs to change for any of this — they only ever
-imported the service/hook, never the mock data.
+- **History and sign corrections are always real.** They are saved in the
+  browser first and synced to the backend's SQLite store
+  (`/api/sessions`, `/api/corrections`) by `src/services/historySync.ts`,
+  independent of `VITE_USE_MOCKS`. Writes made while the backend is down are
+  queued and replayed on the next sync; data saved before the server existed
+  is uploaded on the first sync.
+- **`VITE_USE_MOCKS` now only affects** the quick-phrase list
+  (`phrasesService.ts`) and the initial device-status snapshot
+  (`deviceService.ts`). Live camera, hands, light, microphone, speaker and
+  recognition-server status come from real sources.
+- Settings: recognition and speech settings and Display/Developer
+  preferences are per-device (localStorage). The old `/api/settings` mock
+  was removed.
 
 ## Running locally
 

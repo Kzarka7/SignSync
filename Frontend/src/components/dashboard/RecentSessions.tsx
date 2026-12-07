@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Video } from 'lucide-react'
-import { getSessions as getStoredSessions } from '../../services/sessionHistoryStorage'
+import { useSessionHistory } from '../../hooks/useSyncedList'
 import { ConversationSession, SavedSession } from '../../types/session'
 import { ConversationType } from '../../types/conversation'
 import Badge from '../shared/Badge'
@@ -33,7 +33,7 @@ export default function RecentSessions() {
   // Read once on mount - this component remounts whenever the dashboard is
   // navigated to, so it always reflects the latest session saved from a
   // live conversation. Real recorded sessions only - no seeded demo data.
-  const [storedSessions] = useState<SavedSession[]>(() => getStoredSessions())
+  const storedSessions = useSessionHistory()
 
   const sessions = useMemo(() => {
     return storedSessions

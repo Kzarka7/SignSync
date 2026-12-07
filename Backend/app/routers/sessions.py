@@ -1,23 +1,44 @@
-from fastapi import APIRouter, HTTPException, Query
-from app.models.session import ConversationSession
-from app.data.sessions import SESSIONS
+from fastapi import APIRouter, HTTPException, Query, Response
 
+from app import db
+from app.models.history import SavedSession
+
+# Completed Live Conversation sessions (History). The frontend keeps a local
+# copy and syncs it here - see Frontend/src/services/historySync.ts.
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 
-# GET /api/sessions and GET /api/sessions?limit=N both hit this route -
-# matches getAllSessions() / getRecentSessions() in sessionsService.ts,
-# which only differ by the limit query param.
-@router.get("", response_model=list[ConversationSession])
-def list_sessions(limit: int | None = Query(default=None, ge=1)):
-    if limit is not None:
-        return SESSIONS[:limit]
-    return SESSIONS
+@router.get("", response_model=list[SavedSession])
+def list_sessions(limit: int | None = Query(default=None, ge=1, le=1000)):
+    return db.list_sessions(limit)
 
 
-@router.get("/{session_id}", response_model=ConversationSession)
+@router.get("/{session_id}", response_model=SavedSession)
 def get_session(session_id: str):
-    session = next((s for s in SESSIONS if s.id == session_id), None)
+    session = db.get_session(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
+
+
+@router.put("/{session_id}", response_model=SavedSession)
+def save_session(session_id: str, session: SavedSession):
+    if session.id != session_id:
+        raise HTTPException(status_code=400, detail="Session id in the URL and body differ")
+    payload = session.model_dump()
+    db.upsert_session(payload)
+    return payload
+
+
+@router.delete("/{session_id}", status_code=204)
+def delete_session(session_id: str):
+    # Idempotent: deleting a session the server never had is not an error,
+    # so an offline delete can be replayed safely.
+    db.delete_session(session_id)
+    return Response(status_code=204)
+
+
+@router.delete("", status_code=204)
+def clear_sessions():
+    db.clear_sessions()
+    return Response(status_code=204)

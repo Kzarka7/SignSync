@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useAsync } from '../../hooks/useAsync'
 import { getPhrases } from '../../services/api/phrasesService'
-import { getSessions } from '../../services/sessionHistoryStorage'
+import { useSessionHistory } from '../../hooks/useSyncedList'
 import { rankPhrasesByUse } from '../../services/phraseUsage'
 import Card from '../shared/Card'
 import PhraseChip from '../shared/PhraseChip'
@@ -12,7 +12,7 @@ export default function FrequentPhrases() {
   const { data: phrases } = useAsync(() => getPhrases(), [])
   // Real usage from saved sessions - read once per dashboard visit, like
   // the Recent Sessions panel.
-  const [sessions] = useState(() => getSessions())
+  const sessions = useSessionHistory()
   const ranked = useMemo(() => rankPhrasesByUse(phrases ?? [], sessions).slice(0, SHOWN_PHRASES), [phrases, sessions])
   const anyUsed = ranked.some((p) => p.uses > 0)
 

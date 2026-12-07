@@ -27,9 +27,11 @@ interface MessageBubbleProps {
   // Live Conversation only: lets the user replace a wrongly recognized sign.
   // Receives the corrected model label (e.g. THANK_YOU).
   onCorrect?: (message: ConversationMessage, correctedLabel: string) => void
+  // Reads the message aloud again. Without it the Replay button is hidden.
+  onReplay?: (message: ConversationMessage) => void
 }
 
-export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect }: MessageBubbleProps) {
+export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onReplay }: MessageBubbleProps) {
   const [correcting, setCorrecting] = useState(false)
   const [correctionLabel, setCorrectionLabel] = useState('')
   const [copied, setCopied] = useState(false)
@@ -101,9 +103,12 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           <span className="text-sm text-text-3">Manually selected</span>
         )}
         <div className="flex gap-1 ml-auto">
-          <button className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink" title="Replay">
-            <RotateCcw size={16} />
-          </button>
+          {onReplay && (
+            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+              title="Read aloud again" aria-label="Read this message aloud again" onClick={() => onReplay(message)}>
+              <RotateCcw size={16} />
+            </button>
+          )}
           <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
             title={copied ? 'Copied' : 'Copy'} aria-label={copied ? 'Copied' : 'Copy message'}
             onClick={() => {

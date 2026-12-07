@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Activity, CalendarDays, Target } from 'lucide-react'
-import { getSessions } from '../../services/sessionHistoryStorage'
-import { SavedSession } from '../../types/session'
+import { useSessionHistory } from '../../hooks/useSyncedList'
 
 function isInCurrentWeek(isoDate: string, now: Date): boolean {
   const date = new Date(isoDate)
@@ -21,7 +20,7 @@ export default function MetricGrid() {
   // Read persisted history once when the dashboard mounts, matching the
   // Recent Sessions panel. The dashboard remounts after a completed live
   // conversation, so these values reflect the newly saved session.
-  const [sessions] = useState<SavedSession[]>(() => getSessions())
+  const sessions = useSessionHistory()
   const { sessionsThisWeek, averageConfidence, scoredSessionCount } = useMemo(() => {
     const now = new Date()
     const scoredSessions = sessions.filter((session) => session.avgConfidence !== null)

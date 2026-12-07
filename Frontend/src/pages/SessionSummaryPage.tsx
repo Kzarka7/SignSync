@@ -9,6 +9,10 @@ import TranscriptCard from "../components/session-summary/TranscriptCard";
 import SummaryActions from "../components/session-summary/SummaryActions";
 import { useAsync } from "../hooks/useAsync";
 import { getSessionById as getStoredSessionById } from "../services/sessionHistoryStorage";
+import { syncSessionHistory } from "../services/historySync";
+import { useSpeechSynthesis } from "../hooks/useSpeechSynthesis";
+import { replayText } from "../services/speech/replayText";
+import { getSpeechOutputSettings } from "../services/speech/speechOutputSettings";
 import {
   CONVERSATION_TYPE_LABELS,
   ConversationType,
@@ -43,7 +47,13 @@ async function loadSummary(
 ): Promise<SummaryViewModel | null> {
   if (!sessionId) return null;
 
-  const stored = getStoredSessionById(sessionId);
+  let stored = getStoredSessionById(sessionId);
+  if (!stored) {
+    // Not on this device yet: it may be on the server (saved elsewhere, or
+    // the browser data was cleared). Sync once, then look again.
+    await syncSessionHistory();
+    stored = getStoredSessionById(sessionId);
+  }
   if (!stored) return null;
 
   return {
@@ -63,6 +73,7 @@ async function loadSummary(
 export default function SessionSummaryPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
+  const synthesis = useSpeechSynthesis();
   const { data: summary, loading } = useAsync(
     () => loadSummary(sessionId),
     [sessionId],
@@ -131,6 +142,7 @@ export default function SessionSummaryPage() {
           messages={summary.messages}
           sessionStartedAt={new Date(summary.startedAt).getTime()}
           className="flex-1 min-h-0 flex flex-col"
+          onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
       </div>
       

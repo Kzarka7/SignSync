@@ -6,13 +6,14 @@ interface TranscriptCardProps {
   messages: ConversationMessage[]
   sessionStartedAt: number
   className?: string
+  onReplay?: (message: ConversationMessage) => void
 }
 
 // Session Summary is History's per-message replay view - unlike the live
 // transcript, it's pinned to this session's own start time (not the live
 // session's) and shows every confidence category, not just the overall
 // figure the History list already shows.
-export default function TranscriptCard({ messages, sessionStartedAt, className }: TranscriptCardProps) {
+export default function TranscriptCard({ messages, sessionStartedAt, className, onReplay }: TranscriptCardProps) {
   return (
     <Card className={`border-border p-4 shadow-sm sm:p-5 ${className ?? ''}`}>
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-3">
@@ -25,7 +26,7 @@ export default function TranscriptCard({ messages, sessionStartedAt, className }
         <div className="custom-scrollbar flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-2" aria-label="Session transcript">
           {messages.map((m) => (
             <div key={m.id} className="py-3 first:pt-0 last:pb-0">
-              <MessageBubble message={m} sessionStartedAt={sessionStartedAt} showConfidenceBreakdown />
+              <MessageBubble message={m} sessionStartedAt={sessionStartedAt} showConfidenceBreakdown onReplay={onReplay} />
             </div>
           ))}
         </div>

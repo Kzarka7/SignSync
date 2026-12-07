@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, X } from 'lucide-react'
-import {
-  getSessions as getStoredSessions,
-  deleteSession as deleteStoredSession,
-} from "../services/sessionHistoryStorage";
+import { deleteSessionSynced } from "../services/historySync";
+import { useSessionHistory } from "../hooks/useSyncedList";
 import PageHeader from "../components/layout/PageHeader";
 import FilterBar, {
   LocationFilter,
@@ -46,12 +44,9 @@ function toConversationSession(saved: SavedSession): ConversationSession {
 export default function HistoryPage() {
   const navigate = useNavigate();
 
-  // Read once per page visit (mount) - HistoryPage remounts on every real
-  // navigation to /history, so this always reflects the latest saves.
-  // Real recorded sessions only - no seeded/mock demo data.
-  const [storedSessions, setStoredSessions] = useState<SavedSession[]>(() =>
-    getStoredSessions(),
-  );
+  // Local copy, kept in sync with the backend (History survives a cleared
+  // browser as long as the server has it). Real recorded sessions only.
+  const storedSessions = useSessionHistory();
 
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState<LocationFilter>("all");
@@ -94,8 +89,7 @@ export default function HistoryPage() {
   }
 
   function handleDelete(session: ConversationSession) {
-    deleteStoredSession(session.id); // removes it from localStorage too
-    setStoredSessions((prev) => prev.filter((s) => s.id !== session.id));
+    deleteSessionSynced(session.id); // local copy now, server too (retried if offline)
     setSessionPendingDeletion(null)
   }
 

@@ -21,14 +21,22 @@ REST (mounted under `/api`, matching `VITE_API_BASE_URL`):
 
 | Method | Path | Matches |
 |---|---|---|
-| GET | `/api/sessions?limit=N` | `getRecentSessions()` |
-| GET | `/api/sessions` | `getAllSessions()` |
-| GET | `/api/sessions/{id}` | `getSessionById()` |
-| GET | `/api/sessions/{id}/messages` | `getMessagesForSession()` |
+| GET | `/api/sessions?limit=N` | History list (full saved sessions, newest first) |
+| GET | `/api/sessions/{id}` | One saved session |
+| PUT | `/api/sessions/{id}` | Save or update a session (`historySync.ts`) |
+| DELETE | `/api/sessions/{id}` | Delete one session (idempotent) |
+| DELETE | `/api/sessions` | Clear History |
+| GET | `/api/corrections` | Sign corrections |
+| PUT | `/api/corrections/{messageId}` | Save a correction |
+| DELETE | `/api/corrections/{messageId}` | Delete one correction |
+| DELETE | `/api/corrections` | Clear corrections |
 | GET | `/api/phrases?category=` | `getPhrases()` |
 | GET | `/api/device/status` | `getDeviceStatusSnapshot()` |
-| GET | `/api/settings` | `getSettings()` |
-| PUT | `/api/settings` | `updateSettings()` |
+
+History and corrections are stored in SQLite (standard-library `sqlite3`) at
+`Backend/data/signsync.sqlite3`; set `SIGNSYNC_DB_PATH` to move it. The file is
+git-ignored. The frontend keeps a local copy and syncs, so it still works while
+the backend is down.
 
 WebSocket (mounted at root, matching `VITE_WS_URL`):
 
@@ -61,3 +69,13 @@ There is no authentication or database in this local development backend.
 
 For artifact paths, ensemble details, confidence gates, limitations, and tests,
 see [LIVE_V5.md](../scripts/LIVE_V5.md).
+
+## Tests
+
+From `Backend/`, with the Python that runs the live backend (`.venv-gru` at the repository root):
+
+```powershell
+..\.venv-gru\Scripts\python.exe -m unittest discover -s tests
+```
+
+`tests/test_history_api.py` covers the SQLite store and the `/api/sessions` and `/api/corrections` routes against a temporary database file.

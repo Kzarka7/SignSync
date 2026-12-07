@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Download, Trash2 } from 'lucide-react'
 import Card from '../shared/Card'
 import Button from '../shared/Button'
-import { clearCorrections, correctionsExport, getCorrections } from '../../services/signCorrections'
+import { correctionsExport } from '../../services/signCorrections'
+import { clearCorrectionsSynced } from '../../services/historySync'
+import { useSignCorrections } from '../../hooks/useSyncedList'
 
 // Corrections made with the pencil button on a recognized sign in Live
 // Conversation. Downloaded as JSON for dataset review.
 export default function SignCorrectionsSettings() {
-  const [corrections, setCorrections] = useState(getCorrections)
+  const corrections = useSignCorrections()
   const [confirmingClear, setConfirmingClear] = useState(false)
 
   function download() {
@@ -32,7 +34,7 @@ export default function SignCorrectionsSettings() {
         <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">Sign corrections</h2>
         <p className="mt-1 text-sm text-text-2">
           When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign.
-          Corrections are saved on this device only.
+          Corrections are saved on this device and copied to the SignSync server when it is running.
         </p>
         <p className="mt-3 text-base font-semibold text-ink" role="status">
           {corrections.length === 0 ? 'No corrections yet' : `${corrections.length} ${corrections.length === 1 ? 'correction' : 'corrections'} saved`}
@@ -53,8 +55,7 @@ export default function SignCorrectionsSettings() {
           ) : (
             <>
               <Button type="button" size="sm" variant="danger-solid" onClick={() => {
-                clearCorrections()
-                setCorrections([])
+                clearCorrectionsSynced()
                 setConfirmingClear(false)
               }}>Delete all {corrections.length}</Button>
               <Button type="button" size="sm" onClick={() => setConfirmingClear(false)}>Cancel</Button>
