@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.main import app
 from app.models.history import SavedSession, SignCorrection
 from app.routers import corrections as corrections_router
+from app.routers import privacy as privacy_router
 from app.routers import sessions as sessions_router
 
 
@@ -100,6 +101,20 @@ class HistoryRouteTests(TemporaryDatabase):
         self.assertEqual(corrections_router.clear_corrections().status_code, 204)
         self.assertEqual(corrections_router.list_corrections(), [])
 
+    def test_delete_my_data_removes_sessions_and_corrections(self):
+        db.upsert_session(session("a", "2026-12-05T10:00:00Z"))
+        db.upsert_session(session("b", "2026-12-06T10:00:00Z"))
+        db.upsert_correction(correction("m1"))
+        self.assertEqual(privacy_router.stored_data(), {"sessions": 2, "corrections": 1})
+        self.assertEqual(privacy_router.delete_stored_data(), {"deleted": {"sessions": 2, "corrections": 1}})
+        self.assertEqual(privacy_router.stored_data(), {"sessions": 0, "corrections": 0})
+        self.assertEqual(privacy_router.delete_stored_data(), {"deleted": {"sessions": 0, "corrections": 0}})
+
+    def test_deleted_text_does_not_stay_in_the_database_file(self):
+        db.upsert_session(session("a", "2026-12-05T10:00:00Z", sessionName="UNIQUE-PRIVATE-MARKER"))
+        db.delete_all_user_data()
+        self.assertNotIn(b"UNIQUE-PRIVATE-MARKER", Path(settings.db_path).read_bytes())
+
     def test_invalid_bodies_are_rejected(self):
         with self.assertRaises(ValidationError):
             SavedSession(**{**session("a", "2026-12-05T10:00:00Z"), "conversationType": "party"})
@@ -114,7 +129,8 @@ class AppRoutesTests(unittest.TestCase):
         paths = {(getattr(route, "path", ""), method) for route in app.routes for method in getattr(route, "methods", None) or {"WS"}}
         for expected in [("/api/sessions", "GET"), ("/api/sessions/{session_id}", "PUT"), ("/api/sessions/{session_id}", "DELETE"),
                          ("/api/corrections", "GET"), ("/api/corrections/{message_id}", "PUT"), ("/api/phrases", "GET"),
-                         ("/api/device/status", "GET"), ("/health", "GET"), ("/ws/translate", "WS")]:
+                         ("/api/device/status", "GET"), ("/api/data", "GET"), ("/api/data", "DELETE"),
+                         ("/health", "GET"), ("/ws/translate", "WS")]:
             self.assertIn(expected, paths)
         self.assertNotIn(("/api/settings", "GET"), paths)
         self.assertNotIn(("/api/sessions/{session_id}/messages", "GET"), paths)

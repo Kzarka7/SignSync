@@ -8,6 +8,7 @@ const sections = [
   { id: 'speech-output-settings', label: 'Speech output' },
   { id: 'display-settings', label: 'Display' },
   { id: 'developer-settings', label: 'Developer' },
+  { id: 'privacy-settings', label: 'Privacy and your data' },
 ]
 
 export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string) => void }) {

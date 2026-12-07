@@ -1,5 +1,6 @@
 {
   "scripts": {
-    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1"
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1",
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-signsync.ps1"
   }
 }

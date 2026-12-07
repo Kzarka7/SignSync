@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const ts = require('typescript')
 
-function setup(mode, diagnostics = false) {
+function setup(mode, diagnostics = false, env = '({})', location) {
   class Socket {
     static OPEN = 1
     readyState = 0
@@ -15,9 +15,9 @@ function setup(mode, diagnostics = false) {
     close() { this.readyState = 3 }
   }
   const source = fs.readFileSync('src/services/ws/translationSocket.ts', 'utf8')
-    .replaceAll('import.meta.env', '({})')
+    .replaceAll('import.meta.env', env)
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
-  const context = { exports: {}, WebSocket: Socket, URL, console }
+  const context = { exports: {}, WebSocket: Socket, URL, console, ...(location ? { location } : {}) }
   vm.runInNewContext(code, context)
   const transport = context.exports.createTranslationSocket(mode, diagnostics)
   const events = []
@@ -67,4 +67,13 @@ test('graph execution is opt-in only for the diagnostic connection', () => {
   assert.equal(new URL(setup('p4-candidate').socket.url).searchParams.get('diagnostics'), null)
   assert.equal(new URL(setup().socket.url).searchParams.get('diagnostics'), null)
   assert.equal(new URL(setup('p4-candidate', true).socket.url).searchParams.get('diagnostics'), '1')
+})
+
+test('a relative socket address (PC deployment) uses the page host and protocol', () => {
+  const env = '({ VITE_WS_URL: "/ws/translate" })'
+  const plain = setup('v5', false, env, { protocol: 'http:', host: '127.0.0.1:8000' }).socket.url
+  assert.equal(plain, 'ws://127.0.0.1:8000/ws/translate?model=v5')
+  const secure = setup('v5', false, env, { protocol: 'https:', host: 'signsync.test' }).socket.url
+  assert.equal(secure, 'wss://signsync.test/ws/translate?model=v5')
+  assert.equal(setup('v5').socket.url, 'ws://localhost:8000/ws/translate?model=v5')
 })

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ShieldCheck } from 'lucide-react'
 import { useAppSettings } from '../store/appSettingsStore'
 import Dropdown from '../components/shared/Dropdown'
 import PageHeader from '../components/layout/PageHeader'
@@ -118,6 +120,16 @@ export default function SettingsPage() {
                 description={t("Shows Recognition Lab and Dataset Collector in the sidebar.")}
                 control={<Toggle label={t("Developer mode")} checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
               />
+            </Card>
+          </section>
+
+          <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
+            <Card>
+              <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
+              <p className="mt-1 text-sm text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
+              <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-sm font-semibold text-signal">
+                <ShieldCheck size={16} aria-hidden="true" />{t("Open Privacy and your data")}
+              </Link>
             </Card>
           </section>
         </div>

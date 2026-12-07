@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../../services/landmarks/liveRecognitionPolicy'
 import { useAppSettings } from '../../store/appSettingsStore'
 import {
@@ -16,6 +16,8 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { t } from '../../i18n'
+
+const APP_VERSION = __APP_VERSION__
 
 // 1. Define the props interface
 interface SidebarProps {
@@ -95,6 +97,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* Navigation */}
+      <nav aria-label={t("Main")} className="flex flex-col gap-1.5">
       {visibleItems.map(({ to, label, icon: Icon, live, activePaths }) => {
         // activePaths entries are matched as exact-or-prefix, so a static
         // entry like "/setup" also covers dynamic children the route table
@@ -104,9 +107,10 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           : pathname === to;
 
         return (
-          <NavLink
+          <Link
             key={to}
             to={to}
+            aria-current={isActive ? "page" : undefined}
             title={isCollapsed ? t(label) : undefined}
             className={`flex items-center ${
               isCollapsed ? "py-3 px-3" : "gap-3 px-3"
@@ -127,20 +131,21 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 }`}
               />
             )}
-          </NavLink>
+          </Link>
         );
       })}
+      </nav>
 
       {isCollapsed ? (
         <div className="mt-auto flex flex-col items-center px-1 py-1.5 rounded-xl bg-white/5 text-xs text-[#AFCBE4] leading-relaxed"
           title={t('Live models: {signs}, {letters}', { signs: LIVE_CONVERSATION_LABEL, letters: LIVE_FINGERSPELLING_LABEL })}>
-          v0.2.1
+          v{APP_VERSION}
         </div>
       ) : (
         <div className="mt-auto p-3.5 rounded-xl bg-white/5 text-sm text-[#AFCBE4] leading-relaxed">
           <b className="block text-[13px] text-[#EAF3FB] font-display mb-0.5">{t("Live models")}</b>
           {LIVE_CONVERSATION_LABEL} · {LIVE_FINGERSPELLING_LABEL}
-          <span className="block text-xs">{t("App v0.2.1")}</span>
+          <span className="block text-xs">{t("App v{version}", { version: APP_VERSION })}</span>
         </div>
       )}
     </aside>

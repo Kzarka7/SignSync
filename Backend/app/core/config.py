@@ -12,6 +12,11 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
+    # PC deployment (scripts/start-signsync.ps1): serve the built frontend
+    # (Frontend/dist) from this server, so the app is one process at one URL.
+    serve_frontend: bool = False
+    frontend_dist: str | None = None
+
     class Config:
         env_file = ".env"
         env_prefix = "SIGNSYNC_"

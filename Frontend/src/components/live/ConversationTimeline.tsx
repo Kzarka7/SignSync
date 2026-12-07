@@ -36,6 +36,10 @@ export default function ConversationTimeline({
     <Card>
       <div
         ref={scrollContainerRef}
+        role="log"
+        aria-live="polite"
+        aria-label={t("Conversation")}
+        tabIndex={0}
         className="max-h-[430px] overflow-y-auto flex flex-col divide-y divide-border pr-2 custom-scrollbar"
       >
         {messages.length === 0 && (

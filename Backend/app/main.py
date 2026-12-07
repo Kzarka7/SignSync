@@ -6,13 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 
 logging.basicConfig(level=logging.INFO)
-from app.routers import sessions, corrections, phrases, device
+from app.routers import sessions, corrections, phrases, device, privacy
 from app.ws import translate
 
 app = FastAPI(
     title="SignSync API",
     description="Backend for the SignSync FSL conversation assistant frontend.",
-    version="0.1.0",
+    version="0.3.0",
 )
 
 # Matches VITE_API_BASE_URL / VITE_WS_URL, which both point at
@@ -31,6 +31,7 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(corrections.router, prefix="/api")
 app.include_router(phrases.router, prefix="/api")
 app.include_router(device.router, prefix="/api")
+app.include_router(privacy.router, prefix="/api")
 
 # Mounted at the root, not under /api, matching VITE_WS_URL =
 # ws://localhost:8000/ws/translate.
@@ -40,3 +41,10 @@ app.include_router(translate.router)
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+# PC deployment: the built app at "/" (last, so every route above wins).
+if settings.serve_frontend:
+    from app.frontend import mount_frontend
+
+    mount_frontend(app, settings.frontend_dist)

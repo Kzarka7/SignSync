@@ -11,9 +11,11 @@ import SettingsPage from './pages/SettingsPage'
 import DatasetCollectorPage from './pages/DatasetCollectorPage'
 import RecognitionLabPage from './pages/RecognitionLabPage'
 import LearnPage from './pages/LearnPage'
+import PrivacyPage from './pages/PrivacyPage'
 import { useAppSettings } from './store/appSettingsStore'
 import { setLanguage } from './i18n'
 import { t } from './i18n'
+import { pageTitle } from './services/pageTitle'
 
 function LegacySummaryRedirect() {
   const { sessionId } = useParams()
@@ -32,6 +34,15 @@ export default function App() {
     document.documentElement.classList.toggle('large-text', largeText)
     document.documentElement.lang = language === 'fil' ? 'fil' : 'en'
   }, [highContrast, largeText, language])
+  // New page: update the tab title and move keyboard focus to the content,
+  // as a full page load would. Skipped on first load so focus starts at the top.
+  const mainRef = useRef<HTMLElement>(null)
+  const firstRoute = useRef(true)
+  useEffect(() => {
+    document.title = pageTitle(pathname)
+    if (firstRoute.current) { firstRoute.current = false; return }
+    mainRef.current?.focus({ preventScroll: true })
+  }, [pathname, language])
   const collectorPage = pathname === '/dataset-collector'
   const captureWorkspace = collectorPage || pathname === '/recognition-lab'
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 639px)').matches)
@@ -87,13 +98,17 @@ export default function App() {
 
   return (
     <div className={`grid ${captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-ink focus:shadow-lg"
+        onClick={event => { event.preventDefault(); mainRef.current?.focus() }}>
+        {t("Skip to main content")}
+      </a>
       {captureWorkspace && narrow && mobileNavigationOpen && <button aria-label={t("Close navigation")} className="fixed inset-0 z-40 bg-ink/30" onClick={() => setMobileNavigationOpen(false)} />}
       <div ref={mobileNavigation} role={captureWorkspace && narrow && mobileNavigationOpen ? 'dialog' : undefined}
         aria-modal={captureWorkspace && narrow && mobileNavigationOpen || undefined} aria-label={captureWorkspace && narrow && mobileNavigationOpen ? t("Navigation") : undefined}
         className={captureWorkspace && narrow && mobileNavigationOpen ? 'fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-trust [&>aside]:min-h-full' : captureWorkspace ? 'contents [&>aside]:sticky [&>aside]:top-0 [&>aside]:h-[100dvh] [&>aside]:overflow-y-auto' : 'contents'}>
         <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />
       </div>
-      <main data-collector-page={collectorPage || undefined} className={captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden'}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden'}`}>
         <Routes key={language}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
@@ -108,6 +123,7 @@ export default function App() {
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
         </Routes>
       </main>
     </div>

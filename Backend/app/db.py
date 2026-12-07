@@ -124,3 +124,25 @@ def delete_correction(message_id: str) -> bool:
 def clear_corrections() -> int:
     with connect() as db:
         return db.execute("DELETE FROM sign_corrections").rowcount
+
+
+# --- privacy: everything at once -------------------------------------------
+
+def count_records() -> dict[str, int]:
+    with connect() as db:
+        sessions = db.execute("SELECT COUNT(*) FROM history_sessions").fetchone()[0]
+        corrections = db.execute("SELECT COUNT(*) FROM sign_corrections").fetchone()[0]
+    return {"sessions": sessions, "corrections": corrections}
+
+
+def delete_all_user_data() -> dict[str, int]:
+    """Delete every saved session and correction, then VACUUM so the deleted
+    rows are not left behind in the database file's free pages."""
+    with connect() as db:
+        removed = {
+            "sessions": db.execute("DELETE FROM history_sessions").rowcount,
+            "corrections": db.execute("DELETE FROM sign_corrections").rowcount,
+        }
+        db.commit()
+        db.execute("VACUUM")
+    return removed

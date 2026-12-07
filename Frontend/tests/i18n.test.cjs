@@ -39,6 +39,7 @@ function dynamicKeys() {
     ...fromFile('src/components/session-setup/CameraCheckCard.tsx', /: '([A-Z][a-z]+)'/g),
     ...fromFile('src/components/layout/Sidebar.tsx', /label: "([^"]+)"/g),
     ...fromFile('src/components/settings/SettingsNav.tsx', /label: '([^']+)'/g),
+    ...fromFile('src/services/pageTitle.ts', /, '([^']+)'\]/g),
     ...fromFile('src/components/live/DetectionStatusPanel.tsx', /label: '([^']+)'/g),
     ...fromFile('src/components/live/DetectionStatusPanel.tsx', /return '([a-z]+)'/g),
     ...fromFile('src/components/session-setup/ConversationTypeSelector.tsx', /label: '([^']+)'/g),

@@ -6,7 +6,8 @@ export default {
       colors: {
         ink: '#14213D',
         trust: '#1B4B66',
-        signal: '#2D7FF9',
+        // signal, danger and text-3 darkened 2026-12-08 so text meets WCAG AA (4.5:1).
+        signal: '#1767DC',
         'signal-light': '#EAF3FB',
         'signal-light-active': '#e3f1ff',
         sky: '#F5F9FD',
@@ -16,11 +17,11 @@ export default {
         amber: '#F2A93B',
         'amber-light': '#FDF3E1',
         'amber-dark': '#8A5A10',
-        danger: '#E0554C',
+        danger: '#C53A30',
         'danger-light': '#FCEAE9',
         border: '#CBD0D6',
         'text-2': '#5B6B82',
-        'text-3': '#8C9AAF',
+        'text-3': '#5C6B83',
       },
       fontFamily: {
         display: ['Manrope', 'sans-serif'],

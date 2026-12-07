@@ -1,0 +1,51 @@
+# Changelog
+
+The version lives in `Frontend/package.json`. The sidebar and the API (`/docs`) show the same number. Each release gets a git tag `vX.Y.Z`.
+
+## 0.3.0 — 2026-12-08
+
+The first version meant to run on a PC for real users. The usability test with Deaf users and staff ([[2026-12-08 Usability Test Kit]]) is still to come.
+
+### Added
+- **Run on a PC:** `npm start` builds the app and runs it as one program at `http://127.0.0.1:8000`. The backend serves the page, the API and recognition together. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Privacy and your data** page (Settings → Privacy and your data, `/privacy`):
+  - what is kept and where, with counts in the browser and on the server;
+  - what is never kept (camera video, microphone audio);
+  - which outside services are used (browser speech recognition, online voices, Google Fonts);
+  - **Download my data** (JSON);
+  - **Delete conversation history and corrections**, from the browser and the server's database file (`DELETE /api/data`);
+  - **Reset settings and learning progress**.
+- Speech to sign: spoken messages and quick phrases play as a sign sequence (placeholder cards; the 3D avatar comes later).
+- **Learn signs** page with categories, search and "Try it" practice with the live models.
+- **Session Setup camera check** (framing, hands, light, distance).
+- Print or save a session transcript as PDF from Summary and History.
+- Filipino interface (draft translation, waiting for review by a fluent speaker).
+- History and sign corrections saved in SQLite on the server, with offline-safe sync from the browser.
+- Sign corrections in Live: the pencil button on a recognized sign; the list is in Settings → Sign corrections.
+- Developer mode, which hides the Recognition Lab and Dataset Collector unless it is on.
+- Display settings: high contrast and large text.
+
+### Changed
+- **Accessibility:**
+  - text colors darkened to meet WCAG AA contrast (4.5:1);
+  - a "Skip to main content" link;
+  - one main landmark and labelled navigation;
+  - each page sets its browser tab title, and keyboard focus moves to the page content on navigation;
+  - always-visible keyboard focus outlines;
+  - "reduce motion" is respected;
+  - the conversation is announced to screen readers as it arrives;
+  - delete dialogs keep focus inside them and close with Escape.
+- Spoken messages show the browser's measured speech confidence instead of fixed 98/97% scores.
+- Live shows plain-language errors with **Try again**, and the recognition server's status.
+- The dashboard uses real session data and phrases, with no sample data.
+- Layout adapts to PC screens from 1024 px up: the sidebar collapses to icons below 1100 px.
+
+### Known limitations
+- The camera check, Try it, the stacked Live layout and the Live error messages have not been tried with a real camera yet.
+- History sync assumes one browser. A session deleted on the server but still open in another browser is uploaded again.
+- Sessions saved before this version keep the old fixed speech scores.
+- The interface fonts load from Google Fonts when online; offline, the browser's default fonts are used.
+
+## 0.2.1 and earlier
+
+Recognition Lab, Dataset Collector, the live recognition models and the first Live Conversation flow. See the git history before `2764537`.

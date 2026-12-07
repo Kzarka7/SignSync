@@ -42,7 +42,7 @@ export default function SessionSetupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <PageHeader 
         title={t("Session setup")} 
         description={t("Confirm your devices and conversation details before starting.")}
@@ -89,6 +89,6 @@ export default function SessionSetupPage() {
           />
         </aside>
       </div>
-    </main>
+    </div>
   )
 }

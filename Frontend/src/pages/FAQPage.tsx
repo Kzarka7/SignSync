@@ -5,7 +5,7 @@ import { t } from '../i18n'
 
 const resources = [
   { icon: Info, title: 'How to use SignSync', description: 'A short walkthrough of starting a session, camera positioning, and reading the timeline.' },
-  { icon: ShieldCheck, title: 'How we handle your privacy', description: 'Hand detection runs locally in your browser and never leaves your device. Speech recognition uses your browser\u2019s built-in service, which may send audio to your browser\u2019s provider (e.g. Google for Chrome/Edge) for transcription \u2014 no audio or video is stored by SignSync itself.' },
+  { icon: ShieldCheck, title: 'How we handle your privacy', description: 'Camera video is never recorded or uploaded: only hand and body points go to the SignSync server on this PC, and they are not saved. Speech to text uses your browser\u2019s service (Google for Chrome, Microsoft for Edge). Settings → Privacy and your data shows what is kept and lets you delete it.' },
   { icon: HandMetal, title: 'Common FSL phrases', description: 'Browse everyday signs by category, with example clips for each one.' },
   { icon: PlayCircle, title: 'Tutorial videos', description: 'Short recordings covering setup, calibration, and troubleshooting.' },
   { icon: AlertTriangle, title: 'Emergency phrases', description: 'Pre-translated urgent phrases for quick access during a crisis.' },
@@ -14,7 +14,7 @@ const resources = [
 
 export default function FAQPage() {
   return (
-    <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <PageHeader title={t("FAQ")} description={t("Learn the system, browse common phrases, and find help when you need it.")} />
       <section aria-labelledby="help-topics-title" className="rounded-xl2 border border-border bg-white p-4 shadow-sm sm:p-4">
         <div className="mb-4 flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-baseline sm:justify-between">
@@ -30,6 +30,6 @@ export default function FAQPage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   )
 }

@@ -80,7 +80,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
       </div>
 
       {(!supported || missingVoice || error) && (
-        <p role="alert" className="mt-2 text-xs text-amber">
+        <p role="alert" className="mt-2 text-xs text-amber-dark">
           {!supported
             ? t("Text-to-speech is not supported in this browser. Try Edge or Chrome.")
             : error ?? t('No {language} voice in this browser; using the default voice. Edge includes Filipino voices.', { language: t(languageLabel ?? '') })}

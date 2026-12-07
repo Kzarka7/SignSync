@@ -5,6 +5,10 @@ Filipino Sign Language conversation assistant. This repository is a monorepo:
 - `Frontend/` — React + TypeScript + Vite app
 - `Backend/` — FastAPI API and WebSocket server
 
+## Run on a PC (release)
+
+`npm start` builds the app and runs it as one program at `http://127.0.0.1:8000`. The backend serves the page, the API and recognition together. See [DEPLOYMENT.md](DEPLOYMENT.md) for setup, data location, backup and updates, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## Run locally
 
 **One command** (from the repository root):

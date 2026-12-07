@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, X } from 'lucide-react'
+import ConfirmDialog from '../components/shared/ConfirmDialog'
 import { deleteSessionSynced } from "../services/historySync";
 import { useSessionHistory } from "../hooks/useSyncedList";
 import PageHeader from "../components/layout/PageHeader";
@@ -10,7 +10,6 @@ import FilterBar, {
 } from "../components/history/FilterBar";
 import SessionHistoryCard from "../components/history/SessionHistoryCard";
 import Card from "../components/shared/Card";
-import Button from '../components/shared/Button'
 import { ConversationSession, SavedSession } from "../types/session";
 import { ConversationType } from "../types/conversation";
 import { t } from '../i18n'
@@ -109,7 +108,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <main className="mx-auto flex h-full max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <div className="mx-auto flex h-full max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <div className="shrink-0">
         <PageHeader
           title={t("History")}
@@ -155,23 +154,11 @@ export default function HistoryPage() {
       </Card>
 
       {sessionPendingDeletion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="presentation">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-session-title" aria-describedby="delete-session-description" className="w-full max-w-md rounded-xl2 border border-border bg-white p-5 shadow-2xl sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-light text-danger" aria-hidden="true"><AlertTriangle size={23} /></span>
-              <div>
-                <h2 id="delete-session-title" className="text-xl font-bold text-ink">{t("Delete this session?")}</h2>
-                <p id="delete-session-description" className="mt-2 text-base leading-relaxed text-text-2"><span className="font-semibold text-ink">{sessionPendingDeletion.title}</span>{" "}{t("and its transcript will be permanently removed from this device.")}</p>
-              </div>
-              <button type="button" onClick={() => setSessionPendingDeletion(null)} className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-2 hover:bg-sky focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" aria-label={t("Keep session")}><X size={22} /></button>
-            </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Button type="button" onClick={() => setSessionPendingDeletion(null)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]">{t("Keep session")}</Button>
-              <Button type="button" variant="danger-solid" onClick={() => handleDelete(sessionPendingDeletion)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]">{t("Delete session")}</Button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog title={t("Delete this session?")} confirmLabel={t("Delete session")} cancelLabel={t("Keep session")}
+          onConfirm={() => handleDelete(sessionPendingDeletion)} onCancel={() => setSessionPendingDeletion(null)}>
+          <span className="font-semibold text-ink">{sessionPendingDeletion.title}</span>{" "}{t("and its transcript will be permanently removed from this device and the SignSync server.")}
+        </ConfirmDialog>
       )}
-    </main>
+    </div>
   );
 }

@@ -13,7 +13,11 @@ class RealTranslationSocket implements ITranslationSocket {
   private socket: WebSocket | null = null
 
   get endpoint() {
-    const url = new URL(import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000/ws/translate')
+    // A relative VITE_WS_URL (e.g. "/ws/translate", used when the backend
+    // serves the built app on one PC) resolves against this page's host.
+    const page = typeof location === 'undefined' ? null : location
+    const sameHost = page ? `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}/` : 'ws://localhost:8000/'
+    const url = new URL(import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000/ws/translate', sameHost)
     url.searchParams.set('model', this.mode)
     if (this.diagnostics) url.searchParams.set('diagnostics', '1')
     return url.toString()

@@ -35,8 +35,12 @@ function collectorOfflineAssets(): Plugin {
   }
 }
 
+const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
+
 export default defineConfig({
   plugins: [react(), collectorOfflineAssets()],
+  // One version number: package.json, shown in the sidebar (see CHANGELOG.md).
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   server: {
     port: 5173,
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), ...['baseline.json', 'display_rules.json', 'demo_rules.json']

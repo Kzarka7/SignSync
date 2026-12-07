@@ -95,26 +95,26 @@ export default function SessionSummaryPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto flex min-h-[50vh] max-w-[1440px] items-center justify-center px-4">
+      <div className="mx-auto flex min-h-[50vh] max-w-[1440px] items-center justify-center px-4">
         <div
           className="rounded-xl2 border border-border bg-white px-5 py-4 text-base font-medium text-text-2 shadow-sm"
           role="status"
         >
           {t("Loading session summary…")}
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!summary) {
     return (
-      <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+      <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
         <PageHeader
           title={t("Session summary")}
           description={t("We couldn't find this session.")}
         />
         <SessionNotFoundCard onBackToHistory={() => navigate("/history")} />
-      </main>
+      </div>
     );
   }
 
@@ -128,7 +128,7 @@ export default function SessionSummaryPage() {
       messages={summary.messages}
       showConfidence={showConfidence}
     />
-    <main data-print-hide className="mx-auto flex min-h-[calc(100vh-5.75rem)] max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 xl:h-[calc(100vh-5.75rem)] xl:overflow-hidden lg:px-7">
+    <div data-print-hide className="mx-auto flex min-h-[calc(100vh-5.75rem)] max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 xl:h-[calc(100vh-5.75rem)] xl:overflow-hidden lg:px-7">
       <div className="shrink-0">
         <PageHeader
           title={summary.sessionName}
@@ -176,7 +176,7 @@ export default function SessionSummaryPage() {
           showConfidence={showConfidence}
           onShowConfidenceChange={setShowConfidence}
         />
-    </main>
+    </div>
     </>
   );
 }
