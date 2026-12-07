@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CheckCircle2, Search } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
@@ -22,6 +22,7 @@ export default function LearnPage() {
   const [selected, setSelected] = useState<string>('HELLO')
   const [trying, setTrying] = useState(false)
   const [progress, setProgress] = useState(readProgress)
+  const detail = useRef<HTMLElement>(null)
 
   const labels = tab === 'signs' ? AVATAR_SIGN_LABELS : ALPHABET_LABELS
   const visible = useMemo(() => {
@@ -36,6 +37,8 @@ export default function LearnPage() {
   function choose(label: string) {
     setSelected(label)
     setTrying(false)
+    // Below xl the details sit above the list: bring them into view.
+    if (window.matchMedia('(max-width: 1279px)').matches) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   function switchTab(next: Tab) {
     setTab(next)
@@ -103,7 +106,7 @@ export default function LearnPage() {
           ))}
         </div>
 
-        <aside className="xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
+        <aside ref={detail} className="order-first scroll-mt-4 xl:order-none xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
             <div className="rounded-xl bg-gradient-to-b from-[#F7FBFF] to-signal-light py-6">
               <SignPlaceholder label={selected} size="lg" />
