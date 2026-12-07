@@ -3,7 +3,7 @@
 // RealSpeechRecognitionService actually uses are declared.
 interface SpeechRecognitionResultLike {
   isFinal: boolean
-  0: { transcript: string }
+  0: { transcript: string; confidence: number }
 }
 
 interface SpeechRecognitionEventLike extends Event {

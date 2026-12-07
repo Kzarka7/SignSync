@@ -1,4 +1,5 @@
 import { TranscriptUpdate } from '../../types/speech'
+import { averageSpeechConfidence } from './speechConfidence'
 
 // Decoupled from VITE_USE_MOCKS on purpose: speech recognition is a
 // browser capability, not a backend call, so it has its own flag. Defaults
@@ -58,6 +59,7 @@ class MockSpeechRecognitionService implements ISpeechRecognitionService {
 class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private recognition: SpeechRecognitionLike | null = null
   private finalTranscript = ''
+  private finalConfidences: number[] = []
   private manuallyStopped = false
   private paused = false
 
@@ -70,6 +72,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     }
 
     this.finalTranscript = ''
+    this.finalConfidences = []
     this.manuallyStopped = false
     this.paused = false
 
@@ -96,13 +99,15 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
         const result = event.results[i]
         if (result.isFinal) {
           this.finalTranscript += `${result[0].transcript} `
+          this.finalConfidences.push(result[0].confidence)
         } else {
           interimTranscript += result[0].transcript
         }
       }
 
       const combined = `${this.finalTranscript}${interimTranscript}`.trim()
-      onUpdate({ text: combined, isFinal: interimTranscript === '' && this.finalTranscript !== '' })
+      onUpdate({ text: combined, isFinal: interimTranscript === '' && this.finalTranscript !== '',
+        confidence: averageSpeechConfidence(this.finalConfidences) })
     }
 
     recognition.onerror = (event) => {

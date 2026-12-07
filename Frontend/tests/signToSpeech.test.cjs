@@ -244,14 +244,16 @@ test('microphone ignores what it hears while SignSync is speaking', () => {
   const source = fs.readFileSync('src/services/speech/speechRecognitionService.ts', 'utf8')
     .replaceAll('import.meta.env', '({})')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
-  const context = { exports: {}, window: { SpeechRecognition: Recognition }, require: () => ({}) }
+  const context = { exports: {}, window: { SpeechRecognition: Recognition },
+    require: name => name.endsWith('/speechConfidence') ? load('src/services/speech/speechConfidence.ts') : ({}) }
   vm.runInNewContext(code, context)
   const service = context.exports.createSpeechRecognitionService()
   const updates = []
-  service.start(update => updates.push(update.text))
+  const confidences = []
+  service.start(update => { updates.push(update.text); confidences.push(update.confidence) })
   const results = []
   const hear = (transcript) => {
-    results.push({ isFinal: true, 0: { transcript } })
+    results.push({ isFinal: true, 0: { transcript, confidence: 0.8 } })
     instance.onresult({ resultIndex: results.length - 1, results })
   }
   hear('where is')
@@ -260,4 +262,5 @@ test('microphone ignores what it hears while SignSync is speaking', () => {
   service.resume()
   hear('the room')
   same(updates, ['where is', 'where is the room'])
+  same(confidences, [80, 80]) // measured by the browser, passed through with the transcript
 })

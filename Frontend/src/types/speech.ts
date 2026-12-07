@@ -4,4 +4,6 @@
 export interface TranscriptUpdate {
   text: string
   isFinal: boolean
+  // Average confidence (0-100) of the final results so far, when the engine reports one.
+  confidence?: number | null
 }

@@ -4,6 +4,8 @@ import { createSpeechRecognitionService, ISpeechRecognitionService } from '../se
 export function useSpeechRecognition() {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
+  // Measured recognition confidence (0-100) for the current transcript, or null.
+  const [confidence, setConfidence] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const serviceRef = useRef<ISpeechRecognitionService | null>(null)
@@ -22,11 +24,12 @@ export function useSpeechRecognition() {
     const service = createSpeechRecognitionService()
     serviceRef.current = service
     setTranscript('')
+    setConfidence(null)
     setError(null)
     setIsPaused(false)
     setIsListening(true)
     service.start(
-      (update) => setTranscript(update.text),
+      (update) => { setTranscript(update.text); setConfidence(update.confidence ?? null) },
       (message) => {
         setError(message)
         setIsListening(false)
@@ -42,6 +45,7 @@ export function useSpeechRecognition() {
 
   function reset() {
     setTranscript('')
+    setConfidence(null)
     setError(null)
   }
 
@@ -56,5 +60,5 @@ export function useSpeechRecognition() {
     setIsPaused(false)
   }
 
-  return { isListening, isPaused, transcript, error, start, stop, reset, pause, resume }
+  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume }
 }

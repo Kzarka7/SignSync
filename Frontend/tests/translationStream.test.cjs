@@ -95,3 +95,15 @@ test('correcting a confirmed sign replaces its text and remembers the model gues
   assert.equal(message.correctedFrom, undefined)
   harness.unmount()
 })
+
+test('spoken messages carry only the measured speech confidence, or none', () => {
+  const { harness } = setup(true)
+  harness.render().submitSpeech('Where does it hurt?', 87.4)
+  harness.render().submitSpeech('No score from this browser', null)
+  const [scored, unscored] = harness.render().messages
+  assert.equal(scored.confidence, 99) // averageConfidence is stubbed in this harness
+  assert.deepEqual({ ...scored.confidenceBreakdown }, { speechRecognition: 87.4 })
+  assert.equal(unscored.confidence, undefined)
+  assert.equal(unscored.confidenceBreakdown, undefined)
+  harness.unmount()
+})

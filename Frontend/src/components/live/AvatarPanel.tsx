@@ -7,7 +7,7 @@ import SignPlaceholder from '../signs/SignPlaceholder'
 import { t } from '../../i18n'
 
 interface AvatarPanelProps {
-  onSubmitSpeech: (text: string) => void
+  onSubmitSpeech: (text: string, confidence: number | null) => void
   // Instantiated once in LiveConversationPage (not here) so CameraPanel's
   // status indicator can read the same isListening/isRendering/isPlaying
   // state instead of a second, disconnected copy of it.
@@ -27,7 +27,7 @@ interface AvatarPanelProps {
 // hooks/useSpeechRecognition.ts and hooks/useAvatarRenderer.ts) - this
 // component just presents them and drives the interactions.
 export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
-  const { isListening, isPaused, transcript, error, start, stop, reset } = speech
+  const { isListening, isPaused, transcript, confidence, error, start, stop, reset } = speech
   const { isRendering, isPlaying, render, replay, tokens, signs, current, speed, setSpeed } = avatar
   const currentSign = current >= 0 ? signs[current] : null
 
@@ -66,6 +66,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
   async function handleSubmit() {
     const text = transcript.trim()
     if (!text) return
+    const measured = confidence
     stop()
     // Clear the transcript up front, before the async render call below -
     // not after it. Submit button re-disables (transcript.trim() is now
@@ -74,7 +75,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
     // would submit the same speech again.
     reset()
     // The new message reaches this panel as lastMessage, which renders it.
-    onSubmitSpeech(text)
+    onSubmitSpeech(text, measured)
   }
 
   return (
