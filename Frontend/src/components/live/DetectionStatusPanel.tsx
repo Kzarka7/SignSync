@@ -1,6 +1,7 @@
 import { useDeviceStatus } from '../../hooks/useDeviceStatus'
 import { CameraFeedState } from '../../hooks/useCameraFeed'
 import { DeviceState } from '../../types/device'
+import type { BackendHealth } from '../../hooks/useBackendHealth'
 import Card from '../shared/Card'
 import StatusPill from '../shared/StatusPill'
 
@@ -10,6 +11,7 @@ const rows: { key: keyof NonNullable<ReturnType<typeof useDeviceStatus>>; label:
   { key: 'lightLevel', label: 'Light' },
   { key: 'microphone', label: 'Microphone' },
   { key: 'speaker', label: 'Speaker' },
+  { key: 'ai', label: 'Recognition server' },
 ]
 
 interface DetectionStatusPanelProps {
@@ -18,14 +20,17 @@ interface DetectionStatusPanelProps {
   speaker?: { supported: boolean; speaking: boolean }
   // Speech-to-text state. Omitted = fall back to the device status.
   microphone?: { listening: boolean; error: boolean }
+  // Backend /health polling. Omitted = fall back to the device status.
+  server?: BackendHealth
 }
 
-export default function DetectionStatusPanel({ feed, speaker, microphone }: DetectionStatusPanelProps) {
+export default function DetectionStatusPanel({ feed, speaker, microphone, server }: DetectionStatusPanelProps) {
   const status = useDeviceStatus()
 
   function stateText(key: string, state: DeviceState) {
     if (key === 'speaker' && speaker?.speaking) return 'speaking'
     if (key === 'microphone' && microphone && state === 'ready') return 'off'
+    if (key === 'ai' && server) return server
     if (key === 'speaker' && speaker && !speaker.supported) return 'unsupported'
     return state
   }
@@ -46,6 +51,7 @@ export default function DetectionStatusPanel({ feed, speaker, microphone }: Dete
     if (key === 'camera') return feed.cameraReady ? 'tracking' : 'warning'
     if (key === 'hands') return feed.handsDetected ? 'tracking' : 'warning'
     if (key === 'lightLevel') return feed.lightLevel
+    if (key === 'ai' && server) return server === 'online' ? 'ready' : server === 'offline' ? 'offline' : 'warning'
     if (key === 'microphone' && microphone) return microphone.error ? 'warning' : microphone.listening ? 'listening' : 'ready'
     if (key === 'speaker' && speaker) return !speaker.supported ? 'offline' : speaker.speaking ? 'tracking' : 'ready'
 

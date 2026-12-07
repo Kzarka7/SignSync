@@ -1,28 +1,35 @@
 import { useState } from 'react'
 
-const sections = ['General', 'Accessibility', 'Camera and microphone', 'Recognition', 'Sign corrections', 'Speech output', 'Privacy']
+// Each entry scrolls to the section with that id on the Settings page.
+const sections = [
+  { id: 'recognition-settings', label: 'Recognition' },
+  { id: 'sign-corrections-settings', label: 'Sign corrections' },
+  { id: 'speech-output-settings', label: 'Speech output' },
+  { id: 'display-settings', label: 'Display' },
+  { id: 'developer-settings', label: 'Developer' },
+]
 
-export default function SettingsNav({ onSelect }: { onSelect: (section: string) => void }) {
-  const [active, setActive] = useState(sections[0])
+export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string) => void }) {
+  const [active, setActive] = useState(sections[0].id)
 
   return (
-    <div className="flex flex-col gap-0.5">
-      {sections.map((s) => (
+    <nav aria-label="Settings sections" className="flex flex-col gap-0.5 md:sticky md:top-4 md:self-start">
+      {sections.map(({ id, label }) => (
         <button
-          key={s}
+          key={id}
           type="button"
-          aria-current={active === s ? 'true' : undefined}
+          aria-current={active === id ? 'true' : undefined}
           onClick={() => {
-            setActive(s)
-            onSelect(s)
+            setActive(id)
+            onSelect(id)
           }}
           className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium cursor-pointer hover:bg-signal-light ${
-            active === s ? 'bg-signal-light-active text-signal' : 'text-text-2'
+            active === id ? 'bg-signal-light-active text-signal' : 'text-text-2'
           }`}
         >
-          {s}
+          {label}
         </button>
       ))}
-    </div>
+    </nav>
   )
 }

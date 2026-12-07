@@ -55,3 +55,36 @@
 [data-collector-page] summary {
   touch-action: manipulation;
 }
+
+/* Settings → Display. Large text scales every rem-based size. */
+html.large-text {
+  font-size: 112.5%;
+}
+
+/* High contrast: darker secondary text and borders, solid focus rings. */
+html.high-contrast .text-text-2,
+html.high-contrast .text-text-3 {
+  color: #1f2a3a !important;
+}
+html.high-contrast .border-border {
+  border-color: #4a5566 !important;
+}
+html.high-contrast .text-signal {
+  color: #0b4fb8 !important;
+}
+html.high-contrast .text-success-dark {
+  color: #0a4626 !important;
+}
+html.high-contrast .text-amber-dark {
+  color: #5c3a05 !important;
+}
+html.high-contrast .text-danger {
+  color: #a3241b !important;
+}
+html.high-contrast .bg-sky {
+  background-color: #ffffff !important;
+}
+html.high-contrast :focus-visible {
+  outline: 3px solid #14213d !important;
+  outline-offset: 2px;
+}

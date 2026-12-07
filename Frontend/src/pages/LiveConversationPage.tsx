@@ -23,6 +23,8 @@ import PlaybackPanel from '../components/live/PlaybackPanel'
 import SpeechSubtitle from '../components/live/SpeechSubtitle'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
+import { useBackendHealth } from '../hooks/useBackendHealth'
+import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
 
 const ECHO_GUARD_TAIL_MS = 300
 
@@ -73,6 +75,9 @@ export default function LiveConversationPage() {
     onWordBoundary: sendDraft,
   })
   const { feed } = capture
+  const backend = useBackendHealth()
+  const liveError = capture.error ? friendlyRecognitionError(capture.error) : null
+  const canStart = feed.cameraReady && feed.poseDetected
   const captureActive = capture.running || capture.loading || capture.countdown !== null
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
@@ -178,7 +183,7 @@ export default function LiveConversationPage() {
                 <h2 className="font-semibold">Live sign recognition
                   <span className="text-xs text-text-2"> · {fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL}</span>
                 </h2>
-                <span className="text-sm" role="status">{capture.status}</span>
+                <span className="text-sm" role="status">{friendlyLiveStatus(capture.status)}</span>
               </div>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Recognition mode">
                 {(['signs', 'fingerspelling'] as const).map(mode => <Button key={mode} type="button" size="sm"
@@ -207,7 +212,22 @@ export default function LiveConversationPage() {
               </div>
               </div>
               {feed.cameraReady && !feed.poseDetected && <p className="text-sm">Keep both shoulders in view.</p>}
-              {capture.error && <p role="alert" className="text-sm text-danger">{capture.error}</p>}
+              {backend.health === 'offline' && !capture.running && (
+                <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-sm text-amber-dark">
+                  The recognition server is not responding. Start the backend; this message clears by itself once it's up.
+                </p>
+              )}
+              {liveError && (
+                <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
+                  <p className="text-sm text-danger" title={liveError.detail}>{liveError.message}</p>
+                  {!captureActive && (
+                    <Button type="button" size="sm" variant="danger" disabled={!canStart}
+                      onClick={() => { backend.recheck(); void capture.start() }}>
+                      Try again
+                    </Button>
+                  )}
+                </div>
+              )}
             </section>
             <SpeechSubtitle message={lastMessage ?? null} />
             <QuickPhraseRow onSelectPhrase={submitPhrase} />
@@ -222,7 +242,8 @@ export default function LiveConversationPage() {
             />
             <PlaybackPanel synthesis={synthesis} />
             <DetectionStatusPanel feed={feed} speaker={{ supported: synthesis.supported, speaking: synthesis.isSpeaking }}
-              microphone={{ listening: speech.isListening && !speech.isPaused, error: !!speech.error }} />
+              microphone={{ listening: speech.isListening && !speech.isPaused, error: !!speech.error }}
+              server={backend.health} />
           </div>
         </div>
 

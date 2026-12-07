@@ -57,7 +57,7 @@ export default function SpeechOutputSettings() {
         <SettingRow
           label="Read signed messages aloud"
           description="Speaks each signed sentence after a short pause, and each fingerspelled word when sent."
-          control={<Toggle checked={settings.autoSpeak} onChange={(v) => setSettings(updateSpeechOutputSettings({ autoSpeak: v }))} />}
+          control={<Toggle label="Read signed messages aloud" checked={settings.autoSpeak} onChange={(v) => setSettings(updateSpeechOutputSettings({ autoSpeak: v }))} />}
         />
         <SettingRow
           label="Spoken language"

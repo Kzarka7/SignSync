@@ -1,6 +1,10 @@
-export default function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+export default function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
     <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative w-10 h-[23px] rounded-full flex-shrink-0 transition-colors ${checked ? 'bg-signal' : 'bg-[#DCE4EC]'}`}
     >

@@ -10,6 +10,7 @@ import FAQPage from './pages/FAQPage'
 import SettingsPage from './pages/SettingsPage'
 import DatasetCollectorPage from './pages/DatasetCollectorPage'
 import RecognitionLabPage from './pages/RecognitionLabPage'
+import { useAppSettings } from './store/appSettingsStore'
 
 function LegacySummaryRedirect() {
   const { sessionId } = useParams()
@@ -18,6 +19,12 @@ function LegacySummaryRedirect() {
 
 export default function App() {
   const pathname = useLocation().pathname
+  const highContrast = useAppSettings(s => s.highContrast)
+  const largeText = useAppSettings(s => s.largeText)
+  useEffect(() => {
+    document.documentElement.classList.toggle('high-contrast', highContrast)
+    document.documentElement.classList.toggle('large-text', largeText)
+  }, [highContrast, largeText])
   const collectorPage = pathname === '/dataset-collector'
   const captureWorkspace = collectorPage || pathname === '/recognition-lab'
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 639px)').matches)

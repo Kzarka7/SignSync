@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
-import { getSettings, updateSettings } from '../services/api/settingsService'
-import { AppSettings } from '../types/settings'
+import { useState } from 'react'
+import { useAppSettings } from '../store/appSettingsStore'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
-import Dropdown from '../components/shared/Dropdown'
 import SettingsNav from '../components/settings/SettingsNav'
 import SettingRow from '../components/settings/SettingRow'
 import Toggle from '../components/settings/Toggle'
@@ -12,21 +10,9 @@ import SignCorrectionsSettings from '../components/settings/SignCorrectionsSetti
 import { DEFAULT_RECOGNITION_SETTINGS, getRecognitionSettings, RECOGNITION_SETTING_LIMITS, updateRecognitionSettings } from '../services/recognitionSettings'
 
 export default function SettingsPage() {
-  const [settings, setSettings] = useState<AppSettings | null>(null)
-  const [settingsUnavailable, setSettingsUnavailable] = useState(false)
+  const preferences = useAppSettings()
   const [recognition, setRecognition] = useState(getRecognitionSettings)
   const [acceptanceDraft, setAcceptanceDraft] = useState<string | null>(null)
-
-  useEffect(() => {
-    getSettings().then(setSettings).catch(() => setSettingsUnavailable(true))
-  }, [])
-
-  function patch(partial: Partial<AppSettings>) {
-    if (!settings) return
-    const next = { ...settings, ...partial }
-    setSettings(next) // optimistic update
-    updateSettings(partial)
-  }
 
   function commitAcceptanceSpeed(value: number) {
     const { min, max } = RECOGNITION_SETTING_LIMITS.acceptanceMs
@@ -40,10 +26,10 @@ export default function SettingsPage() {
     <div>
       <PageHeader title="Settings" description="Tune how SignSync looks, sounds, and responds to you." />
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
-        <SettingsNav onSelect={section => {
-          if (section === 'Recognition') document.getElementById('recognition-settings')?.focus()
-          if (section === 'Speech output') document.getElementById('speech-output-settings')?.focus()
-          if (section === 'Sign corrections') document.getElementById('sign-corrections-settings')?.focus()
+        <SettingsNav onSelect={id => {
+          const section = document.getElementById(id)
+          section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          section?.focus({ preventScroll: true })
         }} />
         <div className="min-w-0 space-y-4">
           <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
@@ -101,68 +87,31 @@ export default function SettingsPage() {
           </section>
           <SignCorrectionsSettings />
           <SpeechOutputSettings />
-          {settingsUnavailable && <p role="alert" className="text-sm text-text-2">Other settings could not load.</p>}
-          {settings && <Card>
-            <SettingRow
-              label="Theme"
-              description="Light, dark, or match your device."
-              control={
-                <Dropdown
-                  value={settings.theme}
-                  onChange={(v) => patch({ theme: v })}
-                  options={[
-                    { label: 'Light', value: 'light' },
-                    { label: 'Dark', value: 'dark' },
-                    { label: 'System', value: 'system' },
-                  ]}
-                />
-              }
-            />
-            <SettingRow
-              label="Interface language"
-              description="Applies to menus and captions."
-              control={
-                <Dropdown
-                  value={settings.interfaceLanguage}
-                  onChange={(v) => patch({ interfaceLanguage: v })}
-                  options={[
-                    { label: 'English', value: 'en' },
-                    { label: 'Filipino', value: 'fil' },
-                  ]}
-                />
-              }
-            />
-            <SettingRow
-              label="High contrast mode"
-              description="Increases contrast across the interface."
-              control={<Toggle checked={settings.highContrast} onChange={(v) => patch({ highContrast: v })} />}
-            />
-            <SettingRow
-              label="Large text"
-              description="Increases font size in the conversation timeline."
-              control={<Toggle checked={settings.largeText} onChange={(v) => patch({ largeText: v })} />}
-            />
-            <SettingRow
-              label="Avatar signing speed"
-              description="How quickly the FSL avatar signs translated speech."
-              control={
-                <Dropdown
-                  value={settings.avatarSpeed}
-                  onChange={(v) => patch({ avatarSpeed: v })}
-                  options={[
-                    { label: '0.75x', value: 0.75 },
-                    { label: '1x', value: 1 },
-                    { label: '1.25x', value: 1.25 },
-                  ]}
-                />
-              }
-            />
-            <SettingRow
-              label="Save conversations automatically"
-              description="Sessions are saved to History unless you turn this off."
-              control={<Toggle checked={settings.autoSaveConversations} onChange={(v) => patch({ autoSaveConversations: v })} />}
-            />
-          </Card>}
+          <section id="display-settings" aria-labelledby="display-settings-heading" tabIndex={-1}>
+            <Card>
+              <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">Display</h2>
+              <SettingRow
+                label="High contrast"
+                description="Darker text and borders across the app."
+                control={<Toggle label="High contrast" checked={preferences.highContrast} onChange={(v) => preferences.update({ highContrast: v })} />}
+              />
+              <SettingRow
+                label="Large text"
+                description="Makes text larger across the app."
+                control={<Toggle label="Large text" checked={preferences.largeText} onChange={(v) => preferences.update({ largeText: v })} />}
+              />
+            </Card>
+          </section>
+          <section id="developer-settings" aria-labelledby="developer-settings-heading" tabIndex={-1}>
+            <Card>
+              <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">Developer</h2>
+              <SettingRow
+                label="Developer mode"
+                description="Shows Recognition Lab and Dataset Collector in the sidebar."
+                control={<Toggle label="Developer mode" checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
+              />
+            </Card>
+          </section>
         </div>
       </div>
     </div>

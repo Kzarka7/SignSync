@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../../services/landmarks/liveRecognitionPolicy'
+import { useAppSettings } from '../../store/appSettingsStore'
 import {
   LayoutDashboard,
   Video,
@@ -10,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Database,
+  FlaskConical,
   LucideIcon,
 } from "lucide-react";
 
@@ -25,13 +27,15 @@ interface NavItem {
   icon: LucideIcon;
   live?: boolean;
   activePaths?: string[];
+  // Developer tools: listed only when Settings → Developer mode is on.
+  developer?: boolean;
 }
 
 const navItems: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/live", label: "Live conversation", icon: Video, activePaths: ["/live", "/setup"] },
-  { to: "/dataset-collector", label: "Dataset Collector", icon: Database },
-  { to: "/recognition-lab", label: "Recognition lab", icon: Video },
+  { to: "/dataset-collector", label: "Dataset Collector", icon: Database, developer: true },
+  { to: "/recognition-lab", label: "Recognition lab", icon: FlaskConical, developer: true },
   { to: "/history", label: "History", icon: History, activePaths: ["/history", "/summary"] },
   { to: "/faq", label: "FAQ", icon: BookOpen },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -40,6 +44,11 @@ const navItems: NavItem[] = [
 // 2. Type the props parameter
 export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const { pathname } = useLocation();
+  const developerMode = useAppSettings((s) => s.developerMode);
+  // A developer page that is open stays listed, so the user can see where they are.
+  const visibleItems = navItems.filter(
+    (item) => !item.developer || developerMode || pathname === item.to,
+  );
 
   return (
     <aside className="bg-trust text-[#EAF3FB] px-2 py-4 flex flex-col gap-1.5 transition-all duration-300">
@@ -83,7 +92,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* Navigation */}
-      {navItems.map(({ to, label, icon: Icon, live, activePaths }) => {
+      {visibleItems.map(({ to, label, icon: Icon, live, activePaths }) => {
         // activePaths entries are matched as exact-or-prefix, so a static
         // entry like "/setup" also covers dynamic children the route table
         // doesn't spell out here, e.g. "/summary" covers "/summary/:id".
