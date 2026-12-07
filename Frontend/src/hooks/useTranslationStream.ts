@@ -3,6 +3,7 @@ import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, 
 import { createTranslationSocket, ITranslationSocket } from '../services/ws/translationSocket'
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
+import { applyCorrection } from '../services/signCorrections'
 
 export function useTranslationStream(externalRecognition = false) {
   const [mode, setMode] = useState<RecognitionMode>('v5')
@@ -71,6 +72,10 @@ export function useTranslationStream(externalRecognition = false) {
       source:'sign',text:entry.label.replace(/_/g,' '),timestamp:new Date().toISOString(),
       confidence,confidenceBreakdown:{handSignRecognition:confidence}}])
   }, [externalRecognition])
+
+  const correctMessage = useCallback((messageId: string, correctedLabel: string) => {
+    setMessages(prev => applyCorrection(prev, messageId, correctedLabel))
+  }, [])
 
   const submitFingerspelling = (draft: string, letterScores: readonly number[]) => {
     const text = draft.trim()
@@ -153,6 +158,6 @@ export function useTranslationStream(externalRecognition = false) {
     setError(null)
     setMode(next)
   }
-  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign,
+  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, correctMessage,
     prediction, busy, sendSign, addPrediction, reconnect: () => setAttempt(a => a + 1) }
 }

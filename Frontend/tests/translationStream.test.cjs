@@ -10,6 +10,7 @@ function setup(externalRecognition=false) {
     }}
     if (name.endsWith('/confidence')) return { averageConfidence: () => 99 }
     if (name.endsWith('/sessionStore')) return { useSessionStore: { getState: () => ({ sessionId: 'test' }) } }
+    if (name.endsWith('/signCorrections')) return require('../scripts/loadTypeScript.cjs')('src/services/signCorrections.ts')
     throw Error(name)
   },()=>[externalRecognition])
   harness.render()
@@ -77,5 +78,20 @@ test('v5 stays manual and unsolicited responses cannot append', () => {
   harness.render().selectMode('p4-candidate'); harness.render(); ready()
   sockets.at(-1).emit({ type: 'prediction', payload: { requestId: 'manual', label: 'HELLO', accepted: true, score: .99 } })
   assert.equal(harness.render().messages.length, 1)
+  harness.unmount()
+})
+
+test('correcting a confirmed sign replaces its text and remembers the model guess', () => {
+  const { harness } = setup(true)
+  harness.render().appendConfirmedSign({ requestId: 'a', label: 'MOTHER', score: .81 })
+  harness.render().correctMessage('a', 'FATHER')
+  let [message] = harness.render().messages
+  assert.equal(message.text, 'FATHER')
+  assert.equal(message.correctedFrom, 'MOTHER')
+  assert.equal(message.confidence, 81)
+  harness.render().correctMessage('a', 'MOTHER')
+  ;[message] = harness.render().messages
+  assert.equal(message.text, 'MOTHER')
+  assert.equal(message.correctedFrom, undefined)
   harness.unmount()
 })

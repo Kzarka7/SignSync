@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
-import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../services/landmarks/liveRecognitionPolicy'
+import { LIVE_CONVERSATION_LABEL, LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_LABEL, LIVE_FINGERSPELLING_MODEL } from '../services/landmarks/liveRecognitionPolicy'
 import Button from '../components/shared/Button'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useAvatarRenderer } from '../hooks/useAvatarRenderer'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
 import { saveSession } from '../services/sessionHistoryStorage'
+import { saveCorrection, textToLabel } from '../services/signCorrections'
 import { SavedSession } from '../types/session'
+import { ConversationMessage } from '../types/message'
 import LiveTopbar from '../components/live/LiveTopbar'
 import CameraPanel from '../components/live/CameraPanel'
 import ConversationTimeline from '../components/live/ConversationTimeline'
@@ -35,7 +37,7 @@ export default function LiveConversationPage() {
   }, [isReadyToBegin, navigate])
 
   const stream = useTranslationStream(true)
-  const { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling } = stream
+  const { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, correctMessage } = stream
   const [recognitionMode, setRecognitionMode] = useState<'signs' | 'fingerspelling'>('signs')
   const [draft, setDraft] = useState('')
   const currentDraft = useRef<{ text: string; letterScores: number[] }>({ text: '', letterScores: [] })
@@ -96,6 +98,23 @@ export default function LiveConversationPage() {
     const timer = setTimeout(() => speechRef.current.resume(), ECHO_GUARD_TAIL_MS)
     return () => clearTimeout(timer)
   }, [synthesis.isSpeaking, speech.isListening])
+
+  // Tap-to-correct on a recognized sign: fix the caption now and keep the
+  // model's guess next to the real sign for later dataset review.
+  function handleCorrect(message: ConversationMessage, correctedLabel: string) {
+    const predictedLabel = textToLabel(message.correctedFrom ?? message.text)
+    saveCorrection({
+      messageId: message.id,
+      sessionId: useSessionStore.getState().sessionId ?? message.sessionId,
+      predictedLabel,
+      correctedLabel,
+      confidence: typeof message.confidence === 'number' ? message.confidence : null,
+      model: recognitionMode === 'fingerspelling' ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL,
+      recognizedAt: message.timestamp,
+      correctedAt: new Date().toISOString(),
+    })
+    correctMessage(message.id, correctedLabel)
+  }
 
   function handleEnd() {
     capture.stop()
@@ -200,12 +219,13 @@ export default function LiveConversationPage() {
               lastMessage={lastSpokenOrPhraseMessage}
             />
             <PlaybackPanel synthesis={synthesis} />
-            <DetectionStatusPanel feed={feed} speaker={{ supported: synthesis.supported, speaking: synthesis.isSpeaking }} />
+            <DetectionStatusPanel feed={feed} speaker={{ supported: synthesis.supported, speaking: synthesis.isSpeaking }}
+              microphone={{ listening: speech.isListening && !speech.isPaused, error: !!speech.error }} />
           </div>
         </div>
 
         <div className="col-span-2">
-          <ConversationTimeline messages={messages} />
+          <ConversationTimeline messages={messages} onCorrect={handleCorrect} />
         </div>
       </div>
     </div>

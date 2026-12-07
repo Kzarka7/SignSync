@@ -16,13 +16,16 @@ interface DetectionStatusPanelProps {
   feed: CameraFeedState
   // Sign -> speech output state. Omitted = fall back to the device status.
   speaker?: { supported: boolean; speaking: boolean }
+  // Speech-to-text state. Omitted = fall back to the device status.
+  microphone?: { listening: boolean; error: boolean }
 }
 
-export default function DetectionStatusPanel({ feed, speaker }: DetectionStatusPanelProps) {
+export default function DetectionStatusPanel({ feed, speaker, microphone }: DetectionStatusPanelProps) {
   const status = useDeviceStatus()
 
   function stateText(key: string, state: DeviceState) {
     if (key === 'speaker' && speaker?.speaking) return 'speaking'
+    if (key === 'microphone' && microphone && state === 'ready') return 'off'
     if (key === 'speaker' && speaker && !speaker.supported) return 'unsupported'
     return state
   }
@@ -43,6 +46,7 @@ export default function DetectionStatusPanel({ feed, speaker }: DetectionStatusP
     if (key === 'camera') return feed.cameraReady ? 'tracking' : 'warning'
     if (key === 'hands') return feed.handsDetected ? 'tracking' : 'warning'
     if (key === 'lightLevel') return feed.lightLevel
+    if (key === 'microphone' && microphone) return microphone.error ? 'warning' : microphone.listening ? 'listening' : 'ready'
     if (key === 'speaker' && speaker) return !speaker.supported ? 'offline' : speaker.speaking ? 'tracking' : 'ready'
 
     return fallback

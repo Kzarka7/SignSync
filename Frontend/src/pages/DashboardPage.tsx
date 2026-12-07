@@ -1,5 +1,3 @@
-import { useDeviceStatus } from '../hooks/useDeviceStatus'
-import StatusPill from '../components/shared/StatusPill'
 import PageHeader from '../components/layout/PageHeader'
 import QuickStartCard from '../components/dashboard/QuickStartCard'
 import MetricGrid from '../components/dashboard/MetricGrid'
@@ -15,13 +13,11 @@ function getGreeting(hour: number): string {
 }
 
 export default function DashboardPage() {
-  const status = useDeviceStatus()
-
   return (
     <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <PageHeader
         title={getGreeting(new Date().getHours())}
-        description="Camera, microphone and translation engine are all ready. Start a conversation whenever you need it."
+        description="Start a conversation whenever you need it. Session setup checks your camera and microphone before you begin."
       />
 
       <div className="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(390px,1fr)] xl:gap-4">

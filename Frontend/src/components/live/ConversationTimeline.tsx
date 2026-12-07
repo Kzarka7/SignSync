@@ -5,8 +5,10 @@ import Card from "../shared/Card";
 
 export default function ConversationTimeline({
   messages,
+  onCorrect,
 }: {
   messages: ConversationMessage[];
+  onCorrect?: (message: ConversationMessage, correctedLabel: string) => void;
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +42,7 @@ export default function ConversationTimeline({
         )}
         {messages.map((m) => (
           <div key={m.id} className="py-3 first:pt-0 last:pb-0">
-            <MessageBubble message={m} showConfidenceBreakdown />
+            <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} />
           </div>
         ))}
       </div>

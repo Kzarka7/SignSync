@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import { Download, Trash2 } from 'lucide-react'
+import Card from '../shared/Card'
+import Button from '../shared/Button'
+import { clearCorrections, correctionsExport, getCorrections } from '../../services/signCorrections'
+
+// Corrections made with the pencil button on a recognized sign in Live
+// Conversation. Downloaded as JSON for dataset review.
+export default function SignCorrectionsSettings() {
+  const [corrections, setCorrections] = useState(getCorrections)
+  const [confirmingClear, setConfirmingClear] = useState(false)
+
+  function download() {
+    const blob = new Blob([JSON.stringify(correctionsExport(corrections), null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `signsync-sign-corrections-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const mostConfused = Object.entries(corrections.reduce<Record<string, number>>((counts, c) => {
+    const pair = `${c.predictedLabel} → ${c.correctedLabel}`
+    counts[pair] = (counts[pair] ?? 0) + 1
+    return counts
+  }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3)
+
+  return (
+    <section id="sign-corrections-settings" aria-labelledby="sign-corrections-heading" tabIndex={-1}>
+      <Card>
+        <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">Sign corrections</h2>
+        <p className="mt-1 text-sm text-text-2">
+          When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign.
+          Corrections are saved on this device only.
+        </p>
+        <p className="mt-3 text-base font-semibold text-ink" role="status">
+          {corrections.length === 0 ? 'No corrections yet' : `${corrections.length} ${corrections.length === 1 ? 'correction' : 'corrections'} saved`}
+        </p>
+        {mostConfused.length > 0 && (
+          <ul className="mt-2 space-y-1 text-sm text-text-2" aria-label="Most frequent corrections">
+            {mostConfused.map(([pair, count]) => <li key={pair}><span className="font-semibold text-ink">{pair}</span> · {count}×</li>)}
+          </ul>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" size="sm" disabled={corrections.length === 0} onClick={download}>
+            <Download size={16} aria-hidden="true" /> Download JSON
+          </Button>
+          {!confirmingClear ? (
+            <Button type="button" size="sm" variant="danger" disabled={corrections.length === 0} onClick={() => setConfirmingClear(true)}>
+              <Trash2 size={16} aria-hidden="true" /> Clear
+            </Button>
+          ) : (
+            <>
+              <Button type="button" size="sm" variant="danger-solid" onClick={() => {
+                clearCorrections()
+                setCorrections([])
+                setConfirmingClear(false)
+              }}>Delete all {corrections.length}</Button>
+              <Button type="button" size="sm" onClick={() => setConfirmingClear(false)}>Cancel</Button>
+            </>
+          )}
+        </div>
+      </Card>
+    </section>
+  )
+}

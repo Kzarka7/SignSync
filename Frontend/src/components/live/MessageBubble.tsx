@@ -1,10 +1,15 @@
-import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Pencil } from 'lucide-react'
+import { useState } from 'react'
+import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Check, Pencil } from 'lucide-react'
 import { ConversationMessage } from '../../types/message'
 import Badge from '../shared/Badge'
 import ConfidenceBar from '../shared/ConfidenceBar'
 import { useSessionStore } from '../../store/sessionStore'
 import { formatElapsedTime, elapsedSecondsBetween } from '../../utils/time'
 import { CONFIDENCE_CATEGORY_LABELS } from '../../utils/confidence'
+import { textToLabel } from '../../services/signCorrections'
+import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
+import LabelPicker from '../collector/LabelPicker'
+import Button from '../shared/Button'
 
 interface MessageBubbleProps {
   message: ConversationMessage
@@ -19,9 +24,15 @@ interface MessageBubbleProps {
   // Conversation and the History list both keep showing just the overall
   // confidence.
   showConfidenceBreakdown?: boolean
+  // Live Conversation only: lets the user replace a wrongly recognized sign.
+  // Receives the corrected model label (e.g. THANK_YOU).
+  onCorrect?: (message: ConversationMessage, correctedLabel: string) => void
 }
 
-export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false }: MessageBubbleProps) {
+export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect }: MessageBubbleProps) {
+  const [correcting, setCorrecting] = useState(false)
+  const [correctionLabel, setCorrectionLabel] = useState('')
+  const [copied, setCopied] = useState(false)
   const liveStartedAt = useSessionStore((s) => s.startedAt)
   const startedAt = sessionStartedAt !== undefined ? sessionStartedAt : liveStartedAt
 
@@ -32,7 +43,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
       : new Date(message.timestamp).toLocaleTimeString(undefined, { hour12: false })
   const hasConfidence = typeof message.confidence === 'number'
-  const lowConfidence = hasConfidence && (message.confidence as number) < 90
+  const canCorrect = !!onCorrect && message.source === 'sign'
   const breakdownEntries = showConfidenceBreakdown
     ? Object.entries(message.confidenceBreakdown ?? {}).filter(
         (entry): entry is [keyof typeof CONFIDENCE_CATEGORY_LABELS, number] => typeof entry[1] === 'number',
@@ -60,6 +71,9 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       </div>
 
       <div className="text-md leading-relaxed mb-1.5">{message.text}</div>
+      {message.correctedFrom && (
+        <p className="mb-1.5 text-sm text-text-2">Corrected · recognized as <span className="font-semibold">{message.correctedFrom}</span></p>
+      )}
 
       {hasConfidence && (
         <ConfidenceBar 
@@ -90,16 +104,44 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           <button className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink" title="Replay">
             <RotateCcw size={16} />
           </button>
-          <button className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink" title="Copy">
-            <Copy size={16} />
+          <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+            title={copied ? 'Copied' : 'Copy'} aria-label={copied ? 'Copied' : 'Copy message'}
+            onClick={() => {
+              void navigator.clipboard?.writeText(message.text).then(() => {
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              }).catch(() => {})
+            }}>
+            {copied ? <Check size={16} /> : <Copy size={16} />}
           </button>
-          {hasConfidence && lowConfidence && (
-            <button className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink" title="Edit">
+          {canCorrect && (
+            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+              title="Correct this sign" aria-label="Correct this sign" aria-expanded={correcting}
+              onClick={() => {
+                setCorrectionLabel(textToLabel(message.text))
+                setCorrecting(open => !open)
+              }}>
               <Pencil size={16} />
             </button>
           )}
         </div>
       </div>
+      {canCorrect && correcting && (
+        <form className="mt-2 flex flex-wrap items-end gap-2 rounded-lg bg-sky p-3"
+          onSubmit={event => {
+            event.preventDefault()
+            if (!correctionLabel) return
+            onCorrect?.(message, correctionLabel)
+            setCorrecting(false)
+          }}>
+          <div className="min-w-[220px] flex-1">
+            <LabelPicker knownLabels={DEFAULT_SIGN_LABELS} selectedLabel={correctionLabel}
+              onSelectLabel={setCorrectionLabel} labelText="What was actually signed?" />
+          </div>
+          <Button type="submit" size="sm" variant="primary" disabled={!correctionLabel}>Save correction</Button>
+          <Button type="button" size="sm" onClick={() => setCorrecting(false)}>Cancel</Button>
+        </form>
+      )}
     </div>
   )
 }

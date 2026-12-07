@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const sections = ['General', 'Accessibility', 'Camera and microphone', 'Recognition', 'Speech output', 'Privacy']
+const sections = ['General', 'Accessibility', 'Camera and microphone', 'Recognition', 'Sign corrections', 'Speech output', 'Privacy']
 
 export default function SettingsNav({ onSelect }: { onSelect: (section: string) => void }) {
   const [active, setActive] = useState(sections[0])
