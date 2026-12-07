@@ -15,7 +15,8 @@ type Pending = 'conversations' | 'preferences' | null
 const RESET_NOTICE = 'signsync:privacy-reset-notice'
 
 function countText(counts: StoredCounts) {
-  return t('{sessions} sessions, {corrections} corrections', { sessions: counts.sessions, corrections: counts.corrections })
+  const records = t('{sessions} sessions, {corrections} corrections', { sessions: counts.sessions, corrections: counts.corrections })
+  return counts.backups === undefined ? records : `${records} · ${t('{n} backups', { n: counts.backups })}`
 }
 
 export default function PrivacyPage() {
@@ -95,6 +96,8 @@ export default function PrivacyPage() {
             <li><span className="font-semibold text-ink">{t("Settings and learning progress")}</span>{": "}{t("display, speech and recognition settings, and which signs you passed on the Learn page.")}</li>
           </ul>
           <p className="text-base text-text-2">{t("History and corrections are saved in this browser and copied to the SignSync server, a program running on this PC (not on the internet). Settings and learning progress stay in this browser.")}</p>
+          <p className="text-base text-text-2">{t("The server makes a backup copy of its database once a day and keeps each copy for 14 days, so nothing is lost if the PC has a problem. Deleting your history below deletes the backups too.")}</p>
+          <p className="text-base text-text-2">{t("SignSync does not encrypt these files itself. They are protected by the PC's Windows sign-in, and by Windows device encryption (BitLocker) when it is turned on.")}</p>
           <dl className="grid gap-2 rounded-lg bg-sky px-4 py-3 text-base sm:grid-cols-2">
             <div><dt className="font-semibold text-ink">{t("In this browser")}</dt><dd className="text-text-2">{countText(local)}</dd></div>
             <div><dt className="font-semibold text-ink">{t("On the SignSync server")}</dt>
@@ -134,7 +137,7 @@ export default function PrivacyPage() {
           </div>
           <div className="space-y-1">
             <Button type="button" variant="danger" onClick={() => setPending('conversations')}><Trash2 size={18} aria-hidden="true" />{t("Delete conversation history and corrections")}</Button>
-            <p className="text-sm text-text-2">{t("Removes every saved session and correction from this browser and the SignSync server.")}</p>
+            <p className="text-sm text-text-2">{t("Removes every saved session and correction from this browser and the SignSync server, including its backups.")}</p>
           </div>
           <div className="space-y-1">
             <Button type="button" variant="danger" onClick={() => setPending('preferences')}><RotateCcw size={18} aria-hidden="true" />{t("Reset settings and learning progress")}</Button>
@@ -147,7 +150,7 @@ export default function PrivacyPage() {
       {pending === 'conversations' && (
         <ConfirmDialog title={t("Delete all conversation history?")} confirmLabel={t("Delete everything")} cancelLabel={t("Cancel")}
           busy={busy} onConfirm={() => void deleteConversations()} onCancel={() => setPending(null)}>
-          {t("{summary} will be permanently deleted from this browser and the SignSync server. This cannot be undone.", { summary: countText(local) })}
+          {t("{summary} will be permanently deleted from this browser and the SignSync server, with the server's backups. This cannot be undone.", { summary: countText(local) })}
         </ConfirmDialog>
       )}
       {pending === 'preferences' && (

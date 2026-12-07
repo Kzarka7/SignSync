@@ -69,6 +69,8 @@ test('delete while the server is down is reported as pending', async () => {
 test('server counts: numbers when reachable, null otherwise', async () => {
   const ok = await privacy.serverCounts('http://api', async () => ({ ok: true, json: async () => ({ sessions: 4, corrections: 2 }) }))
   assert.deepEqual({ ...ok }, { sessions: 4, corrections: 2 })
+  const withBackups = await privacy.serverCounts('http://api', async () => ({ ok: true, json: async () => ({ sessions: 1, corrections: 0, backups: 3 }) }))
+  assert.deepEqual({ ...withBackups }, { sessions: 1, corrections: 0, backups: 3 })
   assert.equal(await privacy.serverCounts('http://api', async () => { throw new Error('down') }), null)
   assert.equal(await privacy.serverCounts('http://api', async () => ({ ok: true, json: async () => ({ sessions: 'x' }) })), null)
 })

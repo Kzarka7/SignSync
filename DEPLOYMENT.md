@@ -45,16 +45,59 @@ Press **Ctrl+C** in that window to stop SignSync.
 | What | Where |
 |---|---|
 | History and sign corrections | `Backend/data/signsync.sqlite3` (set `SIGNSYNC_DB_PATH` to move it), plus a copy in the browser |
+| Database backups | `Backend/data/backups/` (set `SIGNSYNC_BACKUP_DIR` to move them) |
 | Settings and Learn progress | the browser's local storage only |
 | Camera video and microphone audio | not stored by SignSync |
 
-**Back up:** stop SignSync and copy `Backend/data/signsync.sqlite3`.
+**Delete:** use **Settings → Privacy and your data** in the app. Deleting history there also deletes the backups. The page also lists the outside services SignSync uses (browser speech recognition, Google Fonts).
 
-**Delete:** use **Settings → Privacy and your data** in the app. It also shows which outside services are used (browser speech recognition, Google Fonts).
+## Backups
+
+SignSync backs up its database by itself:
+
+- **At start-up**, once a day, when the newest backup is more than a day old. Set `SIGNSYNC_AUTO_BACKUP=false` to turn this off.
+- **Before a database upgrade**, when a new version changes the tables.
+- **Before a restore**, so a restore can be undone.
+
+Each backup is a complete copy of the database, taken safely even while SignSync is running. Backups older than 14 days are deleted, but the newest one is always kept.
+
+By hand, from the `Backend` folder:
+
+```powershell
+..\.venv-gru\Scripts\python.exe -m app.backup create
+..\.venv-gru\Scripts\python.exe -m app.backup list
+```
+
+**Restore:** stop SignSync, then run `restore` with a file name from `list`:
+
+```powershell
+..\.venv-gru\Scripts\python.exe -m app.backup restore signsync-20261208-090000-000000-daily.sqlite3
+```
+
+Restore checks the backup for damage before using it, and saves the current database as a `before-restore` backup first. Browsers still holding sessions that the restore removed will upload them again on their next sync, unless those sessions were deleted.
+
+For protection against a broken disk, also copy `Backend/data/backups/` to a USB drive or another computer now and then. Keep that copy as private as the PC: it holds conversation transcripts.
+
+## Encryption
+
+SignSync does not encrypt its files. The transcripts can hold medical or personal details, so turn on disk encryption on the PC. That protects the database and its backups if the PC or its disk is lost or stolen.
+
+- **Windows 11 Home:** Settings → Privacy & security → **Device encryption** → On. This option only appears on PCs whose hardware supports it.
+- **Windows 10/11 Pro or Education:** Control Panel → **BitLocker Drive Encryption** → Turn on BitLocker for the drive with the SignSync folder.
+- Save the recovery key in the Microsoft account or print it, as Windows offers. Without it, the data can't be recovered if Windows asks for the key.
+- Give every staff member their own Windows sign-in, and lock the PC (Win+L) when stepping away.
+
+Encrypting the database file itself (for example with SQLCipher) was left out on purpose. It would need a key stored on the same PC, which adds little over disk encryption, and a lost key would make all history unreadable.
+
+## Database versions
+
+The database records its own version (`PRAGMA user_version`). When a new SignSync version changes the tables, it backs up the file first and then upgrades it. An older SignSync refuses to open a newer database rather than damaging it: update SignSync, or restore a backup made by that version.
+
+When a session or correction is deleted, the server keeps a small deletion record: its id and the time, with no content. This stops a browser that still has the old copy from uploading it again; that browser drops its copy on its next sync instead.
 
 ## Update to a new version
 
-1. Stop SignSync.
+1. Stop SignSync. A backup is made automatically when the new version starts, and before any database upgrade.
 2. Run `git pull` on the release branch, or copy the new folder over the old one. Keep `Backend/data/`.
 3. Run `npm ci` in `Frontend` if `package-lock.json` changed, and `pip install -r Backend\requirements-live.txt` if the requirements changed.
 4. Run `npm start -- -Build`, or `.\scripts\start-signsync.ps1 -Build`.

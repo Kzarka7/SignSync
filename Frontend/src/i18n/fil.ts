@@ -524,16 +524,21 @@ export const FIL: Record<string, string> = {
   'Download my data': 'I-download ang aking data',
   'One JSON file with your history, corrections and settings from this browser.': 'Isang JSON file na may kasaysayan, mga pagwawasto at mga setting mo mula sa browser na ito.',
   'Delete conversation history and corrections': 'Burahin ang kasaysayan ng usapan at mga pagwawasto',
-  'Removes every saved session and correction from this browser and the SignSync server.': 'Binubura ang bawat naka-save na session at pagwawasto sa browser na ito at sa SignSync server.',
+  'Removes every saved session and correction from this browser and the SignSync server, including its backups.': 'Binubura ang bawat naka-save na session at pagwawasto sa browser na ito at sa SignSync server, kasama ang mga backup nito.',
   'Reset settings and learning progress': 'I-reset ang mga setting at progreso sa pag-aaral',
   'Puts every setting back to its default and clears your Learn page progress.': 'Ibinabalik ang bawat setting sa default at binubura ang progreso mo sa pahinang Matuto.',
   'Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.': 'Developer: Hiwalay na naka-imbak ang mga recording ng Dataset Collector at hindi ito apektado. Pamahalaan ang mga ito sa Dataset Collector.',
   'Delete all conversation history?': 'Burahin ang buong kasaysayan ng usapan?',
   'Delete everything': 'Burahin lahat',
-  '{summary} will be permanently deleted from this browser and the SignSync server. This cannot be undone.': 'Permanenteng mabubura ang {summary} sa browser na ito at sa SignSync server. Hindi na ito maibabalik.',
+  '{summary} will be permanently deleted from this browser and the SignSync server, with the server\'s backups. This cannot be undone.': 'Permanenteng mabubura ang {summary} sa browser na ito at sa SignSync server, kasama ang mga backup ng server. Hindi na ito maibabalik.',
   'Reset settings and learning progress?': 'I-reset ang mga setting at progreso sa pag-aaral?',
   'Reset': 'I-reset',
   'Every setting goes back to its default and your Learn page progress is cleared. Conversation history is kept. The page will reload.': 'Babalik sa default ang bawat setting at mabubura ang progreso mo sa pahinang Matuto. Mananatili ang kasaysayan ng usapan. Magre-reload ang pahina.',
   'See what SignSync keeps, download a copy, or delete your history, corrections and settings.': 'Tingnan kung ano ang itinatago ng SignSync, mag-download ng kopya, o burahin ang iyong kasaysayan, mga pagwawasto at mga setting.',
   'Open Privacy and your data': 'Buksan ang Privacy at ang iyong data',
+
+  // --- Database backups and encryption ---
+  '{n} backups': '{n} backup',
+  'The server makes a backup copy of its database once a day and keeps each copy for 14 days, so nothing is lost if the PC has a problem. Deleting your history below deletes the backups too.': 'Gumagawa ang server ng backup na kopya ng database nito minsan sa isang araw at itinatago ang bawat kopya nang 14 na araw, para walang mawala kung magkaproblema ang PC. Kapag binura mo ang iyong kasaysayan sa ibaba, mabubura rin ang mga backup.',
+  'SignSync does not encrypt these files itself. They are protected by the PC\'s Windows sign-in, and by Windows device encryption (BitLocker) when it is turned on.': 'Hindi mismo ine-encrypt ng SignSync ang mga file na ito. Pinoprotektahan ang mga ito ng Windows sign-in ng PC, at ng Windows device encryption (BitLocker) kapag naka-on ito.',
 }

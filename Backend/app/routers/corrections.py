@@ -17,7 +17,8 @@ def save_correction(message_id: str, correction: SignCorrection):
     if correction.messageId != message_id:
         raise HTTPException(status_code=400, detail="Message id in the URL and body differ")
     payload = correction.model_dump()
-    db.upsert_correction(payload)
+    if not db.upsert_correction(payload):
+        raise HTTPException(status_code=410, detail="Correction was deleted")
     return payload
 
 

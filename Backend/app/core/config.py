@@ -6,6 +6,11 @@ class Settings(BaseSettings):
     # SQLite file for History and sign corrections (SIGNSYNC_DB_PATH).
     # Default: Backend/data/signsync.sqlite3 - see app/db.py.
     db_path: str | None = None
+    # Database backups (SIGNSYNC_BACKUP_DIR). Default: a "backups" folder
+    # next to the database - see app/backup.py. SIGNSYNC_AUTO_BACKUP=false
+    # turns off the daily backup at start-up.
+    backup_dir: str | None = None
+    auto_backup: bool = True
     # Matches VITE_API_BASE_URL / VITE_WS_URL in the frontend's .env.example.
     cors_origins: list[str] = [
         "http://localhost:5173",

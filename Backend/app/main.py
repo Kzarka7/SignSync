@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,10 +10,29 @@ logging.basicConfig(level=logging.INFO)
 from app.routers import sessions, corrections, phrases, device, privacy
 from app.ws import translate
 
+logger = logging.getLogger("signsync")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Daily database backup at start-up (app/backup.py). A failed backup is
+    # logged, never fatal: the app must still start.
+    if settings.auto_backup:
+        from app.backup import backup_if_due
+        try:
+            made = backup_if_due()
+            if made:
+                logger.info("Database backup saved: %s", made)
+        except Exception:  # noqa: BLE001
+            logger.exception("Database backup at start-up failed")
+    yield
+
+
 app = FastAPI(
     title="SignSync API",
     description="Backend for the SignSync FSL conversation assistant frontend.",
-    version="0.3.0",
+    version="0.3.1",
+    lifespan=lifespan,
 )
 
 # Matches VITE_API_BASE_URL / VITE_WS_URL, which both point at

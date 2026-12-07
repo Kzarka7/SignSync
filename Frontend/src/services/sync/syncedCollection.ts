@@ -92,24 +92,36 @@ export function createSyncedCollection<T>(options: SyncedCollectionOptions<T>) {
     writePending(pending)
   }
 
-  async function send(method: 'PUT' | 'DELETE', id?: string, item?: T): Promise<boolean> {
+  // 'gone': the server answered 410, the record was deleted there (maybe
+  // from another browser) after this copy was made.
+  async function request(method: 'PUT' | 'DELETE', id?: string, item?: T): Promise<'done' | 'gone' | 'failed'> {
     try {
       const response = await options.fetch(url(id), {
         method,
         headers: item === undefined ? undefined : { 'Content-Type': 'application/json' },
         body: item === undefined ? undefined : JSON.stringify(item),
       })
-      // 4xx other than 404 will never succeed on retry; drop it rather than loop.
-      return response.ok || (response.status >= 400 && response.status < 500)
+      if (response.status === 410) return 'gone'
+      // Other 4xx will never succeed on retry; drop it rather than loop.
+      return response.ok || (response.status >= 400 && response.status < 500) ? 'done' : 'failed'
     } catch {
-      return false
+      return 'failed'
     }
+  }
+  const send = async (method: 'PUT' | 'DELETE', id?: string, item?: T) => (await request(method, id, item)) !== 'failed'
+
+  // Deleted on the server: remove the stale local copy too.
+  function dropLocal(id: string) {
+    local.replace(local.read().filter(item => idOf(item) !== id))
+    options.onChange?.()
   }
 
   async function upload(item: T) {
     const id = idOf(item)
-    if (await send('PUT', id, item)) markPending(p => { p.upserts = p.upserts.filter(x => x !== id) })
-    else markPending(p => { p.upserts.push(id); p.deletes = p.deletes.filter(x => x !== id) })
+    const result = await request('PUT', id, item)
+    if (result === 'failed') { markPending(p => { p.upserts.push(id); p.deletes = p.deletes.filter(x => x !== id) }); return }
+    markPending(p => { p.upserts = p.upserts.filter(x => x !== id) })
+    if (result === 'gone') dropLocal(id)
   }
 
   async function flushPending(): Promise<boolean> {
@@ -127,8 +139,10 @@ export function createSyncedCollection<T>(options: SyncedCollectionOptions<T>) {
     for (const id of pending.upserts) {
       const item = byId.get(id)
       if (item === undefined) { markPending(p => { p.upserts = p.upserts.filter(x => x !== id) }); continue }
-      if (!(await send('PUT', id, item))) return false
+      const result = await request('PUT', id, item)
+      if (result === 'failed') return false
       markPending(p => { p.upserts = p.upserts.filter(x => x !== id) })
+      if (result === 'gone') dropLocal(id)
     }
     return true
   }

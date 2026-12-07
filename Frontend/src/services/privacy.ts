@@ -27,6 +27,8 @@ export const PREFERENCE_KEYS = [
 export interface StoredCounts {
   sessions: number
   corrections: number
+  // Server only: database backup copies (app/backup.py).
+  backups?: number
 }
 
 const parseList = (raw: string | null) => {
@@ -60,9 +62,10 @@ export async function serverCounts(baseUrl: string, fetcher: Fetch): Promise<Sto
     const response = await fetcher(`${baseUrl}/data`)
     if (!response.ok) return null
     const body = await response.json() as Partial<StoredCounts>
-    return typeof body.sessions === 'number' && typeof body.corrections === 'number'
-      ? { sessions: body.sessions, corrections: body.corrections }
-      : null
+    if (typeof body.sessions !== 'number' || typeof body.corrections !== 'number') return null
+    return typeof body.backups === 'number'
+      ? { sessions: body.sessions, corrections: body.corrections, backups: body.backups }
+      : { sessions: body.sessions, corrections: body.corrections }
   } catch {
     return null
   }

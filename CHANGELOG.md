@@ -2,6 +2,22 @@
 
 The version lives in `Frontend/package.json`. The sidebar and the API (`/docs`) show the same number. Each release gets a git tag `vX.Y.Z`.
 
+## 0.3.1 — 2026-12-08
+
+Database care. The database stays SQLite, which suits one PC: nothing to install, and one file to back up.
+
+### Added
+- **Automatic backups** of the database: daily at start-up, before a database upgrade, and before a restore. Each is kept for 14 days. You can also make and restore backups by hand with `python -m app.backup create|list|restore` (see [DEPLOYMENT.md](DEPLOYMENT.md#backups)).
+- **Database versions:** the file records its schema version, and upgrades run in order after a backup. An older SignSync refuses a newer database instead of damaging it.
+- **Deletion records:** a deleted session or correction can no longer be uploaded again by another browser that still has it. The server answers 410 and that browser drops its copy. A correction made again later is still accepted.
+- Encryption guidance for the PC (Windows device encryption or BitLocker) in [DEPLOYMENT.md](DEPLOYMENT.md#encryption).
+
+### Changed
+- **Delete my data** now also deletes the database backups. The Privacy page shows the backup count, says how long backups are kept, and states that SignSync relies on Windows disk encryption.
+
+### Fixed
+- History sync could re-upload a session deleted on the server while it was still in another browser.
+
 ## 0.3.0 — 2026-12-08
 
 The first version meant to run on a PC for real users. The usability test with Deaf users and staff ([[2026-12-08 Usability Test Kit]]) is still to come.
@@ -42,7 +58,7 @@ The first version meant to run on a PC for real users. The usability test with D
 
 ### Known limitations
 - The camera check, Try it, the stacked Live layout and the Live error messages have not been tried with a real camera yet.
-- History sync assumes one browser. A session deleted on the server but still open in another browser is uploaded again.
+- History sync assumed one browser: a session deleted on the server but still in another browser was uploaded again (fixed in 0.3.1).
 - Sessions saved before this version keep the old fixed speech scores.
 - The interface fonts load from Google Fonts when online; offline, the browser's default fonts are used.
 

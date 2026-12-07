@@ -124,3 +124,26 @@ test('ids are URL-encoded and concurrent syncs share one run', async () => {
   assert.equal(server.calls.filter(call => call === 'GET /items').length, 1)
   assert.ok(server.calls.includes('PUT /items/session%201%2Fx'), server.calls.join(', '))
 })
+
+test('an item deleted on the server (410) is dropped locally instead of uploaded again', async () => {
+  const server = fakeServer()
+  const deletedElsewhere = new Set(['old'])
+  const realFetch = server.fetch
+  server.fetch = async (url, init = {}) => {
+    if ((init.method ?? 'GET') === 'PUT' && deletedElsewhere.has(decodeURIComponent(url.split('/items/')[1]))) {
+      server.calls.push(`PUT ${url.replace('http://api.test/api', '')} -> 410`)
+      return { ok: false, status: 410, json: async () => ({}) }
+    }
+    return realFetch(url, init)
+  }
+  const browser = setup(server, [{ id: 'old', v: 1 }, { id: 'new', v: 1 }])
+  const result = await browser.collection.sync()
+  assert.equal(result.online, true)
+  assert.deepEqual(browser.local(), [{ id: 'new', v: 1 }])
+  assert.deepEqual([...server.items.keys()], ['new'])
+  assert.deepEqual(plain(browser.collection.pending()), { upserts: [], deletes: [], cleared: false })
+  // A later sync does not try the deleted item again.
+  server.calls.length = 0
+  await browser.collection.sync()
+  assert.ok(!server.calls.some(call => call.includes('/items/old')))
+})

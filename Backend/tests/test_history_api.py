@@ -105,10 +105,12 @@ class HistoryRouteTests(TemporaryDatabase):
         db.upsert_session(session("a", "2026-12-05T10:00:00Z"))
         db.upsert_session(session("b", "2026-12-06T10:00:00Z"))
         db.upsert_correction(correction("m1"))
-        self.assertEqual(privacy_router.stored_data(), {"sessions": 2, "corrections": 1})
-        self.assertEqual(privacy_router.delete_stored_data(), {"deleted": {"sessions": 2, "corrections": 1}})
-        self.assertEqual(privacy_router.stored_data(), {"sessions": 0, "corrections": 0})
-        self.assertEqual(privacy_router.delete_stored_data(), {"deleted": {"sessions": 0, "corrections": 0}})
+        stored = privacy_router.stored_data()
+        self.assertEqual((stored["sessions"], stored["corrections"]), (2, 1))
+        deleted = privacy_router.delete_stored_data()["deleted"]
+        self.assertEqual((deleted["sessions"], deleted["corrections"]), (2, 1))
+        stored = privacy_router.stored_data()
+        self.assertEqual((stored["sessions"], stored["corrections"], stored["backups"]), (0, 0, 0))
 
     def test_deleted_text_does_not_stay_in_the_database_file(self):
         db.upsert_session(session("a", "2026-12-05T10:00:00Z", sessionName="UNIQUE-PRIVATE-MARKER"))

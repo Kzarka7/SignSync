@@ -26,7 +26,10 @@ def save_session(session_id: str, session: SavedSession):
     if session.id != session_id:
         raise HTTPException(status_code=400, detail="Session id in the URL and body differ")
     payload = session.model_dump()
-    db.upsert_session(payload)
+    if not db.upsert_session(payload):
+        # 410: this session was deleted (maybe from another browser); the
+        # frontend drops its old local copy instead of retrying.
+        raise HTTPException(status_code=410, detail="Session was deleted")
     return payload
 
 
