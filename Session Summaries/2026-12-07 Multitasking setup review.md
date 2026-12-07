@@ -28,7 +28,7 @@ Related: [[Project Home]]
 
 **What changed**
 - Tests before committing: backend `test_diagnostic_recognition` 37/37 OK (`.venv-gru`), `tsc -b` clean, frontend 403/403.
-- Commits on `NF` (not pushed): `41c0e39` alphabet v3 + sign-to-speech; `6cbcb5a` Blender retarget scripts, avatar GLB (11 MB), approval list, paper figures; `cd38717` session summaries + Graph Report. Working tree clean.
+- Commits on `NF` (pushed to origin/NF, `8ab1108..e806606`): `41c0e39` alphabet v3 + sign-to-speech; `6cbcb5a` Blender retarget scripts, avatar GLB (11 MB), approval list, paper figures; `cd38717` session summaries + Graph Report. Working tree clean.
 - `.gitignore`: ignores `blender/renders/**/*.png` and `*.mp4` (about 130 MB, regenerable). `APPROVAL_LIST.md` is tracked.
 - `git worktree prune`: removed the 2 stale worktree records.
 - "Working in parallel" section added to `Softwares/CLAUDE.md` and `SignSync/CLAUDE.md` (lanes, worktrees for app code, one Blender session, background jobs, graph lock).
@@ -39,3 +39,7 @@ Related: [[Project Home]]
 - 3 old stashes on `NF`/`testing` left alone.
 - VS Code backend `--reload` not checked (VS Code config is outside these folders).
 - Sidebar groups and taskbar flashing not set.
+
+## Sidebar sections and taskbar flashing (same day)
+- Code tab sidebar: created sections App code, Dataset & training, Blender avatar, Paper & docs, Setup & admin; filed the 41 existing sessions by topic (7 / 13 / 12 / 4 / 5).
+- Setting "Draw attention on notifications" turned on (taskbar button flashes when a session needs you or finishes while the app is in the background).
