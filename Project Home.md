@@ -16,7 +16,7 @@ One session per lane at a time. Rules are in `CLAUDE.md` under "Working in paral
 |---|---|---|---|---|
 | App code | `Backend/`, `Frontend/`, `scripts/` | — (`NF`) | Free. Alphabet v3 and sign-to-speech committed 2026-12-07 (`41c0e39`); live test pending | No |
 | Dataset / training | `SignSync Dataset/` | — | Free | No |
-| Blender avatar | `blender/`, Blender MCP | — | Free. 113 signs re-baked; approval sheets and GLB need re-render/export | Yes |
+| Blender avatar | `blender/`, Blender MCP | — | Free. 113 signs re-baked 2026-12-07 (no elbow or body flags); approval list, sheets and GLB current; hands reduced to body density (mesh 38k → 6k verts). Open: WHERE take, finger-accel metric wraps at 180° | Yes |
 | Paper / docs | Word files, `docs/` | — | Free | No |
 
 ## When working on recognition

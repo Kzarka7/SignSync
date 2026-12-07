@@ -13,9 +13,11 @@ Run inside Blender:
     ns = {}; exec(compile(open(PATH, encoding='utf-8').read(), PATH, 'exec'), ns)
     ns['smooth_hands'](level=2)
 
-Current setup (2026-12-05): round_fingers(level=2) instead, which bakes rounded fingertips,
-closed segment ends and the subdivision into the mesh (see the notes above round_fingers);
-restore_coarse_hands() goes back to the original mesh + this modifier.
+Current setup (2026-12-07): round_fingers(level=0): rounded fingertips, closed segment ends and
+smooth shading at the body's own density (2,162 hand vertices, 5,991 in all). level=2
+(2026-12-05) made the hands 34,360 of 38,189 vertices and lagged the viewport; that mesh is kept
+as 'Mesh_hands_subd2_backup' in the .blend. restore_coarse_hands() goes back to the original
+mesh + this modifier.
 """
 import bpy
 

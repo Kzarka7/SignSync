@@ -40,6 +40,36 @@
 
 **Not done / open**
 - (Done later: after the user left Edit Mode, all 12 sheets re-rendered and `export/signsync_avatar.glb` re-exported, 113 animations, 11.2 MB. Play didn't work for the user because `sign_CORRECT` had been assigned to the mesh, not Bones: reassigned to Bones.)
-- HAPPY L elbow 19 (just over 18); GRANDMOTHER 8 mm chin dip.
+- (HAPPY / GRANDMOTHER: fixed in the follow-up below.)
+
+## Follow-up: HAPPY and GRANDMOTHER (same day)
+
+**What was asked**: fix HAPPY (L elbow 19) and GRANDMOTHER (8 mm body penetration) too.
+
+**What changed**
+- GRANDMOTHER: the dip was in the lead-in (frames 31–33 of a 36-frame lead), the fingertip rising through the chin up to 4 cm; the settle pass moves a wrist at most 3 cm per round. `retarget_landmarks.py`: `SETTLE_EXTRA = 2`, extra settle rounds after relink while a round still moves something (no change on clean signs).
+- HAPPY: IK elbow came out 1.6x the planned lead elbow (the old limit assumed 1.33x). `LEAD_ELBOW_ACC` 0.012 → 0.008 (longer leads where the elbow swings hard).
+- Third full re-bake (113, 0 errors). Elbow flags 1 → 0 (HAPPY L 19 → 13); body > 4 mm: none (GRANDMOTHER 8 → 0). Contacts unchanged. 58 signs without flags.
+- New flag: WHERE L wrist accel 11 → 16 (lead-out, from a 23 cm collision correction fading out; its take sits deep in the body like old POSS-2).
+- GOOD_EVENING / IX-2pl finger accel rose (42 → 54, 32 → 40) — a metric artifact: `motion_metrics` measures the fingertip angle as a rotation-vector length, which folds at 180° (150 → 178 → 152 instead of → 208); the motion is smooth.
+- `APPROVAL_LIST.md` (113 rows, Notes/OK kept), all 12 sheets, `export/signsync_avatar.glb` (113 animations, 11.3 MB). Bones active with `sign_CORRECT`. Ran `graphify update .`; Blender lane in `Project Home.md` claimed, then freed.
+
+**Not done / open**
+- WHERE: screen takes for one that starts outside the body (as for POSS-2).
+- Finger-accel metric: unwrap the angle through 180° (quaternion sign continuity); would change many finger flags.
 
 Related: [[Project Home]], [[2026-12-06 GLB export and number signs batch]], [[2026-12-05 Natural sign motion]]
+
+## Follow-up: lighter hands (same day)
+
+**What was asked**: reduce the hand detail (viewport lag) to the body's density, with smooth shading.
+
+**What changed**
+- Checked first that the body part of the live mesh matched `UE_Mannequin_coarse` exactly (no user edits lost by a rebuild).
+- `smooth_hands.round_fingers(level=0)` (was level 2): rounded fingertips and capped segment ends kept, no subdivision, hands smooth-shaded. Mesh 38,189 → 5,991 vertices (hands 34,360 → 2,162). Every vertex still weighted; only the Armature modifier on the mesh.
+- Old mesh kept in the .blend as `Mesh_hands_subd2_backup` (fake user). `smooth_hands.py` docstring updated.
+- Checked with a 6-sign close-up sheet (STOP, THREE, HELLO, TIRED, CAN, FIVE): smooth, closed, no gaps at bends; slight faceting on the palm like the body.
+- Re-rendered the 12 approval sheets; re-exported `export/signsync_avatar.glb` (113 animations, 11.3 → 8.6 MB). Bakes unaffected (the collider uses the coarse mesh). Ran `graphify update .` (removed a stale lock left by an interrupted run of mine; its process was gone).
+
+**Not done / open**
+- Viewport speed not measured on the user's device. The .blend is still the unsaved autosave copy.
