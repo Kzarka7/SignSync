@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../../i18n'
 
 // Each entry scrolls to the section with that id on the Settings page.
 const sections = [
@@ -13,7 +14,7 @@ export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string
   const [active, setActive] = useState(sections[0].id)
 
   return (
-    <nav aria-label="Settings sections" className="flex flex-col gap-0.5 md:sticky md:top-4 md:self-start">
+    <nav aria-label={t("Settings sections")} className="flex flex-col gap-0.5 md:sticky md:top-4 md:self-start">
       {sections.map(({ id, label }) => (
         <button
           key={id}
@@ -27,7 +28,7 @@ export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string
             active === id ? 'bg-signal-light-active text-signal' : 'text-text-2'
           }`}
         >
-          {label}
+          {t(label)}
         </button>
       ))}
     </nav>

@@ -1,6 +1,7 @@
 import { Play, Square } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { CameraFeedState, LiveCameraTiming } from '../../hooks/useCameraFeed'
+import { t } from '../../i18n'
 
 const cameraControlClass = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-black/70 px-2.5 text-sm font-semibold text-white'
 
@@ -31,24 +32,24 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
   const handCount = live?.latest.handCount ?? 0
   const delegates = [live?.handDelegate, live?.poseDelegate].filter(Boolean)
   const delegate = delegates.every(value => value === delegates[0]) ? delegates[0] : delegates.join(' + ')
-  const state = feed.error || feed.modelError ? 'Error' : feed.enabled ? 'Starting…' : 'Paused'
+  const state = feed.error || feed.modelError ? t('Error') : feed.enabled ? t('Starting…') : t('Paused')
 
   return (
     <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={feed.toggleCamera} disabled={cameraToggleDisabled} aria-label={feed.enabled ? 'Stop camera' : 'Start camera'}
+        <button type="button" onClick={feed.toggleCamera} disabled={cameraToggleDisabled} aria-label={feed.enabled ? t("Stop camera") : t("Start camera")}
           className={`${cameraControlClass} hover:bg-black/90 disabled:opacity-50`}>
           {feed.enabled ? <Square aria-hidden="true" size={12} /> : <Play aria-hidden="true" size={12} />}
-          {feed.enabled ? 'Stop' : 'Start'}
+          {feed.enabled ? t("Stop") : t("Start")}
         </button>
         {live ? (
           <span className={cameraControlClass}
-            title="Latest hands and pose inference time, processed FPS, and inference delegate">
+            title={t("Latest hands and pose inference time, processed FPS, and inference delegate")}>
             <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-            Live ML
+            {t("Live ML")}
             <span className="border-l border-white/30 pl-1.5 text-xs font-normal tabular-nums">
               {Math.round(live.latest.handMs + live.latest.poseMs)} ms
-              {' · '}{live.processedFps?.toFixed(1) ?? '—'} FPS
+              {' · '}{live.processedFps?.toFixed(1) ?? '—'}{" "}{t("FPS")}
               {delegate ? ` · ${delegate}` : ''}
             </span>
           </span>

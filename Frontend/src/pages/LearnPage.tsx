@@ -1,0 +1,139 @@
+import { useMemo, useState } from 'react'
+import { CheckCircle2, Search } from 'lucide-react'
+import PageHeader from '../components/layout/PageHeader'
+import Card from '../components/shared/Card'
+import Button from '../components/shared/Button'
+import SignPlaceholder from '../components/signs/SignPlaceholder'
+import TryItPanel from '../components/signs/TryItPanel'
+import { findSignLabels } from '../services/dataset/signLabelSearch'
+import {
+  ALPHABET_LABELS, AVATAR_SIGN_LABELS, SIGN_CATEGORIES, categoryOf, relatedSigns, signFilipino, signMeaning,
+} from '../services/signs/signCatalog'
+import { matchesProgress, readProgress, recordAttempt, type ProgressFilter } from '../services/signs/learnProgress'
+import { t } from '../i18n'
+
+type Tab = 'signs' | 'alphabet'
+const pretty = (label: string) => label.replace(/_/g, ' ')
+
+export default function LearnPage() {
+  const [tab, setTab] = useState<Tab>('signs')
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<ProgressFilter>('all')
+  const [selected, setSelected] = useState<string>('HELLO')
+  const [trying, setTrying] = useState(false)
+  const [progress, setProgress] = useState(readProgress)
+
+  const labels = tab === 'signs' ? AVATAR_SIGN_LABELS : ALPHABET_LABELS
+  const visible = useMemo(() => {
+    const searched = query.trim() ? new Set(findSignLabels([...labels], query)) : null
+    return new Set(labels.filter(label => (!searched || searched.has(label)) && matchesProgress(label, progress, filter)))
+  }, [labels, query, filter, progress])
+  const groups = tab === 'signs'
+    ? SIGN_CATEGORIES.map(c => ({ title: c.title, labels: c.labels.filter(l => visible.has(l)) })).filter(c => c.labels.length > 0)
+    : [{ title: 'Alphabet A–Z', labels: ALPHABET_LABELS.filter(l => visible.has(l)) }].filter(c => c.labels.length > 0)
+  const passedCount = labels.filter(l => progress[l]?.passedAt).length
+
+  function choose(label: string) {
+    setSelected(label)
+    setTrying(false)
+  }
+  function switchTab(next: Tab) {
+    setTab(next)
+    setQuery('')
+    choose(next === 'signs' ? 'HELLO' : 'A')
+  }
+
+  const isLetter = tab === 'alphabet'
+  const related = isLetter ? [] : relatedSigns(selected)
+  const status = progress[selected]
+
+  return (
+    <div className="mx-auto max-w-[1600px]">
+      <PageHeader title={t("Learn signs")} description={t("Look up a sign, see what it means, and practise it with your camera.")} />
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="flex gap-1 rounded-lg border border-border bg-white p-1" role="tablist" aria-label={t("Sign sets")}>
+          {(['signs', 'alphabet'] as const).map(value => (
+            <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => switchTab(value)}
+              className={`rounded-md px-3 py-1.5 text-sm font-semibold ${tab === value ? 'bg-signal text-white' : 'text-text-2 hover:bg-sky'}`}>
+              {value === 'signs' ? t('Signs ({n})', { n: AVATAR_SIGN_LABELS.length }) : t("Alphabet (A–Z)")}
+            </button>
+          ))}
+        </div>
+        <label className="relative min-w-[220px] flex-1 max-w-md">
+          <span className="sr-only">{t("Search signs")}</span>
+          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-3" aria-hidden="true" />
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isLetter ? t("Search a letter") : t("Search: thank you, mother, 5, I/Me…")}
+            className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-text-2">
+          {t("Show")}
+          <select value={filter} onChange={event => setFilter(event.target.value as ProgressFilter)}
+            className="min-h-11 rounded-lg border border-border bg-white px-2 text-sm text-ink">
+            <option value="all">{t("All")}</option>
+            <option value="not-passed">{t("Not passed yet")}</option>
+            <option value="passed">{t("Passed")}</option>
+          </select>
+        </label>
+        <span className="text-sm font-semibold text-text-2" role="status">{t('{n} of {total} passed', { n: passedCount, total: labels.length })}</span>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,520px)]">
+        <div className="min-w-0 space-y-4">
+          {groups.length === 0 && <Card><p className="text-text-2">{t("No signs match. Try another word.")}</p></Card>}
+          {groups.map(group => (
+            <section key={group.title} aria-label={t(group.title)}>
+              <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-text-2">{t(group.title)}</h2>
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
+                {group.labels.map(label => (
+                  <li key={label}>
+                    <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
+                      className={`flex h-full w-full flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors ${selected === label ? 'border-signal bg-signal-light' : 'border-border bg-white hover:bg-sky'}`}>
+                      <span className="flex w-full items-center gap-1 text-sm font-bold text-ink">
+                        {pretty(label)}
+                        {progress[label]?.passedAt && <CheckCircle2 size={14} className="ml-auto text-success" aria-label={t("Passed")} />}
+                      </span>
+                      {!isLetter && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
+                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-3">{signFilipino(label)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        <aside className="xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
+          <Card className="space-y-4">
+            <div className="rounded-xl bg-gradient-to-b from-[#F7FBFF] to-signal-light py-6">
+              <SignPlaceholder label={selected} size="lg" />
+            </div>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
+              {!isLetter && signFilipino(selected) && <><dt className="text-text-2">{t("Filipino")}</dt><dd className="font-semibold text-ink">{signFilipino(selected)}</dd></>}
+              {!isLetter && categoryOf(selected) && <><dt className="text-text-2">{t("Category")}</dt><dd className="text-ink">{t(categoryOf(selected) ?? '')}</dd></>}
+              <dt className="text-text-2">{t("Practice")}</dt>
+              <dd className="text-ink">{status?.passedAt ? (status.attempts === 1 ? t('Passed · 1 try') : t('Passed · {n} tries', { n: status.attempts })) : status ? (status.attempts === 1 ? t('1 try, not passed yet') : t('{n} tries, not passed yet', { n: status.attempts })) : t("Not tried yet")}</dd>
+            </dl>
+            {isLetter && <p className="text-sm text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
+            {related.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-sm text-text-2">{t("Related signs")}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {related.map(label => (
+                    <button key={label} type="button" onClick={() => choose(label)}
+                      className="rounded-md border border-border bg-white px-2 py-1 text-xs font-semibold text-trust hover:bg-sky">{pretty(label)}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!trying
+              ? <Button type="button" variant="primary" onClick={() => setTrying(true)}>{t("Try it with my camera")}</Button>
+              : <TryItPanel target={selected} mode={isLetter ? 'fingerspelling' : 'signs'}
+                  onResult={passed => setProgress(recordAttempt(selected, passed))} />}
+          </Card>
+        </aside>
+      </div>
+    </div>
+  )
+}

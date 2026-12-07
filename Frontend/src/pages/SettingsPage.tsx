@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAppSettings } from '../store/appSettingsStore'
+import Dropdown from '../components/shared/Dropdown'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
 import SettingsNav from '../components/settings/SettingsNav'
@@ -8,6 +9,7 @@ import Toggle from '../components/settings/Toggle'
 import SpeechOutputSettings from '../components/settings/SpeechOutputSettings'
 import SignCorrectionsSettings from '../components/settings/SignCorrectionsSettings'
 import { DEFAULT_RECOGNITION_SETTINGS, getRecognitionSettings, RECOGNITION_SETTING_LIMITS, updateRecognitionSettings } from '../services/recognitionSettings'
+import { t } from '../i18n'
 
 export default function SettingsPage() {
   const preferences = useAppSettings()
@@ -23,8 +25,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <div>
-      <PageHeader title="Settings" description="Tune how SignSync looks, sounds, and responds to you." />
+    <div className="mx-auto max-w-[1200px]">
+      <PageHeader title={t("Settings")} description={t("Tune how SignSync looks, sounds, and responds to you.")} />
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <SettingsNav onSelect={id => {
           const section = document.getElementById(id)
@@ -35,32 +37,32 @@ export default function SettingsPage() {
           <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
             <Card className="space-y-4">
               <div>
-                <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">Recognition</h2>
-                <p className="text-sm text-text-2">Applies to Recognition Lab and Live Conversation when you start a new run.</p>
+                <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
+                <p className="text-sm text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block min-w-0 space-y-1 text-sm">
                   <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
-                    <span>Minimum confidence</span>
+                    <span>{t("Minimum confidence")}</span>
                     <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-xs font-normal text-text-2">Default</span>}
+                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
                       {recognition.minimumConfidence}%
                     </span>
                   </span>
                   <input type="range" {...RECOGNITION_SETTING_LIMITS.minimumConfidence}
-                    aria-label="Minimum confidence" aria-valuetext={`${recognition.minimumConfidence} percent`}
+                    aria-label={t("Minimum confidence")} aria-valuetext={t('{n} percent', { n: recognition.minimumConfidence })}
                     aria-describedby="recognition-confidence-help" className="block w-full accent-signal"
                     value={recognition.minimumConfidence}
                     onChange={event => setRecognition(updateRecognitionSettings({ minimumConfidence: event.currentTarget.valueAsNumber }))} />
-                  <span id="recognition-confidence-help" className="block text-xs text-text-2">Each model’s own acceptance rules also apply.</span>
+                  <span id="recognition-confidence-help" className="block text-xs text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
                 </label>
                 <div className="min-w-0 space-y-1 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-x-2 font-semibold">
-                    <label htmlFor="recognition-speed-slider">Acceptance speed</label>
+                    <label htmlFor="recognition-speed-slider">{t("Acceptance speed")}</label>
                     <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-xs font-normal text-text-2">Default</span>}
+                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
                       <input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
-                        aria-label="Acceptance speed in milliseconds"
+                        aria-label={t("Acceptance speed in milliseconds")}
                         aria-describedby="recognition-speed-help"
                         className="w-20 rounded border bg-transparent px-2 py-1 text-right"
                         value={acceptanceDraft ?? recognition.acceptanceMs}
@@ -76,11 +78,11 @@ export default function SettingsPage() {
                     </span>
                   </div>
                   <input id="recognition-speed-slider" type="range" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
-                    aria-valuetext={`${recognition.acceptanceMs} milliseconds`}
+                    aria-valuetext={t('{n} milliseconds', { n: recognition.acceptanceMs })}
                     aria-describedby="recognition-speed-help" className="block w-full accent-signal"
                     value={recognition.acceptanceMs}
                     onChange={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)} />
-                  <span id="recognition-speed-help" className="block text-xs text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max} ms. Lower values require a shorter span of agreeing predictions.</span>
+                  <span id="recognition-speed-help" className="block text-xs text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
                 </div>
               </div>
             </Card>
@@ -89,26 +91,32 @@ export default function SettingsPage() {
           <SpeechOutputSettings />
           <section id="display-settings" aria-labelledby="display-settings-heading" tabIndex={-1}>
             <Card>
-              <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">Display</h2>
+              <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">{t("Display")}</h2>
               <SettingRow
-                label="High contrast"
-                description="Darker text and borders across the app."
-                control={<Toggle label="High contrast" checked={preferences.highContrast} onChange={(v) => preferences.update({ highContrast: v })} />}
+                label={t("Interface language")}
+                description={t("Menus, Live Conversation, Session Setup, Summary, Learn and Settings. Developer tools stay in English.")}
+                control={<Dropdown value={preferences.language} onChange={(v) => preferences.update({ language: v })}
+                  options={[{ label: 'English', value: 'en' as const }, { label: 'Filipino', value: 'fil' as const }]} />}
               />
               <SettingRow
-                label="Large text"
-                description="Makes text larger across the app."
-                control={<Toggle label="Large text" checked={preferences.largeText} onChange={(v) => preferences.update({ largeText: v })} />}
+                label={t("High contrast")}
+                description={t("Darker text and borders across the app.")}
+                control={<Toggle label={t("High contrast")} checked={preferences.highContrast} onChange={(v) => preferences.update({ highContrast: v })} />}
+              />
+              <SettingRow
+                label={t("Large text")}
+                description={t("Makes text larger across the app.")}
+                control={<Toggle label={t("Large text")} checked={preferences.largeText} onChange={(v) => preferences.update({ largeText: v })} />}
               />
             </Card>
           </section>
           <section id="developer-settings" aria-labelledby="developer-settings-heading" tabIndex={-1}>
             <Card>
-              <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">Developer</h2>
+              <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">{t("Developer")}</h2>
               <SettingRow
-                label="Developer mode"
-                description="Shows Recognition Lab and Dataset Collector in the sidebar."
-                control={<Toggle label="Developer mode" checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
+                label={t("Developer mode")}
+                description={t("Shows Recognition Lab and Dataset Collector in the sidebar.")}
+                control={<Toggle label={t("Developer mode")} checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
               />
             </Card>
           </section>

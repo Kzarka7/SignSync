@@ -17,7 +17,9 @@ module.exports = function loadTypeScript(entry, globals = {}) {
       require: name => {
         if (!name.startsWith('.')) throw new Error('Unexpected runtime dependency: ' + name)
         if (name.endsWith('.json')) return { default: JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), name), 'utf8')) }
-        return load(path.resolve(path.dirname(file), name + '.ts'))
+        const base = path.resolve(path.dirname(file), name)
+        // A folder import (e.g. '../i18n') resolves to its index.ts.
+        return load(fs.existsSync(base + '.ts') || !fs.existsSync(path.join(base, 'index.ts')) ? base + '.ts' : path.join(base, 'index.ts'))
       },
     }, { filename: file })
     return exports

@@ -6,6 +6,7 @@ import { useSessionStore } from '../../store/sessionStore'
 import { useSessionSetupStore } from '../../store/sessionSetupStore'
 import { CONVERSATION_TYPE_LABELS } from '../../types/conversation'
 import { formatElapsedTime } from '../../utils/time'
+import { t } from '../../i18n'
 
 interface LiveTopbarProps {
   onEnd: () => void
@@ -29,17 +30,17 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
   }
 
   return (
-    <div className="flex items-center justify-between bg-white border border-border rounded-xl2 px-4.5 py-3 mb-4" style={{ padding: '12px 18px' }}>
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-border rounded-xl2 px-4.5 py-3 mb-4" style={{ padding: '12px 18px' }}>
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <span className="text-lg font-bold text-text-1 capitalize tracking-wide self-center whitespace-nowrap">
-          {sessionName || "Untitled session"}
+          {sessionName || t("Untitled session")}
         </span>
         –
         <span className="text-sm font-medium text-text-2 tracking-wide self-center whitespace-nowrap">
-          {CONVERSATION_TYPE_LABELS[conversationType]}
+          {t(CONVERSATION_TYPE_LABELS[conversationType])}
         </span>
         <StatusPill
-          label={recognition.running ? `Recognizing · ${recognition.label}` : recognition.starting ? 'Starting recognition…' : 'Recognition stopped'}
+          label={recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
           state={recognition.running ? 'tracking' : recognition.starting ? 'warning' : 'offline'}
           className="text-text-2"
         />
@@ -48,10 +49,10 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
       <div className="flex gap-2">
         <Button size="sm" onClick={onExport}>
           <Download size={16} />
-          Export
+          {t("Export")}
         </Button>
         <Button size="sm" variant="danger" onClick={handleEnd}>
-          End session
+          {t("End session")}
         </Button>
       </div>
     </div>

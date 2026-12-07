@@ -10,6 +10,7 @@ import { textToLabel } from '../../services/signCorrections'
 import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
 import LabelPicker from '../collector/LabelPicker'
 import Button from '../shared/Button'
+import { locale, t } from '../../i18n'
 
 interface MessageBubbleProps {
   message: ConversationMessage
@@ -43,7 +44,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
   const time =
     startedAt != null
       ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
-      : new Date(message.timestamp).toLocaleTimeString(undefined, { hour12: false })
+      : new Date(message.timestamp).toLocaleTimeString(locale(), { hour12: false })
   const hasConfidence = typeof message.confidence === 'number'
   const canCorrect = !!onCorrect && message.source === 'sign'
   const breakdownEntries = showConfidenceBreakdown
@@ -55,7 +56,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
   const accentColor = isSign ? '#2D7FF9' : isPhrase ? '#1FAA59' : '#1B4B66'
   const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-[#EFF3F7] text-trust'
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : <Mic size={16} />
-  const label = isSign ? 'Signed' : isPhrase ? 'Phrase' : 'Spoken'
+  const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : t('Spoken')
 
   return (
     <div
@@ -74,7 +75,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
 
       <div className="text-md leading-relaxed mb-1.5">{message.text}</div>
       {message.correctedFrom && (
-        <p className="mb-1.5 text-sm text-text-2">Corrected · recognized as <span className="font-semibold">{message.correctedFrom}</span></p>
+        <p className="mb-1.5 text-sm text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
       )}
 
       {hasConfidence && (
@@ -88,7 +89,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
         <div className="flex flex-wrap gap-1.5 mb-1.5">
           {breakdownEntries.map(([category, value]) => (
             <Badge key={category} className="text-xs" tone={value >= 90 ? 'ok' : 'med'}>
-              {CONFIDENCE_CATEGORY_LABELS[category]}: {value}% confidence
+              {CONFIDENCE_CATEGORY_LABELS[category]}: {value}{t("% confidence")}
             </Badge>
           ))}
         </div>
@@ -97,20 +98,20 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       <div className="flex items-center gap-3">
         {hasConfidence ? (
           <Badge className="text-sm" tone={(message.confidence as number) >= 90 ? 'ok' : 'med'}>
-            {breakdownEntries.length > 0 ? 'Overall: ' : ''}{message.confidence}% confidence
+            {breakdownEntries.length > 0 ? t("Overall: ") : ''}{message.confidence}{t("% confidence")}
           </Badge>
         ) : (
-          <span className="text-sm text-text-3">Manually selected</span>
+          <span className="text-sm text-text-3">{t("Manually selected")}</span>
         )}
         <div className="flex gap-1 ml-auto">
           {onReplay && (
             <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
-              title="Read aloud again" aria-label="Read this message aloud again" onClick={() => onReplay(message)}>
+              title={t("Read aloud again")} aria-label={t("Read this message aloud again")} onClick={() => onReplay(message)}>
               <RotateCcw size={16} />
             </button>
           )}
           <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
-            title={copied ? 'Copied' : 'Copy'} aria-label={copied ? 'Copied' : 'Copy message'}
+            title={copied ? t("Copied") : t("Copy")} aria-label={copied ? t("Copied") : t("Copy message")}
             onClick={() => {
               void navigator.clipboard?.writeText(message.text).then(() => {
                 setCopied(true)
@@ -121,7 +122,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           </button>
           {canCorrect && (
             <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
-              title="Correct this sign" aria-label="Correct this sign" aria-expanded={correcting}
+              title={t("Correct this sign")} aria-label={t("Correct this sign")} aria-expanded={correcting}
               onClick={() => {
                 setCorrectionLabel(textToLabel(message.text))
                 setCorrecting(open => !open)
@@ -141,10 +142,10 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           }}>
           <div className="min-w-[220px] flex-1">
             <LabelPicker knownLabels={DEFAULT_SIGN_LABELS} selectedLabel={correctionLabel}
-              onSelectLabel={setCorrectionLabel} labelText="What was actually signed?" />
+              onSelectLabel={setCorrectionLabel} labelText={t("What was actually signed?")} />
           </div>
-          <Button type="submit" size="sm" variant="primary" disabled={!correctionLabel}>Save correction</Button>
-          <Button type="button" size="sm" onClick={() => setCorrecting(false)}>Cancel</Button>
+          <Button type="submit" size="sm" variant="primary" disabled={!correctionLabel}>{t("Save correction")}</Button>
+          <Button type="button" size="sm" onClick={() => setCorrecting(false)}>{t("Cancel")}</Button>
         </form>
       )}
     </div>

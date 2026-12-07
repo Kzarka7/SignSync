@@ -13,6 +13,7 @@ import Card from "../components/shared/Card";
 import Button from '../components/shared/Button'
 import { ConversationSession, SavedSession } from "../types/session";
 import { ConversationType } from "../types/conversation";
+import { t } from '../i18n'
 
 const RANGE_DAYS: Record<RangeFilter, number | null> = {
   "7d": 7,
@@ -111,8 +112,8 @@ export default function HistoryPage() {
     <main className="mx-auto flex h-full max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <div className="shrink-0">
         <PageHeader
-          title="History"
-          description="Every past conversation, searchable and ready to replay or export."
+          title={t("History")}
+          description={t("Every past conversation, searchable and ready to replay or export.")}
         />
       </div>
       <Card className="flex min-h-0 flex-1 flex-col border-border p-4 shadow-sm sm:p-5">
@@ -129,15 +130,15 @@ export default function HistoryPage() {
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-3 pr-1 custom-scrollbar">
           <div className="mb-2 flex items-center justify-between gap-3 px-1">
             <p className="text-sm font-semibold text-text-2" aria-live="polite">
-              {filteredSessions.length} {filteredSessions.length === 1 ? 'session' : 'sessions'} shown
+              {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
             </p>
-            {(search || location !== 'all' || range !== 'all') && <p className="text-sm text-text-3">Filters applied</p>}
+            {(search || location !== 'all' || range !== 'all') && <p className="text-sm text-text-3">{t("Filters applied")}</p>}
           </div>
           {filteredSessions.length === 0 && (
             <div className="rounded-xl2 bg-sky px-5 py-10 text-center text-base leading-relaxed text-text-2">
               {storedSessions.length === 0
-                ? "No sessions yet - start a live conversation to see it here."
-                : "No sessions match your filters."}
+                ? t("No sessions yet - start a live conversation to see it here.")
+                : t("No sessions match your filters.")}
             </div>
           )}
           {filteredSessions.map((s) => (
@@ -145,6 +146,7 @@ export default function HistoryPage() {
               key={s.id}
               session={s}
               onReplay={handleReplay}
+              onPrint={(session) => navigate(`/summary/${session.id}?print=1`)}
               onDownload={handleDownload}
               onDelete={setSessionPendingDeletion}
             />
@@ -158,14 +160,14 @@ export default function HistoryPage() {
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-light text-danger" aria-hidden="true"><AlertTriangle size={23} /></span>
               <div>
-                <h2 id="delete-session-title" className="text-xl font-bold text-ink">Delete this session?</h2>
-                <p id="delete-session-description" className="mt-2 text-base leading-relaxed text-text-2"><span className="font-semibold text-ink">{sessionPendingDeletion.title}</span> and its transcript will be permanently removed from this device.</p>
+                <h2 id="delete-session-title" className="text-xl font-bold text-ink">{t("Delete this session?")}</h2>
+                <p id="delete-session-description" className="mt-2 text-base leading-relaxed text-text-2"><span className="font-semibold text-ink">{sessionPendingDeletion.title}</span>{" "}{t("and its transcript will be permanently removed from this device.")}</p>
               </div>
-              <button type="button" onClick={() => setSessionPendingDeletion(null)} className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-2 hover:bg-sky focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" aria-label="Keep session"><X size={22} /></button>
+              <button type="button" onClick={() => setSessionPendingDeletion(null)} className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-2 hover:bg-sky focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" aria-label={t("Keep session")}><X size={22} /></button>
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Button type="button" onClick={() => setSessionPendingDeletion(null)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]">Keep session</Button>
-              <Button type="button" variant="danger-solid" onClick={() => handleDelete(sessionPendingDeletion)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]">Delete session</Button>
+              <Button type="button" onClick={() => setSessionPendingDeletion(null)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]">{t("Keep session")}</Button>
+              <Button type="button" variant="danger-solid" onClick={() => handleDelete(sessionPendingDeletion)} className="min-h-12 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]">{t("Delete session")}</Button>
             </div>
           </div>
         </div>

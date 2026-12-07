@@ -4,6 +4,7 @@ import { DeviceState } from '../../types/device'
 import type { BackendHealth } from '../../hooks/useBackendHealth'
 import Card from '../shared/Card'
 import StatusPill from '../shared/StatusPill'
+import { t } from '../../i18n'
 
 const rows: { key: keyof NonNullable<ReturnType<typeof useDeviceStatus>>; label: string }[] = [
   { key: 'camera', label: 'Camera' },
@@ -60,15 +61,15 @@ export default function DetectionStatusPanel({ feed, speaker, microphone, server
 
   return (
     <Card>
-      <h3 className="text-md uppercase tracking-wide text-text-2 font-semibold mb-2.5">Detection status</h3>
+      <h3 className="text-md uppercase tracking-wide text-text-2 font-semibold mb-2.5">{t("Detection status")}</h3>
       <div className="flex flex-col gap-2.5">
         {status &&
           rows.map(({ key, label }) => {
             const state = resolveState(key, status[key])
             return (
               <div key={key} className="flex items-center py-1.5 font-medium">
-                <StatusPill label={label} state={state} />
-                <span className="ml-auto text-sm text-text-2 font-normal capitalize">{stateText(key, state)}</span>
+                <StatusPill label={t(label)} state={state} />
+                <span className="ml-auto text-sm text-text-2 font-normal capitalize">{t(stateText(key, state))}</span>
               </div>
             )
           })}

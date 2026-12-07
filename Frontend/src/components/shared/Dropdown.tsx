@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import Button from "./Button";
+import { t } from '../../i18n'
 
 export interface DropdownOption<T extends string | number> {
   label: string;
@@ -60,7 +61,7 @@ export default function Dropdown<T extends string | number>({
         aria-expanded={open}
         className={`flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-white font-semibold text-ink transition-colors hover:border-signal focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97] ${sizing}`}
       >
-        {selected?.label ?? "Select..."}
+        {selected?.label ?? t("Select...")}
         <ChevronDown
           size={18}
           className={`text-text-2 transition-transform duration-150 ease-out motion-reduce:transition-none ${open ? "rotate-180" : ""}`}

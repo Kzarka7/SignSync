@@ -7,9 +7,11 @@ import ConversationTypeSelector from '../components/session-setup/ConversationTy
 import DeviceReadinessCard from '../components/session-setup/DeviceReadinessCard'
 import SessionDetails from '../components/session-setup/SessionDetails'
 import SessionReadyCard from '../components/session-setup/SessionReadyCard'
+import CameraCheckCard from '../components/session-setup/CameraCheckCard'
 import { useDeviceReadiness } from '../hooks/useDeviceReadiness'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
+import { t } from '../i18n'
 
 // Sits between Dashboard and Live Conversation. Its job: confirm devices
 // actually work and capture conversation context BEFORE any camera
@@ -18,7 +20,7 @@ import { useSessionStore } from '../store/sessionStore'
 export default function SessionSetupPage() {
   const navigate = useNavigate()
   const readiness = useDeviceReadiness()
-  const { conversationType, setConversationType, sessionName, setSessionName, beginConversation } =
+  const { conversationType, setConversationType, sessionName, setSessionName, beginConversation, cameraCheck, setCameraCheck } =
     useSessionSetupStore()
   const startSession = useSessionStore((s) => s.startSession)
 
@@ -42,28 +44,28 @@ export default function SessionSetupPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
       <PageHeader 
-        title="Session setup" 
-        description="Confirm your devices and conversation details before starting."
+        title={t("Session setup")} 
+        description={t("Confirm your devices and conversation details before starting.")}
         actions={
           <div className="flex items-center gap-2">
-            <span className="bg-signal-light text-signal font-bold rounded-full px-4 py-1">Step 1: Session Setup</span>
+            <span className="bg-signal-light text-signal font-bold rounded-full px-4 py-1">{t("Step 1: Session Setup")}</span>
             <ChevronRight className="text-text-3"/>
-            <span className="text-text-3 font-bold">Step 2: Live Conversation</span>
+            <span className="text-text-3 font-bold">{t("Step 2: Live Conversation")}</span>
           </div>
         }
       />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] xl:gap-4">
-        <section className="flex min-w-0 flex-col gap-4" aria-label="Conversation details">
+        <section className="flex min-w-0 flex-col gap-4" aria-label={t("Conversation details")}>
           <Card className="border-border p-4 shadow-sm sm:p-5">
             <div className="mb-4 grid grid-cols-[1fr_20fr] items-center border-b border-border pb-4 gap-3">
               <span className="flex h-10 w-10 items-center justify-center font-bold text-xl rounded-full bg-signal-light text-signal">1</span>
               <div>
                 <div className="flex justify-between">
-                  <h2 className="text-xl font-bold text-ink">Choose a conversation type</h2>
-                  <p className="text-base text-sm leading-relaxed text-text-3">select one category</p>
+                  <h2 className="text-xl font-bold text-ink">{t("Choose a conversation type")}</h2>
+                  <p className="text-base text-sm leading-relaxed text-text-3">{t("select one category")}</p>
                 </div>
-                <p className="text-base text-text-2">This helps prepare the right phrases and context for your conversation.</p>
+                <p className="text-base text-text-2">{t("This helps prepare the right phrases and context for your conversation.")}</p>
               </div>
             </div>
             <ConversationTypeSelector value={conversationType} onChange={setConversationType} />
@@ -76,8 +78,9 @@ export default function SessionSetupPage() {
           />
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-4" aria-label="Device readiness and start">
+        <aside className="flex min-w-0 flex-col gap-4" aria-label={t("Device readiness and start")}>
           <DeviceReadinessCard readiness={readiness} />
+          {readiness.camera !== 'error' && <CameraCheckCard result={cameraCheck} onResult={setCameraCheck} />}
           <SessionReadyCard
             devicesBlocked={devicesBlocked}
             devicesChecking={devicesChecking}

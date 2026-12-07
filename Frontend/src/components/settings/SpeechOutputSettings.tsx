@@ -11,6 +11,7 @@ import {
   getSpeechOutputSettings, SPEECH_LANGUAGES, SPEECH_RATES, SpeechLanguage, SpeechRate,
   subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
 } from '../../services/speech/speechOutputSettings'
+import { t } from '../../i18n'
 
 const AUTO_VOICE = '__auto__'
 const SAMPLE_TEXT: Record<SpeechLanguage, string> = {
@@ -51,17 +52,17 @@ export default function SpeechOutputSettings() {
     <section id="speech-output-settings" aria-labelledby="speech-output-heading" tabIndex={-1}>
       <Card>
         <div>
-          <h2 id="speech-output-heading" className="text-lg font-semibold text-ink">Speech output</h2>
-          <p className="text-sm text-text-2">How SignSync reads signed messages aloud in Live Conversation.</p>
+          <h2 id="speech-output-heading" className="text-lg font-semibold text-ink">{t("Speech output")}</h2>
+          <p className="text-sm text-text-2">{t("How SignSync reads signed messages aloud in Live Conversation.")}</p>
         </div>
         <SettingRow
-          label="Read signed messages aloud"
-          description="Speaks each signed sentence after a short pause, and each fingerspelled word when sent."
-          control={<Toggle label="Read signed messages aloud" checked={settings.autoSpeak} onChange={(v) => setSettings(updateSpeechOutputSettings({ autoSpeak: v }))} />}
+          label={t("Read signed messages aloud")}
+          description={t("Speaks each signed sentence after a short pause, and each fingerspelled word when sent.")}
+          control={<Toggle label={t("Read signed messages aloud")} checked={settings.autoSpeak} onChange={(v) => setSettings(updateSpeechOutputSettings({ autoSpeak: v }))} />}
         />
         <SettingRow
-          label="Spoken language"
-          description="English is the default. Filipino uses a word-for-word reading of the signs."
+          label={t("Spoken language")}
+          description={t("English is the default. Filipino uses a word-for-word reading of the signs.")}
           control={
             <Dropdown
               ariaLabel="Spoken language"
@@ -72,28 +73,28 @@ export default function SpeechOutputSettings() {
           }
         />
         <SettingRow
-          label={`${languageLabel} voice`}
+          label={t('{language} voice', { language: t(languageLabel) })}
           description={
-            !supported ? 'Text-to-speech is not supported in this browser.'
-              : matching.length ? `${matching.length} ${languageLabel} voice${matching.length === 1 ? '' : 's'} in this browser.`
-              : `No ${languageLabel} voice in this browser; the default voice is used. Edge includes Filipino voices.`
+            !supported ? t("Text-to-speech is not supported in this browser.")
+              : matching.length ? (matching.length === 1 ? t('1 {language} voice in this browser.', { language: t(languageLabel) }) : t('{n} {language} voices in this browser.', { n: matching.length, language: t(languageLabel) }))
+              : t('No {language} voice in this browser; the default voice is used. Edge includes Filipino voices.', { language: t(languageLabel) })
           }
           control={
             <Dropdown
-              ariaLabel={`${languageLabel} voice`}
+              ariaLabel={t('{language} voice', { language: t(languageLabel) })}
               disabled={!matching.length}
               value={settings[key] && matching.some((v) => v.uri === settings[key]) ? settings[key]! : AUTO_VOICE}
               onChange={(v) => setSettings(updateSpeechOutputSettings({ [key]: v === AUTO_VOICE ? null : v }))}
               options={[
-                { label: automatic ? `Automatic (${automatic.name})` : 'Automatic', value: AUTO_VOICE },
+                { label: automatic ? t('Automatic ({voice})', { voice: automatic.name }) : 'Automatic', value: AUTO_VOICE },
                 ...matching.map((v) => ({ label: v.name, value: v.uri })),
               ]}
             />
           }
         />
         <SettingRow
-          label="Speaking rate"
-          description="How fast signed messages are read aloud."
+          label={t("Speaking rate")}
+          description={t("How fast signed messages are read aloud.")}
           control={
             <Dropdown<SpeechRate>
               ariaLabel="Speaking rate"
@@ -105,7 +106,7 @@ export default function SpeechOutputSettings() {
         />
         <div className="pt-4">
           <Button type="button" size="sm" onClick={test} disabled={!supported}>
-            <Volume2 size={16} /> Test voice
+            <Volume2 size={16} />{" "}{t("Test voice")}
           </Button>
         </div>
       </Card>

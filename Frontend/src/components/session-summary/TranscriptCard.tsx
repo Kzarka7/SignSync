@@ -1,6 +1,7 @@
 import Card from '../shared/Card'
 import MessageBubble from '../live/MessageBubble'
 import { ConversationMessage } from '../../types/message'
+import { t } from '../../i18n'
 
 interface TranscriptCardProps {
   messages: ConversationMessage[]
@@ -17,13 +18,13 @@ export default function TranscriptCard({ messages, sessionStartedAt, className, 
   return (
     <Card className={`border-border p-4 shadow-sm sm:p-5 ${className ?? ''}`}>
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold text-ink">Transcript</h2>
+        <h2 className="text-xl font-bold text-ink">{t("Transcript")}</h2>
         <span className="text-sm font-semibold text-text-2">{messages.length} {messages.length === 1 ? 'message' : 'messages'}</span>
       </div>
       {messages.length === 0 ? (
-        <p className="rounded-lg bg-sky px-4 py-5 text-base text-text-2">No messages were recorded during this session.</p>
+        <p className="rounded-lg bg-sky px-4 py-5 text-base text-text-2">{t("No messages were recorded during this session.")}</p>
       ) : (
-        <div className="custom-scrollbar flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-2" aria-label="Session transcript">
+        <div className="custom-scrollbar flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-2" aria-label={t("Session transcript")}>
           {messages.map((m) => (
             <div key={m.id} className="py-3 first:pt-0 last:pb-0">
               <MessageBubble message={m} sessionStartedAt={sessionStartedAt} showConfidenceBreakdown onReplay={onReplay} />

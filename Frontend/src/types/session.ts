@@ -31,4 +31,6 @@ export interface SavedSession {
   // Average of each message's `confidence`, when at least one message has
   // one. Null - not 0 - when there's nothing to average.
   avgConfidence: number | null
+  // Session Setup camera check (camera-check-v1), when one was run.
+  cameraCheck?: import('../services/landmarks/cameraCheck').CameraCheckResult | null
 }

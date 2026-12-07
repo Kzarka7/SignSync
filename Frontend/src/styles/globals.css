@@ -88,3 +88,31 @@ html.high-contrast :focus-visible {
   outline: 3px solid #14213d !important;
   outline-offset: 2px;
 }
+
+/* Printing: only the printable transcript (Session Summary → Print). */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  html, body {
+    background: #fff !important;
+  }
+  [data-print-hide],
+  aside {
+    display: none !important;
+  }
+  #root > div {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  main {
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-width: none !important;
+  }
+  .print-transcript tr {
+    break-inside: avoid;
+  }
+}

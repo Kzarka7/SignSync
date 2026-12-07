@@ -1,0 +1,51 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const load = require('../scripts/loadTypeScript.cjs')
+
+const catalog = load('src/services/signs/signCatalog.ts')
+const { textToGlosses, glossLabels } = load('src/services/signs/textToGlosses.ts')
+const { FILIPINO } = load('src/services/speech/signSpeech.ts')
+const show = text => textToGlosses(text).map(t => t.kind === 'sign' ? t.label : `[${t.text}]`).join(' ')
+
+test('the catalog matches the avatar GLB: 100 live signs, PARENTS and 12 pronouns', () => {
+  assert.equal(catalog.LIVE_SIGN_LABELS.length, 100)
+  assert.equal(catalog.AVATAR_SIGN_LABELS.length, 113)
+  assert.equal(new Set(catalog.AVATAR_SIGN_LABELS).size, 113)
+  const glb = '../blender/export/signsync_avatar.glb'
+  if (fs.existsSync(glb)) {
+    const bytes = fs.readFileSync(glb)
+    const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
+    const animations = json.animations.map(a => a.name.replace(/^sign_/, '')).sort()
+    assert.deepEqual([...catalog.AVATAR_SIGN_LABELS].sort(), animations)
+  }
+})
+
+test('every avatar sign is in exactly one category and has a meaning and a Filipino word', () => {
+  const placed = catalog.SIGN_CATEGORIES.flatMap(c => [...c.labels])
+  assert.deepEqual([...placed].sort(), [...catalog.AVATAR_SIGN_LABELS].sort())
+  for (const label of catalog.AVATAR_SIGN_LABELS) {
+    assert.ok(catalog.signMeaning(label).length > 0, label)
+    assert.ok(FILIPINO[label], `Filipino for ${label}`)
+  }
+  assert.equal(catalog.signMeaning('THANK_YOU'), 'Thank you')
+  assert.equal(catalog.signMeaning('IX-1'), 'I/Me')
+  assert.ok(catalog.relatedSigns('MOTHER').includes('PARENTS'))
+  assert.ok(!catalog.relatedSigns('MOTHER').includes('MOTHER'))
+})
+
+test('speech becomes signs, longest phrase first, in English and Filipino', () => {
+  assert.equal(show('Hello, thank you! Where is the school?'), 'HELLO THANK_YOU WHERE SCHOOL')
+  assert.equal(show('Good morning po, salamat'), 'GOOD_MORNING THANK_YOU')
+  assert.equal(show("I don't understand, can you help me?"), 'IX-1 DONT_UNDERSTAND CAN IX-2 HELP IX-1')
+  assert.equal(show('My mother is sick today'), 'POSS-1 MOTHER SICK TODAY')
+  assert.equal(show('Nasaan ang paaralan?'), 'WHERE SCHOOL')
+  assert.equal(show('I have 3 friends'), 'IX-1 HAVE THREE [friends]')
+})
+
+test('words without a sign are kept as words, never guessed', () => {
+  const tokens = textToGlosses('appointment tomorrow')
+  assert.deepEqual(JSON.parse(JSON.stringify(tokens)), [{ kind: 'word', text: 'appointment' }, { kind: 'sign', label: 'TOMORROW', source: 'tomorrow' }])
+  assert.deepEqual([...glossLabels(tokens)], ['TOMORROW'])
+  assert.equal(textToGlosses('  ...  ').length, 0)
+})

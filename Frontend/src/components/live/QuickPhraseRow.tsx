@@ -2,6 +2,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { getPhrases } from "../../services/api/phrasesService";
 import Card from "../shared/Card";
 import PhraseChip from "../shared/PhraseChip";
+import { t } from '../../i18n'
 
 interface QuickPhraseRowProps {
   onSelectPhrase: (text: string) => void;
@@ -13,7 +14,7 @@ export default function QuickPhraseRow({ onSelectPhrase }: QuickPhraseRowProps) 
   return (
     <Card className="flex flex-col gap-2 px-5 py-2.5">
       <span className="text-md font-semibold text-text-2 uppercase tracking-wide">
-        Common Phrases
+        {t("Common Phrases")}
       </span>
       <div className="flex gap-2 overflow-x-auto">
         {phrases?.map((p) => (

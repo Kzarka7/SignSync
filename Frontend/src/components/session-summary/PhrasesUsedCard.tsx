@@ -1,4 +1,5 @@
 import Card from '../shared/Card'
+import { t } from '../../i18n'
 
 interface PhrasesUsedCardProps {
   phrases: string[]
@@ -18,10 +19,10 @@ export default function PhrasesUsedCard({ phrases, className }: PhrasesUsedCardP
 
   return (
     <Card className={`border-border p-5 shadow-sm ${className ?? ''}`}>
-      <h2 className="text-xl font-bold text-ink">Phrases used</h2>
-      <p className="mt-1 text-base text-text-2">Quick phrases used during this session.</p>
+      <h2 className="text-xl font-bold text-ink">{t("Phrases used")}</h2>
+      <p className="mt-1 text-base text-text-2">{t("Quick phrases used during this session.")}</p>
       {uniquePhrases.length === 0 ? (
-        <p className="mt-4 rounded-lg bg-sky px-3 py-3 text-base text-text-2">No quick phrases were used in this session.</p>
+        <p className="mt-4 rounded-lg bg-sky px-3 py-3 text-base text-text-2">{t("No quick phrases were used in this session.")}</p>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
           {uniquePhrases.map((phrase) => (

@@ -1,16 +1,18 @@
-import { Video, Play, Download, Trash2 } from "lucide-react";
+import { Video, Play, Download, Trash2, Printer } from "lucide-react";
 import { ConversationSession } from "../../types/session";
 import Button from "../shared/Button";
 import Badge from '../shared/Badge';
+import { locale, t } from '../../i18n'
 
 interface SessionHistoryCardProps {
   session: ConversationSession
   onReplay?: (session: ConversationSession) => void
   onDownload?: (session: ConversationSession) => void
+  onPrint?: (session: ConversationSession) => void
   onDelete?: (session: ConversationSession) => void
 }
 
-export default function SessionHistoryCard({ session, onReplay, onDownload, onDelete }: SessionHistoryCardProps) {
+export default function SessionHistoryCard({ session, onReplay, onDownload, onDelete, onPrint }: SessionHistoryCardProps) {
   const hasConfidence = session.avgConfidence !== undefined;
   const lowConfidence = hasConfidence && (session.avgConfidence as number) < 90;
 
@@ -25,34 +27,37 @@ export default function SessionHistoryCard({ session, onReplay, onDownload, onDe
         <h2 className="truncate text-lg font-bold text-ink">{session.title}</h2>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-relaxed text-text-2">
           <span>
-            {new Date(session.startedAt).toLocaleString(undefined, {
+            {new Date(session.startedAt).toLocaleString(locale(), {
               month: "short",
               day: "numeric",
               hour: "numeric",
               minute: "2-digit",
             })}
           </span>
-          <span>{session.durationMinutes} min</span>
-          <span>{session.messageCount} messages</span>
+          <span>{t('{n} min', { n: session.durationMinutes })}</span>
+          <span>{session.messageCount === 1 ? t('1 message') : t('{n} messages', { n: session.messageCount })}</span>
           {hasConfidence ? (
-            <Badge tone={lowConfidence ? 'med' : 'ok'}>{session.avgConfidence}% confidence</Badge>
+            <Badge tone={lowConfidence ? 'med' : 'ok'}>{t('{n}% confidence', { n: session.avgConfidence ?? 0 })}</Badge>
           ) : (
-            <span className="font-medium text-text-3">No confidence data</span>
+            <span className="font-medium text-text-3">{t("No confidence data")}</span>
           )}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:flex lg:shrink-0">
+      <div className="grid grid-cols-4 gap-2 sm:flex lg:shrink-0">
         <Button size="md" className="min-h-11 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" onClick={() => onReplay?.(session)}>
           <Play size={17} aria-hidden="true" />
-          <span>Replay</span>
+          <span>{t("Replay")}</span>
         </Button>
-        <Button size="md" title="Delete session" aria-label={`Delete ${session.title}`} variant="danger-solid" className="min-h-11 justify-center focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]" onClick={() => onDelete?.(session)}>
+        <Button size="md" title={t("Print transcript")} aria-label={t('Print {name}', { name: session.title })} className="min-h-11 justify-center focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" onClick={() => onPrint?.(session)}>
+          <Printer size={18} aria-hidden="true" />
+        </Button>
+        <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger-solid" className="min-h-11 justify-center focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]" onClick={() => onDelete?.(session)}>
           <Trash2 size={18} aria-hidden="true" />
         </Button>
         <Button
           size="md"
-          title="Export session"
-          aria-label={`Export ${session.title}`}
+          title={t("Export session")}
+          aria-label={t('Export {name}', { name: session.title })}
           variant="primary"
           className="min-h-11 justify-center font-bold focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]"
           onClick={() => onDownload?.(session)}

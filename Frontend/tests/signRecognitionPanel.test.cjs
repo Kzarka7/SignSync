@@ -6,13 +6,15 @@ const vm = require('node:vm')
 const ts = require('typescript')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
+// .tsx component, .ts module, or a folder's index.ts (e.g. '../../i18n').
+const resolveLocal = base => ['.tsx', '.ts', '/index.ts'].map(ext => base + ext).find(fs.existsSync) ?? base + '.tsx'
 function load(file) {
   const exports = {}
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX,
   }}).outputText
   vm.runInNewContext(code, { exports, require: name => name.startsWith('.')
-    ? load(path.resolve(path.dirname(file), name + '.tsx')) : require(name) })
+    ? load(resolveLocal(path.resolve(path.dirname(file), name))) : require(name) })
   return exports
 }
 const Panel = load(path.resolve('src/components/live/SignRecognitionPanel.tsx')).default

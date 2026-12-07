@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { ConversationMessage } from "../../types/message";
 import MessageBubble from "./MessageBubble";
 import Card from "../shared/Card";
+import { t } from '../../i18n'
 
 export default function ConversationTimeline({
   messages,
@@ -39,7 +40,7 @@ export default function ConversationTimeline({
       >
         {messages.length === 0 && (
           <div className="text-sm text-text-2 py-6 text-center">
-            Waiting for the first signed or spoken message...
+            {t("Waiting for the first signed or spoken message...")}
           </div>
         )}
         {messages.map((m) => (

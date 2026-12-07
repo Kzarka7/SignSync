@@ -2,6 +2,7 @@ import { AlertTriangle, Loader2, VideoOff } from 'lucide-react'
 import CameraToolbar from '../shared/CameraToolbar'
 import type { CameraFeedState } from '../../hooks/useCameraFeed'
 import type { ReactNode } from 'react'
+import { t } from '../../i18n'
 
 export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent }: {
   feed: CameraFeedState
@@ -20,7 +21,7 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
         {!feed.enabled ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 px-8 text-center">
             <VideoOff size={40} />
-            <span className="text-sm">Click "Start" to use camera detection.</span>
+            <span className="text-sm">{t("Click \"Start\" to use camera detection.")}</span>
           </div>
         ) : feed.error ? (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-white/60 px-8 text-center">
@@ -35,7 +36,7 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
             {!feed.cameraReady && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0F1B2B]/95 text-white/70">
                 <Loader2 size={28} className="animate-spin" />
-                <span className="text-sm">Starting camera...</span>
+                <span className="text-sm">{t("Starting camera...")}</span>
               </div>
             )}
           </>
@@ -43,7 +44,7 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
 
         {countdown !== null && feed.enabled && feed.cameraReady && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 pointer-events-none" role="status" aria-live="polite" aria-atomic="true">
-            <span className="sr-only">Recording starts in </span>
+            <span className="sr-only">{t("Recording starts in")}{" "}</span>
             <span className="text-white font-bold text-8xl drop-shadow-lg tabular-nums">{countdown}</span>
           </div>
         )}
@@ -60,13 +61,13 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
               {handsWarning && (
                 <div className="bg-amber/15 border border-amber/50 text-[#FDD98A] text-sm font-medium px-2.5 py-2 rounded-lg flex items-center gap-2">
                   <AlertTriangle size={14} />
-                  No hands detected — make sure your hands are visible in frame.
+                  {t("No hands detected — make sure your hands are visible in frame.")}
                 </div>
               )}
               {lightWarning && (
                 <div className="bg-amber/15 border border-amber/50 text-[#FDD98A] text-sm font-medium px-2.5 py-2 rounded-lg flex items-center gap-2">
                   <AlertTriangle size={14} />
-                  Lighting is a little low — move closer to a window for better accuracy.
+                  {t("Lighting is a little low — move closer to a window for better accuracy.")}
                 </div>
               )}
             </div>

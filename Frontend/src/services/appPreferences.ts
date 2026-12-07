@@ -8,9 +8,11 @@ export interface AppPreferences {
   largeText: boolean
   // Shows Recognition Lab and Dataset Collector in the sidebar.
   developerMode: boolean
+  // Interface language (menus, Live, Setup, Summary, Learn, Settings).
+  language: 'en' | 'fil'
 }
 
-export const DEFAULT_APP_PREFERENCES: AppPreferences = { highContrast: false, largeText: false, developerMode: false }
+export const DEFAULT_APP_PREFERENCES: AppPreferences = { highContrast: false, largeText: false, developerMode: false, language: 'en' }
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 
@@ -25,8 +27,9 @@ function storage(): Storage | null {
 export function readAppPreferences(store: Storage | null = storage()): AppPreferences {
   try {
     const saved = JSON.parse(store?.getItem(APP_SETTINGS_KEY) ?? '{}')
-    const pick = (key: keyof AppPreferences) => typeof saved?.[key] === 'boolean' ? saved[key] : DEFAULT_APP_PREFERENCES[key]
-    return { highContrast: pick('highContrast'), largeText: pick('largeText'), developerMode: pick('developerMode') }
+    const pick = (key: 'highContrast' | 'largeText' | 'developerMode') => typeof saved?.[key] === 'boolean' ? saved[key] : DEFAULT_APP_PREFERENCES[key]
+    return { highContrast: pick('highContrast'), largeText: pick('largeText'), developerMode: pick('developerMode'),
+      language: saved?.language === 'fil' ? 'fil' : 'en' }
   } catch {
     return { ...DEFAULT_APP_PREFERENCES }
   }

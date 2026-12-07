@@ -12,8 +12,10 @@ import {
   PanelLeftOpen,
   Database,
   FlaskConical,
+  GraduationCap,
   LucideIcon,
 } from "lucide-react";
+import { t } from '../../i18n'
 
 // 1. Define the props interface
 interface SidebarProps {
@@ -37,6 +39,7 @@ const navItems: NavItem[] = [
   { to: "/dataset-collector", label: "Dataset Collector", icon: Database, developer: true },
   { to: "/recognition-lab", label: "Recognition lab", icon: FlaskConical, developer: true },
   { to: "/history", label: "History", icon: History, activePaths: ["/history", "/summary"] },
+  { to: "/learn", label: "Learn signs", icon: GraduationCap },
   { to: "/faq", label: "FAQ", icon: BookOpen },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -65,7 +68,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           >
             <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-signal to-trust flex-shrink-0" />
             <div className="font-display font-bold text-lg leading-none whitespace-nowrap">
-              SignSync
+              {t("SignSync")}
             </div>
           </NavLink>
         )}
@@ -73,7 +76,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         <button
           onClick={onToggle}
           className="group rounded-[10px] hover:bg-white/10 text-[#C9DDEF] hover:text-white transition-colors"
-          aria-label={isCollapsed ? "Open sidebar" : "Close sidebar"}
+          aria-label={isCollapsed ? t("Open sidebar") : t("Close sidebar")}
         >
           {isCollapsed ? (
             <div className="m-1.5">
@@ -104,7 +107,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           <NavLink
             key={to}
             to={to}
-            title={isCollapsed ? label : undefined}
+            title={isCollapsed ? t(label) : undefined}
             className={`flex items-center ${
               isCollapsed ? "py-3 px-3" : "gap-3 px-3"
             } py-2.5 rounded-[10px] text-md font-medium transition-colors ${
@@ -115,7 +118,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           >
             <Icon size={20} className="flex-shrink-0" />
 
-            {!isCollapsed && <span className="truncate">{label}</span>}
+            {!isCollapsed && <span className="truncate">{t(label)}</span>}
 
             {live && (
               <span
@@ -130,14 +133,14 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {isCollapsed ? (
         <div className="mt-auto flex flex-col items-center px-1 py-1.5 rounded-xl bg-white/5 text-xs text-[#AFCBE4] leading-relaxed"
-          title={`Live models: ${LIVE_CONVERSATION_LABEL}, ${LIVE_FINGERSPELLING_LABEL}`}>
+          title={t('Live models: {signs}, {letters}', { signs: LIVE_CONVERSATION_LABEL, letters: LIVE_FINGERSPELLING_LABEL })}>
           v0.2.1
         </div>
       ) : (
         <div className="mt-auto p-3.5 rounded-xl bg-white/5 text-sm text-[#AFCBE4] leading-relaxed">
-          <b className="block text-[13px] text-[#EAF3FB] font-display mb-0.5">Live models</b>
+          <b className="block text-[13px] text-[#EAF3FB] font-display mb-0.5">{t("Live models")}</b>
           {LIVE_CONVERSATION_LABEL} · {LIVE_FINGERSPELLING_LABEL}
-          <span className="block text-xs">App v0.2.1</span>
+          <span className="block text-xs">{t("App v0.2.1")}</span>
         </div>
       )}
     </aside>

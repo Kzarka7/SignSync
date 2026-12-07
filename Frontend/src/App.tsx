@@ -10,7 +10,10 @@ import FAQPage from './pages/FAQPage'
 import SettingsPage from './pages/SettingsPage'
 import DatasetCollectorPage from './pages/DatasetCollectorPage'
 import RecognitionLabPage from './pages/RecognitionLabPage'
+import LearnPage from './pages/LearnPage'
 import { useAppSettings } from './store/appSettingsStore'
+import { setLanguage } from './i18n'
+import { t } from './i18n'
 
 function LegacySummaryRedirect() {
   const { sessionId } = useParams()
@@ -21,10 +24,14 @@ export default function App() {
   const pathname = useLocation().pathname
   const highContrast = useAppSettings(s => s.highContrast)
   const largeText = useAppSettings(s => s.largeText)
+  const language = useAppSettings(s => s.language)
+  // Set before children render; the routes below remount when it changes.
+  setLanguage(language)
   useEffect(() => {
     document.documentElement.classList.toggle('high-contrast', highContrast)
     document.documentElement.classList.toggle('large-text', largeText)
-  }, [highContrast, largeText])
+    document.documentElement.lang = language === 'fil' ? 'fil' : 'en'
+  }, [highContrast, largeText, language])
   const collectorPage = pathname === '/dataset-collector'
   const captureWorkspace = collectorPage || pathname === '/recognition-lab'
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 639px)').matches)
@@ -55,9 +62,22 @@ export default function App() {
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem('daloy:sidebar-collapsed') === 'true'
   )
+  // Below 1100 px (projectors, small laptops, Windows scaling at 125-150%)
+  // the sidebar collapses to icons; the toggle opens it until the next page.
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 1099px)').matches)
+  const [compactExpanded, setCompactExpanded] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1099px)')
+    const update = () => { setCompact(media.matches); setCompactExpanded(false) }
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  useEffect(() => setCompactExpanded(false), [pathname])
+  const sidebarCollapsed = compact ? !compactExpanded : isCollapsed
 
   function toggleSidebar() {
     if (captureWorkspace && narrow) { setMobileNavigationOpen(previous => !previous); return }
+    if (compact) { setCompactExpanded(previous => !previous); return }
     setIsCollapsed((prev) => {
       const next = !prev
       localStorage.setItem('daloy:sidebar-collapsed', String(next))
@@ -66,15 +86,15 @@ export default function App() {
   }
 
   return (
-    <div className={`grid ${captureWorkspace && narrow || isCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
-      {captureWorkspace && narrow && mobileNavigationOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-ink/30" onClick={() => setMobileNavigationOpen(false)} />}
+    <div className={`grid ${captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
+      {captureWorkspace && narrow && mobileNavigationOpen && <button aria-label={t("Close navigation")} className="fixed inset-0 z-40 bg-ink/30" onClick={() => setMobileNavigationOpen(false)} />}
       <div ref={mobileNavigation} role={captureWorkspace && narrow && mobileNavigationOpen ? 'dialog' : undefined}
-        aria-modal={captureWorkspace && narrow && mobileNavigationOpen || undefined} aria-label={captureWorkspace && narrow && mobileNavigationOpen ? 'Navigation' : undefined}
+        aria-modal={captureWorkspace && narrow && mobileNavigationOpen || undefined} aria-label={captureWorkspace && narrow && mobileNavigationOpen ? t("Navigation") : undefined}
         className={captureWorkspace && narrow && mobileNavigationOpen ? 'fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-trust [&>aside]:min-h-full' : captureWorkspace ? 'contents [&>aside]:sticky [&>aside]:top-0 [&>aside]:h-[100dvh] [&>aside]:overflow-y-auto' : 'contents'}>
-        <Sidebar isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : isCollapsed} onToggle={toggleSidebar} />
+        <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />
       </div>
-      <main data-collector-page={collectorPage || undefined} className={captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'px-8 py-8 overflow-x-hidden'}>
-        <Routes>
+      <main data-collector-page={collectorPage || undefined} className={captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden'}>
+        <Routes key={language}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/setup" element={<SessionSetupPage />} />
@@ -85,6 +105,7 @@ export default function App() {
           <Route path="/dataset-collector" element={<DatasetCollectorPage />} />
           <Route path="/recognition-lab" element={<RecognitionLabPage />} />
           <Route path="/history" element={<HistoryPage />} />
+          <Route path="/learn" element={<LearnPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>

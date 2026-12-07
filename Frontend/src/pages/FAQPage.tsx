@@ -1,6 +1,7 @@
 import { Info, HandMetal, PlayCircle, AlertTriangle, BookOpen, ShieldCheck } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import FAQCard from '../components/faq/FAQCard'
+import { t } from '../i18n'
 
 const resources = [
   { icon: Info, title: 'How to use SignSync', description: 'A short walkthrough of starting a session, camera positioning, and reading the timeline.' },
@@ -14,18 +15,18 @@ const resources = [
 export default function FAQPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
-      <PageHeader title="FAQ" description="Learn the system, browse common phrases, and find help when you need it." />
+      <PageHeader title={t("FAQ")} description={t("Learn the system, browse common phrases, and find help when you need it.")} />
       <section aria-labelledby="help-topics-title" className="rounded-xl2 border border-border bg-white p-4 shadow-sm sm:p-4">
         <div className="mb-4 flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-baseline sm:justify-between">
           <div>
-            <h2 id="help-topics-title" className="text-xl font-bold text-ink">Help topics</h2>
-            <p className="mt-1 text-base text-text-2">Clear guidance for using SignSync confidently.</p>
+            <h2 id="help-topics-title" className="text-xl font-bold text-ink">{t("Help topics")}</h2>
+            <p className="mt-1 text-base text-text-2">{t("Clear guidance for using SignSync confidently.")}</p>
           </div>
-          <span className="text-sm font-semibold text-text-2">{resources.length} guides</span>
+          <span className="text-sm font-semibold text-text-2">{t('{n} guides', { n: resources.length })}</span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {resources.map((r) => (
-            <FAQCard key={r.title} {...r} />
+            <FAQCard key={r.title} {...r} title={t(r.title)} description={t(r.description)} />
           ))}
         </div>
       </section>

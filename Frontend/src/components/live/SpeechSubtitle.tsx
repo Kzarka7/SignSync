@@ -6,6 +6,7 @@ import Badge from '../shared/Badge'
 import { CONFIDENCE_CATEGORY_LABELS } from '../../utils/confidence'
 import { useSessionStore } from '../../store/sessionStore'
 import { formatElapsedTime, elapsedSecondsBetween } from '../../utils/time'
+import { locale, t } from '../../i18n'
 
 interface SpeechSubtitleProps {
   // null/undefined - nothing signed or spoken yet this session, so there's
@@ -26,10 +27,10 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
     hasMessage
       ? (startedAt != null
           ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
-          : new Date(message.timestamp).toLocaleTimeString(undefined, { hour12: false }))
+          : new Date(message.timestamp).toLocaleTimeString(locale(), { hour12: false }))
       : null
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : <Mic size={16} />;
-  const label = isSign ? "Signed" : isPhrase ? "Phrase" : "Spoken";
+  const label = isSign ? t("Signed") : isPhrase ? t("Phrase") : t("Spoken");
   const iconBg = isSign ? "bg-signal-light text-signal" : isPhrase ? "bg-success-light text-success-dark" : "bg-[#EFF3F7] text-trust";
   const borderColor = isSign ? "#2D7FF9" : isPhrase ? "#1FAA59" : "#1B4B66";
 
@@ -37,7 +38,7 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
     <Card className="relative overflow-hidden pl-7 w-full min-w-0">
       <div className="flex justify-between items-center">
         <span className="text-md text-text-2 font-bold uppercase tracking-wide">
-          Transcription
+          {t("Transcription")}
         </span>
         {time && (
           <span className="font-mono font-medium text-sm text-text-3 ml-auto">
@@ -64,18 +65,18 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
 
       {/* Content wrapper with auto-wrap rules */}
       <div className={`text-2xl leading-relaxed break-words whitespace-normal ${hasMessage ? 'text-[#1E293B] font-bold' : 'text-text-3 font-medium mt-1.5'}`}>
-        {hasMessage ? message.text : 'Waiting for signed or spoken input...'}
+        {hasMessage ? message.text : t("Waiting for signed or spoken input...")}
       </div>
       {hasMessage && typeof message.confidence==='number' && <div className="mt-2 space-y-1.5">
         <ConfidenceBar bar={message} rate={message.confidence>=90 ? 'ok' : 'med'} />
         <div className="flex flex-wrap gap-1.5">
           {Object.entries(message.confidenceBreakdown ?? {}).filter(([,value])=>typeof value==='number').map(([category,value])=>(
             <Badge key={category} className="text-xs" tone={value!>=90 ? 'ok' : 'med'}>
-              {CONFIDENCE_CATEGORY_LABELS[category as keyof typeof CONFIDENCE_CATEGORY_LABELS]}: {value}% confidence
+              {CONFIDENCE_CATEGORY_LABELS[category as keyof typeof CONFIDENCE_CATEGORY_LABELS]}: {value}{t("% confidence")}
             </Badge>
           ))}
         </div>
-        <Badge className="text-sm" tone={message.confidence>=90 ? 'ok' : 'med'}>Overall: {message.confidence}% confidence</Badge>
+        <Badge className="text-sm" tone={message.confidence>=90 ? 'ok' : 'med'}>{t("Overall:")}{" "}{message.confidence}{t("% confidence")}</Badge>
       </div>}
     </Card>
   );

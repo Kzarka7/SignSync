@@ -5,6 +5,7 @@ import Button from '../shared/Button'
 import { correctionsExport } from '../../services/signCorrections'
 import { clearCorrectionsSynced } from '../../services/historySync'
 import { useSignCorrections } from '../../hooks/useSyncedList'
+import { t } from '../../i18n'
 
 // Corrections made with the pencil button on a recognized sign in Live
 // Conversation. Downloaded as JSON for dataset review.
@@ -31,34 +32,33 @@ export default function SignCorrectionsSettings() {
   return (
     <section id="sign-corrections-settings" aria-labelledby="sign-corrections-heading" tabIndex={-1}>
       <Card>
-        <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">Sign corrections</h2>
+        <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">{t("Sign corrections")}</h2>
         <p className="mt-1 text-sm text-text-2">
-          When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign.
-          Corrections are saved on this device and copied to the SignSync server when it is running.
+          {t("When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign. Corrections are saved on this device and copied to the SignSync server when it is running.")}
         </p>
         <p className="mt-3 text-base font-semibold text-ink" role="status">
-          {corrections.length === 0 ? 'No corrections yet' : `${corrections.length} ${corrections.length === 1 ? 'correction' : 'corrections'} saved`}
+          {corrections.length === 0 ? t("No corrections yet") : (corrections.length === 1 ? t('1 correction saved') : t('{n} corrections saved', { n: corrections.length }))}
         </p>
         {mostConfused.length > 0 && (
-          <ul className="mt-2 space-y-1 text-sm text-text-2" aria-label="Most frequent corrections">
+          <ul className="mt-2 space-y-1 text-sm text-text-2" aria-label={t("Most frequent corrections")}>
             {mostConfused.map(([pair, count]) => <li key={pair}><span className="font-semibold text-ink">{pair}</span> · {count}×</li>)}
           </ul>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="button" size="sm" disabled={corrections.length === 0} onClick={download}>
-            <Download size={16} aria-hidden="true" /> Download JSON
+            <Download size={16} aria-hidden="true" />{" "}{t("Download JSON")}
           </Button>
           {!confirmingClear ? (
             <Button type="button" size="sm" variant="danger" disabled={corrections.length === 0} onClick={() => setConfirmingClear(true)}>
-              <Trash2 size={16} aria-hidden="true" /> Clear
+              <Trash2 size={16} aria-hidden="true" />{" "}{t("Clear")}
             </Button>
           ) : (
             <>
               <Button type="button" size="sm" variant="danger-solid" onClick={() => {
                 clearCorrectionsSynced()
                 setConfirmingClear(false)
-              }}>Delete all {corrections.length}</Button>
-              <Button type="button" size="sm" onClick={() => setConfirmingClear(false)}>Cancel</Button>
+              }}>{t("Delete all")}{" "}{corrections.length}</Button>
+              <Button type="button" size="sm" onClick={() => setConfirmingClear(false)}>{t("Cancel")}</Button>
             </>
           )}
         </div>

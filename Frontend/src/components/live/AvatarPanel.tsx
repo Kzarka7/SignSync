@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { ArrowUp, Check, Mic, Square } from 'lucide-react'
+import { useEffect } from 'react'
+import { Check, Mic, RotateCcw, Square } from 'lucide-react'
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
-import { useAvatarRenderer } from '../../hooks/useAvatarRenderer'
+import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
-
-const speeds = [0.75, 1, 1.25] as const
+import SignPlaceholder from '../signs/SignPlaceholder'
+import { t } from '../../i18n'
 
 interface AvatarPanelProps {
   onSubmitSpeech: (text: string) => void
@@ -27,9 +27,16 @@ interface AvatarPanelProps {
 // hooks/useSpeechRecognition.ts and hooks/useAvatarRenderer.ts) - this
 // component just presents them and drives the interactions.
 export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
-  const [speed, setSpeed] = useState<(typeof speeds)[number]>(1)
   const { isListening, isPaused, transcript, error, start, stop, reset } = speech
-  const { isRendering, render } = avatar
+  const { isRendering, isPlaying, render, replay, tokens, signs, current, speed, setSpeed } = avatar
+  const currentSign = current >= 0 ? signs[current] : null
+
+  // Every new spoken message or quick phrase is turned into signs once.
+  const lastId = lastMessage?.id
+  const lastText = lastMessage?.text
+  useEffect(() => {
+    if (lastId && lastText) void render(lastText)
+  }, [lastId, lastText, render])
   // Same caption shown in the microphone/input area, reused here as the
   // subtitle below the avatar - no second transcript/message state:
   // - live transcript wins while the mic is actively picking up speech
@@ -43,10 +50,10 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
   const subtitleText = transcript
     ? transcript
     : isListening
-    ? 'Generating sign animation...'
+    ? t('Listening for speech to sign...')
     : lastMessage
     ? lastMessage.text
-    : 'Waiting for spoken input...'
+    : t('Waiting for spoken input...')
 
   function toggleMic() {
     if (isListening) {
@@ -66,19 +73,28 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
     // same text for the whole render() await, where a fast second click
     // would submit the same speech again.
     reset()
+    // The new message reaches this panel as lastMessage, which renders it.
     onSubmitSpeech(text)
-    await render(text) // speech -> sign generation, via AvatarService seam
   }
 
   return (
     <div
       className="relative bg-gradient-to-b from-[#F7FBFF] to-signal-light border border-border rounded-xl2 flex flex-col items-center justify-center p-4"
-      style={{ aspectRatio: '16 / 9' }}
+      style={{ minHeight: 300 }}
+      aria-label={t("Sign avatar")}
     >
       <div className="absolute top-3.5 right-3.5 flex gap-1.5">
-        {speeds.map((s) => (
+        {signs.length > 0 && !isPlaying && (
+          <button type="button" onClick={replay} title={t("Play the signs again")} aria-label={t("Play the signs again")}
+            className="px-1.5 py-0.5 rounded-md text-xs flex items-center gap-1 border bg-white text-text-2 border-border">
+            <RotateCcw size={12} />{" "}{t("Replay")}
+          </button>
+        )}
+        {AVATAR_SPEEDS.map((s) => (
           <button
             key={s}
+            type="button"
+            aria-pressed={speed === s}
             onClick={() => setSpeed(s)}
             className={`px-1 py-0.5 rounded-md text-xs flex items-center justify-center border ${
               speed === s ? 'bg-signal text-white border-signal' : 'bg-white text-text-2 border-border'
@@ -89,29 +105,43 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
         ))}
       </div>
 
-      <div className="relative w-[88px] h-[88px] rounded-full bg-white border border-border flex items-center justify-center">
-        {(isListening || isRendering) && (
-          <span className="absolute -inset-1.5 rounded-full border-[1.5px] border-signal opacity-0 pulse-ring" />
+      <div className="mt-6 mb-16 flex w-full flex-col items-center">
+        <SignPlaceholder label={currentSign} active={isPlaying || isListening || isRendering} />
+        {!currentSign && (
+          <div className="mt-3.5 text-sm text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
         )}
-        <svg width="34" height="44" viewBox="0 0 34 44" fill="none" stroke="#1B4B66" strokeWidth="2">
-          <circle cx="17" cy="8" r="6" />
-          <path d="M17 14v18M6 22l11-4 11 4M9 40l8-8 8 8" />
-        </svg>
-      </div>
-      <div className="mt-3.5 text-sm text-text-2 text-center max-w-[450px] leading-relaxed">
-        {subtitleText}
+        {tokens.length > 0 && (
+          <ol className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5" aria-label={t("Signs for the last message")}>
+            {tokens.map((token, index) => {
+              if (token.kind === 'word') {
+                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-text-3">{token.text}</li>
+              }
+              const signIndex = tokens.slice(0, index).filter(t => t.kind === 'sign').length
+              const playing = signIndex === current
+              return (
+                <li key={index} aria-current={playing ? 'step' : undefined}
+                  className={`rounded-md px-2 py-0.5 text-xs font-semibold ${playing ? 'bg-signal text-white' : 'bg-white text-trust border border-border'}`}>
+                  {token.label.replace(/_/g, ' ')}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+        {tokens.some(t => t.kind === 'word') && (
+          <p className="mt-1.5 text-xs text-text-3">{t("Dashed words have no sign yet.")}</p>
+        )}
       </div>
 
       <div className="absolute bottom-3.5 left-3.5 right-[92px] bg-black/45 backdrop-blur-sm rounded-lg px-3 py-2 mr-2.5 min-h-[38px] flex items-center">
         <span className={`text-sm leading-snug line-clamp-2 ${error ? 'text-amber' : 'text-white'}`}>
-          {error ?? (isListening ? (isPaused ? 'Paused while SignSync speaks...' : 'Listening...') : 'Tap the microphone to speak')}
+          {error ?? (isListening ? (isPaused ? t("Paused while SignSync speaks...") : t("Listening...")) : t("Tap the microphone to speak"))}
         </span>
       </div>
 
       <div className="absolute bottom-3.5 right-3.5 flex gap-1.5">
         <button
           onClick={toggleMic}
-          title={isListening ? 'Stop microphone' : 'Start microphone'}
+          title={isListening ? t("Stop microphone") : t("Start microphone")}
           className={`w-[38px] h-[38px] rounded-lg flex items-center justify-center border transition-colors ${
             isListening ? 'bg-danger text-white border-danger' : 'bg-white text-text-2 border-border'
           }`}
@@ -121,7 +151,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
         <button
           onClick={handleSubmit}
           disabled={!transcript.trim()}
-          title="Submit for signing"
+          title={t("Submit for signing")}
           className="w-[38px] h-[38px] rounded-lg flex items-center justify-center border transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-success text-white border-success">
           <Check size={18} />
         </button>

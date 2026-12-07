@@ -5,6 +5,7 @@ import { ConversationSession, SavedSession } from '../../types/session'
 import { ConversationType } from '../../types/conversation'
 import Badge from '../shared/Badge'
 import Card from '../shared/Card'
+import { locale, t } from '../../i18n'
 
 const RECENT_SESSIONS_LIMIT = 3
 
@@ -45,11 +46,11 @@ export default function RecentSessions() {
   return (
     <Card className="border-border p-4 shadow-sm sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold text-ink">Recent sessions</h2>
-        {sessions.length > 0 && <span className="text-sm font-semibold text-text-2">Latest {sessions.length}</span>}
+        <h2 className="text-xl font-bold text-ink">{t("Recent sessions")}</h2>
+        {sessions.length > 0 && <span className="text-sm font-semibold text-text-2">{t("Latest")}{" "}{sessions.length}</span>}
       </div>
       {sessions.length === 0 && (
-        <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">No sessions yet. Start a live conversation to see it here.</div>
+        <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">{t("No sessions yet. Start a live conversation to see it here.")}</div>
       )}
       {sessions.map((s) => (
         <div key={s.id} className="flex items-center gap-3 border-b border-border py-4 last:border-none">
@@ -59,15 +60,15 @@ export default function RecentSessions() {
           <div className="min-w-0">
             <div className="truncate text-base font-bold text-ink">{s.title}</div>
             <div className="mt-0.5 text-sm leading-relaxed text-text-2">
-              {new Date(s.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
-              {s.durationMinutes} min · {s.messageCount} messages
+              {new Date(s.startedAt).toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} ·{' '}
+              {t('{n} min', { n: s.durationMinutes })} · {s.messageCount === 1 ? t('1 message') : t('{n} messages', { n: s.messageCount })}
             </div>
           </div>
           <div className="flex-1" />
           {s.avgConfidence !== undefined ? (
-            <Badge tone={s.avgConfidence >= 90 ? 'ok' : 'med'}>{s.avgConfidence}% confidence</Badge>
+            <Badge tone={s.avgConfidence >= 90 ? 'ok' : 'med'}>{s.avgConfidence}{t("% confidence")}</Badge>
           ) : (
-            <span className="text-right text-sm font-medium text-text-3">No score</span>
+            <span className="text-right text-sm font-medium text-text-3">{t("No score")}</span>
           )}
         </div>
       ))}

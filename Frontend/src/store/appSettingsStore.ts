@@ -10,8 +10,8 @@ interface AppSettingsState extends AppPreferences {
 export const useAppSettings = create<AppSettingsState>((set, get) => ({
   ...readAppPreferences(),
   update: patch => {
-    const { highContrast, largeText, developerMode } = { ...get(), ...patch }
-    const next = { highContrast, largeText, developerMode }
+    const { highContrast, largeText, developerMode, language } = { ...get(), ...patch }
+    const next = { highContrast, largeText, developerMode, language }
     writeAppPreferences(next)
     set(next)
   },
