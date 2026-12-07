@@ -2,8 +2,8 @@
 
 ## Project locations
 
-- System vault: `C:/Users/johng/OneDrive/Documents/Softwares/SignSync`
-- Dataset vault: `C:/Users/johng/OneDrive/Documents/Softwares/SignSync Dataset`
+- System vault: `C:/Users/johng/Documents/Softwares/SignSync`
+- Dataset vault: `C:/Users/johng/Documents/Softwares/SignSync Dataset`
 
 ## Before starting
 

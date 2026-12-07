@@ -18,3 +18,14 @@ Write-only log of what each chat did, for the user to browse in Obsidian. Do not
 - Note format: a `# <topic>` heading, then **What was asked**, **What changed** (files, commands, outputs, with paths), **Decisions and caveats**, **Not done / open**. Keep it under about 40 lines and report only what was actually done and verified.
 - Link related vault notes with `[[wikilinks]]` when one clearly applies (for example `[[Project Home]]`).
 - Do not put secrets, tokens or personal data in a note.
+
+## Working in parallel (several sessions)
+
+Several sessions may run at once. Each takes one lane and stays in it. The lanes and who has them are listed under **Current lanes** in `SignSync/Project Home.md`; add or update your lane's line when you start and when you finish.
+
+- **App code** (`SignSync/Backend`, `SignSync/Frontend`, `SignSync/scripts`): start the session in the `SignSync/` folder with a worktree, so it gets its own branch. Commit on that branch and merge into `NF` when it's done and the tests pass. The VS Code dev servers serve the main `SignSync/` folder, so a worktree's changes show up in the app only after the merge; check them with tests before that.
+- **Dataset / training** (`SignSync Dataset/`, not in git): put each run in its own new folder under `experiments/` and `models/candidates/`; never edit another session's run folder. Start long training or evaluation as a background job that writes a log, and keep working while it runs.
+- **Blender avatar** (`SignSync/blender/`, the Blender MCP): only one session uses Blender at a time. If Project Home says another session has Blender, don't call the Blender tools. Run long batch bakes headless (`blender -b ... --python ...`) as a background job where possible, so the open Blender stays free.
+- **Paper / docs** (Word files, `SignSync/docs/`): read-only on the .docx files unless asked; figures go in `SignSync/docs/paper-figures/`.
+- Don't edit files that belong to another lane. If a task needs another lane's files, say so instead of editing them.
+- Graph: if `graphify-out/.rebuild.lock` exists, another session is rebuilding; skip `graphify update .` and say so in the session note.

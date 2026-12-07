@@ -8,6 +8,17 @@ SignSync is a Filipino Sign Language conversation assistant. `Frontend/` contain
 - [SignSync Dataset README](obsidian://open?vault=SignSync%20Dataset&file=README) — maps each Recognition Lab option to its prepared data, trained model, and evaluation.
 - [Dataset Guide](obsidian://open?vault=SignSync%20Dataset&file=Dataset%20Guide) — how to trace and validate dataset or model changes.
 
+## Current lanes
+
+One session per lane at a time. Rules are in `CLAUDE.md` under "Working in parallel". Update your lane's row when you start or finish.
+
+| Lane | Files | Session / branch | Status | Uses Blender |
+|---|---|---|---|---|
+| App code | `Backend/`, `Frontend/`, `scripts/` | — (`NF`) | Free. Alphabet v3 and sign-to-speech committed 2026-12-07 (`41c0e39`); live test pending | No |
+| Dataset / training | `SignSync Dataset/` | — | Free | No |
+| Blender avatar | `blender/`, Blender MCP | — | Free. 113 signs re-baked; approval sheets and GLB need re-render/export | Yes |
+| Paper / docs | Word files, `docs/` | — | Free | No |
+
 ## When working on recognition
 
 1. Identify where the behavior occurs. Check whether it is in the live conversation flow or a specific Recognition Lab option.

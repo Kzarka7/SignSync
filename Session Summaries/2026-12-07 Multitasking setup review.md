@@ -22,3 +22,20 @@ Work lanes (app code, dataset/training, Blender avatar, paper/docs) with one own
 - None of the setup is done yet; waiting for the owner's go-ahead.
 
 Related: [[Project Home]]
+
+## Setup done (same day)
+**What was asked:** set up the recommended commit, worktree cleanup, rules and lanes board.
+
+**What changed**
+- Tests before committing: backend `test_diagnostic_recognition` 37/37 OK (`.venv-gru`), `tsc -b` clean, frontend 403/403.
+- Commits on `NF` (not pushed): `41c0e39` alphabet v3 + sign-to-speech; `6cbcb5a` Blender retarget scripts, avatar GLB (11 MB), approval list, paper figures; `cd38717` session summaries + Graph Report. Working tree clean.
+- `.gitignore`: ignores `blender/renders/**/*.png` and `*.mp4` (about 130 MB, regenerable). `APPROVAL_LIST.md` is tracked.
+- `git worktree prune`: removed the 2 stale worktree records.
+- "Working in parallel" section added to `Softwares/CLAUDE.md` and `SignSync/CLAUDE.md` (lanes, worktrees for app code, one Blender session, background jobs, graph lock).
+- [[Project Home]]: new **Current lanes** table.
+- `AGENTS.md` (both vaults): OneDrive paths changed to `C:/Users/johng/Documents/Softwares/...`.
+
+**Not done / open**
+- 3 old stashes on `NF`/`testing` left alone.
+- VS Code backend `--reload` not checked (VS Code config is outside these folders).
+- Sidebar groups and taskbar flashing not set.
