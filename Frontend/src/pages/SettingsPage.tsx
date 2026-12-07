@@ -7,6 +7,7 @@ import Dropdown from '../components/shared/Dropdown'
 import SettingsNav from '../components/settings/SettingsNav'
 import SettingRow from '../components/settings/SettingRow'
 import Toggle from '../components/settings/Toggle'
+import SpeechOutputSettings from '../components/settings/SpeechOutputSettings'
 import { DEFAULT_RECOGNITION_SETTINGS, getRecognitionSettings, RECOGNITION_SETTING_LIMITS, updateRecognitionSettings } from '../services/recognitionSettings'
 
 export default function SettingsPage() {
@@ -40,6 +41,7 @@ export default function SettingsPage() {
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <SettingsNav onSelect={section => {
           if (section === 'Recognition') document.getElementById('recognition-settings')?.focus()
+          if (section === 'Speech output') document.getElementById('speech-output-settings')?.focus()
         }} />
         <div className="min-w-0 space-y-4">
           <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
@@ -95,6 +97,7 @@ export default function SettingsPage() {
               </div>
             </Card>
           </section>
+          <SpeechOutputSettings />
           {settingsUnavailable && <p role="alert" className="text-sm text-text-2">Other settings could not load.</p>}
           {settings && <Card>
             <SettingRow

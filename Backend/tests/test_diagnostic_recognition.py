@@ -49,7 +49,7 @@ class DiagnosticRecognitionTests(unittest.TestCase):
         for mode in ('lab-grouped', 'lab-clip', 'lab-alphabet', 'lab-stage2', 'lab-signs38',
                      'lab-signs38-clip', 'lab-signs33', 'lab-signs43-numbers', 'lab-signs43-shape-motion',
                      'lab-signs43-similarity', 'lab-signs43-similarity-v2', 'lab-signs43-motion-e',
-                     'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs32-similarity',
+                     'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-alphabet-motion-e-v3', 'lab-signs32-similarity',
                      'lab-signs32-standalone-v4', 'lab-signs32-standalone-v5', 'lab-signs32-standalone-v5-motion',
                      'lab-ix-poss-pilot', 'lab-ix-poss-motion'):
             recognizer_id = {'lab-alphabet': AlphabetDiagnosticRecognizer.model_id,
@@ -57,7 +57,7 @@ class DiagnosticRecognitionTests(unittest.TestCase):
             members = [(f'seed{s}',) for s in (42, 43, 44)] if mode == 'lab-stage2' else [('seed42',)]
             supports_short_preview = mode in ('lab-signs43-shape-motion', 'lab-signs43-similarity',
                                               'lab-signs43-similarity-v2', 'lab-signs43-motion-e',
-                                              'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs32-similarity',
+                                              'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-alphabet-motion-e-v3', 'lab-signs32-similarity',
                                               'lab-signs32-standalone-v4', 'lab-signs32-standalone-v5',
                                               'lab-signs32-standalone-v5-motion',
                                               'lab-ix-poss-pilot', 'lab-ix-poss-motion')
@@ -381,6 +381,91 @@ class SignMotionE74RecognizerTests(unittest.TestCase):
         self.assertNotEqual(SignMotionE74V4Recognizer.model_location, SignMotionE74V2Recognizer.model_location)
         self.assertIs(SignMotionE74V4Recognizer.expected_labels, LABELS)
         self.assertNotIn('lab-signs74-motion-e-v4', HAND_SWAPPED_TRAINING)
+
+    def test_100_sign_mode_has_no_background_outputs(self):
+        from app.recognition import LAB_EXPERIMENTS
+        from app.sign_motion_e74_recognition import (LABELS, LABELS_100, LABELS_NEW_26, MODEL_GROUP_100, MODEL_NAME_100,
+                                                     SignMotion100V1Recognizer)
+        self.assertEqual(LAB_EXPERIMENTS['lab-signs100-motion-e-v1'], MODEL_GROUP_100)
+        self.assertEqual(SignMotion100V1Recognizer.model_id, 'lab-signs100-motion-e-v1-seed42-graph-diagnostics')
+        self.assertEqual(SignMotion100V1Recognizer.model_location, ('candidates', MODEL_GROUP_100, MODEL_NAME_100))
+        self.assertEqual(SignMotion100V1Recognizer.display_name, '100 Signs v1')
+        self.assertEqual(len(LABELS_100), 100)
+        self.assertEqual(len(LABELS_NEW_26), 26)
+        self.assertEqual(set(LABELS_100), set(LABELS) - {'IDLE_MOVEMENT', 'REST'} | set(LABELS_NEW_26))
+        self.assertNotIn('REST', LABELS_100)
+        self.assertTrue(SignMotion100V1Recognizer.idle_without_hands)
+        self.assertNotIn('lab-signs100-motion-e-v1', HAND_SWAPPED_TRAINING)
+
+    def test_alphabet_motion_e_v3_mode(self):
+        from app.recognition import LAB_EXPERIMENTS
+        from app.sign_motion_e74_recognition import (LABELS_ALPHABET, MODEL_GROUP_ALPHABET_V3, MODEL_NAME_ALPHABET_V3,
+                                                     SignMotionAlphabetV3Recognizer)
+        self.assertEqual(LAB_EXPERIMENTS['lab-alphabet-motion-e-v3'], MODEL_GROUP_ALPHABET_V3)
+        self.assertEqual(SignMotionAlphabetV3Recognizer.model_id, 'lab-alphabet-motion-e-v3-seed42-graph-diagnostics')
+        self.assertEqual(SignMotionAlphabetV3Recognizer.model_location,
+                         ('candidates', MODEL_GROUP_ALPHABET_V3, MODEL_NAME_ALPHABET_V3))
+        self.assertEqual(SignMotionAlphabetV3Recognizer.expected_labels, LABELS_ALPHABET + ['IDLE_MOVEMENT'])
+        self.assertTrue(SignMotionAlphabetV3Recognizer.idle_without_hands)
+        self.assertNotIn('lab-alphabet-motion-e-v3', HAND_SWAPPED_TRAINING)
+        self.assertNotIn('lab-alphabet-motion-e-v2', LAB_EXPERIMENTS)
+
+    def test_alphabet_r_u_v_crossing_rule(self):
+        from app.fingerspelling_handshape import resolve
+
+        def frames(tip_gap, pip_gap, hand=100):
+            joints = {0: (0, 0), 5: (-.3, -1), 9: (0, -1), 17: (.3, -1), 6: (-.1, -1.5), 10: (-.1 + pip_gap, -1.5),
+                      8: (-.1, -2), 12: (-.1 + tip_gap, -2)}
+            row = [0.] * 164
+            row[hand] = 1.
+            for j, (x, y) in joints.items():
+                row[hand + 1 + 3 * j], row[hand + 2 + 3 * j] = x, y
+            return [{'timestamp': 50. * i, 'valid': True, 'features': row} for i in range(10)]
+
+        self.assertEqual(resolve('U', frames(-.1, 0))[0], 'R')      # crossed
+        self.assertEqual(resolve('R', frames(.05, .05))[0], 'U')    # side by side
+        self.assertEqual(resolve('U', frames(.3, .1))[0], 'V')      # spread
+        self.assertEqual(resolve('R', frames(.02, 0))[0], 'R')      # ambiguous band: the model decides
+        self.assertEqual(resolve('U', frames(-.1, 0, hand=36))[0], 'R')  # left hand slot
+        self.assertEqual(resolve('Y', frames(-.1, 0)), ('Y', None))  # letters without a rule untouched
+
+    def test_alphabet_b_f_rule(self):
+        from app.fingerspelling_handshape import resolve
+
+        def frames(thumb_tip, index_tip):
+            joints = {0: (0, 0), 9: (0, -1), 4: thumb_tip, 8: index_tip}
+            row = [0.] * 164
+            row[100] = 1.
+            for j, (x, y) in joints.items():
+                row[101 + 3 * j], row[102 + 3 * j] = x, y
+            return [{'timestamp': 50. * i, 'valid': True, 'features': row} for i in range(10)]
+
+        self.assertEqual(resolve('F', frames((-.3, -.9), (-.2, -1.75)))[0], 'B')  # loose-thumb B, straight index
+        self.assertEqual(resolve('B', frames((-.2, -1.0), (-.2, -1.1)))[0], 'F')  # index curled onto the thumb
+        self.assertEqual(resolve('F', frames((-.2, -1.6), (-.2, -1.75)))[0], 'F')  # thumb on a straight index: model decides
+        self.assertEqual(resolve('C', frames((-.3, -.9), (-.2, -1.75))), ('C', None))
+
+    def test_alphabet_pair_rules(self):
+        from app.fingerspelling_handshape import family_of, resolve
+
+        def frames(**joints):
+            base = {0: (0, 0), 9: (0, -1), 5: (-.3, -1), 6: (-.3, -1.3), 18: (.3, -1.3)}
+            row = [0.] * 164
+            row[100] = 1.
+            for j, (x, y) in {**base, **{int(k[1:]): v for k, v in joints.items()}}.items():
+                row[101 + 3 * j], row[102 + 3 * j] = x, y
+            return [{'timestamp': 50. * i, 'valid': True, 'features': row} for i in range(10)]
+
+        # thumb_across: index PIP x=-.3 -> 0, pinky PIP x=.3 -> 1
+        self.assertEqual(resolve('S', frames(j4=(-.45, -1.3)))[0], 'A')   # thumb beside the index
+        self.assertEqual(resolve('A', frames(j4=(0., -1.3)))[0], 'S')     # thumb across the fingers (0.5)
+        self.assertEqual(resolve('A', frames(j4=(-.2, -1.3)))[0], 'A')    # band (0.17): the model decides
+        self.assertEqual(resolve('M', frames(j4=(-.06, -1.3)))[0], 'N')   # 0.4
+        self.assertEqual(resolve('N', frames(j4=(.18, -1.3)))[0], 'M')    # 0.8
+        self.assertEqual(resolve('K', frames(j8=(-.3, -.4)))[0], 'P')     # index points down
+        self.assertEqual(resolve('P', frames(j8=(-.3, -1.8)))[0], 'K')    # index points up
+        self.assertEqual(family_of('S'), ('A', 'S'))
+        self.assertEqual(family_of('Y'), ())
 
     def test_fusion_mode_routes_to_v2_plus_motion_e(self):
         from app.recognition import LAB_EXPERIMENTS

@@ -59,3 +59,64 @@ class SignMotionE74V4Recognizer(SignMotionE74Recognizer):
     model_id = 'lab-signs74-motion-e-v4-seed42-graph-diagnostics'
     model_location = ('candidates', MODEL_GROUP_V4, MODEL_NAME_V4)
     display_name = '74-sign combined motion E v4 (refreshed TUESDAY/THURSDAY)'
+
+
+MODEL_GROUP_100 = 'samples_100_signs_motion_e_v1'
+MODEL_NAME_100 = 'sign_motion_cues_v1_100_livecrop_v1_all_clips_seed42'
+LABELS_NEW_26 = ['BOY', 'CAN', 'CANT', 'COME', 'COMMUNICATION', 'DONT_KNOW', 'DOWN', 'GIRL', 'GO', 'HARD_OF_HEARING',
+                 'HAVE', 'HEARING', 'KNOW', 'LEARN', 'LEFT', 'NAME', 'NEED', 'NOT_FINE', 'NUMBER', 'RIGHT', 'SIGN',
+                 'STOP', 'UP', 'WANT', 'WITH', 'WITHOUT']
+LABELS_100 = sorted(LABELS_43 + LABELS_31 + LABELS_NEW_26)
+
+
+class SignMotion100V1Recognizer(SignMotionE74Recognizer):
+    """The v4 recipe on 74 + 26 new signs, 100 outputs and NO REST/IDLE_MOVEMENT outputs (owner 2026-12-02): idle is
+    only the no-hands rule (idle_without_hands). Threshold 0.67. Held-out people: 43 signs 86.9%, 31 signs 76.4%,
+    new 26 89.1%; 429 recorded live segments 325 (v4 329), so it missed its live gate; hand-present idle clips
+    accepted at .75: 86/153. Lab-only, added on the owner's request 2026-12-03 for live testing.
+    See SignSync Dataset/experiments/samples_100_signs_motion_e_v1/REPORT.md."""
+    model_id = 'lab-signs100-motion-e-v1-seed42-graph-diagnostics'
+    model_location = ('candidates', MODEL_GROUP_100, MODEL_NAME_100)
+    expected_labels = LABELS_100
+    display_name = '100 Signs v1'
+
+
+LABELS_ALPHABET = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+# Alphabet v2 ('lab-alphabet-motion-e-v2', models/candidates/alphabet_26_motion_e_v1/..._v2_...) was removed from the
+# Lab on 2026-12-07 (owner); its model files are kept. v3 below replaces it.
+
+
+MODEL_GROUP_ALPHABET_V3 = 'alphabet_26_motion_e_v3'
+MODEL_NAME_ALPHABET_V3 = 'sign_motion_cues_v1_alphabet26_transitions_v3_all_clips_seed42'
+
+
+class SignMotionAlphabetV3Recognizer(SignMotionE74Recognizer):
+    """A-Z on the 100-sign recipe E (sign-motion-cues-v1, BiGRU, live-crop views; 1,560 collector clips, 60 per letter,
+    20 per person) plus a non-emitting IDLE_MOVEMENT output (synthetic letter-to-letter transitions + the approved
+    REST/IDLE_MOVEMENT background clips) and letter views with entry/exit movement, so the move between two letters
+    is no longer read as J or Z. 27 outputs, threshold 0.75; no hands is still IDLE by the no-hands rule.
+    Recognition Lab and Live Conversation fingerspelling (owner 2026-12-07).
+    See SignSync Dataset/experiments/alphabet_26_motion_e_v3/REPORT.md."""
+    model_id = 'lab-alphabet-motion-e-v3-seed42-graph-diagnostics'
+    model_location = ('candidates', MODEL_GROUP_ALPHABET_V3, MODEL_NAME_ALPHABET_V3)
+    expected_labels = LABELS_ALPHABET + ['IDLE_MOVEMENT']
+    display_name = 'Alphabet A–Z v3 (motion E, transitions)'
+
+    def predict(self, request):
+        """Model prediction, then the handshape tiebreaks (app/fingerspelling_handshape.py) when the top label is
+        in a ruled family: R/U/V (finger crossing), B/F (thumb-index distance, index extension), A/S and N/M (thumb
+        position across the fingers), K/P (index direction). A changed label takes the
+        model's combined probability for that family as its score (the model is sure of the family, the handshape
+        decides the member); `handshapeRule` records the original label and the measurement."""
+        from app.fingerspelling_handshape import RULE_LABELS, family_of, resolve
+        result = super().predict(request)
+        if result.get('label') not in RULE_LABELS:
+            return result
+        family = family_of(result['label'])
+        label, measure = resolve(result['label'], request.frames)
+        result['handshapeRule'] = {'modelLabel': result['label'], 'measure': measure}
+        if label != result['label']:
+            score = sum(t['score'] for t in result['top3'] if t['label'] in family)
+            result.update(label=label, score=score,
+                          accepted=score >= self.confidence_threshold and result.get('rejectionReason') is None)
+        return result

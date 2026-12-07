@@ -41,7 +41,7 @@ test('live recognition forwards only confirmed entries once and ignores callback
   assert.equal(h.render().countdownSeconds,0)
   assert.equal(h.render().running,true)
   const s=sessions[0]
-  assert.equal(transports[0].modelMode,'lab-signs43-motion-e')
+  assert.equal(transports[0].modelMode,'lab-signs100-motion-e-v1')
   assert.equal(s.options.minimumConfidence,.75)
   assert.equal(s.options.settings.confirmationMs,300)
   assert.equal(s.options.onWordBoundary,undefined)
@@ -54,12 +54,12 @@ test('live recognition forwards only confirmed entries once and ignores callback
   h.unmount()
 })
 
-test('43 Similar Signs motion E uses saved settings and sends confirmed signs to the conversation', async () => {
+test('100 Signs v1 uses saved settings and sends confirmed signs to the conversation', async () => {
   const {h,entries,sessions,transports}=setup()
   const start=h.render().start();transports[0].ready();await start
   const s=sessions[0]
-  assert.equal(transports[0].modelMode,'lab-signs43-motion-e')
-  assert.equal(s.options.modelMode,'lab-signs43-motion-e')
+  assert.equal(transports[0].modelMode,'lab-signs100-motion-e-v1')
+  assert.equal(s.options.modelMode,'lab-signs100-motion-e-v1')
   assert.equal(s.options.minimumConfidence,.75)
   assert.equal(s.options.settings.confirmationMs,300)
   assert.equal(s.options.settings.strideMs,150)
@@ -82,12 +82,14 @@ test('fingerspelling uses saved timing and stops delivering letters and word bou
   const {h,entries,sessions,transports,wordBoundaries}=setup('fingerspelling',{localStorage})
   const start=h.render().start();transports[0].ready();await start
   const s=sessions[0]
-  assert.equal(transports[0].modelMode,'lab-alphabet')
-  assert.equal(s.options.modelMode,'lab-alphabet')
+  assert.equal(transports[0].modelMode,'lab-alphabet-motion-e-v3')
+  assert.equal(s.options.modelMode,'lab-alphabet-motion-e-v3')
+  assert.equal(s.options.fingerspelling,true)
+  assert.equal(s.options.motionProfile,'motion-e')
+  assert.equal(s.options.staticMotionCheck,false)
   assert.equal(s.options.minimumConfidence,.85)
   assert.equal(s.options.settings.confirmationMs,100)
   assert.equal(s.options.settings.confirmationWindows,2)
-  assert.equal(s.options.settleConfirmedHold,true)
   for (const [i,label] of [...'MAYA'].entries()) {
     s.state.transcript.push({requestId:String(i),label,score:.99})
     s.notify()

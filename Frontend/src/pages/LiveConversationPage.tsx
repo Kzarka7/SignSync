@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
+import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../services/landmarks/liveRecognitionPolicy'
 import Button from '../components/shared/Button'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useAvatarRenderer } from '../hooks/useAvatarRenderer'
@@ -18,6 +19,10 @@ import AvatarPanel from '../components/live/AvatarPanel'
 import DetectionStatusPanel from '../components/live/DetectionStatusPanel'
 import PlaybackPanel from '../components/live/PlaybackPanel'
 import SpeechSubtitle from '../components/live/SpeechSubtitle'
+import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
+import { useSignToSpeech } from '../hooks/useSignToSpeech'
+
+const ECHO_GUARD_TAIL_MS = 300
 
 export default function LiveConversationPage() {
   const navigate = useNavigate()
@@ -38,15 +43,25 @@ export default function LiveConversationPage() {
     currentDraft.current = { text, letterScores: text.trim() ? letterScores : [] }
     setDraft(text)
   }
+  // Sign -> speech: confirmed signs are grouped into a sentence and read
+  // aloud (English by default, Filipino from the Playback panel/Settings).
+  const synthesis = useSpeechSynthesis()
+  const signToSpeech = useSignToSpeech(synthesis.speak)
   function sendDraft() {
     const { text, letterScores } = currentDraft.current
-    if (submitFingerspelling(text, letterScores)) updateDraft('')
+    if (submitFingerspelling(text, letterScores)) {
+      signToSpeech.speakFingerspelled(text)
+      updateDraft('')
+    }
   }
   const fingerspelling = recognitionMode === 'fingerspelling'
   const lastMessage = messages[messages.length - 1]
   const lastSpokenOrPhraseMessage = [...messages].reverse().find((m) => m.source === 'speech' || m.source === 'phrase')
   const capture = useContinuousLiveRecognition(entry => {
-    if (!fingerspelling) stream.appendConfirmedSign(entry)
+    if (!fingerspelling) {
+      stream.appendConfirmedSign(entry)
+      signToSpeech.addSign(entry.label)
+    }
     else if (/^[A-Z]$/.test(entry.label)) {
       const { text, letterScores } = currentDraft.current
       updateDraft(text + entry.label, [...letterScores, entry.score])
@@ -59,8 +74,32 @@ export default function LiveConversationPage() {
   const captureActive = capture.running || capture.loading || capture.countdown !== null
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
+
+  // Recognition stopped (button, Esc, mode switch): say the signs so far
+  // instead of waiting out the pause.
+  const { flushSigns } = signToSpeech
+  useEffect(() => {
+    if (!capture.running) flushSigns()
+  }, [capture.running, flushSigns])
+
+  // Echo guard: an open mic must not transcribe SignSync's own voice. The
+  // mic is muted while speaking and for a short tail after, since the
+  // engine's end event fires slightly before the audio fully stops.
+  const speechRef = useRef(speech)
+  speechRef.current = speech
+  useEffect(() => {
+    if (!speech.isListening) return
+    if (synthesis.isSpeaking) {
+      speechRef.current.pause()
+      return
+    }
+    const timer = setTimeout(() => speechRef.current.resume(), ECHO_GUARD_TAIL_MS)
+    return () => clearTimeout(timer)
+  }, [synthesis.isSpeaking, speech.isListening])
+
   function handleEnd() {
     capture.stop()
+    synthesis.cancel()
     endSession()
 
     const { sessionId, startedAt, elapsedSeconds } = useSessionStore.getState()
@@ -116,7 +155,7 @@ export default function LiveConversationPage() {
             <section className="rounded-xl border border-border bg-white p-4 space-y-3" aria-label="Sign recognition">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-semibold">Live sign recognition
-                  {!fingerspelling && <span className="text-xs text-text-2"> · 43 Similar Signs</span>}
+                  <span className="text-xs text-text-2"> · {fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL}</span>
                 </h2>
                 <span className="text-sm" role="status">{capture.status}</span>
               </div>
@@ -160,8 +199,8 @@ export default function LiveConversationPage() {
               avatar={avatar}
               lastMessage={lastSpokenOrPhraseMessage}
             />
-            <PlaybackPanel />
-            <DetectionStatusPanel feed={feed} />
+            <PlaybackPanel synthesis={synthesis} />
+            <DetectionStatusPanel feed={feed} speaker={{ supported: synthesis.supported, speaking: synthesis.isSpeaking }} />
           </div>
         </div>
 

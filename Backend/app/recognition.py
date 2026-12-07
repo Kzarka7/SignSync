@@ -224,6 +224,11 @@ LAB_EXPERIMENTS = {
     'lab-signs74-motion-e-v2-fusion': 'samples_74_signs_motion_e_v2',
     # v2 recipe + refreshed TUESDAY/THURSDAY, person folds (SignMotionE74V4Recognizer); failed its background gate.
     'lab-signs74-motion-e-v4': 'samples_74_signs_motion_e_v4',
+    # 74 + 26 new signs on the v4 recipe, no REST/IDLE outputs (SignMotion100V1Recognizer); missed its live gate.
+    'lab-signs100-motion-e-v1': 'samples_100_signs_motion_e_v1',
+    # A-Z on the 100-sign recipe E + non-emitting IDLE_MOVEMENT (transitions between letters) and handshape
+    # tiebreaks (SignMotionAlphabetV3Recognizer). Lab and Live Conversation fingerspelling. v2 removed 2026-12-07.
+    'lab-alphabet-motion-e-v3': 'alphabet_26_motion_e_v3',
     'lab-signs32-similarity': 'samples_32_signs_similarity_v1',
     # Indexing + possessives pilot (IX-1..IX-3pl, POSS-1..POSS-3pl); no REST/IDLE.
     'lab-ix-poss-pilot': 'samples_12_signs_ix_poss_batch_holdout_v1',
@@ -424,6 +429,12 @@ def get_diagnostic_recognizer(mode: str = 'p4-candidate'):
                 elif mode == 'lab-signs74-motion-e-v4':
                     from app.sign_motion_e74_recognition import SignMotionE74V4Recognizer
                     _lab_recognizers[mode] = SignMotionE74V4Recognizer(root)
+                elif mode == 'lab-signs100-motion-e-v1':
+                    from app.sign_motion_e74_recognition import SignMotion100V1Recognizer
+                    _lab_recognizers[mode] = SignMotion100V1Recognizer(root)
+                elif mode == 'lab-alphabet-motion-e-v3':
+                    from app.sign_motion_e74_recognition import SignMotionAlphabetV3Recognizer
+                    _lab_recognizers[mode] = SignMotionAlphabetV3Recognizer(root)
                 elif mode == 'lab-signs74-motion-e-v2-fusion':
                     from app.sign_motion_e74_fusion_recognition import SignMotionE74FusionRecognizer
                     _lab_recognizers[mode] = SignMotionE74FusionRecognizer(root)

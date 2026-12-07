@@ -28,7 +28,7 @@ interface AvatarPanelProps {
 // component just presents them and drives the interactions.
 export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
   const [speed, setSpeed] = useState<(typeof speeds)[number]>(1)
-  const { isListening, transcript, error, start, stop, reset } = speech
+  const { isListening, isPaused, transcript, error, start, stop, reset } = speech
   const { isRendering, render } = avatar
   // Same caption shown in the microphone/input area, reused here as the
   // subtitle below the avatar - no second transcript/message state:
@@ -104,7 +104,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
 
       <div className="absolute bottom-3.5 left-3.5 right-[92px] bg-black/45 backdrop-blur-sm rounded-lg px-3 py-2 mr-2.5 min-h-[38px] flex items-center">
         <span className={`text-sm leading-snug line-clamp-2 ${error ? 'text-amber' : 'text-white'}`}>
-          {error ?? (isListening ? 'Listening...' : 'Tap the microphone to speak')}
+          {error ?? (isListening ? (isPaused ? 'Paused while SignSync speaks...' : 'Listening...') : 'Tap the microphone to speak')}
         </span>
       </div>
 

@@ -11,6 +11,11 @@ const USE_MOCK_SPEECH = (import.meta.env.VITE_USE_MOCK_SPEECH ?? 'false') === 't
 export interface ISpeechRecognitionService {
   start(onUpdate: (update: TranscriptUpdate) => void, onError?: (message: string) => void): void
   stop(): void
+  // Echo guard: while the app itself is speaking (sign -> speech), ignore
+  // what the mic hears so the app's own voice is not transcribed. Words
+  // already recognized are kept.
+  pause(): void
+  resume(): void
 }
 
 const MOCK_WORDS = ['Please', 'follow', 'me', 'to', 'the', 'triage', 'room.']
@@ -19,11 +24,14 @@ class MockSpeechRecognitionService implements ISpeechRecognitionService {
   private timer: ReturnType<typeof setInterval> | null = null
   private index = 0
   private accumulated = ''
+  private paused = false
 
   start(onUpdate: (update: TranscriptUpdate) => void) {
     this.index = 0
     this.accumulated = ''
+    this.paused = false
     this.timer = setInterval(() => {
+      if (this.paused) return
       if (this.index >= MOCK_WORDS.length) {
         this.stop()
         return
@@ -38,6 +46,9 @@ class MockSpeechRecognitionService implements ISpeechRecognitionService {
     if (this.timer) clearInterval(this.timer)
     this.timer = null
   }
+
+  pause() { this.paused = true }
+  resume() { this.paused = false }
 }
 
 // Real implementation: wraps the browser's native Web Speech API
@@ -48,6 +59,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private recognition: SpeechRecognitionLike | null = null
   private finalTranscript = ''
   private manuallyStopped = false
+  private paused = false
 
   start(onUpdate: (update: TranscriptUpdate) => void, onError?: (message: string) => void) {
     const SpeechRecognitionCtor = window.SpeechRecognition ?? window.webkitSpeechRecognition
@@ -59,6 +71,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
 
     this.finalTranscript = ''
     this.manuallyStopped = false
+    this.paused = false
 
     const recognition = new SpeechRecognitionCtor()
     recognition.continuous = true
@@ -73,6 +86,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // submission, silently refilling the box with the same words and
       // forcing a second submit for the same speech.
       if (this.manuallyStopped) return
+      // Heard while paused = the app's own voice; drop it. Earlier words
+      // stay in finalTranscript, so the transcript continues on resume.
+      if (this.paused) return
 
       let interimTranscript = ''
 
@@ -116,6 +132,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     this.recognition?.stop()
     this.recognition = null
   }
+
+  pause() { this.paused = true }
+  resume() { this.paused = false }
 }
 
 export function createSpeechRecognitionService(): ISpeechRecognitionService {

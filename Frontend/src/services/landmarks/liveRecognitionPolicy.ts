@@ -4,6 +4,16 @@ import { getRecognitionSettings } from '../recognitionSettings'
 export const LIVE_SIGNS_MODEL = 'lab-signs43-motion-e'
 export const LIVE_MOTION_PROFILE = 'motion-e' as const
 
+// Live Conversation only (owner 2026-12-03): 100 Signs v1 (recipe E, 100 outputs, no REST/IDLE; idle = no hands).
+// LIVE_SIGNS_MODEL above stays the Recognition Lab baseline option.
+export const LIVE_CONVERSATION_MODEL = 'lab-signs100-motion-e-v1'
+export const LIVE_CONVERSATION_LABEL = '100 Signs'
+// Live Conversation fingerspelling (owner 2026-12-07): Alphabet A-Z v3 (recipe E + IDLE_MOVEMENT transitions, with
+// the R/U/V, B/F, A/S, N/M and K/P handshape tiebreaks in the backend) on the fingerspelling path (fingerspelling.ts),
+// the same session options as its Recognition Lab mode.
+export const LIVE_FINGERSPELLING_MODEL = 'lab-alphabet-motion-e-v3'
+export const LIVE_FINGERSPELLING_LABEL = 'Alphabet A–Z v3'
+
 // Shared by Live Conversation and Recognition Lab. Repeated labels are allowed
 // after fresh confirmation in a new segment, without a cross-segment label latch.
 export const LIVE_RECOGNITION_POLICY = {

@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react'
+import { Volume2 } from 'lucide-react'
+import Card from '../shared/Card'
+import Button from '../shared/Button'
+import Dropdown from '../shared/Dropdown'
+import SettingRow from './SettingRow'
+import Toggle from './Toggle'
+import { getSpeechSynthesisService } from '../../services/speech/speechSynthesisService'
+import { pickVoice, SPEECH_LANG_TAGS, voicesForLanguage } from '../../services/speech/speechVoices'
+import {
+  getSpeechOutputSettings, SPEECH_LANGUAGES, SPEECH_RATES, SpeechLanguage, SpeechRate,
+  subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
+} from '../../services/speech/speechOutputSettings'
+
+const AUTO_VOICE = '__auto__'
+const SAMPLE_TEXT: Record<SpeechLanguage, string> = {
+  en: 'Hello. Thank you.',
+  fil: 'Kumusta. Salamat.',
+}
+
+// Sign -> speech preferences. Saved in this browser, because which voices
+// exist depends on the browser (Edge ships Filipino voices, Chrome does not).
+export default function SpeechOutputSettings() {
+  const service = getSpeechSynthesisService()
+  const [settings, setSettings] = useState(getSpeechOutputSettings)
+  const [voices, setVoices] = useState(() => service.getVoices())
+
+  useEffect(() => subscribeSpeechOutputSettings(setSettings), [])
+  useEffect(() => {
+    const refresh = () => setVoices(service.getVoices())
+    refresh()
+    return service.onVoicesChanged(refresh)
+  }, [service])
+  useEffect(() => () => service.cancel(), [service])
+
+  const language = settings.language
+  const key = voiceSettingKey(language)
+  const matching = voicesForLanguage(voices, language)
+  const automatic = pickVoice(voices, language, null)
+  const supported = service.isSupported()
+  const languageLabel = SPEECH_LANGUAGES.find((l) => l.value === language)?.label ?? language
+
+  function test() {
+    const voice = pickVoice(service.getVoices(), language, settings[key])
+    service.speak(SAMPLE_TEXT[language], {
+      lang: voice?.lang ?? SPEECH_LANG_TAGS[language], voiceUri: voice?.uri ?? null, rate: settings.rate,
+    })
+  }
+
+  return (
+    <section id="speech-output-settings" aria-labelledby="speech-output-heading" tabIndex={-1}>
+      <Card>
+        <div>
+          <h2 id="speech-output-heading" className="text-lg font-semibold text-ink">Speech output</h2>
+          <p className="text-sm text-text-2">How SignSync reads signed messages aloud in Live Conversation.</p>
+        </div>
+        <SettingRow
+          label="Read signed messages aloud"
+          description="Speaks each signed sentence after a short pause, and each fingerspelled word when sent."
+          control={<Toggle checked={settings.autoSpeak} onChange={(v) => setSettings(updateSpeechOutputSettings({ autoSpeak: v }))} />}
+        />
+        <SettingRow
+          label="Spoken language"
+          description="English is the default. Filipino uses a word-for-word reading of the signs."
+          control={
+            <Dropdown
+              ariaLabel="Spoken language"
+              value={language}
+              onChange={(v) => setSettings(updateSpeechOutputSettings({ language: v }))}
+              options={SPEECH_LANGUAGES.map((l) => ({ label: l.label, value: l.value }))}
+            />
+          }
+        />
+        <SettingRow
+          label={`${languageLabel} voice`}
+          description={
+            !supported ? 'Text-to-speech is not supported in this browser.'
+              : matching.length ? `${matching.length} ${languageLabel} voice${matching.length === 1 ? '' : 's'} in this browser.`
+              : `No ${languageLabel} voice in this browser; the default voice is used. Edge includes Filipino voices.`
+          }
+          control={
+            <Dropdown
+              ariaLabel={`${languageLabel} voice`}
+              disabled={!matching.length}
+              value={settings[key] && matching.some((v) => v.uri === settings[key]) ? settings[key]! : AUTO_VOICE}
+              onChange={(v) => setSettings(updateSpeechOutputSettings({ [key]: v === AUTO_VOICE ? null : v }))}
+              options={[
+                { label: automatic ? `Automatic (${automatic.name})` : 'Automatic', value: AUTO_VOICE },
+                ...matching.map((v) => ({ label: v.name, value: v.uri })),
+              ]}
+            />
+          }
+        />
+        <SettingRow
+          label="Speaking rate"
+          description="How fast signed messages are read aloud."
+          control={
+            <Dropdown<SpeechRate>
+              ariaLabel="Speaking rate"
+              value={settings.rate}
+              onChange={(v) => setSettings(updateSpeechOutputSettings({ rate: v }))}
+              options={SPEECH_RATES.map((r) => ({ label: `${r}x`, value: r }))}
+            />
+          }
+        />
+        <div className="pt-4">
+          <Button type="button" size="sm" onClick={test} disabled={!supported}>
+            <Volume2 size={16} /> Test voice
+          </Button>
+        </div>
+      </Card>
+    </section>
+  )
+}

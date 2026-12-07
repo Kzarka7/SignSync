@@ -13,7 +13,7 @@ import type { HandDelegatePreference } from '../services/landmarks/visionRuntime
 // hands. Other pages keep the 0.5 default.
 import { createDiagnosticSession, FINGERSPELLING_PAUSE_MS } from '../services/landmarks/recognitionDiagnostics'
 import { CONTINUOUS_SETTINGS, displayActivity } from '../services/landmarks/continuousRecognition'
-import { getRecognitionConfirmation, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SIGNS_MODEL } from '../services/landmarks/liveRecognitionPolicy'
+import { getRecognitionConfirmation, LIVE_FINGERSPELLING_MODEL, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SIGNS_MODEL } from '../services/landmarks/liveRecognitionPolicy'
 import { replayVideo, MAX_REPLAY_SECONDS } from '../services/landmarks/videoReplay'
 import type { LabCaptionMode } from '../services/landmarks/labCaptions'
 import { labGlossReport, suggestLabGlosses, type GlossAnnotation } from '../services/landmarks/labGlosses'
@@ -47,6 +47,14 @@ const COMBINED_E_V2_MODEL = 'lab-signs74-motion-e-v2'
 const COMBINED_E_FUSION_MODEL = 'lab-signs74-motion-e-v2-fusion'
 // v2 recipe retrained with the refreshed TUESDAY/THURSDAY clips (samples_74_signs_motion_e_v4); Lab-only beside v2.
 const COMBINED_E_V4_MODEL = 'lab-signs74-motion-e-v4'
+// v4 recipe on 74 + 26 new signs, 100 outputs, no REST/IDLE (idle = no hands); samples_100_signs_motion_e_v1. Lab-only.
+const SIGNS100_V1_MODEL = 'lab-signs100-motion-e-v1'
+// A-Z recipe E v3 (alphabet_26_motion_e_v3; also Live Conversation's fingerspelling model). Uses the fingerspelling
+// view like 'lab-alphabet', the fingerspelling path (fingerspelling.ts) and the live motion profile.
+// v2 ('lab-alphabet-motion-e-v2') was removed 2026-12-07 (owner): the Lab keeps the earliest alphabet model and v3.
+const ALPHABET_E_V3_MODEL = LIVE_FINGERSPELLING_MODEL
+const isFingerspellingMode = (mode: string) => mode === ALPHABET_E_V3_MODEL
+const isAlphabetMode = (mode: string) => mode === 'lab-alphabet' || isFingerspellingMode(mode)
 // Motion E (sign-motion-cues-v1 features, bidirectional GRU) is the live model since 2026-11-25;
 // it replaced the 43 Similar Signs v1 baseline ('lab-signs43-similarity') here and in Live Conversation.
 const MOTION_E_MODEL = LIVE_SIGNS_MODEL
@@ -54,18 +62,15 @@ const LAB_MODES = [
   { value: LIVE_SIGNS_MODEL, label: BASELINE_LABEL },
   // Archived 2026-11-24 (see SignSync Dataset/documentation/candidates-archive-20261124.md):
   // 43 v2, 75 multi-batch, 32 similarity, IX/POSS first pilot, 33 signs, 43 numbers, 43 shape-motion.
-  { value: STANDALONE_MODEL, label: '32 Signs (standalone v3)' },
-  { value: 'lab-signs32-standalone-v4', label: '32 Signs (standalone v4, 60 clips per sign)' },
-  { value: 'lab-signs32-standalone-v5', label: '32 Signs (standalone v5, adds P4 clips)' },
-  { value: 'lab-signs32-standalone-v5-motion', label: '32 Signs (standalone v5, motion + augmentation)' },
-  { value: COMBINED_MODEL, label: '74 Signs + PARENTS (combined v3)' },
-  { value: COMBINED_E_MODEL, label: '74 Signs + PARENTS (combined motion E candidate)' },
-  { value: COMBINED_E_V2_MODEL, label: '74 Signs + PARENTS (combined motion E v2, live-crop)' },
-  { value: COMBINED_E_FUSION_MODEL, label: '74 Signs + PARENTS (v2 + Motion E fusion)' },
-  { value: COMBINED_E_V4_MODEL, label: '74 Signs + PARENTS + GRANDPARENTS (combined motion E v4, refreshed TUESDAY/THURSDAY)' },
+  // Hidden 2026-12-03 (owner): 32-sign standalone v3, v4 and v5 motion; 74-sign combined v3, motion E v1, v2 and
+  // v2 fusion. Backend modes and code paths are kept. Only the latest 74-sign and the 32-sign v5 models are listed.
+  { value: 'lab-signs32-standalone-v5', label: '32 Signs v5' },
+  { value: COMBINED_E_V4_MODEL, label: '74 Signs v4' },
+  { value: SIGNS100_V1_MODEL, label: '100 Signs v1' },
   { value: 'lab-ix-poss-motion', label: 'Indexing + Possessives (motion v1)' },
   { value: 'p4-candidate', label: 'P4 experimental' },
   { value: 'lab-alphabet', label: 'Alphabet A–Z' },
+  { value: ALPHABET_E_V3_MODEL, label: 'Alphabet A–Z v3 (motion E, transitions)' },
 ] as const satisfies readonly { value: LabRecognitionMode | 'p4-candidate'; label: string }[]
 // Wider than LAB_MODES so the branches for archived models still typecheck if they are restored.
 type VisibleLabMode = LabRecognitionMode | 'p4-candidate'
@@ -244,6 +249,7 @@ export default function RecognitionLabPage() {
   const supportsMotionEvidence = modelMode === 'lab-signs43-shape-motion' || modelMode === LIVE_SIGNS_MODEL
     || modelMode === V2_MODEL || modelMode === EXPANDED_MODEL || modelMode === COMBINED_MODEL || modelMode === COMBINED_E_MODEL
     || modelMode === COMBINED_E_V2_MODEL || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL
+    || modelMode === SIGNS100_V1_MODEL
   const [videoQueue, setVideoQueue] = useState<QueuedVideo[]>([])
   const [videoId, setVideoId] = useState<number | null>(null)
   const file = videoQueue.find(item => item.id === videoId)?.file ?? null
@@ -442,9 +448,12 @@ export default function RecognitionLabPage() {
         staticMotionCheck: supportsMotionEvidence,
         // The combined motion E candidate contains all 43 Motion E signs, so it uses the same profile.
         ...(modelMode === MOTION_E_MODEL || modelMode === COMBINED_E_MODEL || modelMode === COMBINED_E_V2_MODEL
-          || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL ? { motionProfile: LIVE_MOTION_PROFILE } : {}),
+          || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL || modelMode === SIGNS100_V1_MODEL
+          || isFingerspellingMode(modelMode) ? { motionProfile: LIVE_MOTION_PROFILE } : {}),
+        // Letter holds without re-arming on wrist motion; J/Z only with their end handshape (fingerspelling.ts).
+        ...(isFingerspellingMode(modelMode) ? { fingerspelling: true } : {}),
         predict: request => client.predict(request),
-        onWordBoundary: modelMode === 'lab-alphabet' ? () => {
+        onWordBoundary: isAlphabetMode(modelMode) ? () => {
           if (!isCurrent() || !spelling.draft && !spelling.recognized) return
           spelling = {
             draft: '', recognized: '',
@@ -460,7 +469,7 @@ export default function RecognitionLabPage() {
           const wait = CAMERA_SNAPSHOT_INTERVAL_MS - (performance.now() - lastSnapshotAt)
           if (ended || wait <= 0) publishSnapshot()
           else snapshotTimer.current ??= setTimeout(publishSnapshot, wait)
-          if (modelMode === 'lab-alphabet' && state.transcript.length > transcriptCount) {
+          if (isAlphabetMode(modelMode) && state.transcript.length > transcriptCount) {
             const letters = state.transcript.slice(transcriptCount)
               .map(entry => entry.label).filter(label => /^[A-Z]$/.test(label)).join('')
             transcriptCount = state.transcript.length
@@ -590,7 +599,7 @@ export default function RecognitionLabPage() {
   const signTiming = rows[lastPrediction]
   const transcript = snapshot?.transcript ?? []
   const supportsGloss = modelMode === LIVE_SIGNS_MODEL || modelMode === V2_MODEL
-    || modelMode === 'lab-alphabet'
+    || isAlphabetMode(modelMode)
   const glossSuggestions = modelMode === LIVE_SIGNS_MODEL || modelMode === V2_MODEL
     ? suggestLabGlosses(transcript, rows) : []
   const glossDurationMs = Math.floor(source === 'video'
@@ -633,14 +642,14 @@ export default function RecognitionLabPage() {
     if (!current) return
     download({ ...current.report(), replay: replayInfo.current,
       backend,
-      ...(modelMode !== 'lab-alphabet' ? { captionMode } : {}),
+      ...(!isAlphabetMode(modelMode) ? { captionMode } : {}),
       ...(supportsGloss ? { gloss: labGlossReport(source, glossDurationMs, glossSuggestions, glossAnnotations) } : {}),
       ...(pinnedBaseline ? { comparisonBaseline: {
         ...pinnedBaseline,
         gloss: source === 'video' && pinnedBaseline.modelMode === LIVE_SIGNS_MODEL
           ? { ...pinnedBaseline.gloss, annotations: glossAnnotations } : pinnedBaseline.gloss,
       } } : {}),
-      ...(modelMode === 'lab-alphabet' ? { fingerspelling: { ...fingerspelling, pauseMs: FINGERSPELLING_PAUSE_MS } } : {}),
+      ...(isAlphabetMode(modelMode) ? { fingerspelling: { ...fingerspelling, pauseMs: FINGERSPELLING_PAUSE_MS } } : {}),
       cameraPerformance: source === 'camera' ? JSON.parse(feed.getPerformanceReport()) : null,
       inputFile: source === 'video' && file ? { name: file.name, size: file.size, lastModified: file.lastModified } : null,
     }, `signsync-${source}-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.json`)
@@ -728,7 +737,7 @@ export default function RecognitionLabPage() {
             </label>
           </div>
 
-          {modelMode !== 'lab-alphabet' && <label className="block max-w-xs text-sm font-semibold text-ink">
+          {!isAlphabetMode(modelMode) && <label className="block max-w-xs text-sm font-semibold text-ink">
             <span className="mb-1.5 block">Caption rules</span>
             <select value={captionMode} className={selectClass}
               onChange={event => setCaptionMode(event.target.value === 'v2' ? 'v2' : 'v1')}>
@@ -740,7 +749,7 @@ export default function RecognitionLabPage() {
           {(modelMode === 'lab-signs33' || modelMode === 'lab-signs43-numbers') && <p className="text-sm text-text-2">
             Overlapping hands can obscure key landmarks. This pilot can mistake month signs and idle movement for supported signs.
           </p>}
-          {modelMode === 'lab-alphabet' && <p className="text-sm text-text-2">
+          {isAlphabetMode(modelMode) && <p className="text-sm text-text-2">
             Hold letters steady. Use the complete movement for J and Z.
           </p>}
 
@@ -981,7 +990,7 @@ export default function RecognitionLabPage() {
           </div>
           <RecognitionActivity snapshot={snapshot} latest={latest} running={running} live={source === 'camera'}
             status={status} lastResultAt={lastResultAt} lastFrameAt={lastFrameAt} />
-          {modelMode === 'lab-alphabet' && <div className="space-y-3 rounded-lg border border-border p-3">
+          {isAlphabetMode(modelMode) && <div className="space-y-3 rounded-lg border border-border p-3">
             <label className="block space-y-1 text-sm font-semibold text-ink">
               <span>Fingerspelling draft</span>
               <input type="text" value={fingerspelling.draft} placeholder="Spell a word"
@@ -1020,7 +1029,7 @@ export default function RecognitionLabPage() {
               <LabCaptionPreview transcript={pinnedBaseline.transcript} mode={pinnedBaseline.captionMode} />
               <LabGlossSuggestions suggestions={pinnedBaseline.gloss.suggestions} />
             </section>}
-            {(pinnedBaseline || modelMode !== 'lab-alphabet' || fingerspelling.words.length === 0) &&
+            {(pinnedBaseline || !isAlphabetMode(modelMode) || fingerspelling.words.length === 0) &&
               <section aria-label="Current run" className={pinnedBaseline ? 'min-w-0 rounded-lg border border-border p-3' : 'min-w-0'}>
                 <h3 className="mb-2 text-sm font-semibold text-ink">
                   {pinnedBaseline ? LAB_MODES.find(option => option.value === modelMode)?.label : 'Confirmed signs'}
@@ -1028,7 +1037,7 @@ export default function RecognitionLabPage() {
                 <div data-testid="lab-transcript">
                   <ConfirmedSigns transcript={transcript} durationMs={pinnedBaseline ? snapshot?.latestMs : undefined} />
                 </div>
-                {modelMode !== 'lab-alphabet' && <LabCaptionPreview transcript={transcript} mode={captionMode} />}
+                {!isAlphabetMode(modelMode) && <LabCaptionPreview transcript={transcript} mode={captionMode} />}
               </section>}
           </div>
           {supportsGloss && (source === 'video' ? loaded : snapshot) && <LabGlossTrack key={glossEditorKey}

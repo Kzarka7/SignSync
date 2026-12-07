@@ -6,6 +6,7 @@ import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN
   type SignMotionEvidence } from './signMotionEvidence'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
+import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLetterFrames } from './fingerspelling'
 import { LIVE_WINDOW_GRID, SIGN_WINDOW_GRID, resampleLiveWindow, resampleSignWindow } from './windowResampling'
 import { createGestureSegmentation, findVisibleSignTransition, FAST_PREVIEW_BOUNDARIES, GESTURE_SETTINGS,
   PREVIEW_GESTURE_SETTINGS, SETTLING_WORDS_E, SIGN_TRANSITION_SETTINGS, TEN_DEPARTURE, WORD_SETTLE,
@@ -36,7 +37,7 @@ export const compactModelInput = (frames: readonly FeatureFrame[]): FeatureFrame
 export type LabTranscriptEntry = ComposableEntry
 // Models without a PARENTS output: FATHER + MOTHER confirmations become PARENTS (either order).
 // GRANDFATHER + GRANDMOTHER become GRANDPARENTS only for the modes listed in COMPOSED_SIGNS (v4 so far).
-export const COMPOSING_MODELS = new Set(['lab-signs74-combined', 'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4'])
+export const COMPOSING_MODELS = new Set(['lab-signs74-combined', 'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1'])
 export const EXAMPLE_ANNOTATIONS = [
   { startMs: 6000, endMs: 8000, label: 'THANK_YOU', source: 'user approximate interval' },
   { startMs: 11000, endMs: 13000, label: 'YES', source: 'user approximate interval' },
@@ -89,6 +90,8 @@ export function createDiagnosticSession(options: {
   staticMotionCheck?: boolean
   // Which number/word pairs and sign-transition rules the motion check uses (default 'v1').
   motionProfile?: MotionProfile
+  // Letter-by-letter alphabet recognition (see fingerspelling.ts); segmented confirmation only.
+  fingerspelling?: boolean
   wallClockWindows?: boolean
   poseGuidedOcclusion?: boolean
 }) {
@@ -98,6 +101,10 @@ export function createDiagnosticSession(options: {
   const poseGuidedOcclusion = options.source === 'camera' && options.poseGuidedOcclusion === true
   const settings = { ...CONTINUOUS_SETTINGS, ...options.settings,
     ...(wallClockWindows && { windowMs: LIVE_WINDOW_GRID.windowMs }) }
+  if (options.fingerspelling) Object.assign(settings, {
+    confirmationMs: Math.max(settings.confirmationMs, FINGERSPELLING_SETTINGS.confirmationMs),
+    confirmationWindows: Math.max(settings.confirmationWindows, FINGERSPELLING_SETTINGS.confirmationWindows),
+    confirmationHistory: Math.max(settings.confirmationHistory, FINGERSPELLING_SETTINGS.confirmationHistory) })
   const { minimumConfidence } = options
   if (minimumConfidence !== undefined && !(minimumConfidence >= 0 && minimumConfidence <= 1))
     throw Error('Minimum confidence must be between zero and one.')
@@ -120,16 +127,19 @@ export function createDiagnosticSession(options: {
       || options.modelMode === 'lab-signs32-similarity'
       || options.modelMode === 'lab-signs74-combined' || options.modelMode === 'lab-signs74-motion-e'
       || options.modelMode === 'lab-signs74-motion-e-v2' || options.modelMode === 'lab-signs74-motion-e-v2-fusion' || options.modelMode === 'lab-signs74-motion-e-v4'
+      || options.modelMode === 'lab-signs100-motion-e-v1' || options.modelMode === 'lab-alphabet-motion-e-v3'
       || options.modelMode === 'lab-ix-poss-pilot'
       || options.modelMode === 'lab-ix-poss-motion'
       || options.modelMode === 'lab-alphabet')
+  const fingerspelling = options.fingerspelling === true && recognitionMode === 'segmented' && segmentAcceptance === 'confirmation'
   const waitForConfirmation = recognitionMode === 'segmented' && segmentAcceptance === 'confirmation'
     && options.waitForConfirmation === true
   const confirmationQuietMs = minimumConfidence === undefined && !waitForConfirmation ? SIGN_TRANSITION_SETTINGS.confirmationQuietMs
     : Math.max(SIGN_TRANSITION_SETTINGS.confirmationQuietMs, GESTURE_SETTINGS.minDurationMs + settings.confirmationMs + 2*settings.strideMs)
   const segmenter = createGestureSegmentation(settings.strideMs, stage2 || preview || continuousSignTransitions,
     { preview, shortPreview, fasterBoundaries: adaptivePreview, continuousSigns: continuousSignTransitions,
-      waitForConfirmation, confirmationQuietMs, settleConfirmedHold: options.settleConfirmedHold }), segmentationEvents: GestureEvent[] = []
+      waitForConfirmation, confirmationQuietMs, settleConfirmedHold: options.settleConfirmedHold,
+      holdSegments: fingerspelling }), segmentationEvents: GestureEvent[] = []
   const discarded = new Set<number>(), segmentPolicies = new Map<number, ReturnType<typeof createActivityPolicy>>()
   const proposals = new Map<number, { label: string; timestampMs: number }>()
   const previews = new Map<number, PreviewVote[]>()
@@ -163,7 +173,18 @@ export function createDiagnosticSession(options: {
 
   async function classify(window: WorkWindow, observedAt: number, windowTracking: ObservationTracking) {
     const followingSign = continuousSignTransitions && confirmedFrame && window.segmentId === lastAcceptedSegment
-    if (followingSign && confirmedFrame && !window.quality) {
+    if (fingerspelling && window.segmentId !== undefined && !window.quality) {
+      // Every window is the latest hold; only a repeated letter needs a visible change (see fingerspelling.ts).
+      if (followingSign && confirmedFrame && transitionStart === null)
+        transitionStart = findVisibleSignTransition(window.frames,confirmedFrame,undefined,motionProfile)
+      const recent = recentLetterFrames(window.frames,followingSign ? transitionStart : null)
+      if (recent.length < FINGERSPELLING_SETTINGS.minFrames
+        || recent[recent.length-1].timestamp-recent[0].timestamp < FINGERSPELLING_SETTINGS.minDurationMs)
+        window = {...window,quality:'collecting_new_sign'}
+      else window = {...window,frames:recent,startMs:recent[0].timestamp,
+        validFraction:recent.filter(f=>f.valid).length/recent.length,
+        handFraction:recent.filter(f=>f.valid && (f.features[36] === 1 || f.features[100] === 1)).length/recent.length}
+    } else if (followingSign && confirmedFrame && !window.quality) {
       if (transitionStart === null || reanchorToSettle) {
         // Re-anchoring (motion-e, after a moving word that still reads as that word) only moves forward.
         const found = findVisibleSignTransition(window.frames,confirmedFrame,options.staticMotionCheck ? lastSegmentLabel ?? undefined : undefined,
@@ -226,6 +247,7 @@ export function createDiagnosticSession(options: {
     if (!blocked && numberHold?.blocked) blocked = numberHold.reason
     if (!blocked && !signMotion && preview && window.evidence === 'hold' && prediction && PREVIEW_MOTION_REQUIRED.has(prediction.label))
       blocked = 'sign_requires_motion'
+    if (!blocked && fingerspelling && prediction && !isNonSign(prediction.label)) blocked = fingerspellingBlock(window.frames,prediction.label)
     if (!blocked && !signMotion && continuousSignTransitions && prediction && PREVIEW_MOTION_REQUIRED.has(prediction.label)) {
       const { displacement } = holdMotion(window.frames,window.endMs-window.startMs)
       if (displacement !== null && displacement <= NUMBER_HOLD_SETTINGS.stableDisplacement) blocked = 'sign_requires_motion'
@@ -310,7 +332,7 @@ export function createDiagnosticSession(options: {
           && window.startMs >= boundary.timestampMs
         // A confirmed label can repeat after a physical segment boundary. Within
         // the same capture, fresh landmarks must support a different sign.
-        const duplicate = followingSign && prediction?.label === lastSegmentLabel
+        const duplicate = followingSign && prediction?.label === lastSegmentLabel && !(fingerspelling && transitionStart !== null)
         if (duplicate && motionProfile === 'motion-e' && SETTLING_WORDS_E.has(lastSegmentLabel ?? '')) reanchorToSettle = true
         const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate
         const waitingForChange = blocked === 'waiting_for_new_sign' || blocked === 'collecting_new_sign'
@@ -516,6 +538,7 @@ export function createDiagnosticSession(options: {
         policyVersion: CONTINUOUS_POLICY_VERSION,
         recognitionMode, segmentAcceptance, singleConfirmationPerSegment:preview,
         signTransitionSettings:continuousSignTransitions ? { ...SIGN_TRANSITION_SETTINGS, confirmationQuietMs } : null,
+        fingerspellingSettings:fingerspelling ? { ...FINGERSPELLING_SETTINGS, motionLetters:[...MOTION_LETTERS] } : null,
         segmentationVersion:recognitionMode === 'segmented' ? continuousSignTransitions ? 8 : adaptivePreview ? 7 : shortPreview ? 6 : preview ? 5 : 4 : null,
         previewGestureSettings:preview ? {...PREVIEW_GESTURE_SETTINGS, earlyHoldMs:shortPreview ? PREVIEW_GESTURE_SETTINGS.earlyHoldMs : null} : null,
         adaptivePreviewSettings:adaptivePreview ? { ...PREVIEW_ACCEPTANCE, ...FAST_PREVIEW_BOUNDARIES } : null,

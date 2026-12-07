@@ -5,7 +5,7 @@ import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
 const STATUS_INTERVAL_MS = 125
 import { createDiagnosticSession, type LabTranscriptEntry } from '../services/landmarks/recognitionDiagnostics'
 import { createDiagnosticPredictor } from '../services/ws/diagnosticPredictor'
-import { getRecognitionConfirmation, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SIGNS_MODEL } from '../services/landmarks/liveRecognitionPolicy'
+import { getRecognitionConfirmation, LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_MODEL, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY } from '../services/landmarks/liveRecognitionPolicy'
 import type { LandmarkFrameSample } from '../types/landmarks'
 
 export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEntry) => void, {
@@ -61,7 +61,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const start = async () => {
     if (predictor.current || !feed.cameraReady || !feed.poseDetected) return
     const alphabet = mode === 'fingerspelling'
-    const modelMode = alphabet ? 'lab-alphabet' : LIVE_SIGNS_MODEL
+    const modelMode = alphabet ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL
     const confirmation = getRecognitionConfirmation()
     const token=++generation.current, transport=createDiagnosticPredictor(modelMode)
     predictor.current=transport; setLoading(true); setError(null); setStatus('Loading model…')
@@ -84,9 +84,10 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
         modelMode, ...confirmation,
         // Same camera session settings as the Recognition Lab.
         wallClockWindows: true, poseGuidedOcclusion: true,
-        staticMotionCheck: modelMode === LIVE_SIGNS_MODEL,
-        ...(modelMode === LIVE_SIGNS_MODEL ? { motionProfile: LIVE_MOTION_PROFILE } : {}),
-        settleConfirmedHold: alphabet,
+        staticMotionCheck: !alphabet,
+        motionProfile: LIVE_MOTION_PROFILE,
+        // Letter holds stay one segment; J/Z only with their end handshape (fingerspelling.ts), as in the Lab.
+        ...(alphabet ? { fingerspelling: true } : {}),
         onWordBoundary: alphabet ? () => {
           if (token === generation.current && session.current === current) wordBoundary.current?.()
         } : undefined,

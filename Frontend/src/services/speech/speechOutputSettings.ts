@@ -1,0 +1,75 @@
+// Sign -> speech output preferences. Stored in the browser (like
+// recognitionSettings.ts) rather than the backend settings row, because the
+// available voices are a property of this browser, not of the user account.
+export type SpeechLanguage = 'en' | 'fil'
+export type SpeechRate = 0.75 | 1 | 1.25
+
+export interface SpeechOutputSettings {
+  language: SpeechLanguage
+  autoSpeak: boolean
+  rate: SpeechRate
+  // voiceURI per language; null = pick automatically (see pickVoice).
+  voiceEn: string | null
+  voiceFil: string | null
+}
+
+export const SPEECH_LANGUAGES: { value: SpeechLanguage; label: string; short: string }[] = [
+  { value: 'en', label: 'English', short: 'EN' },
+  { value: 'fil', label: 'Filipino', short: 'FIL' },
+]
+export const SPEECH_RATES: readonly SpeechRate[] = [0.75, 1, 1.25]
+
+export const DEFAULT_SPEECH_OUTPUT_SETTINGS: SpeechOutputSettings = {
+  language: 'en',
+  autoSpeak: true,
+  rate: 1,
+  voiceEn: null,
+  voiceFil: null,
+}
+
+const storageKey = 'signsync.speechOutputSettings'
+let unsavedSettings: SpeechOutputSettings | undefined
+const listeners = new Set<(settings: SpeechOutputSettings) => void>()
+
+function sanitize(saved: Partial<SpeechOutputSettings> | null | undefined): SpeechOutputSettings {
+  const d = DEFAULT_SPEECH_OUTPUT_SETTINGS
+  return {
+    language: saved?.language === 'en' || saved?.language === 'fil' ? saved.language : d.language,
+    autoSpeak: typeof saved?.autoSpeak === 'boolean' ? saved.autoSpeak : d.autoSpeak,
+    rate: SPEECH_RATES.includes(saved?.rate as SpeechRate) ? saved!.rate as SpeechRate : d.rate,
+    voiceEn: typeof saved?.voiceEn === 'string' ? saved.voiceEn : null,
+    voiceFil: typeof saved?.voiceFil === 'string' ? saved.voiceFil : null,
+  }
+}
+
+export function getSpeechOutputSettings(): SpeechOutputSettings {
+  if (unsavedSettings) return unsavedSettings
+  try {
+    const raw = localStorage.getItem(storageKey)
+    return sanitize(raw ? JSON.parse(raw) : null)
+  } catch {
+    return { ...DEFAULT_SPEECH_OUTPUT_SETTINGS }
+  }
+}
+
+export function updateSpeechOutputSettings(partial: Partial<SpeechOutputSettings>): SpeechOutputSettings {
+  const next = sanitize({ ...getSpeechOutputSettings(), ...partial })
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next))
+    unsavedSettings = undefined
+  } catch {
+    unsavedSettings = next
+  }
+  for (const listener of listeners) listener(next)
+  return next
+}
+
+// Lets the Live page's language toggle and the Settings page stay in step.
+export function subscribeSpeechOutputSettings(listener: (settings: SpeechOutputSettings) => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+export function voiceSettingKey(language: SpeechLanguage): 'voiceEn' | 'voiceFil' {
+  return language === 'fil' ? 'voiceFil' : 'voiceEn'
+}

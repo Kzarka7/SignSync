@@ -129,8 +129,10 @@ export function findVisibleSignTransition(frames: FeatureFrame[], confirmed: Fea
 
 export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.updateMs, trackHandshape = false,
   { preview = false, shortPreview = false, fasterBoundaries = false, continuousSigns = false, waitForConfirmation = false,
-    settleConfirmedHold = false,
+    settleConfirmedHold = false, holdSegments = false,
     confirmationQuietMs = SIGN_TRANSITION_SETTINGS.confirmationQuietMs as number } = {}) {
+  // holdSegments (fingerspelling): a segment lasts while the hands stay in view. It starts on visible hands, never
+  // completes on a settled hold (letters are holds), and keeps only the latest maxDurationMs instead of discarding.
   let previous: FeatureFrame | null = null, history: FeatureFrame[] = [], capture: FeatureFrame[] = []
   let phase: 'observing' | 'recording' = 'observing', id = 0, startSince: number | null = null
   let quietSince: number | null = null, missingSince: number | null = null, lastUpdate = -Infinity
@@ -197,6 +199,7 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
         if (anchor && hands.some(s => present(anchor, s) && handshapeTravel(anchor, frame, s) >= STAGE2_SHAPE_TRAVEL))
           startSince ??= anchor.timestamp
         else if (preview && holdArmed) startSince ??= t
+        else if (holdSegments && hands.length) startSince ??= t
         else if (hands.length && (entering || speed >= GESTURE_SETTINGS.startSpeed || startSince !== null && !old?.features[36] && !old?.features[100])) startSince ??= t
         else if (speed < GESTURE_SETTINGS.startSpeed) startSince = null
         // Keep a short entry onset alive while the hand settles after appearing.
@@ -217,7 +220,8 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
           events.push({ segmentId:id,type:'start',reason,timestampMs:t })
         } else return { window:null,events }
       } else capture.push(frame)
-      if (t-capture[0].timestamp > (preview ? PREVIEW_GESTURE_SETTINGS.maxDurationMs : GESTURE_SETTINGS.maxDurationMs)) return discard('gesture_duration_limit')
+      if (holdSegments) capture = capture.filter(f => t-f.timestamp <= GESTURE_SETTINGS.maxDurationMs)
+      else if (t-capture[0].timestamp > (preview ? PREVIEW_GESTURE_SETTINGS.maxDurationMs : GESTURE_SETTINGS.maxDurationMs)) return discard('gesture_duration_limit')
       for (const s of hands) {
         const p = wrist(frame,s); minY[s] = Math.min(minY[s],p[1]); travel = Math.max(travel,distance(origins[s],p))
         if (trackHandshape && present(capture[0], s)) shapeTravel = Math.max(shapeTravel, handshapeTravel(capture[0], frame, s))
@@ -299,7 +303,7 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
       const withdrawal = !occlusionActive && trustedReturn && missingSince !== null && t-missingSince >= GESTURE_SETTINGS.missingMs
       const quietMs = confirmationPending ? confirmationQuietMs
         : fasterBoundaries ? FAST_PREVIEW_BOUNDARIES.settleMs : GESTURE_SETTINGS.quietMs
-      let settled = quietSince !== null && t-quietSince >= quietMs
+      let settled = !holdSegments && quietSince !== null && t-quietSince >= quietMs
       if (!settled && fasterBoundaries && moving && missingSince === null) {
         const recent = history.filter(f => f.timestamp >= capture[0].timestamp)
         const { displacement } = holdMotion(recent,FAST_PREVIEW_BOUNDARIES.settleMs,3)

@@ -80,3 +80,10 @@ test('only the combined models compose', () => {
   assert.equal(COMPOSING_MODELS.has('lab-signs43-motion-e'), false)
   assert.equal(COMPOSING_MODELS.has('lab-signs32-standalone'), false)
 })
+
+test('GRANDPARENTS also composes for 100 Signs v1', () => {
+  const transcript = []
+  appendComposed(transcript, entry('GRANDMOTHER', 0), undefined, 'lab-signs100-motion-e-v1')
+  assert.equal(appendComposed(transcript, entry('GRANDFATHER', 1500), undefined, 'lab-signs100-motion-e-v1'), true)
+  assert.deepEqual(transcript.map(e => e.label), ['GRANDPARENTS'])
+})

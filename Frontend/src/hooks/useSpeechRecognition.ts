@@ -5,6 +5,7 @@ export function useSpeechRecognition() {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [isPaused, setIsPaused] = useState(false)
   const serviceRef = useRef<ISpeechRecognitionService | null>(null)
 
   // Belt-and-suspenders: makes sure an in-progress recognition session is
@@ -22,6 +23,7 @@ export function useSpeechRecognition() {
     serviceRef.current = service
     setTranscript('')
     setError(null)
+    setIsPaused(false)
     setIsListening(true)
     service.start(
       (update) => setTranscript(update.text),
@@ -35,6 +37,7 @@ export function useSpeechRecognition() {
   function stop() {
     serviceRef.current?.stop()
     setIsListening(false)
+    setIsPaused(false)
   }
 
   function reset() {
@@ -42,5 +45,16 @@ export function useSpeechRecognition() {
     setError(null)
   }
 
-  return { isListening, transcript, error, start, stop, reset }
+  // Echo guard for sign -> speech: see ISpeechRecognitionService.pause.
+  function pause() {
+    serviceRef.current?.pause()
+    setIsPaused(true)
+  }
+
+  function resume() {
+    serviceRef.current?.resume()
+    setIsPaused(false)
+  }
+
+  return { isListening, isPaused, transcript, error, start, stop, reset, pause, resume }
 }

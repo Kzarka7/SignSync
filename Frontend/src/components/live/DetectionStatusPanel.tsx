@@ -14,10 +14,18 @@ const rows: { key: keyof NonNullable<ReturnType<typeof useDeviceStatus>>; label:
 
 interface DetectionStatusPanelProps {
   feed: CameraFeedState
+  // Sign -> speech output state. Omitted = fall back to the device status.
+  speaker?: { supported: boolean; speaking: boolean }
 }
 
-export default function DetectionStatusPanel({ feed }: DetectionStatusPanelProps) {
+export default function DetectionStatusPanel({ feed, speaker }: DetectionStatusPanelProps) {
   const status = useDeviceStatus()
+
+  function stateText(key: string, state: DeviceState) {
+    if (key === 'speaker' && speaker?.speaking) return 'speaking'
+    if (key === 'speaker' && speaker && !speaker.supported) return 'unsupported'
+    return state
+  }
 
   function resolveState(key: string, fallback: DeviceState): DeviceState {
     // Camera itself is only unavailable if disabled or a real camera error
@@ -35,6 +43,7 @@ export default function DetectionStatusPanel({ feed }: DetectionStatusPanelProps
     if (key === 'camera') return feed.cameraReady ? 'tracking' : 'warning'
     if (key === 'hands') return feed.handsDetected ? 'tracking' : 'warning'
     if (key === 'lightLevel') return feed.lightLevel
+    if (key === 'speaker' && speaker) return !speaker.supported ? 'offline' : speaker.speaking ? 'tracking' : 'ready'
 
     return fallback
   }
@@ -49,7 +58,7 @@ export default function DetectionStatusPanel({ feed }: DetectionStatusPanelProps
             return (
               <div key={key} className="flex items-center py-1.5 font-medium">
                 <StatusPill label={label} state={state} />
-                <span className="ml-auto text-sm text-text-2 font-normal capitalize">{state}</span>
+                <span className="ml-auto text-sm text-text-2 font-normal capitalize">{stateText(key, state)}</span>
               </div>
             )
           })}
