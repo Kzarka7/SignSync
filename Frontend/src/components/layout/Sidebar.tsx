@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import StatusPill from '../shared/StatusPill'
+import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../../services/landmarks/liveRecognitionPolicy'
 import {
   LayoutDashboard,
   Video,
@@ -120,17 +120,15 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       })}
 
       {isCollapsed ? (
-        <div className="mt-auto flex flex-col items-center px-3.5 py-1.5 rounded-xl bg-white/5 text-sm text-[#AFCBE4] leading-relaxed">
-          <StatusPill label="" state="ready" />
-          <span className="text-xs text-[#AFCBE4]">v0.2.1</span>
+        <div className="mt-auto flex flex-col items-center px-1 py-1.5 rounded-xl bg-white/5 text-xs text-[#AFCBE4] leading-relaxed"
+          title={`Live models: ${LIVE_CONVERSATION_LABEL}, ${LIVE_FINGERSPELLING_LABEL}`}>
+          v0.2.1
         </div>
       ) : (
         <div className="mt-auto p-3.5 rounded-xl bg-white/5 text-sm text-[#AFCBE4] leading-relaxed">
-          <b className="flex items-center gap-2 text-[13px] text-[#EAF3FB] font-display mb-0.5">
-            Device status
-            <StatusPill label="" state="ready" />
-          </b>
-          All systems ready · model v0.2.1  
+          <b className="block text-[13px] text-[#EAF3FB] font-display mb-0.5">Live models</b>
+          {LIVE_CONVERSATION_LABEL} · {LIVE_FINGERSPELLING_LABEL}
+          <span className="block text-xs">App v0.2.1</span>
         </div>
       )}
     </aside>

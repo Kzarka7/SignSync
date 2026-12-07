@@ -7,7 +7,14 @@ import { useSessionSetupStore } from '../../store/sessionSetupStore'
 import { CONVERSATION_TYPE_LABELS } from '../../types/conversation'
 import { formatElapsedTime } from '../../utils/time'
 
-export default function LiveTopbar({ onEnd, onExport }: { onEnd: () => void; onExport: () => void }) {
+interface LiveTopbarProps {
+  onEnd: () => void
+  onExport: () => void
+  // Sign recognition state, so the pill never claims detection that isn't running.
+  recognition: { running: boolean; starting: boolean; label: string }
+}
+
+export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarProps) {
   const { elapsedSeconds, tick, endSession } = useSessionStore()
   const { conversationType, sessionName  } = useSessionSetupStore()
 
@@ -31,7 +38,11 @@ export default function LiveTopbar({ onEnd, onExport }: { onEnd: () => void; onE
         <span className="text-sm font-medium text-text-2 tracking-wide self-center whitespace-nowrap">
           {CONVERSATION_TYPE_LABELS[conversationType]}
         </span>
-        <StatusPill label="Auto-detecting · signing now" state="ready" className="text-text-2"/>
+        <StatusPill
+          label={recognition.running ? `Recognizing · ${recognition.label}` : recognition.starting ? 'Starting recognition…' : 'Recognition stopped'}
+          state={recognition.running ? 'tracking' : recognition.starting ? 'warning' : 'offline'}
+          className="text-text-2"
+        />
         <span className="font-mono font-medium text-sm text-text-3">{formatElapsedTime(elapsedSeconds)}</span>
       </div>
       <div className="flex gap-2">

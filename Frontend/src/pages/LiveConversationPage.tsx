@@ -153,7 +153,9 @@ export default function LiveConversationPage() {
 
   return (
     <div>
-      <LiveTopbar onEnd={handleEnd} onExport={exportSession} />
+      <LiveTopbar onEnd={handleEnd} onExport={exportSession} recognition={{ running: capture.running,
+        starting: capture.loading || capture.countdown !== null,
+        label: fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL }} />
 
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-[5fr_3fr] gap-4 items-start">
