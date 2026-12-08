@@ -11,6 +11,7 @@ function setup(externalRecognition=false) {
     if (name.endsWith('/confidence')) return { averageConfidence: () => 99 }
     if (name.endsWith('/sessionStore')) return { useSessionStore: { getState: () => ({ sessionId: 'test' }) } }
     if (name.endsWith('/signCorrections')) return require('../scripts/loadTypeScript.cjs')('src/services/signCorrections.ts')
+    if (name.endsWith('/transcriptDelivery')) return require('../scripts/loadTypeScript.cjs')('src/services/landmarks/transcriptDelivery.ts')
     throw Error(name)
   },()=>[externalRecognition])
   harness.render()

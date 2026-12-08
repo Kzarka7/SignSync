@@ -2,6 +2,14 @@
 
 The version lives in `Frontend/package.json`. The sidebar and the API (`/docs`) show the same number. Each release gets a git tag `vX.Y.Z`.
 
+## 0.3.2 — 2026-12-08
+
+### Added
+- **Live test run** (Developer mode, `/live-test`, Phase 5 Stage 1): the signer follows a script (100 signs, A–Z and names, short sentences, not signing), and each Live caption is scored against what was asked. It reports exact-match rate, first-caption rate, error rate (substitutions + deletions + insertions), time to caption and false captions per minute, plus mix-ups. Runs can be compared and exported as JSON or CSV. See [[2026-12-08 Live Test Run]].
+
+### Fixed
+- **Live dropped composed signs.** FATHER then MOTHER showed only FATHER: PARENTS (and GRANDPARENTS) and the second sign were lost, because the composed sign replaces the previous entry rather than adding one. Live now shows PARENTS in place of FATHER, and speaks it if FATHER hadn't been spoken yet. "Try it" on PARENTS and GRANDPARENTS can now pass.
+
 ## 0.3.1 — 2026-12-08
 
 Database care. The database stays SQLite, which suits one PC: nothing to install, and one file to back up.

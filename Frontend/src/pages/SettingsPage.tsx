@@ -117,7 +117,7 @@ export default function SettingsPage() {
               <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">{t("Developer")}</h2>
               <SettingRow
                 label={t("Developer mode")}
-                description={t("Shows Recognition Lab and Dataset Collector in the sidebar.")}
+                description={t("Shows Recognition Lab, Dataset Collector and Live test run in the sidebar.")}
                 control={<Toggle label={t("Developer mode")} checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
               />
             </Card>

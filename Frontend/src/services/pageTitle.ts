@@ -13,6 +13,7 @@ const PAGE_TITLES: [prefix: string, label: string][] = [
   ['/privacy', 'Privacy and your data'],
   ['/dataset-collector', 'Dataset Collector'],
   ['/recognition-lab', 'Recognition lab'],
+  ['/live-test', 'Live test run'],
 ]
 
 export function pageTitle(pathname: string) {

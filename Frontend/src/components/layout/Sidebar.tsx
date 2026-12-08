@@ -13,6 +13,7 @@ import {
   Database,
   FlaskConical,
   GraduationCap,
+  ClipboardCheck,
   LucideIcon,
 } from "lucide-react";
 import { t } from '../../i18n'
@@ -40,6 +41,7 @@ const navItems: NavItem[] = [
   { to: "/live", label: "Live conversation", icon: Video, activePaths: ["/live", "/setup"] },
   { to: "/dataset-collector", label: "Dataset Collector", icon: Database, developer: true },
   { to: "/recognition-lab", label: "Recognition lab", icon: FlaskConical, developer: true },
+  { to: "/live-test", label: "Live test run", icon: ClipboardCheck, developer: true },
   { to: "/history", label: "History", icon: History, activePaths: ["/history", "/summary"] },
   { to: "/learn", label: "Learn signs", icon: GraduationCap },
   { to: "/faq", label: "FAQ", icon: BookOpen },

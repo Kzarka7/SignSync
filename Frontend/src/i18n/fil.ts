@@ -7,6 +7,7 @@ export const FIL: Record<string, string> = {
   'Live conversation': 'Live na usapan',
   'Dataset Collector': 'Dataset Collector',
   'Recognition lab': 'Recognition lab',
+  'Live test run': 'Live test run',
   'History': 'Kasaysayan',
   'Learn signs': 'Matuto ng senyas',
   'FAQ': 'Mga tanong',
@@ -418,7 +419,7 @@ export const FIL: Record<string, string> = {
   'Large text': 'Malaking teksto',
   'Makes text larger across the app.': 'Pinalalaki ang teksto sa buong app.',
   'Developer mode': 'Developer mode',
-  'Shows Recognition Lab and Dataset Collector in the sidebar.': 'Ipinapakita ang Recognition Lab at Dataset Collector sa sidebar.',
+  'Shows Recognition Lab, Dataset Collector and Live test run in the sidebar.': 'Ipinapakita ang Recognition Lab, Dataset Collector at Live test run sa sidebar.',
   'Select...': 'Pumili...',
 
   // --- FAQ ---

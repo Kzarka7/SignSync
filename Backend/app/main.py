@@ -31,7 +31,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="SignSync API",
     description="Backend for the SignSync FSL conversation assistant frontend.",
-    version="0.3.1",
+    version="0.3.2",
     lifespan=lifespan,
 )
 

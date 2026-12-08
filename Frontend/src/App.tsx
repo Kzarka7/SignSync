@@ -12,6 +12,7 @@ import DatasetCollectorPage from './pages/DatasetCollectorPage'
 import RecognitionLabPage from './pages/RecognitionLabPage'
 import LearnPage from './pages/LearnPage'
 import PrivacyPage from './pages/PrivacyPage'
+import LiveTestPage from './pages/LiveTestPage'
 import { useAppSettings } from './store/appSettingsStore'
 import { setLanguage } from './i18n'
 import { t } from './i18n'
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/live-test" element={<LiveTestPage />} />
         </Routes>
       </main>
     </div>

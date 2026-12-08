@@ -23,8 +23,9 @@ function setup(mode = 'signs', globals = {}){
         options,notify:options.onChange,stop(){this.active=false;options.onChange()},observe:async()=>{}}
       sessions.push(session);return session
     }}
+    if(name.endsWith('/transcriptDelivery'))return load(path.resolve('src/services/landmarks/transcriptDelivery.ts'))
     throw Error(name)
-  },()=>[entry=>entries.push(entry), {mode,onWordBoundary:()=>wordBoundaries.push(entries.length)}])
+  },()=>[(entry,replaces)=>entries.push(replaces?{...entry,replaces}:entry), {mode,onWordBoundary:()=>wordBoundaries.push(entries.length)}])
   h.render();return {h,entries,sessions,transports,feed,feedOptions,wordBoundaries}
 }
 test('live camera uses the Recognition Lab camera options unchanged',()=>{
@@ -157,5 +158,18 @@ test('Space starts the selected delay, Escape cancels, and typing or repeated ke
   h.dispatchKey(space);transports[1].ready();await new Promise(done=>setImmediate(done));h.tickIntervals()
   assert.equal(h.render().running,true)
   h.dispatchKey(space);assert.equal(h.render().running,false)
+  h.unmount()
+})
+
+test('a composed sign that replaces the last entry reaches Live as a replacement (FATHER + MOTHER = PARENTS)',async()=>{
+  const {h,entries,sessions,transports}=setup()
+  const start=h.render().start();transports[0].ready();await start
+  const s=sessions[0]
+  s.state.transcript.push({requestId:'f',label:'FATHER',score:.9});s.notify()
+  // appendComposed replaces the entry in place: the transcript length does not change.
+  s.state.transcript[0]={requestId:'m',label:'PARENTS',score:.9,composedFrom:[{requestId:'f',label:'FATHER'},{requestId:'m',label:'MOTHER'}]};s.notify();s.notify()
+  assert.deepEqual(entries.map(e=>[e.label,e.replaces??null]),[['FATHER',null],['PARENTS','f']])
+  s.state.transcript.push({requestId:'y',label:'YES',score:.9});s.notify()
+  assert.deepEqual(entries.map(e=>e.label),['FATHER','PARENTS','YES'])
   h.unmount()
 })
