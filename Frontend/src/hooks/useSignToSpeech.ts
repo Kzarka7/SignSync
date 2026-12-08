@@ -21,6 +21,11 @@ export function useSignToSpeech(speak: (text: string) => void) {
     if (getSpeechOutputSettings().autoSpeak) buffer.current?.add(label)
   }, [])
 
+  // Composed sign (FATHER + MOTHER -> PARENTS): swap its first part if not yet spoken.
+  const replaceSign = useCallback((partLabels: readonly string[], label: string) => {
+    if (getSpeechOutputSettings().autoSpeak) buffer.current?.replace(partLabels, label)
+  }, [])
+
   // Recognition stopped or the mode changed: say what was signed so far.
   const flushSigns = useCallback(() => buffer.current?.flush(), [])
 
@@ -31,5 +36,5 @@ export function useSignToSpeech(speak: (text: string) => void) {
     if (sentence) speakRef.current(sentence)
   }, [])
 
-  return { addSign, flushSigns, speakFingerspelled }
+  return { addSign, replaceSign, flushSigns, speakFingerspelled }
 }

@@ -64,10 +64,11 @@ export default function LiveConversationPage() {
   const fingerspelling = recognitionMode === 'fingerspelling'
   const lastMessage = messages[messages.length - 1]
   const lastSpokenOrPhraseMessage = [...messages].reverse().find((m) => m.source === 'speech' || m.source === 'phrase')
-  const capture = useContinuousLiveRecognition(entry => {
+  const capture = useContinuousLiveRecognition((entry, replaces) => {
     if (!fingerspelling) {
-      stream.appendConfirmedSign(entry)
-      signToSpeech.addSign(entry.label)
+      stream.appendConfirmedSign(entry, replaces)
+      if (replaces && entry.composedFrom) signToSpeech.replaceSign(entry.composedFrom.map(part => part.label), entry.label)
+      else signToSpeech.addSign(entry.label)
     }
     else if (/^[A-Z]$/.test(entry.label)) {
       const { text, letterScores } = currentDraft.current

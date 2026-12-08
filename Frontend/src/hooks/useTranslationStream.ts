@@ -4,6 +4,7 @@ import { createTranslationSocket, ITranslationSocket } from '../services/ws/tran
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
 import { applyCorrection } from '../services/signCorrections'
+import { replaceOrAppend } from '../services/landmarks/transcriptDelivery'
 
 export function useTranslationStream(externalRecognition = false) {
   const [mode, setMode] = useState<RecognitionMode>('v5')
@@ -64,13 +65,15 @@ export function useTranslationStream(externalRecognition = false) {
     }
   }, [attempt, clearPending, mode, externalRecognition])
 
-  const appendConfirmedSign = useCallback((entry: {requestId: string; label: string; score: number}) => {
+  // `replaces`: a composed sign (PARENTS) takes the place of its first part's message (FATHER).
+  const appendConfirmedSign = useCallback((entry: {requestId: string; label: string; score: number}, replaces?: string) => {
     if (!externalRecognition || added.current.has(entry.requestId) || ['REST','IDLE','IDLE_MOVEMENT'].includes(entry.label)) return
     added.current.add(entry.requestId)
     const confidence = Math.round(entry.score * 1000) / 10
-    setMessages(prev => [...prev, {id:entry.requestId, sessionId:useSessionStore.getState().sessionId ?? 'live',
+    const message: ConversationMessage = {id:entry.requestId, sessionId:useSessionStore.getState().sessionId ?? 'live',
       source:'sign',text:entry.label.replace(/_/g,' '),timestamp:new Date().toISOString(),
-      confidence,confidenceBreakdown:{handSignRecognition:confidence}}])
+      confidence,confidenceBreakdown:{handSignRecognition:confidence}}
+    setMessages(prev => replaceOrAppend(prev, message, replaces))
   }, [externalRecognition])
 
   const correctMessage = useCallback((messageId: string, correctedLabel: string) => {

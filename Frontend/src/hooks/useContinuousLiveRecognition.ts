@@ -7,8 +7,11 @@ import { createDiagnosticSession, type LabTranscriptEntry } from '../services/la
 import { createDiagnosticPredictor } from '../services/ws/diagnosticPredictor'
 import { getRecognitionConfirmation, LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_MODEL, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY } from '../services/landmarks/liveRecognitionPolicy'
 import type { LandmarkFrameSample } from '../types/landmarks'
+import { nextTranscriptEvents, startCursor } from '../services/landmarks/transcriptDelivery'
 
-export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEntry) => void, {
+// `replaces`: set when the entry is a composed sign (PARENTS) that replaces
+// the already delivered entry with that requestId (FATHER).
+export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEntry, replaces?: string) => void, {
   mode = 'signs',
   onWordBoundary,
 }: { mode?: 'signs' | 'fingerspelling'; onWordBoundary?: () => void } = {}) {
@@ -71,7 +74,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
       const begin = () => {
       if (token!==generation.current) return
       setCountdown(null)
-      let delivered=0, lastStatusAt=-Infinity
+      let delivered=startCursor<LabTranscriptEntry>(), lastStatusAt=-Infinity
       const publishStatus=()=>{
         clearStatusTimer()
         if (token!==generation.current || session.current!==current) return
@@ -94,7 +97,9 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
         predict:request=>transport.predict(request),onChange:()=>{
           if (token!==generation.current || session.current!==current) return
           const state=current.state
-          for (;delivered<state.transcript.length;delivered++) accepted.current(state.transcript[delivered])
+          const next=nextTranscriptEvents(state.transcript, delivered)
+          delivered=next.cursor
+          for (const event of next.events) accepted.current(event.entry, event.replaces)
           // Status re-renders at most every 125 ms, as in the Lab; accepted signs above are delivered at once.
           const wait=STATUS_INTERVAL_MS-(Date.now()-lastStatusAt)
           if (wait<=0) publishStatus()

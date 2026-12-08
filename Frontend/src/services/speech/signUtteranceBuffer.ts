@@ -39,6 +39,15 @@ export function createSignUtteranceBuffer(
       cancelTimer()
       timer = clock.setTimeout(flush, pauseMs)
     },
+    // A composed sign replaces its first part (FATHER -> PARENTS) if that part
+    // has not been spoken yet; otherwise it is said as a new sign.
+    replace(previousLabels: readonly string[], label: string) {
+      const last = labels.length - 1
+      if (last >= 0 && previousLabels.includes(labels[last])) labels[last] = label
+      else labels.push(label)
+      cancelTimer()
+      timer = clock.setTimeout(flush, pauseMs)
+    },
     flush,
     clear() {
       cancelTimer()
