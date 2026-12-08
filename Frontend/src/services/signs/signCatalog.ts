@@ -1,4 +1,4 @@
-import { FILIPINO } from '../speech/signSpeech'
+import { FILIPINO } from '../nlp/signWords'
 import { SIGN_LABEL_GROUPS, SIGN_LABEL_PROMPTS } from '../dataset/signLabelSearch'
 
 // The live 100-sign model's labels (models/candidates/samples_100_signs_motion_e_v1 metadata).

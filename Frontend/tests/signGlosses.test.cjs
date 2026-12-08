@@ -34,18 +34,18 @@ test('every avatar sign is in exactly one category and has a meaning and a Filip
   assert.ok(!catalog.relatedSigns('MOTHER').includes('MOTHER'))
 })
 
-test('speech becomes signs, longest phrase first, in English and Filipino', () => {
-  assert.equal(show('Hello, thank you! Where is the school?'), 'HELLO THANK_YOU WHERE SCHOOL')
+test('speech becomes signs, longest phrase first, in English and Filipino, in FSL order', () => {
+  assert.equal(show('Hello, thank you! Where is the school?'), 'HELLO THANK_YOU SCHOOL WHERE')
   assert.equal(show('Good morning po, salamat'), 'GOOD_MORNING THANK_YOU')
   assert.equal(show("I don't understand, can you help me?"), 'IX-1 DONT_UNDERSTAND CAN IX-2 HELP IX-1')
-  assert.equal(show('My mother is sick today'), 'POSS-1 MOTHER SICK TODAY')
-  assert.equal(show('Nasaan ang paaralan?'), 'WHERE SCHOOL')
-  assert.equal(show('I have 3 friends'), 'IX-1 HAVE THREE [friends]')
+  assert.equal(show('My mother is sick today'), 'TODAY POSS-1 MOTHER SICK')
+  assert.equal(show('Nasaan ang paaralan?'), 'SCHOOL WHERE')
+  assert.equal(show('I have 3 friends'), 'IX-1 HAVE THREE FRIEND')
 })
 
 test('words without a sign are kept as words, never guessed', () => {
   const tokens = textToGlosses('appointment tomorrow')
-  assert.deepEqual(JSON.parse(JSON.stringify(tokens)), [{ kind: 'word', text: 'appointment' }, { kind: 'sign', label: 'TOMORROW', source: 'tomorrow' }])
+  assert.deepEqual(JSON.parse(JSON.stringify(tokens)), [{ kind: 'sign', label: 'TOMORROW', source: 'tomorrow' }, { kind: 'word', text: 'appointment' }])
   assert.deepEqual([...glossLabels(tokens)], ['TOMORROW'])
   assert.equal(textToGlosses('  ...  ').length, 0)
 })

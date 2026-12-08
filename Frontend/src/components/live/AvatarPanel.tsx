@@ -117,6 +117,9 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
               if (token.kind === 'word') {
                 return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-text-3">{token.text}</li>
               }
+              if (token.kind === 'fingerspell') {
+                return <li key={index} title={t("Fingerspell this name")} className="rounded-md border border-border bg-sky px-2 py-0.5 font-mono text-xs text-trust">{token.text.split('').join('-')}</li>
+              }
               const signIndex = tokens.slice(0, index).filter(t => t.kind === 'sign').length
               const playing = signIndex === current
               return (

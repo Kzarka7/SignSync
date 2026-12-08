@@ -14,7 +14,7 @@ function memoryStorage() {
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) }
 }
 
-const { signsToSentence, fingerspelledToSentence, FILIPINO } = load('src/services/speech/signSpeech.ts')
+const { signsToSentence, signsToSentenceDetailed, fingerspelledToSentence, FILIPINO } = load('src/services/speech/signSpeech.ts')
 const { createSignUtteranceBuffer } = load('src/services/speech/signUtteranceBuffer.ts')
 const voices = load('src/services/speech/speechVoices.ts')
 
@@ -35,15 +35,16 @@ test('every live sign and pronoun has a Filipino reading', () => {
 test('English sentences: curated captions, readable words, questions', () => {
   assert.equal(signsToSentence(['THANK_YOU'], 'en'), 'Thank you')
   assert.equal(signsToSentence(['IX-1', 'DONT_UNDERSTAND'], 'en'), "I don't understand.")
-  assert.equal(signsToSentence(['POSS-2', 'NAME', 'WHAT'], 'en'), 'Your name what?')
+  assert.equal(signsToSentence(['POSS-2', 'NAME', 'WHAT'], 'en'), 'What is your name?')
   assert.equal(signsToSentence(['REST', 'IDLE'], 'en'), '')
   assert.equal(signsToSentence([], 'en'), '')
 })
 
-test('Filipino sentences read each sign in Filipino', () => {
+test('Filipino sentences follow Filipino grammar, word for word when no rule fits', () => {
   assert.equal(signsToSentence(['GOOD_MORNING'], 'fil'), 'Magandang umaga.')
-  assert.equal(signsToSentence(['IX-1', 'WANT', 'WATER'], 'fil'), 'Ako gusto tubig.')
-  assert.equal(signsToSentence(['POSS-2', 'NAME', 'WHAT'], 'fil'), 'Iyo pangalan ano?')
+  assert.equal(signsToSentence(['IX-1', 'WANT', 'WATER'], 'fil'), 'Gusto ko ng tubig.')
+  assert.equal(signsToSentence(['POSS-2', 'NAME', 'WHAT'], 'fil'), 'Ano ang pangalan mo?')
+  assert.equal(signsToSentence(['FAMILY', 'FRIEND'], 'fil'), 'Pamilya kaibigan.')
   // Unknown labels fall back to the English word instead of being dropped.
   assert.equal(signsToSentence(['PIZZA'], 'fil'), 'Pizza.')
 })
@@ -216,21 +217,24 @@ test('auto-speak off keeps signs silent', () => {
       const buffer = createSignUtteranceBuffer(onFlush, { timers: { setTimeout: () => 0, clearTimeout() {} } })
       buffers.push(buffer); return buffer
     } }
-    if (name.endsWith('/signSpeech')) return { signsToSentence, fingerspelledToSentence }
+    if (name.endsWith('/signSpeech')) return { signsToSentenceDetailed, fingerspelledToSentence }
     if (name.endsWith('/speechOutputSettings')) return settings
     throw Error(name)
   }, () => [text => spoken.push(text)])
   let hook = harness.render()
   hook.addSign('IX-1'); hook.addSign('HAPPY')
+  same(harness.render().utterance, { glosses: ['IX-1', 'HAPPY'], sentence: null, source: null }, 'pending signs are shown')
   hook.flushSigns()
-  same(spoken, ['I happy.'])
+  same(spoken, ['I am happy.'])
+  same(harness.render().utterance, { glosses: ['IX-1', 'HAPPY'], sentence: 'I am happy.', source: 'grammar' })
   hook.addSign('HELLO')
   hook.speakFingerspelled('ANA')
-  same(spoken, ['I happy.', 'Hello.', 'Ana.'], 'pending signs are said before the word')
+  same(spoken, ['I am happy.', 'Hello.', 'Ana.'], 'pending signs are said before the word')
   settings.updateSpeechOutputSettings({ autoSpeak: false })
   hook = harness.render()
-  hook.addSign('HELLO'); hook.flushSigns(); hook.speakFingerspelled('ANA')
+  hook.addSign('IX-1'); hook.addSign('TIRED'); hook.flushSigns(); hook.speakFingerspelled('ANA')
   assert.equal(spoken.length, 3)
+  same(harness.render().utterance.sentence, 'I am tired.', 'the sentence is still shown with auto-speak off')
   assert.equal(buffers.length, 1)
 })
 

@@ -1,14 +1,28 @@
-import { FILIPINO } from '../speech/signSpeech'
+import { FILIPINO } from '../nlp/signWords'
+import { NEGATIVE_FORM, SIGN_LEXICON, isQuestionSign, isTimeSign } from '../nlp/signLexicon'
+import { englishLemmas, expandContractions, filipinoLemmas, withoutLigature } from '../nlp/morphology'
 import { AVATAR_SIGN_LABELS, hasAvatarSign } from './signCatalog'
 
-// Speech/text -> sign glosses for the avatar (speech -> sign direction).
-// Longest phrase first ("good morning" is one sign), English and Filipino.
-// Words with no sign are returned as words, never guessed; common function
-// words that FSL does not sign on their own are dropped.
+// Speech/text -> FSL sign glosses for the avatar (speech -> sign direction).
+//
+// NLP pipeline, per clause (split at . , ! ? ;):
+//   1. tokenize and expand contractions ("don't" -> "do not")
+//   2. match phrases longest first ("good morning" is one sign), trying
+//      English and Filipino base forms when the word itself is unknown
+//      (eating -> EAT, went -> GO, friends -> FRIEND, kumain -> EAT)
+//   3. negation: "not know" -> DONT_KNOW, "can not" -> CANT, "not fine" ->
+//      NOT_FINE; other negated clauses get a clause-final NO
+//   4. names (capitalized mid-sentence, or right after NAME) are marked for
+//      fingerspelling; other words with no sign are kept, never guessed;
+//      function words FSL does not sign on their own are dropped
+//   5. reorder into FSL order: greetings first, then time signs, then the
+//      rest, then NO, then the WH-question sign, then PLEASE
+// The ordering rules are drafts for review by fluent Deaf FSL signers.
 
 export type GlossToken =
   | { kind: 'sign'; label: string; source: string }
   | { kind: 'word'; text: string }
+  | { kind: 'fingerspell'; text: string }
 
 const MAX_PHRASE_WORDS = 4
 
@@ -17,27 +31,35 @@ const SYNONYMS: Record<string, string[]> = {
   HELLO: ['hi', 'hey', 'kumusta', 'kamusta'],
   THANK_YOU: ['thanks', 'thank you very much', 'salamat po', 'maraming salamat'],
   PLEASE: ['paki', 'pakiusap'],
-  SORRY: ['im sorry', 'i am sorry', 'pasensya', 'pasensiya'],
+  SORRY: ['im sorry', 'i am sorry', 'pasensya', 'pasensiya', 'patawad'],
   WELCOME: ['youre welcome', 'you are welcome', 'walang anuman'],
   YES: ['yeah', 'yep', 'oo', 'opo', 'oho'],
-  NO: ['nope', 'hindi po'],
+  NO: ['nope'],
   FINE: ['ok', 'okay', 'alright', 'all right'],
   NOT_FINE: ['not okay', 'not ok', 'not fine'],
-  DONT_KNOW: ['dont know', 'do not know', 'i dont know'],
+  DONT_KNOW: ['dont know', 'do not know'],
   DONT_UNDERSTAND: ['dont understand', 'do not understand'],
   CANT: ['cant', 'cannot', 'can not'],
   MOTHER: ['mom', 'mommy', 'mama', 'nanay', 'inay'],
   FATHER: ['dad', 'daddy', 'papa', 'tatay', 'itay'],
+  PARENTS: ['magulang'],
   GRANDMOTHER: ['grandma', 'lola'],
   GRANDFATHER: ['grandpa', 'lolo'],
   HARD_OF_HEARING: ['hard of hearing'],
   WAVE_GREETING: ['wave'],
-  SICK: ['ill'],
+  SICK: ['ill', 'sakit'],
   HELP: ['tulong', 'tulungan'],
+  HAVE: ['may'],
+  LEARN: ['aral', 'study', 'tuto'],
+  STAY: ['nanatili', 'nananatili', 'mananatili', 'tira'],
+  UNDERSTAND: ['naintindihan', 'intindi', 'maintindihan'],
+  SCHOOL: ['eskwela', 'eskuwela', 'eskwelahan'],
   WHERE: ['nasaan', 'saan'],
   WHAT: ['ano'],
   WATER: ['tubig'],
+  SIGN: ['sign language', 'fsl', 'filipino sign language', 'wikang senyas'],
   ROOM: ['kwarto', 'kuwarto'],
+  PERSON: ['people'],
   'IX-1': ['i', 'me', 'ako', 'akin'],
   'IX-2': ['you', 'ikaw', 'ka'],
   'IX-3': ['he', 'she', 'him', 'siya'],
@@ -55,8 +77,18 @@ const SYNONYMS: Record<string, string[]> = {
 }
 
 // Not signed on their own in FSL glossing; dropped rather than shown as missing.
-const SKIPPED = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'to', 'of', 'do', 'does', 'did',
-  'and', 'ang', 'ng', 'sa', 'na', 'ay', 'po', 'ba', 'nga', 'naman', 'si', 'mga', 'at'])
+const SKIPPED = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being', 'to', 'of',
+  'do', 'does', 'did', 'will', 'would', 'shall', 'for', 'at', 'in', 'on', 'into', 'by', 'very', 'so', 'just',
+  'really', 'um', 'uh', 'and', 'ang', 'ng', 'sa', 'na', 'ay', 'po', 'ba', 'nga', 'naman', 'si', 'ni', 'kay', 'mga',
+  'at', 'nang', 'din', 'rin', 'lang', 'lamang', 'yung'])
+const NEGATORS = new Set(['not', 'never', 'hindi', 'di', 'huwag', 'wag'])
+// Filipino words that mean "not want" / "there is none".
+const NEGATED_WORDS: Readonly<Record<string, string>> = { ayaw: 'gusto', wala: 'may', walang: 'may' }
+// Filipino pronouns: after a predicate they are its actor, not a possessive
+// ("gusto ko" = I want, but "nanay ko" = my mother).
+const FILIPINO_ACTOR = new Set(['ako', 'ka', 'ikaw', 'siya', 'tayo', 'kami', 'kayo', 'sila',
+  'ko', 'mo', 'niya', 'natin', 'namin', 'ninyo', 'nila'])
+const FILIPINO_NG = new Set(['ko', 'mo', 'niya', 'natin', 'namin', 'ninyo', 'nila'])
 
 export function normalizeWords(text: string): string[] {
   return text.toLowerCase()
@@ -82,26 +114,120 @@ function buildLexicon(): Map<string, string> {
 
 const LEXICON = buildLexicon()
 
-export function textToGlosses(text: string): GlossToken[] {
-  const words = normalizeWords(text)
-  const tokens: GlossToken[] = []
-  for (let i = 0; i < words.length;) {
-    let matched = false
-    for (let size = Math.min(MAX_PHRASE_WORDS, words.length - i); size >= 1; size--) {
-      const phrase = words.slice(i, i + size).join(' ')
-      const label = LEXICON.get(phrase)
-      if (label) {
-        tokens.push({ kind: 'sign', label, source: phrase })
-        i += size
-        matched = true
-        break
+interface Word { lower: string; raw: string; sentenceStart: boolean }
+
+// Clauses of words. Contractions are expanded; the raw form is kept for name detection.
+function clausesOf(text: string): Word[][] {
+  const clauses: Word[][] = []
+  let sentenceStart = true
+  for (const piece of text.split(/([.!?;,\n]+)/)) {
+    if (/^[.!?;,\n]+$/.test(piece)) {
+      if (/[.!?\n]/.test(piece)) sentenceStart = true
+      continue
+    }
+    const words: Word[] = []
+    for (const token of piece.split(/\s+/)) {
+      const raw = token.replace(/[^\p{L}\p{N}'’-]/gu, '')
+      if (!raw) continue
+      for (const part of expandContractions(raw)) {
+        const lower = part.replace(/[^\p{L}\p{N}-]/gu, '')
+        if (lower) words.push({ lower, raw, sentenceStart })
+        sentenceStart = false
       }
     }
-    if (matched) continue
-    if (!SKIPPED.has(words[i])) tokens.push({ kind: 'word', text: words[i] })
-    i++
+    if (words.length) clauses.push(words)
   }
-  return tokens
+  return clauses
+}
+
+function lookupWord(word: string): string | undefined {
+  const direct = LEXICON.get(word) ?? LEXICON.get(withoutLigature(word))
+  if (direct) return direct
+  for (const lemma of [...englishLemmas(word), ...filipinoLemmas(word)]) {
+    const label = LEXICON.get(lemma)
+    if (label) return label
+  }
+  return undefined
+}
+
+const isName = (word: Word) => !word.sentenceStart && /^\p{Lu}\p{Ll}+$/u.test(word.raw) && word.raw !== 'I'
+const posOf = (label: string) => SIGN_LEXICON[label]?.pos
+const isPredicate = (label: string) => ['verb', 'adj', 'modal'].includes(posOf(label) ?? '') || label in { DONT_KNOW: 1, DONT_UNDERSTAND: 1, CANT: 1, NOT_FINE: 1 }
+
+function clauseToGlosses(words: Word[]): GlossToken[] {
+  const tokens: GlossToken[] = []
+  let negPending = false
+  let clauseNegated = false
+  let afterName = false
+  const lastSign = () => [...tokens].reverse().find((t): t is Extract<GlossToken, { kind: 'sign' }> => t.kind === 'sign')
+
+  for (let i = 0; i < words.length;) {
+    const lower = words[i].lower
+    if (NEGATORS.has(lower)) { negPending = true; i++; continue }
+    const negatedWord = NEGATED_WORDS[lower]
+    let label: string | undefined
+    let size = 1
+    if (negatedWord) {
+      negPending = true
+      label = LEXICON.get(negatedWord)
+    } else {
+      for (size = Math.min(MAX_PHRASE_WORDS, words.length - i); size >= 1; size--) {
+        const phrase = words.slice(i, i + size).map(w => w.lower).join(' ')
+        // Function words never go through lemmatization ("is" must not become "i").
+        label = size > 1 ? LEXICON.get(phrase) : SKIPPED.has(phrase) ? undefined : lookupWord(phrase)
+        if (label) break
+      }
+      size = Math.max(size, 1)
+    }
+    const source = words.slice(i, i + size).map(w => w.lower).join(' ')
+    i += size
+
+    if (!label) {
+      if (SKIPPED.has(lower)) continue
+      if ((afterName || isName(words[i - 1])) && /^\p{L}+$/u.test(lower)) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
+      else tokens.push({ kind: 'word', text: lower })
+      afterName = false
+      continue
+    }
+
+    // Filipino ng-pronoun after anything but a noun is the actor: "gusto ko" -> IX-1.
+    if (label.startsWith('POSS-') && FILIPINO_NG.has(withoutLigature(source)) && posOf(lastSign()?.label ?? '') !== 'noun') {
+      label = label.replace('POSS-', 'IX-')
+    }
+    if (negPending) {
+      if (NEGATIVE_FORM[label]) { label = NEGATIVE_FORM[label]; negPending = false }
+      else if (isPredicate(label) || posOf(label) === 'noun') { clauseNegated = true; negPending = false }
+    }
+    tokens.push({ kind: 'sign', label, source })
+    afterName = label === 'NAME'
+  }
+  return fslOrder(tokens, negPending || clauseNegated)
+}
+
+function fslOrder(tokens: GlossToken[], negated: boolean): GlossToken[] {
+  const isSign = (token: GlossToken, test: (label: string) => boolean) => token.kind === 'sign' && test(token.label)
+  let lead = 0
+  while (lead < tokens.length && isSign(tokens[lead], label => posOf(label) === 'interj')) lead++
+  const body = tokens.slice(lead)
+  const time = body.filter(t => isSign(t, isTimeSign))
+  const wh = body.filter(t => isSign(t, isQuestionSign))
+  const please = body.filter(t => isSign(t, label => label === 'PLEASE'))
+  const rest = body.filter(t => !time.includes(t) && !wh.includes(t) && !please.includes(t))
+
+  for (let i = 1; i < rest.length; i++) {
+    const previous = rest[i - 1], current = rest[i]
+    if (current.kind !== 'sign' || previous.kind !== 'sign' || !FILIPINO_ACTOR.has(withoutLigature(current.source))) continue
+    // Filipino puts the pronoun after the predicate ("pagod ako"); FSL signs it first.
+    if (current.label.startsWith('IX-') && isPredicate(previous.label)) [rest[i - 1], rest[i]] = [current, previous]
+    // "nanay ko" -> POSS-1 MOTHER.
+    else if (current.label.startsWith('POSS-') && posOf(previous.label) === 'noun') [rest[i - 1], rest[i]] = [current, previous]
+  }
+  const no: GlossToken[] = negated ? [{ kind: 'sign', label: 'NO', source: 'not' }] : []
+  return [...tokens.slice(0, lead), ...time, ...rest, ...no, ...wh, ...please]
+}
+
+export function textToGlosses(text: string): GlossToken[] {
+  return clausesOf(text).flatMap(clauseToGlosses)
 }
 
 export const glossLabels = (tokens: GlossToken[]) =>

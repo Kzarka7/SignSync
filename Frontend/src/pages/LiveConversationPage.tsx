@@ -233,6 +233,16 @@ export default function LiveConversationPage() {
                   )}
                 </div>
               )}
+              {!fingerspelling && signToSpeech.utterance.glosses.length > 0 && (
+                <div className="rounded-lg bg-sky px-3 py-2" aria-live="polite" aria-label={t("Signed sentence")}>
+                  <p className="text-xs text-text-2">
+                    {t("Signed:")} <span className="font-mono">{signToSpeech.utterance.glosses.join(' ').replace(/_/g, ' ')}</span>
+                  </p>
+                  <p className={`mt-0.5 text-base ${signToSpeech.utterance.sentence ? 'font-semibold text-ink' : 'text-text-3'}`}>
+                    {signToSpeech.utterance.sentence ?? t("Building the sentence when you pause…")}
+                  </p>
+                </div>
+              )}
             </section>
             <SpeechSubtitle message={lastMessage ?? null} />
             <QuickPhraseRow onSelectPhrase={submitPhrase} />
