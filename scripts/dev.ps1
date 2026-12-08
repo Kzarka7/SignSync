@@ -29,7 +29,18 @@ if ($busy) { throw "Port $BackendPort is already in use (PID $($busy[0].OwningPr
 
 $uvicornArgs = @('-m', 'uvicorn', 'app.main:app', '--app-dir', $backendDir,
   '--host', '127.0.0.1', '--port', $BackendPort)
-if (-not $NoReload) { $uvicornArgs += @('--reload', '--reload-dir', $backendDir) }
+if (-not $NoReload) {
+  # Reload with watchfiles, not uvicorn's --reload. On Windows uvicorn restarts its
+  # worker by sending Ctrl+C to the whole console, which also stopped Vite and so this
+  # script. uvicorn 0.30 also always watches the working directory (the SignSync root),
+  # so an edit in blender/ or scripts/ restarted the backend. watchfiles watches only
+  # Backend/ and restarts the server by ending that process alone.
+  # watchfiles keeps quotes when splitting the command on Windows, so pass 8.3 short
+  # paths in case a folder name has spaces.
+  $fso = New-Object -ComObject Scripting.FileSystemObject
+  $target = (@($fso.GetFile($python).ShortPath) + ($uvicornArgs -replace [regex]::Escape($backendDir), $fso.GetFolder($backendDir).ShortPath)) -join ' '
+  $uvicornArgs = @('-m', 'watchfiles', '--filter', 'python', '--target-type', 'command', "`"$target`"", "`"$backendDir`"")
+}
 
 Write-Host "Backend  -> http://127.0.0.1:$BackendPort  (docs: /docs)" -ForegroundColor Cyan
 Write-Host 'Frontend -> http://localhost:5173' -ForegroundColor Cyan

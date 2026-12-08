@@ -2,6 +2,11 @@
 
 The version lives in `Frontend/package.json`. The sidebar and the API (`/docs`) show the same number. Each release gets a git tag `vX.Y.Z`.
 
+## Unreleased
+
+### Fixed
+- **`npm run dev` stopped both servers when the backend reloaded.** uvicorn's reload on Windows sends Ctrl+C to the whole console, which also ended Vite; and it watched the whole SignSync folder, so an edit in `blender/` triggered it. The dev script now reloads with watchfiles, watching only `Backend/`. The release (`npm start`) is unchanged.
+
 ## 0.3.2 — 2026-12-08
 
 ### Added
