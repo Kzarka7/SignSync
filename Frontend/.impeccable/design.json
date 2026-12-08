@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T21:00:00+08:00",
+  "title": "Design System: SignSync",
+  "extensions": {
+    "colorMeta": {
+      "signal": { "role": "primary", "displayName": "Signal Blue", "canonical": "#1767DC", "tonalRamp": ["oklch(25% 0.09 258)", "oklch(35% 0.13 258)", "oklch(45% 0.17 258)", "oklch(55% 0.19 258)", "oklch(65% 0.15 258)", "oklch(75% 0.10 258)", "oklch(86% 0.05 258)", "oklch(95% 0.02 258)"] },
+      "trust": { "role": "secondary", "displayName": "Deep Harbor Teal", "canonical": "#1B4B66", "tonalRamp": ["oklch(18% 0.04 235)", "oklch(28% 0.05 235)", "oklch(38% 0.06 235)", "oklch(48% 0.06 235)", "oklch(60% 0.05 235)", "oklch(72% 0.04 235)", "oklch(85% 0.02 235)", "oklch(95% 0.01 235)"] },
+      "ink": { "role": "neutral", "displayName": "Counter Navy", "canonical": "#14213D" },
+      "text-2": { "role": "neutral", "displayName": "Slate", "canonical": "#5B6B82" },
+      "sky": { "role": "neutral", "displayName": "Morning Sky", "canonical": "#F5F9FD" },
+      "surface": { "role": "neutral", "displayName": "Paper", "canonical": "#FFFFFF" },
+      "border": { "role": "neutral", "displayName": "Hairline Grey", "canonical": "#CBD0D6" },
+      "success": { "role": "status", "displayName": "Confirmed Green", "canonical": "#1FAA59" },
+      "amber": { "role": "status", "displayName": "Unsure Amber", "canonical": "#F2A93B" },
+      "danger": { "role": "status", "displayName": "Stop Red", "canonical": "#C53A30" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The one page title in each page header." },
+      "title": { "displayName": "Title", "purpose": "Card and dialog titles." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, dialog text and conversation text." },
+      "body-small": { "displayName": "Body small", "purpose": "Metadata only; today overused (finding F7)." },
+      "label": { "displayName": "Label", "purpose": "Buttons, badges and field labels." },
+      "mono": { "displayName": "Mono", "purpose": "Numbers, versions and technical readouts." }
+    },
+    "shadows": [
+      { "name": "header-lift", "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)", "purpose": "Page header cards." },
+      { "name": "floating", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Skip link and menus over content." },
+      { "name": "modal", "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)", "purpose": "Confirmation dialogs over a 60% Counter Navy overlay." }
+    ],
+    "motion": [
+      { "name": "color-change", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Tailwind transition-colors on buttons and chips (hover)." },
+      { "name": "press", "value": "scale(0.97)", "purpose": "Press feedback; today only in the confirmation dialog." },
+      { "name": "sidebar", "value": "300ms all", "purpose": "Sidebar width change; animates layout (finding F6)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "compact-sidebar", "value": "1100px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on a page, e.g. Start conversation.",
+      "html": "<button class=\"ds-btn-primary\">Start conversation</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 600; font-size: 1rem; padding: 10px 10px; border-radius: 8px; border: 1px solid #1767DC; background: #1767DC; color: #fff; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { background: #1257BF; } .ds-btn-primary:focus-visible { outline: 2px solid #1767DC; outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions.",
+      "html": "<button class=\"ds-btn-default\">Cancel</button>",
+      "css": ".ds-btn-default { display: inline-flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 600; font-size: 1rem; padding: 10px 10px; border-radius: 8px; border: 1px solid #CBD0D6; background: #fff; color: #14213D; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-default:hover { background: #F5F9FD; } .ds-btn-default:focus-visible { outline: 2px solid #1767DC; outline-offset: 2px; }"
+    },
+    {
+      "name": "Selected Choice",
+      "kind": "button",
+      "refersTo": "button-selected",
+      "description": "Selected option in a choice group, e.g. the Medical setting.",
+      "html": "<button class=\"ds-btn-selected\" aria-pressed=\"true\">Medical</button>",
+      "css": ".ds-btn-selected { display: inline-flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 600; font-size: 1rem; padding: 10px 10px; border-radius: 8px; border: 1px solid #1767DC; background: #EAF3FB; color: #1767DC; } .ds-btn-selected:focus-visible { outline: 2px solid #1767DC; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The standard content container.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Recent sessions</h3><p class=\"ds-card-body\">Your last conversations appear here.</p></div>",
+      "css": ".ds-card { background: #fff; border: 1px solid #CBD0D6; border-radius: 14px; padding: 20px; } .ds-card-title { font-family: Inter, sans-serif; font-size: 1.25rem; font-weight: 700; color: #14213D; margin: 0; } .ds-card-body { font-family: Inter, sans-serif; font-size: 1rem; line-height: 1.625; color: #5B6B82; margin: 6px 0 0; }"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-ok",
+      "description": "Confirmed and unsure states, always with a word.",
+      "html": "<span class=\"ds-badge ds-badge-ok\">Confirmed</span> <span class=\"ds-badge ds-badge-unsure\">Not sure</span>",
+      "css": ".ds-badge { font-family: Inter, sans-serif; font-size: 0.875rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; } .ds-badge-ok { background: #E7F7EE; color: #136B3B; } .ds-badge-unsure { background: #FDF3E1; color: #8A5A10; }"
+    },
+    {
+      "name": "Phrase Chip",
+      "kind": "chip",
+      "refersTo": "phrase-chip",
+      "description": "Quick phrase in Live; display-only on the Dashboard.",
+      "html": "<button class=\"ds-chip\">Thank you</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; font-family: Inter, sans-serif; font-size: 0.875rem; font-weight: 500; padding: 6px 14px; border-radius: 6px; border: 0; background: #EAF3FB; color: #0C447C; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-chip:hover { background: #DCECFB; } .ds-chip:focus-visible { outline: 2px solid #1767DC; outline-offset: 2px; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "App shell navigation on Deep Harbor Teal.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Dashboard</a><a class=\"ds-nav-item\" href=\"#\">Live conversation</a><a class=\"ds-nav-item\" href=\"#\">History</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 6px; width: 240px; padding: 16px 8px; background: #1B4B66; } .ds-nav-item { font-family: Inter, sans-serif; font-size: 1rem; font-weight: 500; color: #EAF3FB; text-decoration: none; padding: 10px 12px; border-radius: 8px; } .ds-nav-item:hover { background: rgb(255 255 255 / 0.1); } .ds-nav-active { background: rgb(255 255 255 / 0.15); color: #fff; font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Toggle",
+      "kind": "custom",
+      "refersTo": "toggle-on",
+      "description": "Settings switch.",
+      "html": "<button class=\"ds-toggle\" role=\"switch\" aria-checked=\"true\" aria-label=\"Large text\"><span class=\"ds-toggle-knob\"></span></button>",
+      "css": ".ds-toggle { position: relative; width: 40px; height: 23px; border-radius: 9999px; border: 0; background: #1767DC; } .ds-toggle[aria-checked=false] { background: #DCE4EC; } .ds-toggle-knob { position: absolute; top: 3px; left: 20px; width: 17px; height: 17px; border-radius: 9999px; background: #fff; } .ds-toggle[aria-checked=false] .ds-toggle-knob { left: 3px; } .ds-toggle:focus-visible { outline: 2px solid #1767DC; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Shared Counter",
+    "overview": "SignSync is used by two people at once, across a service counter, on one screen: a Deaf signer facing the webcam and a hearing staff member beside or opposite them. Every screen is designed to be read by both, from different distances, by someone who has never used it before. On the Live screen a second idea applies, the Clear Window: the interface is glass between the two people, and the conversation is what you see.",
+    "keyCharacteristics": ["Light, flat, border-led surfaces on a pale blue-white page.", "One action blue; status colors only for status.", "Sidebar app shell; content is a single column of cards.", "Sturdy, clearly bordered controls.", "Lucide line icons, never emoji."],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "Signal Blue means \"you can act here\" or \"this is selected\". It is never used for decoration or for status.", "section": "colors" },
+      { "name": "The Status Means One Thing Rule", "body": "Green is confirmed, amber is unsure, red is blocked or destructive. Each color appears with a word or icon too, never alone.", "section": "colors" },
+      { "name": "The Token-Only Rule", "body": "Colors come from the tokens. A raw hex value in a component is a bug.", "section": "colors" },
+      { "name": "The Across-the-Counter Rule", "body": "Anything both people need to read during a conversation is at least body size, and larger on the Live screen.", "section": "typography" },
+      { "name": "The Large Text Rule", "body": "Sizes are in rem so the Large text setting scales every page.", "section": "typography" },
+      { "name": "The Clear Window Rule", "body": "On the Live screen, the conversation takes the largest area. Camera, avatar, status and controls keep fixed positions and sizes.", "section": "layout" },
+      { "name": "The Border-First Rule", "body": "If a surface needs separating, give it a border before you give it a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the color tokens; add a token before adding a new color.",
+      "Do give every status a word or icon as well as a color.",
+      "Do keep main actions at least 44 px tall with a visible border.",
+      "Do keep text, including body and labels, at or above 4.5:1 contrast in normal and High contrast modes.",
+      "Do use Lucide icons; give icon-only buttons an aria-label.",
+      "Do keep the Live screen's camera, status and controls in fixed positions."
+    ],
+    "donts": [
+      "Don't put raw hex values or arbitrary pixel font sizes in components.",
+      "Don't use color alone to show recognition confidence or status.",
+      "Don't use emoji as icons.",
+      "Don't hide actions behind hover; both people must see what they can do.",
+      "Don't use Signal Blue for decoration or status.",
+      "Don't set conversation text below body size."
+    ]
+  }
+}
