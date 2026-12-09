@@ -39,7 +39,7 @@ export default function SessionHistoryCard({ session, onReplay, onDownload, onDe
           {hasConfidence ? (
             <Badge tone={lowConfidence ? 'med' : 'ok'}>{t('{n}% confidence', { n: session.avgConfidence ?? 0 })}</Badge>
           ) : (
-            <span className="font-medium text-text-3">{t("No confidence data")}</span>
+            <span className="font-medium text-text-2">{t("No confidence data")}</span>
           )}
         </div>
       </div>

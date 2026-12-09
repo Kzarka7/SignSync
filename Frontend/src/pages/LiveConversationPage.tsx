@@ -238,7 +238,7 @@ export default function LiveConversationPage() {
                   <p className="text-xs text-text-2">
                     {t("Signed:")} <span className="font-mono">{signToSpeech.utterance.glosses.join(' ').replace(/_/g, ' ')}</span>
                   </p>
-                  <p className={`mt-0.5 text-base ${signToSpeech.utterance.sentence ? 'font-semibold text-ink' : 'text-text-3'}`}>
+                  <p className={`mt-0.5 text-base ${signToSpeech.utterance.sentence ? 'font-semibold text-ink' : 'text-text-2'}`}>
                     {signToSpeech.utterance.sentence ?? t("Building the sentence when you pause…")}
                   </p>
                 </div>

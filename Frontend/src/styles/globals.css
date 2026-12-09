@@ -19,7 +19,7 @@
 
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #a6aab0 transparent;
+    scrollbar-color: rgb(var(--color-border-strong)) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -28,11 +28,11 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: #a6aab0;
+    background-color: rgb(var(--color-border-strong));
     border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: #2d7ff9;
+    background-color: rgb(var(--color-signal));
   }
   .custom-scrollbar::-webkit-scrollbar-button {
     display: none;
@@ -58,11 +58,21 @@
 
 /* Keyboard focus is always visible (not only in high contrast). */
 :focus-visible {
-  outline: 2px solid #1767dc;
+  outline: var(--focus-width) solid rgb(var(--color-focus));
   outline-offset: 2px;
 }
 aside :focus-visible {
-  outline-color: #ffffff;
+  outline-color: rgb(var(--white));
+}
+
+/* Browser surfaces carry the palette too. */
+::selection {
+  background-color: rgb(var(--color-signal-light-strong));
+  color: rgb(var(--color-ink));
+}
+html {
+  accent-color: rgb(var(--color-signal));
+  caret-color: rgb(var(--color-signal));
 }
 
 /* Respect the system "reduce motion" setting: no pulsing, sliding or smooth scroll. */
@@ -82,33 +92,8 @@ html.large-text {
   font-size: 112.5%;
 }
 
-/* High contrast: darker secondary text and borders, solid focus rings. */
-html.high-contrast .text-text-2,
-html.high-contrast .text-text-3 {
-  color: #1f2a3a !important;
-}
-html.high-contrast .border-border {
-  border-color: #4a5566 !important;
-}
-html.high-contrast .text-signal {
-  color: #0b4fb8 !important;
-}
-html.high-contrast .text-success-dark {
-  color: #0a4626 !important;
-}
-html.high-contrast .text-amber-dark {
-  color: #5c3a05 !important;
-}
-html.high-contrast .text-danger {
-  color: #a3241b !important;
-}
-html.high-contrast .bg-sky {
-  background-color: #ffffff !important;
-}
-html.high-contrast :focus-visible {
-  outline: 3px solid #14213d !important;
-  outline-offset: 2px;
-}
+/* High contrast is a token override in tokens.css (html.high-contrast), so
+   every class that reads a token follows; no per-class patches here. */
 
 /* Printing: only the printable transcript (Session Summary → Print). */
 @media print {
@@ -116,7 +101,7 @@ html.high-contrast :focus-visible {
     margin: 15mm;
   }
   html, body {
-    background: #fff !important;
+    background: rgb(var(--white)) !important;
   }
   [data-print-hide],
   aside {
@@ -136,4 +121,11 @@ html.high-contrast :focus-visible {
   .print-transcript tr {
     break-inside: avoid;
   }
+}
+
+/* High contrast keeps one thick dark focus ring even where a component sets
+   its own outline color or width. */
+html.high-contrast :focus-visible {
+  outline-color: rgb(var(--color-focus)) !important;
+  outline-width: var(--focus-width) !important;
 }

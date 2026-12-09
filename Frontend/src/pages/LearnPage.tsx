@@ -82,7 +82,7 @@ export default function LearnPage() {
         </div>
         <label className="relative min-w-[220px] flex-1 max-w-md">
           <span className="sr-only">{t("Search signs")}</span>
-          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-3" aria-hidden="true" />
+          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-2" aria-hidden="true" />
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isLetter ? t("Search a letter") : t("Search: thank you, mother, 5, I/Me…")}
             className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
         </label>
@@ -114,7 +114,7 @@ export default function LearnPage() {
                         {progress[label]?.passedAt && <CheckCircle2 size={14} className="ml-auto text-success" aria-label={t("Passed")} />}
                       </span>
                       {!isLetter && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
-                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-3">{signFilipino(label)}</span>}
+                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-2">{signFilipino(label)}</span>}
                     </button>
                   </li>
                 ))}
@@ -125,7 +125,7 @@ export default function LearnPage() {
 
         <aside ref={detail} className="order-first scroll-mt-4 xl:order-none xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
-            <div className="rounded-xl bg-gradient-to-b from-[#F7FBFF] to-signal-light py-6">
+            <div className="rounded-xl bg-gradient-to-b from-surface-tint to-signal-light py-6">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} />
               {engine && !isLetter && (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label={t("Avatar controls")}>

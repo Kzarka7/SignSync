@@ -44,7 +44,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
 
   const big = size === 'lg'
   const loadingCard = (
-    <div className="flex h-full items-center justify-center text-sm text-text-3">{t('Loading avatar...')}</div>
+    <div className="flex h-full items-center justify-center text-sm text-text-2">{t('Loading avatar...')}</div>
   )
   return (
     <div className="flex w-full flex-col items-center text-center" aria-live="polite">

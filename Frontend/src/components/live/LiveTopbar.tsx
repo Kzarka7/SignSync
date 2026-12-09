@@ -32,7 +32,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-border rounded-xl2 px-4.5 py-3 mb-4" style={{ padding: '12px 18px' }}>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <span className="text-lg font-bold text-text-1 capitalize tracking-wide self-center whitespace-nowrap">
+        <span className="text-lg font-bold text-ink capitalize tracking-wide self-center whitespace-nowrap">
           {sessionName || t("Untitled session")}
         </span>
         –
@@ -44,7 +44,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
           state={recognition.running ? 'tracking' : recognition.starting ? 'warning' : 'offline'}
           className="text-text-2"
         />
-        <span className="font-mono font-medium text-sm text-text-3">{formatElapsedTime(elapsedSeconds)}</span>
+        <span className="font-mono font-medium text-sm text-text-2">{formatElapsedTime(elapsedSeconds)}</span>
       </div>
       <div className="flex gap-2">
         <Button size="sm" onClick={onExport}>

@@ -88,7 +88,7 @@ export default function CameraCheckCard({ result, onResult }: {
         {result ? t("Check again") : t("Run camera check")}
       </Button>
       {result && !result.ok && !showCamera && (
-        <p className="mt-2 text-xs text-text-3">{t("You can still start; recognition may be less accurate until these are fixed.")}</p>
+        <p className="mt-2 text-xs text-text-2">{t("You can still start; recognition may be less accurate until these are fixed.")}</p>
       )}
     </Card>
   )

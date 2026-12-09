@@ -8,10 +8,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   default: 'bg-white border-border text-ink hover:bg-sky',
-  primary: 'bg-signal border-signal text-white hover:bg-[#1257bf]',
+  primary: 'bg-signal border-signal text-white hover:bg-signal-hover',
   'primary-ghost': 'bg-signal-light border-signal text-signal',
-  danger: 'bg-danger-light border-[#f4c7c3] text-[#a3372f]',
-  'danger-solid': 'bg-danger border-danger text-white hover:bg-[#9c2c23]',
+  danger: 'bg-danger-light border-danger-border text-danger-ink',
+  'danger-solid': 'bg-danger border-danger text-white hover:bg-danger-hover',
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

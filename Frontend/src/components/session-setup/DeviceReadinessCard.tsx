@@ -77,7 +77,7 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
       </div>
       <div className="flex flex-col gap-1 border-t border-border pt-4" aria-live="polite" aria-atomic="false">
         <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EFF3F7] text-trust" aria-hidden="true"><Video size={20} /></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Video size={20} /></span>
           <span className="text-dm font-bold tracking-wide">{t("Camera")}</span>
           <span className="ml-auto">
             <Badge tone={dotToTone[toDotState(readiness.camera)]} className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
           </span>
         </div>
         <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EFF3F7] text-trust" aria-hidden="true"><Mic size={20} /></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Mic size={20} /></span>
           <span className="text-md font-bold tracking-wide">{t("Microphone")}</span>
           <span className="ml-auto">
             <Badge tone={dotToTone[toDotState(readiness.microphone)]} className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
           </span>
         </div>
         <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EFF3F7] text-trust" aria-hidden="true"><Volume2 size={20} /></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Volume2 size={20} /></span>
           <span className="text-md font-bold tracking-wide">{t("Speaker")}</span>
           <span className="ml-auto">
             <Badge tone={dotToTone[toDotState(readiness.speaker)]} className="flex items-center gap-2">
