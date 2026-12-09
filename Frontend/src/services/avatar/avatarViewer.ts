@@ -216,8 +216,7 @@ export class AvatarViewer implements AvatarEngine {
     const pos = (name: string) => bones.get(name)?.getWorldPosition(new Vector3())
     const head = pos('head')
     const pelvis = pos('pelvis')
-    const foot = pos('footL') ?? pos('foot.L')
-    const toe = pos('toeL') ?? pos('toe.L')
+    const either = (a: string, b: string) => pos(a) ?? pos(b)
     if (head && pelvis) {
       const torso = Math.max(0.2, head.y - pelvis.y)
       const top = head.y + 0.7 * torso  // room for hands raised above the head
@@ -225,9 +224,24 @@ export class AvatarViewer implements AvatarEngine {
       this.frame.center.set(pelvis.x, (top + bottom) / 2, pelvis.z)
       this.frame.height = top - bottom
     }
-    if (foot && toe) {
-      const forward = toe.clone().sub(foot).setY(0)
-      if (forward.lengthSq() > 1e-8) this.frame.forward.copy(forward.normalize())
+    // Facing: square to the hip line (thighs), so the camera looks straight at
+    // the chest. The feet are splayed (about 4.7 deg each), so a single foot's
+    // direction turned the view. The toes only decide front vs back.
+    const thighL = either('thighL', 'thigh.L')
+    const thighR = either('thighR', 'thigh.R')
+    const toes = [either('toeL', 'toe.L'), either('toeR', 'toe.R')]
+    const feet = [either('footL', 'foot.L'), either('footR', 'foot.R')]
+    const up = new Vector3(0, 1, 0)
+    if (thighL && thighR) {
+      const forward = thighL.clone().sub(thighR).setY(0).cross(up)
+      if (forward.lengthSq() > 1e-8) {
+        forward.normalize()
+        if (toes[0] && toes[1] && feet[0] && feet[1]) {
+          const toeDir = toes[0].clone().add(toes[1]).sub(feet[0]).sub(feet[1]).setY(0)
+          if (toeDir.dot(forward) < 0) forward.negate()
+        }
+        this.frame.forward.copy(forward)
+      }
     }
     this.frame.right.copy(this.frame.forward).cross(new Vector3(0, 1, 0)).normalize()
     const c = this.frame.center

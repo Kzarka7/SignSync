@@ -5,7 +5,7 @@
   "bytes": 3126924,
   "sourceBytes": 8756684,
   "exportedAt": "2026-12-08T19:41:34.320Z",
-  "leads": false,
+  "leads": true,
   "accuracy": {
     "maxJointErrorMm": 0.631,
     "worst": "ring_03.L in sign_AGAIN at 0.90 s",
@@ -72,680 +72,680 @@
     "AGAIN": {
       "clip": "sign_AGAIN",
       "duration": 3.867,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.9
     },
     "BAD": {
       "clip": "sign_BAD",
       "duration": 3.2,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.7
     },
     "BOY": {
       "clip": "sign_BOY",
       "duration": 4.267,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "CAN": {
       "clip": "sign_CAN",
       "duration": 3.167,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.633
     },
     "CANT": {
       "clip": "sign_CANT",
       "duration": 3.033,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.6
     },
     "COME": {
       "clip": "sign_COME",
       "duration": 3.033,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.733
     },
     "COMMUNICATION": {
       "clip": "sign_COMMUNICATION",
       "duration": 4.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.167,
+      "leadOut": 1.2
     },
     "CORRECT": {
       "clip": "sign_CORRECT",
       "duration": 5.167,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "DAY": {
       "clip": "sign_DAY",
       "duration": 4.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "DEAF": {
       "clip": "sign_DEAF",
       "duration": 4.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.833
     },
     "DONT_KNOW": {
       "clip": "sign_DONT_KNOW",
       "duration": 3.8,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.033
     },
     "DONT_UNDERSTAND": {
       "clip": "sign_DONT_UNDERSTAND",
       "duration": 4.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.967,
+      "leadOut": 0.767
     },
     "DOWN": {
       "clip": "sign_DOWN",
       "duration": 3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.9,
+      "leadOut": 0.7
     },
     "DRINK": {
       "clip": "sign_DRINK",
       "duration": 3.533,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.867
     },
     "EAT": {
       "clip": "sign_EAT",
       "duration": 3.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.8
     },
     "EIGHT": {
       "clip": "sign_EIGHT",
       "duration": 6.233,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.8
     },
     "FAMILY": {
       "clip": "sign_FAMILY",
       "duration": 4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.8
     },
     "FAST": {
       "clip": "sign_FAST",
       "duration": 4.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "FATHER": {
       "clip": "sign_FATHER",
       "duration": 4.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1,
+      "leadOut": 1.2
     },
     "FINE": {
       "clip": "sign_FINE",
       "duration": 3.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.633
     },
     "FIVE": {
       "clip": "sign_FIVE",
       "duration": 5.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.7
     },
     "FOUR": {
       "clip": "sign_FOUR",
       "duration": 4.867,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.667
     },
     "FRIDAY": {
       "clip": "sign_FRIDAY",
       "duration": 4.9,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.633
     },
     "FRIEND": {
       "clip": "sign_FRIEND",
       "duration": 4.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "GIRL": {
       "clip": "sign_GIRL",
       "duration": 3.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.767
     },
     "GO": {
       "clip": "sign_GO",
       "duration": 2.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.767
     },
     "GOOD": {
       "clip": "sign_GOOD",
       "duration": 3.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.733
     },
     "GOOD_AFTERNOON": {
       "clip": "sign_GOOD_AFTERNOON",
       "duration": 4.267,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.7
     },
     "GOOD_EVENING": {
       "clip": "sign_GOOD_EVENING",
       "duration": 3.967,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.7
     },
     "GOOD_MORNING": {
       "clip": "sign_GOOD_MORNING",
       "duration": 4.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.767
     },
     "GRANDFATHER": {
       "clip": "sign_GRANDFATHER",
       "duration": 3.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.033,
+      "leadOut": 1
     },
     "GRANDMOTHER": {
       "clip": "sign_GRANDMOTHER",
       "duration": 4.2,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.9
     },
     "HAPPY": {
       "clip": "sign_HAPPY",
       "duration": 3.933,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "HARD_OF_HEARING": {
       "clip": "sign_HARD_OF_HEARING",
       "duration": 4.067,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "HAVE": {
       "clip": "sign_HAVE",
       "duration": 3.133,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.633
     },
     "HEARING": {
       "clip": "sign_HEARING",
       "duration": 4.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "HELLO": {
       "clip": "sign_HELLO",
       "duration": 3.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.033,
+      "leadOut": 0.933
     },
     "HELP": {
       "clip": "sign_HELP",
       "duration": 4.6,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "HOW": {
       "clip": "sign_HOW",
       "duration": 3.9,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.8
     },
     "IX-1": {
       "clip": "sign_IX-1",
       "duration": 3.333,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.633
     },
     "IX-1pl": {
       "clip": "sign_IX-1pl",
       "duration": 3.567,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.867
     },
     "IX-2": {
       "clip": "sign_IX-2",
       "duration": 4.167,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.667
     },
     "IX-2pl": {
       "clip": "sign_IX-2pl",
       "duration": 3.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.833
     },
     "IX-3": {
       "clip": "sign_IX-3",
       "duration": 4.5,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.067,
+      "leadOut": 0.833
     },
     "IX-3pl": {
       "clip": "sign_IX-3pl",
       "duration": 3.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.833
     },
     "KNOW": {
       "clip": "sign_KNOW",
       "duration": 3.567,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1,
+      "leadOut": 1
     },
     "LEARN": {
       "clip": "sign_LEARN",
       "duration": 3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 1
     },
     "LEFT": {
       "clip": "sign_LEFT",
       "duration": 2.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.833
     },
     "MAYBE": {
       "clip": "sign_MAYBE",
       "duration": 4.567,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.733
     },
     "MONDAY": {
       "clip": "sign_MONDAY",
       "duration": 4.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 1.2
     },
     "MONEY": {
       "clip": "sign_MONEY",
       "duration": 4.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "MOTHER": {
       "clip": "sign_MOTHER",
       "duration": 4.367,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 1.2
     },
     "NAME": {
       "clip": "sign_NAME",
       "duration": 2.833,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.7
     },
     "NEED": {
       "clip": "sign_NEED",
       "duration": 3.233,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.667
     },
     "NINE": {
       "clip": "sign_NINE",
       "duration": 6.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.9,
+      "leadOut": 0.767
     },
     "NO": {
       "clip": "sign_NO",
       "duration": 4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.9
     },
     "NOT_FINE": {
       "clip": "sign_NOT_FINE",
       "duration": 4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.667
     },
     "NUMBER": {
       "clip": "sign_NUMBER",
       "duration": 3.067,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.633
     },
     "ONE": {
       "clip": "sign_ONE",
       "duration": 4.567,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.7
     },
     "PARENTS": {
       "clip": "sign_PARENTS",
       "duration": 4.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.033,
+      "leadOut": 0.8
     },
     "PERSON": {
       "clip": "sign_PERSON",
       "duration": 3.133,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.6
     },
     "PLEASE": {
       "clip": "sign_PLEASE",
       "duration": 4.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.767
     },
     "POSS-1": {
       "clip": "sign_POSS-1",
       "duration": 3.8,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.7
     },
     "POSS-1pl": {
       "clip": "sign_POSS-1pl",
       "duration": 3.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.833
     },
     "POSS-2": {
       "clip": "sign_POSS-2",
       "duration": 2.567,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.6
     },
     "POSS-2pl": {
       "clip": "sign_POSS-2pl",
       "duration": 3.933,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 1
     },
     "POSS-3": {
       "clip": "sign_POSS-3",
       "duration": 4.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.867
     },
     "POSS-3pl": {
       "clip": "sign_POSS-3pl",
       "duration": 3.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.933,
+      "leadOut": 1
     },
     "RIGHT": {
       "clip": "sign_RIGHT",
       "duration": 3.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.933
     },
     "ROOM": {
       "clip": "sign_ROOM",
       "duration": 3.167,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.633
     },
     "SAD": {
       "clip": "sign_SAD",
       "duration": 4.267,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.867
     },
     "SATURDAY": {
       "clip": "sign_SATURDAY",
       "duration": 4.8,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.767
     },
     "SCHOOL": {
       "clip": "sign_SCHOOL",
       "duration": 4.5,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "SEVEN": {
       "clip": "sign_SEVEN",
       "duration": 3.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.8
     },
     "SICK": {
       "clip": "sign_SICK",
       "duration": 4.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1
     },
     "SIGN": {
       "clip": "sign_SIGN",
       "duration": 3.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.7
     },
     "SIX": {
       "clip": "sign_SIX",
       "duration": 3.933,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.167,
+      "leadOut": 0.867
     },
     "SLOW": {
       "clip": "sign_SLOW",
       "duration": 3.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 1.033
     },
     "SORRY": {
       "clip": "sign_SORRY",
       "duration": 4.633,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.8
     },
     "STAY": {
       "clip": "sign_STAY",
       "duration": 3.667,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.733
     },
     "STOP": {
       "clip": "sign_STOP",
       "duration": 3.067,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.9,
+      "leadOut": 0.667
     },
     "STUDENT": {
       "clip": "sign_STUDENT",
       "duration": 3.9,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.667
     },
     "SUNDAY": {
       "clip": "sign_SUNDAY",
       "duration": 5.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.733
     },
     "TEACHER": {
       "clip": "sign_TEACHER",
       "duration": 3.7,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.733
     },
     "TEN": {
       "clip": "sign_TEN",
       "duration": 5.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.667
     },
     "THANK_YOU": {
       "clip": "sign_THANK_YOU",
       "duration": 4.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "THREE": {
       "clip": "sign_THREE",
       "duration": 5.233,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.833
     },
     "THURSDAY": {
       "clip": "sign_THURSDAY",
       "duration": 4.7,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.133,
+      "leadOut": 0.867
     },
     "TIRED": {
       "clip": "sign_TIRED",
       "duration": 4.167,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1,
+      "leadOut": 0.9
     },
     "TODAY": {
       "clip": "sign_TODAY",
       "duration": 3.067,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.633,
+      "leadOut": 0.667
     },
     "TOMORROW": {
       "clip": "sign_TOMORROW",
       "duration": 3.933,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.867,
+      "leadOut": 0.733
     },
     "TUESDAY": {
       "clip": "sign_TUESDAY",
       "duration": 5.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.833
     },
     "TWO": {
       "clip": "sign_TWO",
       "duration": 5.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.667
     },
     "UNDERSTAND": {
       "clip": "sign_UNDERSTAND",
       "duration": 4.733,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.967,
+      "leadOut": 0.867
     },
     "UP": {
       "clip": "sign_UP",
       "duration": 3.233,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 1.1
     },
     "WAIT": {
       "clip": "sign_WAIT",
       "duration": 4.3,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.867,
+      "leadOut": 0.8
     },
     "WANT": {
       "clip": "sign_WANT",
       "duration": 3.2,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.667,
+      "leadOut": 0.667
     },
     "WATER": {
       "clip": "sign_WATER",
       "duration": 3.767,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.8,
+      "leadOut": 0.733
     },
     "WAVE_GREETING": {
       "clip": "sign_WAVE_GREETING",
       "duration": 4.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.733
     },
     "WEDNESDAY": {
       "clip": "sign_WEDNESDAY",
       "duration": 4.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.8
     },
     "WEEK": {
       "clip": "sign_WEEK",
       "duration": 3.333,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.633
     },
     "WELCOME": {
       "clip": "sign_WELCOME",
       "duration": 3.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.833,
+      "leadOut": 0.667
     },
     "WHAT": {
       "clip": "sign_WHAT",
       "duration": 4.4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.7
     },
     "WHEN": {
       "clip": "sign_WHEN",
       "duration": 4,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.9,
+      "leadOut": 0.7
     },
     "WHERE": {
       "clip": "sign_WHERE",
       "duration": 5.433,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "WHICH": {
       "clip": "sign_WHICH",
       "duration": 4.6,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.7,
+      "leadOut": 0.7
     },
     "WHO": {
       "clip": "sign_WHO",
       "duration": 4.033,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.767,
+      "leadOut": 0.933
     },
     "WHY": {
       "clip": "sign_WHY",
       "duration": 4.333,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.767
     },
     "WITH": {
       "clip": "sign_WITH",
       "duration": 3.467,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.733,
+      "leadOut": 0.867
     },
     "WITHOUT": {
       "clip": "sign_WITHOUT",
       "duration": 3.867,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 0.867,
+      "leadOut": 1.2
     },
     "WRONG": {
       "clip": "sign_WRONG",
       "duration": 4.967,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 1.2
     },
     "YES": {
       "clip": "sign_YES",
       "duration": 4.533,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1,
+      "leadOut": 1.133
     },
     "YESTERDAY": {
       "clip": "sign_YESTERDAY",
       "duration": 4.867,
-      "leadIn": null,
-      "leadOut": null
+      "leadIn": 1.2,
+      "leadOut": 0.8
     }
   }
 }
