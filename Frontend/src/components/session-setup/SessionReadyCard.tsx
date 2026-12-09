@@ -33,7 +33,7 @@ export default function SessionReadyCard({
       </div>
       <Button
         variant="primary"
-        className="min-h-13 w-full justify-center text-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-13 w-full justify-center text-lg disabled:cursor-not-allowed disabled:opacity-50"
         disabled={devicesBlocked || devicesChecking}
         onClick={onBegin}
       >

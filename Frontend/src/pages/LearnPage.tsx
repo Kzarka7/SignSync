@@ -86,10 +86,10 @@ export default function LearnPage() {
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isLetter ? t("Search a letter") : t("Search: thank you, mother, 5, I/Me…")}
             className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
         </label>
-        <label className="flex items-center gap-2 text-sm text-text-2">
+        <label className="flex items-center gap-2 text-base text-text-2">
           {t("Show")}
           <select value={filter} onChange={event => setFilter(event.target.value as ProgressFilter)}
-            className="min-h-11 rounded-lg border border-border bg-white px-2 text-sm text-ink">
+            className="min-h-11 rounded-lg border border-border bg-white px-2 text-base text-ink">
             <option value="all">{t("All")}</option>
             <option value="not-passed">{t("Not passed yet")}</option>
             <option value="passed">{t("Passed")}</option>
@@ -149,17 +149,17 @@ export default function LearnPage() {
                 </div>
               )}
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
               {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
               {!isLetter && signFilipino(selected) && <><dt className="text-text-2">{t("Filipino")}</dt><dd className="font-semibold text-ink">{signFilipino(selected)}</dd></>}
               {!isLetter && categoryOf(selected) && <><dt className="text-text-2">{t("Category")}</dt><dd className="text-ink">{t(categoryOf(selected) ?? '')}</dd></>}
               <dt className="text-text-2">{t("Practice")}</dt>
               <dd className="text-ink">{status?.passedAt ? (status.attempts === 1 ? t('Passed · 1 try') : t('Passed · {n} tries', { n: status.attempts })) : status ? (status.attempts === 1 ? t('1 try, not passed yet') : t('{n} tries, not passed yet', { n: status.attempts })) : t("Not tried yet")}</dd>
             </dl>
-            {isLetter && <p className="text-sm text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
+            {isLetter && <p className="text-base text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
             {related.length > 0 && (
               <div>
-                <p className="mb-1.5 text-sm text-text-2">{t("Related signs")}</p>
+                <p className="mb-1.5 text-base text-text-2">{t("Related signs")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {related.map(label => (
                     <button key={label} type="button" onClick={() => choose(label)}

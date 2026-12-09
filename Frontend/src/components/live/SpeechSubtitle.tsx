@@ -38,7 +38,7 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
   return (
     <Card className="relative overflow-hidden pl-7 w-full min-w-0">
       <div className="flex justify-between items-center">
-        <span className="text-md text-text-2 font-bold uppercase tracking-wide">
+        <span className="text-base text-text-2 font-bold uppercase tracking-wide">
           {t("Transcription")}
         </span>
         {time && (

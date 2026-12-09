@@ -129,3 +129,36 @@ html.high-contrast :focus-visible {
   outline-color: rgb(var(--color-focus)) !important;
   outline-width: var(--focus-width) !important;
 }
+
+/* One cursor rule (F9): whatever can be clicked shows a pointer; disabled
+   controls show not-allowed. Components don't set cursors themselves. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='switch'],
+[role='option'],
+summary,
+label:has(> input:not(:disabled)),
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='range']:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+/* Dialog entrance: the overlay fades, the panel rises from 96% scale. One
+   short ease-out; the reduced-motion rule above removes it. */
+@keyframes dialog-overlay-in {
+  from { opacity: 0; }
+}
+@keyframes dialog-panel-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+}
+.dialog-overlay-in {
+  animation: dialog-overlay-in 150ms ease-out;
+}
+.dialog-panel-in {
+  animation: dialog-panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}

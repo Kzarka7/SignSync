@@ -60,22 +60,22 @@ export default function CameraCheckCard({ result, onResult }: {
   return (
     <Card className="border-border p-4 shadow-sm sm:p-5" aria-label={t("Camera check")}>
       <h2 className="text-lg font-bold text-ink">{t("Camera check (optional)")}</h2>
-      <p className="mb-3 text-sm text-text-2">
+      <p className="mb-3 text-base text-text-2">
         {t("Five seconds: sit as you will when signing and raise both hands to chest height.")}
       </p>
       {showCamera && (
         <div className="mb-3">
           <CameraPanel feed={feed} showHandsWarning={false} />
-          <p role="status" className="mt-2 text-sm font-semibold text-signal">
+          <p role="status" className="mt-2 text-base font-semibold text-signal">
             {phase === 'starting' ? t("Starting camera…") : t('Checking… {s}s — raise both hands', { s: remaining })}
           </p>
         </div>
       )}
-      {feed.error && <p role="alert" className="mb-2 text-sm text-danger">{feed.error}</p>}
+      {feed.error && <p role="alert" className="mb-2 text-base text-danger">{feed.error}</p>}
       {result && !showCamera && (
         <ul className="mb-3 space-y-2" aria-label={t("Camera check results")}>
           {result.items.map(item => (
-            <li key={item.key} className="flex items-start gap-2 text-sm">
+            <li key={item.key} className="flex items-start gap-2 text-base">
               {item.state === 'ok'
                 ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success" aria-label={t("OK")} />
                 : <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-dark" aria-label={t("Needs attention")} />}

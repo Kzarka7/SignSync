@@ -17,7 +17,7 @@ export default function SignPlaceholder({ label, size = 'md', active = true }: {
       {label ? (
         <>
           <p className={`mt-3 font-bold tracking-wide text-ink ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
-          <p className="text-sm text-text-2">
+          <p className="text-base text-text-2">
             {signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}
           </p>
           <p className="mt-1 rounded-full bg-white/70 px-2 py-0.5 text-xs text-text-2">{t("Animation coming soon")}</p>

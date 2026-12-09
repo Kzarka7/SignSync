@@ -44,14 +44,14 @@ export default function SessionHistoryCard({ session, onReplay, onDownload, onDe
         </div>
       </div>
       <div className="grid grid-cols-4 gap-2 sm:flex lg:shrink-0">
-        <Button size="md" className="min-h-11 justify-center text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" onClick={() => onReplay?.(session)}>
+        <Button size="md" className="min-h-11 justify-center text-base" onClick={() => onReplay?.(session)}>
           <Play size={17} aria-hidden="true" />
           <span>{t("Replay")}</span>
         </Button>
-        <Button size="md" title={t("Print transcript")} aria-label={t('Print {name}', { name: session.title })} className="min-h-11 justify-center focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]" onClick={() => onPrint?.(session)}>
+        <Button size="md" title={t("Print transcript")} aria-label={t('Print {name}', { name: session.title })} className="min-h-11 justify-center" onClick={() => onPrint?.(session)}>
           <Printer size={18} aria-hidden="true" />
         </Button>
-        <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger-solid" className="min-h-11 justify-center focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger active:scale-[0.97]" onClick={() => onDelete?.(session)}>
+        <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger-solid" className="min-h-11 justify-center focus-visible:outline-danger" onClick={() => onDelete?.(session)}>
           <Trash2 size={18} aria-hidden="true" />
         </Button>
         <Button
@@ -59,7 +59,7 @@ export default function SessionHistoryCard({ session, onReplay, onDownload, onDe
           title={t("Export session")}
           aria-label={t('Export {name}', { name: session.title })}
           variant="primary"
-          className="min-h-11 justify-center font-bold focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]"
+          className="min-h-11 justify-center font-bold"
           onClick={() => onDownload?.(session)}
         >
           <Download size={18} aria-hidden="true" />

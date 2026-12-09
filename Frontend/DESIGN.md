@@ -12,7 +12,6 @@ colors:
   surface: "#FFFFFF"
   border: "#CBD0D6"
   text-2: "#5B6B82"
-  text-3: "#5C6B83"
   success: "#1FAA59"
   success-light: "#E7F7EE"
   success-dark: "#136B3B"
@@ -73,14 +72,16 @@ components:
     backgroundColor: "{colors.signal}"
     textColor: "{colors.surface}"
     rounded: "{rounded.lg}"
-    padding: "10px 10px"
+    padding: "8px 16px"
+    height: "44px"
   button-primary-hover:
     backgroundColor: "{colors.signal-hover}"
   button-default:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
-    padding: "10px 10px"
+    padding: "8px 16px"
+    height: "44px"
   button-default-hover:
     backgroundColor: "{colors.sky}"
   button-selected:
@@ -111,7 +112,7 @@ components:
     padding: "4px 10px"
   phrase-chip:
     backgroundColor: "{colors.signal-light}"
-    typography: "{typography.body-small}"
+    typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "6px 14px"
   sidebar:
@@ -122,10 +123,10 @@ components:
     backgroundColor: "{colors.signal}"
     rounded: "{rounded.full}"
     width: "40px"
-    height: "23px"
+    height: "24px"
 ---
 
-<!-- Recorded from the code on 2026-12-08 (v0.3.2) as the reference before the UI/UX work in ../2026-12-08 UI UX Improvement Plan.md. PRODUCT.md says the name is fixed but the look may change: the North Star and Named Rules are confirmed; token values describe today's app and may be revised in Phase 2. -->
+<!-- Phase 2 (2026-12-09): tokens, type scale and component states below are decided and implemented. Recorded from the code on 2026-12-08 (v0.3.2) as the reference before the UI/UX work in ../2026-12-08 UI UX Improvement Plan.md. PRODUCT.md says the name is fixed but the look may change: the North Star and Named Rules are confirmed; token values describe today's app and may be revised in Phase 2. -->
 
 # Design System: SignSync
 
@@ -159,7 +160,7 @@ A cool, restrained palette: navy text, one confident blue for action, and three 
 
 ### Neutral
 - **Counter Navy** (`ink`): headings and main text; also the modal overlay at 60% opacity.
-- **Slate** (`text-2`): secondary text and descriptions. `text-3` is almost the same value and is a duplicate to merge (finding F4).
+- **Slate** (`text-2`): secondary text and descriptions. (`text-3`, a near-duplicate, was merged into it in Phase 2.)
 - **Morning Sky** (`sky`): page background and the hover state of default buttons.
 - **Paper** (`surface`): cards, page headers, dialogs, default buttons.
 - **Hairline Grey** (`border`): every card, button and input border.
@@ -174,7 +175,10 @@ A cool, restrained palette: navy text, one confident blue for action, and three 
 
 **The Status Means One Thing Rule.** Green is confirmed, amber is unsure, red is blocked or destructive. Each color appears with a word or icon too, never alone.
 
-**The Token-Only Rule.** Colors come from the tokens above. A raw hex value in a component is a bug (finding F3: 42 such values today).
+**The Token-Only Rule.** Colors come from the tokens above. A raw hex value in a component is a bug; a test (`tests/accessibility.test.cjs`) fails on any hex in a `.tsx` file.
+
+### How the tokens are built (Phase 2)
+`src/styles/tokens.css` holds three layers: **primitives** (`--blue-600`, `--slate-600` …, the raw palette), **semantic** tokens (`--color-ink`, `--color-signal`, `--color-border` …, what a color is for) and **component** tokens (`--color-on-trust-*`, `--color-camera-*`, `--color-message-*`, `--color-track-*`). Values are RGB channels; `tailwind.config.js` maps each Tailwind color to a semantic token, so `bg-ink/60` still works. Inline styles and SVG use `tokenColor()` from `src/styles/tokens.ts`. **High contrast** is a token override on `html.high-contrast` (darker text-2, borders, signal and status text, white page, 3 px dark focus ring); there are no per-class patches. Every text/background pair is tested at 4.5:1 or more in both modes.
 
 ## Typography
 
@@ -184,12 +188,17 @@ A cool, restrained palette: navy text, one confident blue for action, and three 
 
 **Character:** Manrope gives page titles a friendly, rounded weight; Inter keeps everything else neutral and legible. Mono is for data, not for prose.
 
-### Hierarchy
-- **Display** (Manrope 700, 1.875rem, tight tracking): the one page title in each page header.
-- **Title** (Inter 700, 1.25rem): card and dialog titles.
-- **Body** (Inter 400, 1rem, line height 1.625): descriptions, dialog text, conversation text. Keep prose to about 70 characters per line.
-- **Body small** (Inter 400, 0.875rem): today the most common size in the app (about 250 uses against about 60 of body). Too small for reading across a counter (finding F7).
-- **Label** (Inter 600, 0.875rem): buttons, badges, field labels.
+### Hierarchy (type scale, decided in Phase 2)
+
+| Step | Tailwind | Size | Use |
+|---|---|---|---|
+| Display | `font-display text-3xl font-bold` | 1.875rem / 30 px | the one page title in each page header |
+| Title | `text-xl font-bold` | 1.25rem / 20 px | card and dialog titles |
+| Conversation | `text-lg` | 1.125rem / 18 px | message text in Live and the Summary transcript |
+| Body | `text-base` | 1rem / 16 px | descriptions, dialog text, status lines, errors, chips, button labels. The default on user pages. |
+| Meta | `text-sm` | 0.875rem / 14 px | timestamps, counts, badges, small (`sm`) buttons, chips on the camera image. Nothing anyone must read mid-conversation. |
+
+Body text on the user pages moved from `text-sm` to `text-base` in Phase 2 (finding F7); developer pages keep their compact 14 px. `text-md` is not a Tailwind size and is no longer used (F1, L9).
 
 ### Named Rules
 **The Across-the-Counter Rule.** Anything both people need to read during a conversation (messages, status, the current sign) is at least body size, and larger on the Live screen. Small text is only for metadata nobody needs mid-conversation.
@@ -232,7 +241,8 @@ Sturdy and obvious: every variant has a border, so a button looks like a button 
 - **Default:** Paper with Counter Navy text and Hairline Grey border; hover turns Morning Sky.
 - **Selected (primary-ghost):** Signal Wash with a Signal Blue border and text; used with `aria-pressed` for choices such as the conversation setting.
 - **Danger / Danger solid:** pale red with dark red text, or solid Stop Red with white text for the final destructive confirmation.
-- **States today:** color change on hover only (`transition-colors`). Pressing gives no feedback except in the confirmation dialog (`scale 0.97`); there is no loading state; the medium size sets no font size (finding F1). Phase 2 adds these.
+- **Sizes:** `sm` 40 px tall, 14 px text (secondary controls); `md` 44 px, 16 px (default); `lg` 48 px, 16 px (a page's main actions, dialog buttons).
+- **States (Phase 2):** hover darkens (never on a disabled button); press scales to 0.97 for 150 ms (transform only); disabled is 55% opacity with a not-allowed cursor; `loading` shows a spinner, sets `aria-busy` and blocks clicks; focus is a 3 px Signal Blue ring 2 px out (dark navy in High contrast). Default `type="button"`. Motion is off with reduced motion.
 
 ### Chips
 - **Phrase chip:** Signal Wash background, dark blue text, 6 px corners. Display-only on the Dashboard, a button in Live quick phrases.
@@ -251,13 +261,19 @@ Sturdy and obvious: every variant has a border, so a button looks like a button 
 - **Touch:** inputs on the capture pages use 16 px text on touch screens so the page doesn't zoom.
 
 ### Toggle
-A 40 × 23 px switch: grey track when off, Signal Blue when on, white 17 px knob. Uses `role="switch"`.
+A 40 × 24 px switch inside a 44 px hit area: grey track with a slate outline when off (3:1 against the page), Signal Blue when on, white 16 px knob that moves with `transform`. Uses `role="switch"`.
 
 ### Navigation
 Deep Harbor Teal sidebar with Signal Wash text and Lucide icons. The active item is highlighted; the focus outline turns white inside the sidebar. Developer pages appear only in Developer mode. Logo: a 32 px rounded square with a Signal Blue to Deep Harbor Teal gradient beside the word "SignSync" in Manrope.
 
 ### Confirmation dialog
-Centered modal with a red warning icon, title, plain explanation and two equal-width buttons (Cancel first, focused by default). Escape cancels, Tab stays inside, focus returns to where it was.
+Centered modal with a red warning icon, title, plain explanation and two equal-width `lg` buttons (Cancel first, focused by default; the confirm button shows `loading` while it works). Escape cancels, Tab stays inside, focus returns to where it was. Entrance: overlay fades in 150 ms, the panel rises from 96% scale in 200 ms with an ease-out curve; no exit animation; none with reduced motion.
+
+### Dropdown
+The one dropdown (`shared/Dropdown`): a bordered button with a chevron and a `listbox` of options. Opens on click, Enter, Space or ↓, focusing the selected option; ↑/↓/Home/End move, Escape or Tab closes and returns focus. The Learn page's native select is still to be replaced (R3).
+
+### Cursor
+One global rule in `globals.css`: anything clickable shows a pointer, disabled controls show not-allowed. Components don't set cursors (F9).
 
 ## Do's and Don'ts
 

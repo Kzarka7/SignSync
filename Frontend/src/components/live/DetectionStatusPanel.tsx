@@ -61,7 +61,7 @@ export default function DetectionStatusPanel({ feed, speaker, microphone, server
 
   return (
     <Card>
-      <h3 className="text-md uppercase tracking-wide text-text-2 font-semibold mb-2.5">{t("Detection status")}</h3>
+      <h3 className="text-base uppercase tracking-wide text-text-2 font-semibold mb-2.5">{t("Detection status")}</h3>
       <div className="flex flex-col gap-2.5">
         {status &&
           rows.map(({ key, label }) => {

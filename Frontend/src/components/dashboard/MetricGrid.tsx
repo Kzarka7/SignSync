@@ -46,7 +46,7 @@ export default function MetricGrid() {
             <span className="text-4xl font-bold tracking-tight text-ink">{sessionsThisWeek}</span>
             <span className="text-base font-medium text-text-2">{sessionsThisWeek === 1 ? t('conversation') : t('conversations')}</span>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-text-2"><Activity size={15} aria-hidden="true" />{" "}{t("Completed since Monday")}</p>
+          <p className="mt-3 flex items-center gap-1.5 text-base font-medium text-text-2"><Activity size={15} aria-hidden="true" />{" "}{t("Completed since Monday")}</p>
         </div>
       </article>
       <article className="relative overflow-hidden rounded-xl2 border border-border bg-white p-5 shadow-sm">
@@ -62,7 +62,7 @@ export default function MetricGrid() {
           ) : (
             <p className="mt-2 text-xl font-bold text-ink">{t("No score yet")}</p>
           )}
-          <p className="mt-3 text-sm font-medium text-text-2">{scoredSessionCount > 0 ? (scoredSessionCount === 1 ? t('From 1 recorded session') : t('From {n} recorded sessions', { n: scoredSessionCount })) : t("Scores appear after a recorded session")}</p>
+          <p className="mt-3 text-base font-medium text-text-2">{scoredSessionCount > 0 ? (scoredSessionCount === 1 ? t('From 1 recorded session') : t('From {n} recorded sessions', { n: scoredSessionCount })) : t("Scores appear after a recorded session")}</p>
         </div>
       </article>
     </section>

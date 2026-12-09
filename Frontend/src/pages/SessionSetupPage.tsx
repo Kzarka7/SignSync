@@ -63,7 +63,7 @@ export default function SessionSetupPage() {
               <div>
                 <div className="flex justify-between">
                   <h2 className="text-xl font-bold text-ink">{t("Choose a conversation type")}</h2>
-                  <p className="text-base text-sm leading-relaxed text-text-2">{t("select one category")}</p>
+                  <p className="text-base leading-relaxed text-text-2">{t("select one category")}</p>
                 </div>
                 <p className="text-base text-text-2">{t("This helps prepare the right phrases and context for your conversation.")}</p>
               </div>

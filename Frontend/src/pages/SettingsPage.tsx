@@ -41,10 +41,10 @@ export default function SettingsPage() {
             <Card className="space-y-4">
               <div>
                 <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
-                <p className="text-sm text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
+                <p className="text-base text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block min-w-0 space-y-1 text-sm">
+                <label className="block min-w-0 space-y-1 text-base">
                   <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
                     <span>{t("Minimum confidence")}</span>
                     <span className="inline-flex items-center gap-2 tabular-nums">
@@ -59,7 +59,7 @@ export default function SettingsPage() {
                     onChange={event => setRecognition(updateRecognitionSettings({ minimumConfidence: event.currentTarget.valueAsNumber }))} />
                   <span id="recognition-confidence-help" className="block text-xs text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
                 </label>
-                <div className="min-w-0 space-y-1 text-sm">
+                <div className="min-w-0 space-y-1 text-base">
                   <div className="flex flex-wrap items-center justify-between gap-x-2 font-semibold">
                     <label htmlFor="recognition-speed-slider">{t("Acceptance speed")}</label>
                     <span className="inline-flex items-center gap-2 tabular-nums">
@@ -138,8 +138,8 @@ export default function SettingsPage() {
           <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
             <Card>
               <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
-              <p className="mt-1 text-sm text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
-              <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-sm font-semibold text-signal">
+              <p className="mt-1 text-base text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
+              <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-base font-semibold text-signal">
                 <ShieldCheck size={16} aria-hidden="true" />{t("Open Privacy and your data")}
               </Link>
             </Card>

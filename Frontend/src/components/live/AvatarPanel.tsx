@@ -109,7 +109,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
       <div className="mt-6 mb-16 flex w-full flex-col items-center">
         <AvatarView label={currentSign} active={isPlaying || isListening || isRendering} onEngine={bindEngine} />
         {!currentSign && (
-          <div className="mt-3.5 text-sm text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
+          <div className="mt-3.5 text-base text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
         )}
         {tokens.length > 0 && (
           <ol className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5" aria-label={t("Signs for the last message")}>

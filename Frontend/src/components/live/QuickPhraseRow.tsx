@@ -13,7 +13,7 @@ export default function QuickPhraseRow({ onSelectPhrase }: QuickPhraseRowProps) 
 
   return (
     <Card className="flex flex-col gap-2 px-5 py-2.5">
-      <span className="text-md font-semibold text-text-2 uppercase tracking-wide">
+      <span className="text-base font-semibold text-text-2 uppercase tracking-wide">
         {t("Common Phrases")}
       </span>
       <div className="flex gap-2 overflow-x-auto">

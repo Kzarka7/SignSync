@@ -188,7 +188,7 @@ export default function LiveConversationPage() {
                 <h2 className="font-semibold">{t("Live sign recognition")}
                   <span className="text-xs text-text-2"> · {fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL}</span>
                 </h2>
-                <span className="text-sm" role="status">{friendlyLiveStatus(capture.status)}</span>
+                <span className="text-base" role="status">{friendlyLiveStatus(capture.status)}</span>
               </div>
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("Recognition mode")}>
                 {(['signs', 'fingerspelling'] as const).map(mode => <Button key={mode} type="button" size="sm"
@@ -216,15 +216,15 @@ export default function LiveConversationPage() {
                 <span className="text-xs">{t("seconds (0 = none)")}</span>
               </div>
               </div>
-              {feed.cameraReady && !feed.poseDetected && <p className="text-sm">{t("Keep both shoulders in view.")}</p>}
+              {feed.cameraReady && !feed.poseDetected && <p className="text-base">{t("Keep both shoulders in view.")}</p>}
               {backend.health === 'offline' && !capture.running && (
-                <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-sm text-amber-dark">
+                <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
                   {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
                 </p>
               )}
               {liveError && (
                 <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
-                  <p className="text-sm text-danger" title={liveError.detail}>{liveError.message}</p>
+                  <p className="text-base text-danger" title={liveError.detail}>{liveError.message}</p>
                   {!captureActive && (
                     <Button type="button" size="sm" variant="danger" disabled={!canStart}
                       onClick={() => { backend.recheck(); void capture.start() }}>

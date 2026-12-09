@@ -25,7 +25,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
   return (
     <Card>
       <div className="flex items-center gap-2 mb-2.5">
-        <h3 className="text-md uppercase tracking-wide text-text-2 font-semibold">{t("Playback")}</h3>
+        <h3 className="text-base uppercase tracking-wide text-text-2 font-semibold">{t("Playback")}</h3>
         <div className="ml-auto flex gap-1" role="group" aria-label={t("Spoken language")}>
           {SPEECH_LANGUAGES.map((language) => (
             <button
@@ -56,7 +56,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
         </div>
       </div>
 
-      <p className={`text-sm mb-2 min-h-5 break-words ${shown ? "text-ink font-medium" : "text-text-2"}`} aria-live="polite">
+      <p className={`text-base mb-2 min-h-5 break-words ${shown ? "text-ink font-medium" : "text-text-2"}`} aria-live="polite">
         {shown ? shown.text : settings.autoSpeak ? t("Signed messages will be spoken here.") : t("Auto-speak is off.")}
       </p>
 

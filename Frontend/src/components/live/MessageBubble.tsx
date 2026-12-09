@@ -74,9 +74,9 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
         <span className="font-mono font-medium text-sm text-text-2 ml-auto">{time}</span>
       </div>
 
-      <div className="text-md leading-relaxed mb-1.5">{message.text}</div>
+      <div className="mb-1.5 text-lg leading-relaxed text-ink [overflow-wrap:anywhere]">{message.text}</div>
       {message.correctedFrom && (
-        <p className="mb-1.5 text-sm text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
+        <p className="mb-1.5 text-base text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
       )}
 
       {hasConfidence && (

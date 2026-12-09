@@ -25,7 +25,7 @@ export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string
             setActive(id)
             onSelect(id)
           }}
-          className={`px-3 py-2.5 rounded-lg text-left text-sm font-medium cursor-pointer hover:bg-signal-light ${
+          className={`px-3 py-2.5 rounded-lg text-left text-base font-medium cursor-pointer hover:bg-signal-light ${
             active === id ? 'bg-signal-light-active text-signal' : 'text-text-2'
           }`}
         >

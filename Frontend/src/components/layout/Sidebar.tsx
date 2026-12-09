@@ -116,7 +116,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             title={isCollapsed ? t(label) : undefined}
             className={`flex items-center ${
               isCollapsed ? "py-3 px-3" : "gap-3 px-3"
-            } py-2.5 rounded-[10px] text-md font-medium transition-colors ${
+            } py-2.5 rounded-[10px] text-base font-medium transition-colors ${
               isActive
                 ? "bg-signal-light text-trust"
                 : "text-on-trust-nav hover:bg-white/10 hover:text-white"
