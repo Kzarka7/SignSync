@@ -220,7 +220,7 @@ export class AvatarViewer implements AvatarEngine {
     const toe = pos('toeL') ?? pos('toe.L')
     if (head && pelvis) {
       const torso = Math.max(0.2, head.y - pelvis.y)
-      const top = head.y + 0.45 * torso
+      const top = head.y + 0.7 * torso  // room for hands raised above the head
       const bottom = pelvis.y - 0.2 * torso
       this.frame.center.set(pelvis.x, (top + bottom) / 2, pelvis.z)
       this.frame.height = top - bottom
