@@ -12,9 +12,9 @@ interface SummaryActionsProps {
 
 export default function SummaryActions({ onStartNewConversation, onDone, onPrint, showConfidence, onShowConfidenceChange }: SummaryActionsProps) {
   return (
-    <div className="flex shrink-0 flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-      <label className="flex items-center gap-2 text-sm text-text-2 sm:mr-auto">
-        <input type="checkbox" checked={showConfidence} onChange={event => onShowConfidenceChange(event.target.checked)} className="h-4 w-4" />
+    <div className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+      <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-base text-text-2 sm:mr-auto">
+        <input type="checkbox" checked={showConfidence} onChange={event => onShowConfidenceChange(event.target.checked)} className="h-5 w-5 shrink-0 cursor-pointer accent-signal" />
         {t("Include confidence scores when printing")}
       </label>
       <Button onClick={onPrint} className="min-h-12 justify-center px-5 text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]">

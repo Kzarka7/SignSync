@@ -128,47 +128,49 @@ export default function SessionSummaryPage() {
       messages={summary.messages}
       showConfidence={showConfidence}
     />
-    <div data-print-hide className="mx-auto flex min-h-[calc(100vh-5.75rem)] max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 xl:h-[calc(100vh-5.75rem)] xl:overflow-hidden lg:px-7">
-      <div className="shrink-0">
-        <PageHeader
-          title={summary.sessionName}
-          description={`${summary.conversationTypeLabel} · ${new Date(
-            summary.startedAt,
-          ).toLocaleString(locale(), {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}`}
-        />
-      </div>
+    {/*
+      The page scrolls as a whole; nothing is locked to the viewport height,
+      so Large text, Filipino and long data push content down instead of
+      drawing over it (F11). Every grid track is minmax(0, …) and every
+      column min-w-0, so a long phrase or session name wraps inside its card
+      instead of widening the grid past the page (H1).
+    */}
+    <div data-print-hide className="mx-auto flex max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+      <PageHeader
+        title={summary.sessionName}
+        description={`${summary.conversationTypeLabel} · ${new Date(
+          summary.startedAt,
+        ).toLocaleString(locale(), {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })}`}
+      />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 pb-5 xl:flex-row">
-        <section className="grid shrink-0 gap-4 sm:grid-cols-2 xl:max-h-full xl:self-start xl:grid-cols-6" aria-label={t("Session overview")}>
-          <div className="grid sm:grid-cols-[3fr_5fr] sm:grid-rows-2 sm:col-span-2 xl:col-span-6 gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <section className="grid min-w-0 grid-cols-1 gap-4" aria-label={t("Session overview")}>
+          <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
             <DurationCard durationLabel={summary.durationLabel} />
-
-            <MessageCountCard messageCount={summary.messages.length} className="sm:col-start-1 sm:row-start-2" />
-
-            <ConfidenceCard
-              avgConfidence={summary.avgConfidence}
-              categoryAverages={summary.categoryAverages}
-              className="sm:row-span-2 sm:col-start-2 sm:row-start-1"
-            />
+            <MessageCountCard messageCount={summary.messages.length} />
           </div>
 
-          <PhrasesUsedCard
-            phrases={summary.phrasesUsed}
-            className="sm:col-span-2 xl:col-span-6 xl:row-start-2"
+          <ConfidenceCard
+            avgConfidence={summary.avgConfidence}
+            categoryAverages={summary.categoryAverages}
           />
+
+          <PhrasesUsedCard phrases={summary.phrasesUsed} />
         </section>
 
+        {/* Stays in view beside the overview while the page scrolls; its own
+            list scrolls inside it. */}
         <TranscriptCard
           messages={summary.messages}
           sessionStartedAt={new Date(summary.startedAt).getTime()}
-          className="flex-1 min-h-0 flex flex-col"
+          className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
           onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
       </div>
-      
+
         <SummaryActions
           onStartNewConversation={() => navigate("/setup")}
           onDone={() => navigate("/history")}
