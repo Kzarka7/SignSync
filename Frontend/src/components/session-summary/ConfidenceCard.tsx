@@ -33,7 +33,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
             <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
               {(Object.entries(categoryAverages) as [ConfidenceCategory, number][]).map(
                 ([category, value]) => (
-                  <div key={category} className="flex justify-between rounded-lg bg-sky px-2.5 py-2 text-sm text-text-2">
+                  <div key={category} className="flex justify-between gap-3 rounded-lg bg-sky px-2.5 py-2 text-sm text-text-2">
                     <span>{CONFIDENCE_CATEGORY_LABELS[category]}</span>
                     <span className="font-semibold text-ink">{value}%</span>
                   </div>
