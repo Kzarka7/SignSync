@@ -3,7 +3,7 @@
 // renders one frame and stops, so Live recognition keeps the CPU/GPU.
 import {
   AnimationAction, AnimationClip, AnimationMixer, AnimationUtils, Bone, Clock, DirectionalLight, Group,
-  HemisphereLight, LoopOnce, LoopRepeat, MathUtils, Object3D, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
+  HemisphereLight, LoopOnce, Plane, LoopRepeat, MathUtils, Object3D, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { AvatarAsset } from './avatarAsset'
@@ -24,7 +24,7 @@ export class AvatarViewer implements AvatarEngine {
   private readonly timing: Record<string, ClipTiming>
   private readonly idle: AnimationAction
   private readonly altClips = new Map<string, AnimationClip>()
-  private readonly frame = { center: new Vector3(), height: 1, forward: new Vector3(0, 0, 1), right: new Vector3(-1, 0, 0) }
+  private readonly frame = { center: new Vector3(), height: 1, waist: 0, width: 1, forward: new Vector3(0, 0, 1), right: new Vector3(-1, 0, 0) }
   private current: { action: AnimationAction; label: string } | null = null
   private retiring: { action: AnimationAction; at: number }[] = []
   private runner: SequenceRunner | null = null
@@ -219,10 +219,17 @@ export class AvatarViewer implements AvatarEngine {
     const either = (a: string, b: string) => pos(a) ?? pos(b)
     if (head && pelvis) {
       const torso = Math.max(0.2, head.y - pelvis.y)
-      const top = head.y + 0.7 * torso  // room for hands raised above the head
-      const bottom = pelvis.y - 0.2 * torso
-      this.frame.center.set(pelvis.x, (top + bottom) / 2, pelvis.z)
-      this.frame.height = top - bottom
+      // Show the upper body only: the view ends at the waist (the spine bone,
+      // about 5 cm above the top of the briefs), and nothing below it is ever
+      // drawn (clipping plane), whatever the camera angle or panel shape.
+      // Resting hands hang below it and are cut off; that is intended.
+      const waist = pos('spine')?.y ?? pelvis.y + 0.15 * torso
+      const top = head.y + 0.6 * torso  // room for hands raised above the head
+      this.frame.waist = waist
+      this.frame.center.set(pelvis.x, (top + waist) / 2, pelvis.z)
+      this.frame.height = top - waist
+      this.frame.width = 1.5 * torso  // signs reach out to the sides
+      this.renderer.clippingPlanes = [new Plane(new Vector3(0, 1, 0), -waist)]
     }
     // Facing: square to the hip line (thighs), so the camera looks straight at
     // the chest. The feet are splayed (about 4.7 deg each), so a single foot's
@@ -253,14 +260,17 @@ export class AvatarViewer implements AvatarEngine {
   }
 
   private applyView() {
-    const { center, height, forward, right } = this.frame
-    const vertical = height / 2 / Math.tan(MathUtils.degToRad(FOV / 2))
-    // Signs reach out to the sides: keep about one torso-height of width in view.
-    const horizontal = (height * 0.9) / 2 / Math.tan(MathUtils.degToRad(FOV / 2)) / Math.max(this.camera.aspect, 0.01)
+    const { center, height, width, waist, forward, right } = this.frame
+    const tan = Math.tan(MathUtils.degToRad(FOV / 2))
+    const vertical = height / 2 / tan
+    const horizontal = width / 2 / tan / Math.max(this.camera.aspect, 0.01)
     const distance = Math.max(vertical, horizontal) * 1.05
+    // Level camera whose bottom edge sits on the waist: a wide panel shows
+    // more room above the head, never more below the waist.
+    const target = new Vector3(center.x, waist + distance * tan, center.z)
     const dir = this.view === 'side' ? right : forward
-    this.camera.position.copy(center).addScaledVector(dir, distance)
-    this.camera.lookAt(center)
+    this.camera.position.copy(target).addScaledVector(dir, distance)
+    this.camera.lookAt(target)
     this.camera.updateProjectionMatrix()
   }
 }
