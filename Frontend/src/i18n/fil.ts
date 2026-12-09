@@ -546,4 +546,17 @@ export const FIL: Record<string, string> = {
   '{n} backups': '{n} backup',
   'The server makes a backup copy of its database once a day and keeps each copy for 14 days, so nothing is lost if the PC has a problem. Deleting your history below deletes the backups too.': 'Gumagawa ang server ng backup na kopya ng database nito minsan sa isang araw at itinatago ang bawat kopya nang 14 na araw, para walang mawala kung magkaproblema ang PC. Kapag binura mo ang iyong kasaysayan sa ibaba, mabubura rin ang mga backup.',
   'SignSync does not encrypt these files itself. They are protected by the PC\'s Windows sign-in, and by Windows device encryption (BitLocker) when it is turned on.': 'Hindi mismo ine-encrypt ng SignSync ang mga file na ito. Pinoprotektahan ang mga ito ng Windows sign-in ng PC, at ng Windows device encryption (BitLocker) kapag naka-on ito.',
+  // --- 3D avatar ---
+  'Loading avatar...': 'Nilo-load ang avatar...',
+  'Avatar signing {sign}': 'Sine-sign ng avatar ang {sign}',
+  'Avatar controls': 'Mga kontrol ng avatar',
+  'Front': 'Harap',
+  'Side': 'Gilid',
+  'Mirror': 'Salamin',
+  'Mirror the avatar for left-handed signing': 'Baligtarin ang avatar para sa kaliwang kamay na pag-sign',
+  'Play the sign again from the start': 'I-play muli ang sign mula sa simula',
+  '3D avatar': '3D na avatar',
+  'Shows the signing avatar in 3D on Live and Learn. Turn it off on a slow computer to show sign cards instead.': 'Ipinapakita ang nagsa-sign na avatar sa 3D sa Live at Learn. I-off ito sa mabagal na computer para sign card ang ipakita.',
+  'Avatar speed': 'Bilis ng avatar',
+  'The speed the avatar starts at on Live. You can still change it there.': 'Ang bilis ng avatar sa simula ng Live. Mababago mo pa rin ito roon.',
 }

@@ -41,11 +41,11 @@ test('health URL drops the /api suffix', () => {
 test('app preferences default off, ignore bad values and round-trip', () => {
   const data = new Map()
   const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) }
-  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: false, developerMode: false, language: 'en' })
-  storage.setItem(prefs.APP_SETTINGS_KEY, JSON.stringify({ largeText: true, developerMode: 'yes' }))
-  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: true, developerMode: false, language: 'en' })
-  prefs.writeAppPreferences({ highContrast: true, largeText: false, developerMode: true, language: 'fil' }, storage)
-  same(prefs.readAppPreferences(storage), { highContrast: true, largeText: false, developerMode: true, language: 'fil' })
+  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: false, developerMode: false, language: 'en', avatar3d: true, avatarSpeed: 1 })
+  storage.setItem(prefs.APP_SETTINGS_KEY, JSON.stringify({ largeText: true, developerMode: 'yes', avatarSpeed: 3 }))
+  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: true, developerMode: false, language: 'en', avatar3d: true, avatarSpeed: 1 })
+  prefs.writeAppPreferences({ highContrast: true, largeText: false, developerMode: true, language: 'fil', avatar3d: false, avatarSpeed: 0.75 }, storage)
+  same(prefs.readAppPreferences(storage), { highContrast: true, largeText: false, developerMode: true, language: 'fil', avatar3d: false, avatarSpeed: 0.75 })
   storage.setItem(prefs.APP_SETTINGS_KEY, '{oops')
-  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: false, developerMode: false, language: 'en' })
+  same(prefs.readAppPreferences(storage), { highContrast: false, largeText: false, developerMode: false, language: 'en', avatar3d: true, avatarSpeed: 1 })
 })

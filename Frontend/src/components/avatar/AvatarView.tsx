@@ -1,0 +1,68 @@
+// Shows the 3D signing avatar, or the sign card placeholder when the 3D
+// avatar is switched off (Settings -> Display), the PC has no WebGL, or the
+// avatar fails to load. Callers pass onEngine to drive playback; it receives
+// null whenever the 3D avatar is not available, so they fall back to timers.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import type { AvatarEngine, AvatarView as View } from '../../services/avatar/avatarEngine'
+import type { AvatarStageProps } from './AvatarStage'
+import { webglAvailable } from '../../services/avatar/avatarEngine'
+import { signFilipino, signMeaning } from '../../services/signs/signCatalog'
+import { useAppSettings } from '../../store/appSettingsStore'
+import SignPlaceholder from '../signs/SignPlaceholder'
+import { t } from '../../i18n'
+
+// If the viewer chunk itself fails to download, report an error so the card shows.
+function StageUnavailable({ onStatus }: AvatarStageProps) {
+  useEffect(() => { onStatus?.('error', 'viewer code failed to load') }, [onStatus])
+  return <></>
+}
+const AvatarStage = lazy(() => import('./AvatarStage').catch(() => ({ default: StageUnavailable })))
+
+interface AvatarViewProps {
+  /** The sign shown or playing now (caption under the avatar). */
+  label: string | null
+  active?: boolean
+  size?: 'md' | 'lg'
+  onEngine?: (engine: AvatarEngine | null) => void
+  mirror?: boolean
+  view?: View
+  /** Force the sign card, e.g. for letters that have no animation yet. */
+  placeholder?: boolean
+}
+
+export default function AvatarView({ label, active = true, size = 'md', onEngine, mirror, view, placeholder = false }: AvatarViewProps) {
+  const enabled = useAppSettings(s => s.avatar3d)
+  const webgl = useMemo(() => webglAvailable(), [])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const use3d = enabled && webgl && status !== 'error' && !placeholder
+
+  // Tell the caller there is no engine whenever the 3D view is not mounted.
+  useEffect(() => { if (!use3d) onEngine?.(null) }, [use3d, onEngine])
+  const onStatus = useCallback((s: 'loading' | 'ready' | 'error') => setStatus(s), [])
+
+  if (!use3d) return <SignPlaceholder label={label} size={size} active={active} />
+
+  const big = size === 'lg'
+  const loadingCard = (
+    <div className="flex h-full items-center justify-center text-sm text-text-3">{t('Loading avatar...')}</div>
+  )
+  return (
+    <div className="flex w-full flex-col items-center text-center" aria-live="polite">
+      <div className={`relative w-full ${big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
+        <Suspense fallback={loadingCard}>
+          <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view}
+            label={label ? t('Avatar signing {sign}', { sign: label.replace(/_/g, ' ') }) : t('Sign avatar')} />
+        </Suspense>
+        {status === 'loading' && <div className="pointer-events-none absolute inset-0">{loadingCard}</div>}
+      </div>
+      {label && (
+        <>
+          <p className={`mt-2 font-bold tracking-wide text-ink ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
+          <p className="text-sm text-text-2">
+            {signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}

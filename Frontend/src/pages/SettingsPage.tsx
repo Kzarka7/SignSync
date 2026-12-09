@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import { useAppSettings } from '../store/appSettingsStore'
+import { AVATAR_SPEED_OPTIONS } from '../services/appPreferences'
 import Dropdown from '../components/shared/Dropdown'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
@@ -109,6 +110,17 @@ export default function SettingsPage() {
                 label={t("Large text")}
                 description={t("Makes text larger across the app.")}
                 control={<Toggle label={t("Large text")} checked={preferences.largeText} onChange={(v) => preferences.update({ largeText: v })} />}
+              />
+              <SettingRow
+                label={t("3D avatar")}
+                description={t("Shows the signing avatar in 3D on Live and Learn. Turn it off on a slow computer to show sign cards instead.")}
+                control={<Toggle label={t("3D avatar")} checked={preferences.avatar3d} onChange={(v) => preferences.update({ avatar3d: v })} />}
+              />
+              <SettingRow
+                label={t("Avatar speed")}
+                description={t("The speed the avatar starts at on Live. You can still change it there.")}
+                control={<Dropdown value={preferences.avatarSpeed} onChange={(v) => preferences.update({ avatarSpeed: v })} ariaLabel={t("Avatar speed")}
+                  options={AVATAR_SPEED_OPTIONS.map(s => ({ label: `${s}x`, value: s }))} />}
               />
             </Card>
           </section>

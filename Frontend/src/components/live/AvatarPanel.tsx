@@ -3,7 +3,7 @@ import { Check, Mic, RotateCcw, Square } from 'lucide-react'
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
-import SignPlaceholder from '../signs/SignPlaceholder'
+import AvatarView from '../avatar/AvatarView'
 import { t } from '../../i18n'
 
 interface AvatarPanelProps {
@@ -28,7 +28,7 @@ interface AvatarPanelProps {
 // component just presents them and drives the interactions.
 export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
   const { isListening, isPaused, transcript, confidence, error, start, stop, reset } = speech
-  const { isRendering, isPlaying, render, replay, tokens, signs, current, speed, setSpeed } = avatar
+  const { isRendering, isPlaying, render, replay, tokens, signs, current, speed, setSpeed, bindEngine } = avatar
   const currentSign = current >= 0 ? signs[current] : null
 
   // Every new spoken message or quick phrase is turned into signs once.
@@ -107,7 +107,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
       </div>
 
       <div className="mt-6 mb-16 flex w-full flex-col items-center">
-        <SignPlaceholder label={currentSign} active={isPlaying || isListening || isRendering} />
+        <AvatarView label={currentSign} active={isPlaying || isListening || isRendering} onEngine={bindEngine} />
         {!currentSign && (
           <div className="mt-3.5 text-sm text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
         )}

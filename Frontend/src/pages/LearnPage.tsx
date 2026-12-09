@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from 'react'
-import { CheckCircle2, Search } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckCircle2, FlipHorizontal2, RotateCcw, Search } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
 import Button from '../components/shared/Button'
-import SignPlaceholder from '../components/signs/SignPlaceholder'
+import AvatarView from '../components/avatar/AvatarView'
+import type { AvatarEngine, AvatarView as AvatarAngle } from '../services/avatar/avatarEngine'
 import TryItPanel from '../components/signs/TryItPanel'
 import { findSignLabels } from '../services/dataset/signLabelSearch'
 import {
@@ -23,6 +24,14 @@ export default function LearnPage() {
   const [trying, setTrying] = useState(false)
   const [progress, setProgress] = useState(readProgress)
   const detail = useRef<HTMLElement>(null)
+  // 3D avatar: loops the selected sign. null = sign card (setting off, no WebGL, loading).
+  const [engine, setEngine] = useState<AvatarEngine | null>(null)
+  const [learnSpeed, setLearnSpeed] = useState<0.5 | 1>(1)
+  const [mirror, setMirror] = useState(false)
+  const [angle, setAngle] = useState<AvatarAngle>('front')
+  const [replays, setReplays] = useState(0)
+  const speedRef = useRef(learnSpeed)
+  speedRef.current = learnSpeed
 
   const labels = tab === 'signs' ? AVATAR_SIGN_LABELS : ALPHABET_LABELS
   const visible = useMemo(() => {
@@ -49,6 +58,14 @@ export default function LearnPage() {
   const isLetter = tab === 'alphabet'
   const related = isLetter ? [] : relatedSigns(selected)
   const status = progress[selected]
+
+  useEffect(() => {
+    if (!engine) return
+    if (isLetter || !engine.has(selected)) engine.stop()
+    else engine.play([selected], { speed: speedRef.current, loop: true })
+  }, [engine, selected, isLetter, replays])
+  useEffect(() => { engine?.setSpeed(learnSpeed) }, [engine, learnSpeed])
+  const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold ${on ? 'border-signal bg-signal text-white' : 'border-border bg-white text-text-2 hover:bg-sky'}`
 
   return (
     <div className="mx-auto max-w-[1600px]">
@@ -109,7 +126,28 @@ export default function LearnPage() {
         <aside ref={detail} className="order-first scroll-mt-4 xl:order-none xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
             <div className="rounded-xl bg-gradient-to-b from-[#F7FBFF] to-signal-light py-6">
-              <SignPlaceholder label={selected} size="lg" />
+              <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} />
+              {engine && !isLetter && (
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label={t("Avatar controls")}>
+                  {([0.5, 1] as const).map(s => (
+                    <button key={s} type="button" aria-pressed={learnSpeed === s} onClick={() => setLearnSpeed(s)} className={chip(learnSpeed === s)}>{s}x</button>
+                  ))}
+                  <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+                  {(['front', 'side'] as const).map(a => (
+                    <button key={a} type="button" aria-pressed={angle === a} onClick={() => setAngle(a)} className={chip(angle === a)}>
+                      {a === 'front' ? t("Front") : t("Side")}
+                    </button>
+                  ))}
+                  <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+                  <button type="button" aria-pressed={mirror} onClick={() => setMirror(m => !m)} className={chip(mirror)}
+                    title={t("Mirror the avatar for left-handed signing")}>
+                    <FlipHorizontal2 size={12} aria-hidden="true" />{t("Mirror")}
+                  </button>
+                  <button type="button" onClick={() => setReplays(n => n + 1)} className={chip(false)} title={t("Play the sign again from the start")}>
+                    <RotateCcw size={12} aria-hidden="true" />{t("Replay")}
+                  </button>
+                </div>
+              )}
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
