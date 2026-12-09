@@ -1,0 +1,751 @@
+{
+  "schema": 1,
+  "version": "2cc5cfa5",
+  "file": "signsync_avatar.2cc5cfa5.glb",
+  "bytes": 3126924,
+  "sourceBytes": 8756684,
+  "exportedAt": "2026-12-08T19:41:34.320Z",
+  "leads": false,
+  "accuracy": {
+    "maxJointErrorMm": 0.631,
+    "worst": "ring_03.L in sign_AGAIN at 0.90 s",
+    "meshPositionMm": 0,
+    "meshNormalDeg": 1.085,
+    "meshWeight": 0
+  },
+  "joints": [
+    "pelvis",
+    "spine",
+    "chest",
+    "neck",
+    "clavicle.L",
+    "upper_arm.L",
+    "forearm.L",
+    "forearm_twist.L",
+    "hand.L",
+    "index_01.L",
+    "index_02.L",
+    "index_03.L",
+    "middle_01.L",
+    "middle_02.L",
+    "middle_03.L",
+    "pinky_01.L",
+    "pinky_02.L",
+    "pinky_03.L",
+    "ring_01.L",
+    "ring_02.L",
+    "ring_03.L",
+    "thumb_01.L",
+    "thumb_02.L",
+    "thumb_03.L",
+    "clavicle.R",
+    "upper_arm.R",
+    "forearm.R",
+    "forearm_twist.R",
+    "hand.R",
+    "index_01.R",
+    "index_02.R",
+    "index_03.R",
+    "middle_01.R",
+    "middle_02.R",
+    "middle_03.R",
+    "pinky_01.R",
+    "pinky_02.R",
+    "pinky_03.R",
+    "ring_01.R",
+    "ring_02.R",
+    "ring_03.R",
+    "thumb_01.R",
+    "thumb_02.R",
+    "thumb_03.R",
+    "head",
+    "thigh.L",
+    "calf.L",
+    "foot.L",
+    "toe.L",
+    "thigh.R",
+    "calf.R",
+    "foot.R",
+    "toe.R"
+  ],
+  "clips": {
+    "AGAIN": {
+      "clip": "sign_AGAIN",
+      "duration": 3.867,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "BAD": {
+      "clip": "sign_BAD",
+      "duration": 3.2,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "BOY": {
+      "clip": "sign_BOY",
+      "duration": 4.267,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "CAN": {
+      "clip": "sign_CAN",
+      "duration": 3.167,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "CANT": {
+      "clip": "sign_CANT",
+      "duration": 3.033,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "COME": {
+      "clip": "sign_COME",
+      "duration": 3.033,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "COMMUNICATION": {
+      "clip": "sign_COMMUNICATION",
+      "duration": 4.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "CORRECT": {
+      "clip": "sign_CORRECT",
+      "duration": 5.167,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DAY": {
+      "clip": "sign_DAY",
+      "duration": 4.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DEAF": {
+      "clip": "sign_DEAF",
+      "duration": 4.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DONT_KNOW": {
+      "clip": "sign_DONT_KNOW",
+      "duration": 3.8,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DONT_UNDERSTAND": {
+      "clip": "sign_DONT_UNDERSTAND",
+      "duration": 4.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DOWN": {
+      "clip": "sign_DOWN",
+      "duration": 3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "DRINK": {
+      "clip": "sign_DRINK",
+      "duration": 3.533,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "EAT": {
+      "clip": "sign_EAT",
+      "duration": 3.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "EIGHT": {
+      "clip": "sign_EIGHT",
+      "duration": 6.233,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FAMILY": {
+      "clip": "sign_FAMILY",
+      "duration": 4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FAST": {
+      "clip": "sign_FAST",
+      "duration": 4.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FATHER": {
+      "clip": "sign_FATHER",
+      "duration": 4.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FINE": {
+      "clip": "sign_FINE",
+      "duration": 3.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FIVE": {
+      "clip": "sign_FIVE",
+      "duration": 5.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FOUR": {
+      "clip": "sign_FOUR",
+      "duration": 4.867,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FRIDAY": {
+      "clip": "sign_FRIDAY",
+      "duration": 4.9,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "FRIEND": {
+      "clip": "sign_FRIEND",
+      "duration": 4.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GIRL": {
+      "clip": "sign_GIRL",
+      "duration": 3.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GO": {
+      "clip": "sign_GO",
+      "duration": 2.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GOOD": {
+      "clip": "sign_GOOD",
+      "duration": 3.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GOOD_AFTERNOON": {
+      "clip": "sign_GOOD_AFTERNOON",
+      "duration": 4.267,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GOOD_EVENING": {
+      "clip": "sign_GOOD_EVENING",
+      "duration": 3.967,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GOOD_MORNING": {
+      "clip": "sign_GOOD_MORNING",
+      "duration": 4.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GRANDFATHER": {
+      "clip": "sign_GRANDFATHER",
+      "duration": 3.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "GRANDMOTHER": {
+      "clip": "sign_GRANDMOTHER",
+      "duration": 4.2,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HAPPY": {
+      "clip": "sign_HAPPY",
+      "duration": 3.933,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HARD_OF_HEARING": {
+      "clip": "sign_HARD_OF_HEARING",
+      "duration": 4.067,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HAVE": {
+      "clip": "sign_HAVE",
+      "duration": 3.133,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HEARING": {
+      "clip": "sign_HEARING",
+      "duration": 4.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HELLO": {
+      "clip": "sign_HELLO",
+      "duration": 3.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HELP": {
+      "clip": "sign_HELP",
+      "duration": 4.6,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "HOW": {
+      "clip": "sign_HOW",
+      "duration": 3.9,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-1": {
+      "clip": "sign_IX-1",
+      "duration": 3.333,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-1pl": {
+      "clip": "sign_IX-1pl",
+      "duration": 3.567,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-2": {
+      "clip": "sign_IX-2",
+      "duration": 4.167,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-2pl": {
+      "clip": "sign_IX-2pl",
+      "duration": 3.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-3": {
+      "clip": "sign_IX-3",
+      "duration": 4.5,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "IX-3pl": {
+      "clip": "sign_IX-3pl",
+      "duration": 3.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "KNOW": {
+      "clip": "sign_KNOW",
+      "duration": 3.567,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "LEARN": {
+      "clip": "sign_LEARN",
+      "duration": 3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "LEFT": {
+      "clip": "sign_LEFT",
+      "duration": 2.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "MAYBE": {
+      "clip": "sign_MAYBE",
+      "duration": 4.567,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "MONDAY": {
+      "clip": "sign_MONDAY",
+      "duration": 4.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "MONEY": {
+      "clip": "sign_MONEY",
+      "duration": 4.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "MOTHER": {
+      "clip": "sign_MOTHER",
+      "duration": 4.367,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NAME": {
+      "clip": "sign_NAME",
+      "duration": 2.833,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NEED": {
+      "clip": "sign_NEED",
+      "duration": 3.233,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NINE": {
+      "clip": "sign_NINE",
+      "duration": 6.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NO": {
+      "clip": "sign_NO",
+      "duration": 4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NOT_FINE": {
+      "clip": "sign_NOT_FINE",
+      "duration": 4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "NUMBER": {
+      "clip": "sign_NUMBER",
+      "duration": 3.067,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "ONE": {
+      "clip": "sign_ONE",
+      "duration": 4.567,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "PARENTS": {
+      "clip": "sign_PARENTS",
+      "duration": 4.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "PERSON": {
+      "clip": "sign_PERSON",
+      "duration": 3.133,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "PLEASE": {
+      "clip": "sign_PLEASE",
+      "duration": 4.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-1": {
+      "clip": "sign_POSS-1",
+      "duration": 3.8,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-1pl": {
+      "clip": "sign_POSS-1pl",
+      "duration": 3.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-2": {
+      "clip": "sign_POSS-2",
+      "duration": 2.567,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-2pl": {
+      "clip": "sign_POSS-2pl",
+      "duration": 3.933,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-3": {
+      "clip": "sign_POSS-3",
+      "duration": 4.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "POSS-3pl": {
+      "clip": "sign_POSS-3pl",
+      "duration": 3.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "RIGHT": {
+      "clip": "sign_RIGHT",
+      "duration": 3.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "ROOM": {
+      "clip": "sign_ROOM",
+      "duration": 3.167,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SAD": {
+      "clip": "sign_SAD",
+      "duration": 4.267,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SATURDAY": {
+      "clip": "sign_SATURDAY",
+      "duration": 4.8,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SCHOOL": {
+      "clip": "sign_SCHOOL",
+      "duration": 4.5,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SEVEN": {
+      "clip": "sign_SEVEN",
+      "duration": 3.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SICK": {
+      "clip": "sign_SICK",
+      "duration": 4.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SIGN": {
+      "clip": "sign_SIGN",
+      "duration": 3.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SIX": {
+      "clip": "sign_SIX",
+      "duration": 3.933,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SLOW": {
+      "clip": "sign_SLOW",
+      "duration": 3.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SORRY": {
+      "clip": "sign_SORRY",
+      "duration": 4.633,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "STAY": {
+      "clip": "sign_STAY",
+      "duration": 3.667,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "STOP": {
+      "clip": "sign_STOP",
+      "duration": 3.067,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "STUDENT": {
+      "clip": "sign_STUDENT",
+      "duration": 3.9,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "SUNDAY": {
+      "clip": "sign_SUNDAY",
+      "duration": 5.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TEACHER": {
+      "clip": "sign_TEACHER",
+      "duration": 3.7,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TEN": {
+      "clip": "sign_TEN",
+      "duration": 5.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "THANK_YOU": {
+      "clip": "sign_THANK_YOU",
+      "duration": 4.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "THREE": {
+      "clip": "sign_THREE",
+      "duration": 5.233,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "THURSDAY": {
+      "clip": "sign_THURSDAY",
+      "duration": 4.7,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TIRED": {
+      "clip": "sign_TIRED",
+      "duration": 4.167,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TODAY": {
+      "clip": "sign_TODAY",
+      "duration": 3.067,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TOMORROW": {
+      "clip": "sign_TOMORROW",
+      "duration": 3.933,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TUESDAY": {
+      "clip": "sign_TUESDAY",
+      "duration": 5.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "TWO": {
+      "clip": "sign_TWO",
+      "duration": 5.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "UNDERSTAND": {
+      "clip": "sign_UNDERSTAND",
+      "duration": 4.733,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "UP": {
+      "clip": "sign_UP",
+      "duration": 3.233,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WAIT": {
+      "clip": "sign_WAIT",
+      "duration": 4.3,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WANT": {
+      "clip": "sign_WANT",
+      "duration": 3.2,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WATER": {
+      "clip": "sign_WATER",
+      "duration": 3.767,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WAVE_GREETING": {
+      "clip": "sign_WAVE_GREETING",
+      "duration": 4.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WEDNESDAY": {
+      "clip": "sign_WEDNESDAY",
+      "duration": 4.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WEEK": {
+      "clip": "sign_WEEK",
+      "duration": 3.333,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WELCOME": {
+      "clip": "sign_WELCOME",
+      "duration": 3.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHAT": {
+      "clip": "sign_WHAT",
+      "duration": 4.4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHEN": {
+      "clip": "sign_WHEN",
+      "duration": 4,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHERE": {
+      "clip": "sign_WHERE",
+      "duration": 5.433,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHICH": {
+      "clip": "sign_WHICH",
+      "duration": 4.6,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHO": {
+      "clip": "sign_WHO",
+      "duration": 4.033,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WHY": {
+      "clip": "sign_WHY",
+      "duration": 4.333,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WITH": {
+      "clip": "sign_WITH",
+      "duration": 3.467,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WITHOUT": {
+      "clip": "sign_WITHOUT",
+      "duration": 3.867,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "WRONG": {
+      "clip": "sign_WRONG",
+      "duration": 4.967,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "YES": {
+      "clip": "sign_YES",
+      "duration": 4.533,
+      "leadIn": null,
+      "leadOut": null
+    },
+    "YESTERDAY": {
+      "clip": "sign_YESTERDAY",
+      "duration": 4.867,
+      "leadIn": null,
+      "leadOut": null
+    }
+  }
+}
