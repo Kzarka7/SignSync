@@ -33,7 +33,7 @@ test('every live sign and pronoun has a Filipino reading', () => {
 })
 
 test('English sentences: curated captions, readable words, questions', () => {
-  assert.equal(signsToSentence(['THANK_YOU'], 'en'), 'Thank you')
+  assert.equal(signsToSentence(['THANK_YOU'], 'en'), 'Thank you.')
   assert.equal(signsToSentence(['IX-1', 'DONT_UNDERSTAND'], 'en'), "I don't understand.")
   assert.equal(signsToSentence(['POSS-2', 'NAME', 'WHAT'], 'en'), 'What is your name?')
   assert.equal(signsToSentence(['REST', 'IDLE'], 'en'), '')
@@ -110,14 +110,14 @@ test('long text is split on word boundaries for Chrome', () => {
 test('speech output settings default to English and reject bad values', () => {
   const storage = memoryStorage()
   const settings = load('src/services/speech/speechOutputSettings.ts', { localStorage: storage })
-  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null })
+  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en' })
   const seen = []
   settings.subscribeSpeechOutputSettings(next => seen.push(next.language))
   assert.equal(settings.updateSpeechOutputSettings({ language: 'fil' }).language, 'fil')
   assert.equal(settings.getSpeechOutputSettings().language, 'fil')
   same(seen, ['fil'])
   storage.setItem('signsync.speechOutputSettings', JSON.stringify({ language: 'jp', rate: 3, autoSpeak: 'yes' }))
-  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null })
+  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en' })
 })
 
 function synthesisHarness() {

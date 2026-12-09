@@ -62,7 +62,7 @@ export default function SpeechOutputSettings() {
         />
         <SettingRow
           label={t("Spoken language")}
-          description={t("English is the default. Filipino uses a word-for-word reading of the signs.")}
+          description={t("Language signed messages are spoken in. English is the default.")}
           control={
             <Dropdown
               ariaLabel="Spoken language"
@@ -101,6 +101,18 @@ export default function SpeechOutputSettings() {
               value={settings.rate}
               onChange={(v) => setSettings(updateSpeechOutputSettings({ rate: v }))}
               options={SPEECH_RATES.map((r) => ({ label: `${r}x`, value: r }))}
+            />
+          }
+        />
+        <SettingRow
+          label={t("Microphone language")}
+          description={t("Language the hearing person speaks in, for speech to sign. Also on the microphone button in Live Conversation.")}
+          control={
+            <Dropdown
+              ariaLabel={t("Microphone language")}
+              value={settings.inputLanguage}
+              onChange={(v) => setSettings(updateSpeechOutputSettings({ inputLanguage: v }))}
+              options={SPEECH_LANGUAGES.map((l) => ({ label: t(l.label), value: l.value }))}
             />
           }
         />

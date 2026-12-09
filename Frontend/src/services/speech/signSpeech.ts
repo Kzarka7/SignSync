@@ -52,9 +52,12 @@ export function signsToSentenceDetailed(labels: readonly string[], language: Spe
   if (language === 'en') {
     const curated = previewLabCaption(spoken)
     if (curated?.caption && curated.kind !== 'fallback') {
+      // Single-sign captions ("Thank you") come without end punctuation;
+      // end every sentence the same way as the grammar output does.
       const caption = curated.caption
       const question = spoken.some(label => QUESTION_LABELS.has(label))
-      return { text: question && caption.endsWith('.') ? caption.slice(0, -1) + '?' : caption, source: 'curated' }
+      if (/[!?]$/.test(caption)) return { text: caption, source: 'curated' }
+      return { text: caption.replace(/\.$/, '') + (question ? '?' : '.'), source: 'curated' }
     }
   }
   const translated = translateSigns(spoken, language, part => wordForWord(part, language))
