@@ -45,7 +45,8 @@ async def translate_socket(websocket: WebSocket):
                 'lab-signs100-motion-e-v1': '100 Signs v1',
                 'lab-alphabet-motion-e-v3': 'Alphabet A–Z v3 (motion E, transitions)',
                 'lab-joint-v2-signs': 'Joint v2 experimental (signs)',
-                'lab-joint-v2-letters': 'Joint v2 experimental (fingerspelling)'}[mode]
+                'lab-joint-v2-letters': 'Joint v2 experimental (fingerspelling)',
+                'lab-joint-v2-all': 'Joint v2 experimental (all, unmasked)'}[mode]
         diagnostics = websocket.query_params.get('diagnostics', '0')
         if (diagnostics not in ('0', '1') or (diagnostics == '1' and mode == 'v5') or
                 (mode in LAB_EXPERIMENTS and diagnostics != '1')):

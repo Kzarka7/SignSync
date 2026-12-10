@@ -229,10 +229,12 @@ LAB_EXPERIMENTS = {
     # A-Z on the 100-sign recipe E + non-emitting IDLE_MOVEMENT (transitions between letters) and handshape
     # tiebreaks (SignMotionAlphabetV3Recognizer). Lab and Live Conversation fingerspelling. v2 removed 2026-12-07.
     'lab-alphabet-motion-e-v3': 'alphabet_26_motion_e_v3',
-    # EXPERIMENTAL joint v2: 100 signs + 12 IX/POSS + A-Z in one 138-output model, failed 4 of 7 offline gates
-    # (app/joint_v2_recognition.py). Two modes share one loaded model; each scores only its own label family.
+    # EXPERIMENTAL joint v2: 100 signs + 12 IX/POSS + A-Z in one 138-output model; passed 4 of 7 offline gates, failed 3
+    # (app/joint_v2_recognition.py). Three modes share one loaded model: signs and letters score only their own label
+    # family, all is unmasked (every output competes).
     'lab-joint-v2-signs': 'signs112_alphabet26_motion_e_v2',
     'lab-joint-v2-letters': 'signs112_alphabet26_motion_e_v2',
+    'lab-joint-v2-all': 'signs112_alphabet26_motion_e_v2',
     'lab-signs32-similarity': 'samples_32_signs_similarity_v1',
     # Indexing + possessives pilot (IX-1..IX-3pl, POSS-1..POSS-3pl); no REST/IDLE.
     'lab-ix-poss-pilot': 'samples_12_signs_ix_poss_batch_holdout_v1',
@@ -439,7 +441,7 @@ def get_diagnostic_recognizer(mode: str = 'p4-candidate'):
                 elif mode == 'lab-alphabet-motion-e-v3':
                     from app.sign_motion_e74_recognition import SignMotionAlphabetV3Recognizer
                     _lab_recognizers[mode] = SignMotionAlphabetV3Recognizer(root)
-                elif mode in ('lab-joint-v2-signs', 'lab-joint-v2-letters'):
+                elif mode in ('lab-joint-v2-signs', 'lab-joint-v2-letters', 'lab-joint-v2-all'):
                     from app.joint_v2_recognition import joint_v2_recognizer
                     _lab_recognizers[mode] = joint_v2_recognizer(root, mode)
                 elif mode == 'lab-signs74-motion-e-v2-fusion':

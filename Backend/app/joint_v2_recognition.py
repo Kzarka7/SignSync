@@ -6,14 +6,16 @@ ix-poss-motion-v1 (last 32, recipe C; all zeros when the dominant hand is tracke
 hands is IDLE by the no-hands rule. Training clips had their video-import hand swaps undone, so frames are not
 swapped here.
 
-The model needs family masking (metadata `familyMasking`): unmasked, 7.8% of letters are read as signs. Two Lab
-modes share one loaded model: 'lab-joint-v2-signs' scores only outputs 0-111 and 'lab-joint-v2-letters' only
-112-137. The other family's outputs are set to 0, not renormalised, as in the offline evaluation (summarize.py
-`mask`), so the 0.69 threshold applies to the raw probability. Letters mode then applies the handshape tiebreaks
-(app/fingerspelling_handshape.py) like Alphabet v3; the offline 'letters (rules)' gate measured exactly that.
+The model needs family masking (metadata `familyMasking`). Three Lab modes share one loaded model:
+'lab-joint-v2-signs' scores only outputs 0-111 and 'lab-joint-v2-letters' only 112-137; the other family's outputs
+are set to 0, not renormalised, as in the offline evaluation (summarize.py `mask`), so the 0.69 threshold applies to
+the raw probability. 'lab-joint-v2-all' (owner 2026-12-10) is UNMASKED: top label over all 138 outputs, same 0.69
+threshold; held out, 7.8% of letters (122/1560) were read as signs and 170/7841 signs as letters. A top letter (in
+Letters or All mode) then gets the handshape tiebreaks (app/fingerspelling_handshape.py) like Alphabet v3; the offline
+'letters (rules)' gate measured that on masked letters.
 
-It FAILED 4 of 7 offline gates (signs26 0.879, IX/POSS 0.794 with POSS-3 mostly read as POSS-3pl, letters by the
-model alone 0.931); the owner asked for the all-signers model in the Lab for the 2026-12-09+ demos. Live keeps the
+It passed 4 of 7 offline gates and failed 3 (signs26 0.879, IX/POSS 0.794 with POSS-3 mostly read as POSS-3pl,
+letters by the model alone 0.931); the owner asked for the all-signers model in the Lab for the 2026-12-09+ demos. Live keeps the
 parent models. See SignSync Dataset/experiments/signs112_alphabet26_motion_e_v2/REPORT.md.
 
 Feature code: scripts/sign_motion_cues_features.py must equal the model's training_source/features.py byte for byte
@@ -42,8 +44,9 @@ MODEL_GROUP = 'signs112_alphabet26_motion_e_v2'
 MODEL_NAME = 'sign_motion_cues_ixposs_v1_138_joint_v2_all_clips_seed42'
 LABELS = LABELS_100 + IX_POSS_LABELS + LABELS_ALPHABET
 SIGN_COUNT = 112
-FAMILY_SLICES = {'sign': slice(0, SIGN_COUNT), 'letter': slice(SIGN_COUNT, len(LABELS))}
-MODES = {'lab-joint-v2-signs': 'sign', 'lab-joint-v2-letters': 'letter'}
+# 'all' is the unmasked mode: every output competes.
+FAMILY_SLICES = {'sign': slice(0, SIGN_COUNT), 'letter': slice(SIGN_COUNT, len(LABELS)), 'all': slice(0, len(LABELS))}
+MODES = {'lab-joint-v2-signs': 'sign', 'lab-joint-v2-letters': 'letter', 'lab-joint-v2-all': 'all'}
 FEATURE_VARIANT = 'sign-motion-cues-v1+ix-poss-motion-v1'
 WIDTH = len(CUES_CHANNELS) + len(C_CHANNELS)
 
@@ -149,7 +152,7 @@ class JointV2Recognizer:
         return {'requestId': request.requestId, 'frameCount': len(request.frames), 'model': self.model_id}
 
     def masked(self, probabilities: np.ndarray) -> np.ndarray:
-        """The other family's outputs set to 0, not renormalised (summarize.py `mask`)."""
+        """The other family's outputs set to 0, not renormalised (summarize.py `mask`); unchanged in 'all'."""
         kept = np.zeros_like(probabilities)
         family = FAMILY_SLICES[self.family]
         kept[family] = probabilities[family]
@@ -180,7 +183,7 @@ class JointV2Recognizer:
         if visible < .5:
             result['accepted'] = False
             result['rejectionReason'] = 'insufficient_hand_visibility'
-        if self.family == 'letter':
+        if self.family == 'letter' or (self.family == 'all' and ranked[0] >= SIGN_COUNT):
             self._handshape_rules(result, request)
         return result
 
@@ -203,7 +206,7 @@ _model_lock = Lock()
 
 
 def joint_v2_recognizer(dataset_root: Path, mode: str) -> JointV2Recognizer:
-    """Both modes share one loaded model."""
+    """All three modes share one loaded model."""
     global _model
     if mode not in MODES:
         raise ValueError('Unknown joint v2 mode.')

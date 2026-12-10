@@ -57,6 +57,7 @@ class JointV2ModeTests(unittest.TestCase):
         self.assertEqual(joint.WIDTH, 237)
 
     def test_modes_are_lab_only_and_unswapped(self):
+        self.assertEqual(joint.MODES['lab-joint-v2-all'], 'all')
         for mode in joint.MODES:
             self.assertEqual(LAB_EXPERIMENTS[mode], joint.MODEL_GROUP)
             self.assertNotIn(mode, HAND_SWAPPED_TRAINING)
@@ -75,6 +76,29 @@ class JointV2ModeTests(unittest.TestCase):
         self.assertEqual(letters[120], .3)
         self.assertEqual(int(signs.argmax()), 5)
         self.assertEqual(int(letters.argmax()), 120)
+        everything = joint.JointV2Recognizer(model, 'lab-joint-v2-all').masked(probabilities)
+        np.testing.assert_array_equal(everything, probabilities)
+        self.assertEqual(int(everything.argmax()), 120)
+
+    def test_all_mode_is_unmasked_and_ranks_across_families(self):
+        class Shared:
+            threshold, lock, model, mean, std = .69, None, None, None, None
+
+            def probabilities(self, features):
+                p = np.full(138, .1 / 135)
+                p[3], p[112 + 1], p[110] = .5, .3, .1  # CAN (sign), B (letter), POSS-3 (sign)
+                return p
+        frames = [{'timestamp': i * 33.3, 'valid': True, 'features': [0.] * 36 + [1.] + [0.] * 127} for i in range(40)]
+        request = request_for(frames, 'unmasked')
+        with patch.object(joint, 'joint_features', lambda frames: np.zeros((40, 237))):
+            result = joint.JointV2Recognizer(Shared(), 'lab-joint-v2-all').predict(request)
+            letters = joint.JointV2Recognizer(Shared(), 'lab-joint-v2-letters').predict(request)
+        self.assertEqual(result['family'], 'all')
+        self.assertEqual([t['label'] for t in result['top3']], ['CAN', 'B', 'POSS-3'])
+        self.assertAlmostEqual(result['score'], .5)
+        self.assertFalse(result['accepted'])  # .5 < .69: same threshold, unmasked score
+        self.assertNotIn('handshapeRule', result)  # rules only when the top label is a letter
+        self.assertEqual(letters['top3'][0]['label'], 'B')
 
     def test_missing_dominant_hand_gives_a_zero_ix_poss_block(self):
         def untracked(frames, order):
@@ -95,6 +119,7 @@ class JointV2ArtifactTests(unittest.TestCase):
         cls.metadata = json.loads((cls.folder / 'metadata.json').read_text(encoding='utf-8'))
         cls.signs = joint.joint_v2_recognizer(cls.root, 'lab-joint-v2-signs')
         cls.letters = joint.joint_v2_recognizer(cls.root, 'lab-joint-v2-letters')
+        cls.all = joint.joint_v2_recognizer(cls.root, 'lab-joint-v2-all')
 
     def training_source_features(self, frames: list) -> np.ndarray:
         """training_source/joint_features.py make('ec', order), imported from the model folder."""
@@ -128,6 +153,7 @@ class JointV2ArtifactTests(unittest.TestCase):
 
     def test_both_modes_share_one_checked_model(self):
         self.assertIs(self.signs.shared, self.letters.shared)
+        self.assertIs(self.signs.shared, self.all.shared)
         self.assertAlmostEqual(self.signs.confidence_threshold, .69)
         self.assertEqual(self.signs.model_id, 'lab-joint-v2-signs-seed42-graph-diagnostics')
 
@@ -143,6 +169,9 @@ class JointV2ArtifactTests(unittest.TestCase):
         self.assertTrue(result['accepted'])
         letters = self.letters.predict(request_for(frames, 'ixposs-as-letter'))
         self.assertIn(letters['label'], joint.LABELS[112:])
+        unmasked = self.all.predict(request_for(frames, 'ixposs-unmasked'))
+        self.assertEqual(unmasked['label'], label)
+        self.assertGreaterEqual(unmasked['score'], result['score'] - 1e-6)
 
     def test_letter_clip_matches_training_features_and_reads_as_its_letter(self):
         frames = self.letter_clip('B')
@@ -153,6 +182,9 @@ class JointV2ArtifactTests(unittest.TestCase):
         self.assertTrue(all(t['label'] in joint.LABELS[112:] for t in result['top3']))
         signs = self.signs.predict(request_for(frames, 'letter-as-sign'))
         self.assertLess(joint.LABELS.index(signs['label']), 112)
+        unmasked = self.all.predict(request_for(frames, 'letter-unmasked'))
+        self.assertEqual(unmasked['label'], 'B')
+        self.assertEqual(unmasked['family'], 'all')
 
 
 if __name__ == '__main__':
