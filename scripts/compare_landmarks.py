@@ -1,9 +1,11 @@
 r"""Compare participant recordings or archived sign batches side by side.
 
---batches covers every sign in the 74-sign vocabulary (plus PARENTS): it shows each archive in
-SignSync Dataset/raw/processed-samples/<category>/<SIGN>/. Participant names (P1-P4) are inferred
-only for the 32 batch-expansion signs; other signs are labelled by source (Live capture, WEBM,
-MOV, WIN MP4, Named MP4).
+--batches covers every sign in the 100-sign vocabulary (plus PARENTS): it shows each archive in
+SignSync Dataset/raw/processed-samples/<category>/<SIGN>/. Participants are named for the 32
+batch-expansion signs (inferred from batch sources) and for the 26 signs added in the 100-sign
+expansion (owner-confirmed, looked up by take id in experiments/samples_26_signs_new_v1/intake.json:
+P1 owner, P2 Joem, P3 Almari, P4 reference MOV). Other signs are labelled by source (Live capture,
+WEBM, MOV, WIN MP4, Named MP4). The IX/POSS signs open with --processed-samples.
 
 Examples (run from the SignSync project folder):
 
@@ -25,6 +27,9 @@ Examples (run from the SignSync project folder):
     .\.venv-gru\Scripts\python.exe scripts/compare_landmarks.py --batches --label FAST
     python scripts/compare_landmarks.py --batches --label THANK_YOU --samples 3
     python scripts/compare_landmarks.py --batches --label MONDAY --raw-frames
+    python scripts/compare_landmarks.py --batches --label DONT_KNOW --raw-frames
+    python scripts/compare_landmarks.py --batches --label HARD_OF_HEARING --samples 1 2 3 4
+    python scripts/compare_landmarks.py --batches --label KNOW --save-gif know-comparison.gif
 
 Review the INDEXING / POSSESSIVES samples (SignSync Dataset/raw/processed-samples):
     python scripts/compare_landmarks.py --list INDEXING
@@ -375,6 +380,26 @@ def batch_folders(dataset_root):
     return folders
 
 
+NEW26_INTAKE_PARTS = ("experiments", "samples_26_signs_new_v1", "intake.json")
+NEW26_PARTICIPANTS = {"P1": "P1 owner", "P2": "P2 Joem", "P3": "P3 Almari", "P4": "P4 reference MOV"}
+
+
+def new26_persons(dataset_root):
+    """Take id -> person (P1-P4) for the 26 signs of the 100-sign expansion (owner-confirmed)."""
+    try:
+        clips = json.loads(dataset_root.joinpath(*NEW26_INTAKE_PARTS).read_text(encoding="utf-8"))["clips"]
+    except (OSError, KeyError, ValueError):
+        return {}
+    return {clip["sequence_id"]: clip["person"] for clip in clips}
+
+
+def new26_participant(sequences, persons):
+    found = {persons.get(take.get("id")) for take in sequences} - {None}
+    if len(found) == 1:
+        return NEW26_PARTICIPANTS.get(*found, *found)
+    return " + ".join(sorted(found)) + " (mixed batch)" if found else "Unassigned (not in intake)"
+
+
 def intake_labels(dataset_root):
     """Signs of the 32-sign batch expansion, whose batch sources map to participants P1-P4."""
     try:
@@ -439,6 +464,7 @@ def batch_panels(dataset_root, label, samples):
         raise ValueError(f"No batch archives found for {label!r} in processed-samples. "
                          f"Available signs: {' '.join(sorted(all_folders))}")
     infer_participants = label in intake_labels(dataset_root)
+    persons = {} if infer_participants else new26_persons(dataset_root)
     numbers = samples or [1]
     if len(numbers) == 1:
         numbers = numbers * len(archives)
@@ -455,6 +481,9 @@ def batch_panels(dataset_root, label, samples):
         sources = {take_source(take) for take in sequences}
         if infer_participants:
             source = batch_participant(archive, sources)
+            slot = slots.get(source.split()[0], 5)
+        elif any(take.get("id") in persons for take in sequences):
+            source = new26_participant(sequences, persons)
             slot = slots.get(source.split()[0], 5)
         else:
             source, slot = source_description(sources), 0
@@ -612,9 +641,12 @@ def participant_panels(parser, arguments, dataset_folder):
 
 
 def main() -> None:
-    dataset_root = Path(__file__).resolve().parent.parent.parent / "SignSync Dataset"
+    # The dataset sits beside the SignSync folder; walk up so this also works from a worktree.
+    dataset_root = next((parent / "SignSync Dataset" for parent in Path(__file__).resolve().parents
+                         if (parent / "SignSync Dataset").is_dir()),
+                        Path(__file__).resolve().parent.parent.parent / "SignSync Dataset")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--batches", action="store_true", help="Compare all batch archives for any sign of the 74-sign vocabulary (processed-samples/<category>/<SIGN>)")
+    parser.add_argument("--batches", action="store_true", help="Compare all batch archives for any sign of the 100-sign vocabulary; P1-P4 named for the 32 batch-expansion and 26 newest signs (processed-samples/<category>/<SIGN>)")
     parser.add_argument("--processed-samples", action="store_true", help="Review takes from SignSync Dataset/raw/processed-samples (e.g. INDEXING, POSSESSIVES); one panel per recording of each label in --labels")
     parser.add_argument("--labels", nargs="+", help="Labels to review with --processed-samples, e.g. IX-1 IX-1pl POSS-2")
     parser.add_argument("--recording", type=int, help="With --processed-samples, show only this recording (1 = oldest) of each label")
