@@ -37,7 +37,8 @@ export const compactModelInput = (frames: readonly FeatureFrame[]): FeatureFrame
 export type LabTranscriptEntry = ComposableEntry
 // Models without a PARENTS output: FATHER + MOTHER confirmations become PARENTS (either order).
 // GRANDFATHER + GRANDMOTHER become GRANDPARENTS only for the modes listed in COMPOSED_SIGNS (v4 so far).
-export const COMPOSING_MODELS = new Set(['lab-signs74-combined', 'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1'])
+export const COMPOSING_MODELS = new Set(['lab-signs74-combined', 'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1',
+  'lab-joint-v2-signs'])
 export const EXAMPLE_ANNOTATIONS = [
   { startMs: 6000, endMs: 8000, label: 'THANK_YOU', source: 'user approximate interval' },
   { startMs: 11000, endMs: 13000, label: 'YES', source: 'user approximate interval' },
@@ -130,6 +131,7 @@ export function createDiagnosticSession(options: {
       || options.modelMode === 'lab-signs100-motion-e-v1' || options.modelMode === 'lab-alphabet-motion-e-v3'
       || options.modelMode === 'lab-ix-poss-pilot'
       || options.modelMode === 'lab-ix-poss-motion'
+      || options.modelMode === 'lab-joint-v2-signs' || options.modelMode === 'lab-joint-v2-letters'
       || options.modelMode === 'lab-alphabet')
   const fingerspelling = options.fingerspelling === true && recognitionMode === 'segmented' && segmentAcceptance === 'confirmation'
   const waitForConfirmation = recognitionMode === 'segmented' && segmentAcceptance === 'confirmation'

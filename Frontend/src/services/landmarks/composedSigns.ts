@@ -3,11 +3,12 @@
 // so a PARENTS class would compete with (and add noise to) both single signs.
 // Instead, two confirmed parts in either order become the composed sign.
 // GRANDPARENTS works the same way from GRANDFATHER and GRANDMOTHER (no GRANDPARENTS clips are recorded).
-// A sign with `models` composes only for those model modes; GRANDPARENTS: the 74-sign v4 and 100 Signs v1 models.
+// A sign with `models` composes only for those model modes; GRANDPARENTS: the 74-sign v4, 100 Signs v1 and joint v2
+// (signs) models.
 type ComposedSign = { label: string; parts: readonly string[]; models?: readonly string[] }
 export const COMPOSED_SIGNS: readonly ComposedSign[] = [
   { label: 'PARENTS', parts: ['FATHER', 'MOTHER'] },
-  { label: 'GRANDPARENTS', parts: ['GRANDFATHER', 'GRANDMOTHER'], models: ['lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1'] },
+  { label: 'GRANDPARENTS', parts: ['GRANDFATHER', 'GRANDMOTHER'], models: ['lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-joint-v2-signs'] },
 ]
 
 // Longest time between the two confirmations. The second part's confirmation
