@@ -613,6 +613,7 @@ export const FIL: Record<string, string> = {
   'Live': 'Live',
   'Turn on the camera': 'Buksan ang kamera',
   'End': 'Tapusin',
+  'Camera off. Turn it on in Sign recognition.': 'Sarado ang kamera. Buksan ito sa Pagkilala ng senyas.',
   "The camera isn't working.": 'Hindi gumagana ang kamera.',
   'Turn off the camera': 'Isara ang kamera',
   'Full screen': 'Buong screen',

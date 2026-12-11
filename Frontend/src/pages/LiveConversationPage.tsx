@@ -26,9 +26,9 @@ import { useSignToSpeech } from '../hooks/useSignToSpeech'
 import { useBackendHealth } from '../hooks/useBackendHealth'
 import { replayText } from '../services/speech/replayText'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
-import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
+import { friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
-import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-react'
 import AvatarView from '../components/avatar/AvatarView'
 import LiveCaption from '../components/live/LiveCaption'
 import { pickCaption } from '../services/liveCaption'
@@ -379,32 +379,20 @@ export default function LiveConversationPage() {
             </div>
             {/* Sign -> speech output belongs with the signer's side. */}
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
-            {!feed.enabled && (
-              <Button variant="primary-ghost" onClick={feed.toggleCamera} className="w-full justify-center">
-                {t("Turn on the camera")}
-              </Button>
-            )}
+            {/* The camera is turned on and off here only; Start recognition sits right under it. */}
+            <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
+              className="w-full justify-center">
+              {feed.enabled ? <VideoOff size={16} aria-hidden="true" /> : <Video size={16} aria-hidden="true" />}
+              {feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}
+            </Button>
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
+              title={!captureActive && feed.cameraReady && !feed.poseDetected ? t("Keep both shoulders in view.") : undefined}
               onClick={captureActive ? capture.stop : capture.start}
               className="w-full justify-center">
               {capture.loading || capture.countdown !== null ? t("Cancel") : capture.running ? t("Stop recognition") : t("Start recognition")}
             </Button>
-            {/* Same place, every state, so nothing jumps while people talk. */}
-            <p className="min-h-6 text-base font-medium text-ink" role="status">
-              {!feed.enabled ? null
-                : feed.error ? t("The camera isn't working.")
-                : !feed.cameraReady ? t("Starting the camera…")
-                : !feed.poseDetected ? t("Keep both shoulders in view.")
-                : friendlyLiveStatus(capture.status)}
-            </p>
-            {feed.enabled && !captureActive && (
-              <button type="button" onClick={feed.toggleCamera}
-                className="self-start rounded text-sm text-text-2 underline-offset-2 transition-colors duration-150 hover:text-ink hover:underline">
-                {t("Turn off the camera")}
-              </button>
-            )}
             {liveError && (
               <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
                 <p className="text-base text-danger-ink" title={liveError.detail}>{liveError.message}</p>
@@ -420,7 +408,7 @@ export default function LiveConversationPage() {
           {/* The camera is always shown: no fold, picture only. */}
           <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-2 shadow-lg">
             <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false}
-              offContent={<Button variant="primary" size="sm" onClick={feed.toggleCamera}>{t("Turn on the camera")}</Button>} />
+              offContent={<span className="flex flex-col items-center gap-1.5 text-sm"><VideoOff size={28} aria-hidden="true" />{t("Camera off. Turn it on in Sign recognition.")}</span>} />
           </section>
         </div>
       </section>
