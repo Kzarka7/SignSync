@@ -26,7 +26,7 @@ export default function LiveCaption({ caption, className = '' }: { caption: Capt
         </span>
         {caption.text}
       </p>
-      <p className="mt-1 text-sm text-on-trust-soft">
+      <p className="mt-1 text-sm text-on-trust-soft [@media(max-height:700px)]:hidden">
         {caption.live && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-success align-middle" aria-hidden="true" />}
         {caption.route}
       </p>

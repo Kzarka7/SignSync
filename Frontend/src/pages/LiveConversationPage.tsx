@@ -1,5 +1,5 @@
 import SecondsInput from '../components/shared/SecondsInput'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
@@ -29,7 +29,7 @@ import { replayText } from '../services/speech/replayText'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
-import { ArrowUp, ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import AvatarView from '../components/avatar/AvatarView'
 import LiveCaption from '../components/live/LiveCaption'
 import { pickCaption } from '../services/liveCaption'
@@ -106,6 +106,16 @@ export default function LiveConversationPage() {
     update()
     const observer = new ResizeObserver(update)
     observer.observe(bar)
+    return () => observer.disconnect()
+  }, [isReadyToBegin])
+
+  // Which half of the page is in view, so the floating button points to the other one.
+  const [atConversation, setAtConversation] = useState(false)
+  useEffect(() => {
+    const target = conversationRef.current
+    if (!target) return
+    const observer = new IntersectionObserver(([entry]) => setAtConversation(entry.isIntersecting), { threshold: 0.5 })
+    observer.observe(target)
     return () => observer.disconnect()
   }, [isReadyToBegin])
 
@@ -204,21 +214,25 @@ export default function LiveConversationPage() {
     lastMessage,
   })
 
+  const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   function showConversation() {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    conversationRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    conversationRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
     conversationRef.current?.querySelector<HTMLElement>('[role="log"]')?.focus({ preventScroll: true })
   }
-  function showStage() {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    stageRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' })
+  function showRecognition() {
+    pageRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
+    stageRef.current?.querySelector<HTMLElement>('[data-sign-capture-control]')?.focus({ preventScroll: true })
   }
 
-  // Floating panels on the stage: paper with the Floating elevation (DESIGN.md).
-  const panel = 'rounded-xl2 bg-surface p-4 shadow-lg'
+  // Floating panels on the stage: paper with the Floating elevation
+  // (DESIGN.md), a little tighter on short screens.
+  const panel = 'rounded-xl2 bg-surface p-4 shadow-lg [@media(max-height:760px)]:p-3'
+  // Both side columns share one fluid width, so the avatar in between stays
+  // centred on the stage at every window size.
+  const besideSides = 'md:left-[calc(var(--side)+1.5rem)] md:right-[calc(var(--side)+1.5rem)]'
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-[1800px]">
+    <div ref={pageRef} className="mx-auto max-w-[1800px] snap-start scroll-mt-5 lg:scroll-mt-8">
       {/* Sticks flush with the window top: it reaches up over the page's top padding, so nothing shows above it while scrolling. */}
       <div ref={topbarRef} className="sticky -top-5 z-30 -mt-5 bg-sky pt-5 lg:-top-8 lg:-mt-8 lg:pt-8">
       <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
@@ -241,11 +255,13 @@ export default function LiveConversationPage() {
 
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
-          the hands' space in the middle stays clear. The conversation log is
-          below, out of view until someone scrolls or presses its button. */}
-      <section ref={stageRef} aria-label={t("Avatar stage")}
-        className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] lg:min-h-[34rem] lg:p-0">
-        <div className="relative h-[24rem] lg:absolute lg:bottom-[8.5rem] lg:top-0 lg:left-[18rem] lg:right-[17rem] lg:h-auto xl:left-[23rem] xl:right-[21rem] 2xl:left-[27rem] 2xl:right-[24rem]">
+          the avatar stays centred between them. The conversation log is one
+          scroll below (the page snaps between the two). */}
+      <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(13.5rem, 23vw, 25rem)' } as CSSProperties}
+        className="live-stage relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 md:block md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] md:min-h-[22rem] md:p-0">
+        {/* The avatar's box spans the whole stage, so the 3D camera centres the
+            mannequin on it; it ends above the caption so the hands stay in view. */}
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-0 md:bottom-[9.25rem] md:h-auto md:[@media(max-height:700px)]:bottom-[7.75rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -259,18 +275,12 @@ export default function LiveConversationPage() {
           )}
         </div>
 
-        <div className="flex flex-col items-center gap-2 lg:pointer-events-none lg:absolute lg:bottom-4 lg:left-[18rem] lg:right-[17rem] xl:left-[23rem] xl:right-[21rem] 2xl:left-[27rem] 2xl:right-[24rem]">
-          <LiveCaption caption={caption} className="pointer-events-auto w-full max-w-[40rem]" />
-          <button type="button" onClick={showConversation}
-            className="pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-base font-semibold text-ink shadow-lg transition-colors duration-150 hover:bg-sky">
-            <ChevronDown size={18} aria-hidden="true" />
-            {t("Conversation")}
-            <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
-          </button>
+        <div className={`flex justify-center md:absolute md:bottom-[4.5rem] ${besideSides} md:[@media(max-height:700px)]:bottom-[4.25rem]`}>
+          <LiveCaption caption={caption} className="w-full max-w-[40rem]" />
         </div>
 
         {/* Left: the avatar's controls and staff's reply, merged. */}
-        <div className="lg:absolute lg:bottom-4 lg:left-4 lg:top-4 lg:flex lg:w-[17rem] lg:flex-col lg:justify-end xl:w-[22rem] 2xl:w-[26rem]">
+        <div className="md:absolute md:bottom-4 md:left-4 md:top-4 md:flex md:w-[var(--side)] md:flex-col md:justify-end">
           <AvatarPanel avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
             className={`${panel} custom-scrollbar min-h-0 overflow-y-auto`}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
@@ -279,8 +289,8 @@ export default function LiveConversationPage() {
         </div>
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
-        <div className="flex flex-col gap-3 lg:absolute lg:bottom-4 lg:right-4 lg:top-4 lg:w-[16rem] lg:justify-end xl:w-[20rem] 2xl:w-[23rem]">
-          <section className={`${panel} custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto`} aria-label={t("Sign recognition")}>
+        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-4 md:w-[var(--side)] md:justify-end">
+          <section className={`${panel} custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto [@media(max-height:760px)]:gap-2`} aria-label={t("Sign recognition")}>
             <h2 className="text-lg font-bold text-ink">{t("Sign recognition")}{" "}
               <span className="text-sm font-normal text-text-2">· {recognitionLabel}</span>
             </h2>
@@ -326,7 +336,7 @@ export default function LiveConversationPage() {
                 : !feed.poseDetected ? t("Keep both shoulders in view.")
                 : friendlyLiveStatus(capture.status)}
             </p>
-            <p className="text-sm text-text-2">
+            <p className="text-sm text-text-2 [@media(max-height:760px)]:hidden">
               <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Space")}</kbd>{" "}{t("start/stop ·")}{" "}
               <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Esc")}</kbd>{" "}{t("cancel")}
             </p>
@@ -354,7 +364,7 @@ export default function LiveConversationPage() {
                 )}
               </div>
             )}
-            <div className="border-t border-border pt-3">
+            <div className="border-t border-border pt-3 [@media(max-height:760px)]:pt-2">
               <LiveStatusLine feed={feed} server={backend.health} />
             </div>
           </section>
@@ -364,21 +374,34 @@ export default function LiveConversationPage() {
         </div>
       </section>
 
-      {/* Below the stage: the full conversation. Its card is one screen tall
-          under the sticky topbar, so its header stays in view while the log
-          scrolls inside it. */}
-      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
+      {/* Below the stage: the full conversation, one scroll away (the page
+          snaps to it). Its card is one screen tall under the sticky topbar, so
+          its header stays in view while the log scrolls inside it. */}
+      <div ref={conversationRef} className="mt-3 snap-start scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
         <ConversationTimeline
-          className="lg:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] lg:min-h-[30rem]"
+          className="md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] md:min-h-[20rem]"
           messages={messages}
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
-          headerActions={
-            <Button size="sm" onClick={showStage}>
-              <ArrowUp size={16} aria-hidden="true" />{t("Back to the avatar")}
-            </Button>
-          }
         />
+      </div>
+
+      {/* One floating button that always points to the other half: down to
+          the conversation from the stage, back up to recognition from the
+          conversation. Sticky at the bottom of the window, centred. */}
+      <div className="pointer-events-none sticky bottom-0 z-20 flex h-0 justify-center">
+        <button type="button" onClick={atConversation ? showRecognition : showConversation}
+          className="pointer-events-auto inline-flex min-h-10 -translate-y-[calc(100%+0.5rem)] items-center gap-2 rounded-full bg-surface px-4 text-base font-semibold text-ink shadow-lg transition-colors duration-150 hover:bg-sky">
+          {atConversation ? (
+            <><ChevronUp size={18} aria-hidden="true" />{t("Sign recognition")}</>
+          ) : (
+            <>
+              <ChevronDown size={18} aria-hidden="true" />
+              {t("Conversation")}
+              <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   )

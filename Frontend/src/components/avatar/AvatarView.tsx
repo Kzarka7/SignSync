@@ -45,12 +45,15 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
   const stage = size === 'stage'
   if (!use3d) {
     const card = <SignPlaceholder label={label} size={stage ? 'lg' : size} active={active} />
-    return stage ? <div className="flex h-full w-full items-center justify-center">{card}</div> : card
+    // On the dark stage the sign card sits on its own paper so its text stays readable.
+    return stage
+      ? <div className="flex h-full w-full items-center justify-center"><div className="rounded-xl2 bg-surface p-6 shadow-lg">{card}</div></div>
+      : card
   }
 
   const big = size === 'lg'
   const loadingCard = (
-    <div className="flex h-full items-center justify-center text-base text-text-2">{t('Loading avatar...')}</div>
+    <div className={`flex h-full items-center justify-center text-base ${stage ? 'text-on-trust-soft' : 'text-text-2'}`}>{t('Loading avatar...')}</div>
   )
   return (
     <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">

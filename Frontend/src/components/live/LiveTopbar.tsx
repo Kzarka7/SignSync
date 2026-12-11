@@ -34,9 +34,9 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, cla
 
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   return (
-    <header className={`flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5 ${className}`}>
+    <header className={`flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5 [@media(max-height:760px)]:py-2 ${className}`}>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="min-w-0 font-display text-2xl font-bold tracking-tight text-ink [overflow-wrap:anywhere]">
+        <h1 className="min-w-0 font-display text-xl font-bold xl:text-2xl tracking-tight text-ink [overflow-wrap:anywhere]">
           {sessionName || t("Untitled session")}
         </h1>
         {!sessionName.startsWith(t(CONVERSATION_TYPE_LABELS[conversationType])) && (
