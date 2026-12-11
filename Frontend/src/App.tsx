@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
 import Sidebar from './components/layout/Sidebar'
+import { useStageFullscreen } from './hooks/useStageFullscreen'
 import DashboardPage from './pages/DashboardPage'
 import SessionSetupPage from './pages/SessionSetupPage'
 import LiveConversationPage from './pages/LiveConversationPage'
@@ -89,12 +90,7 @@ export default function App() {
   // starts as the icon rail there too; the toggle opens it until the next page.
   const railByDefault = compact || pathname === '/live'
   // Full screen on Live (topbar button): the stage takes the whole screen, no sidebar.
-  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
-  useEffect(() => {
-    const update = () => setFullscreen(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', update)
-    return () => document.removeEventListener('fullscreenchange', update)
-  }, [])
+  const fullscreen = useStageFullscreen()
   const stageOnly = fullscreen && pathname === '/live'
   const sidebarCollapsed = railByDefault ? !compactExpanded : isCollapsed
 

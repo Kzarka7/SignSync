@@ -1,4 +1,5 @@
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect } from 'react'
+import { exitStageFullscreen, toggleStageFullscreen, useStageFullscreen } from '../../hooks/useStageFullscreen'
 import { Clock, Download, LogOut, Maximize, Minimize } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
@@ -30,19 +31,12 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   }, [tick])
 
   // Full screen hides the sidebar too (App.tsx), so the stage gets the whole screen.
-  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
-  useEffect(() => {
-    const update = () => setFullscreen(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', update)
-    return () => document.removeEventListener('fullscreenchange', update)
-  }, [])
-  function toggleFullscreen() {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void document.documentElement.requestFullscreen?.().catch(() => undefined)
-  }
+  const fullscreen = useStageFullscreen()
+  // Leaving Live ends full screen, so other pages get their sidebar back.
+  useEffect(() => exitStageFullscreen, [])
 
   function handleEnd() {
-    if (document.fullscreenElement) void document.exitFullscreen()
+    exitStageFullscreen()
     endSession() // stops + clears the persisted timer
     onEnd() // sends the WS control message + resets Session Setup gate
   }
@@ -82,7 +76,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
             {t("Export JSON")}
           </Button>
         )}
-        <Button size="sm" onClick={toggleFullscreen} aria-pressed={fullscreen}
+        <Button size="sm" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
           aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
           {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
         </Button>
