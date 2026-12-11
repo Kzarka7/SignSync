@@ -15,7 +15,7 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, transcript, confidence, error, start, stop, reset, inputLanguage, setInputLanguage } = speech
+  const { isListening, isPaused, transcript, confidence, start, stop, reset, inputLanguage, setInputLanguage } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
   const micLanguage = SPEECH_LANGUAGES.find(l => l.value === inputLanguage) ?? SPEECH_LANGUAGES[0]
@@ -51,8 +51,8 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
     onSubmit(value, spoken ? confidence : null, !spoken)
   }
 
-  const status = error
-    ?? (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
+  // Mic errors are shown with the other warnings at the stage's top left.
+  const status = (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
@@ -91,7 +91,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           <Send size={18} aria-hidden="true" />{t("Send")}
         </Button>
       </div>
-      <p className={`mt-1.5 min-h-6 text-sm ${error ? 'text-danger' : 'text-text-2'}`} role="status" aria-live="polite">{status}</p>
+      <p className={`mt-1.5 min-h-6 text-sm text-text-2`} role="status" aria-live="polite">{status}</p>
     </form>
   )
 }

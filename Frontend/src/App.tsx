@@ -116,7 +116,7 @@ export default function App() {
         className={captureWorkspace && narrow && mobileNavigationOpen ? 'fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-trust [&>aside]:min-h-full' : captureWorkspace ? 'contents [&>aside]:sticky [&>aside]:top-0 [&>aside]:h-[100dvh] [&>aside]:overflow-y-auto' : 'contents'}>
         {!stageOnly && <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />}
       </div>
-      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${stageOnly ? 'min-w-0 p-2 overflow-x-hidden [--main-pad:0.5rem]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${pathname === '/live' ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' : ''}${stageOnly ? 'min-w-0 p-0 overflow-x-hidden [--main-pad:0px]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
         <Routes key={language}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />

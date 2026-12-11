@@ -47,7 +47,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
     <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 bg-surface px-3 py-2 shadow-lg sm:px-4 ${className}`}>
       {/* Who and how long: the session name over one quiet line of facts. */}
       <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
           <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{t("Live")}
         </span>
         <div className="min-w-0">

@@ -30,6 +30,7 @@ import { friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
 import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-react'
 import AvatarView from '../components/avatar/AvatarView'
+import { useStageFullscreen } from '../hooks/useStageFullscreen'
 import LiveCaption from '../components/live/LiveCaption'
 import { pickCaption } from '../services/liveCaption'
 import ConfidenceBar from '../components/shared/ConfidenceBar'
@@ -92,6 +93,7 @@ export default function LiveConversationPage() {
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
   const developerMode = useAppSettings(state => state.developerMode)
+  const fullscreen = useStageFullscreen()
   const stageRef = useRef<HTMLElement>(null)
   const conversationRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -241,6 +243,13 @@ export default function LiveConversationPage() {
     lastMessage,
   })
 
+  // Warnings that are not about the picture itself, shown with the camera's at the top left.
+  const stageNotices = [
+    feed.enabled && feed.cameraReady && !feed.error && !feed.modelError && !feed.poseDetected ? t("Keep both shoulders in view.") : null,
+    speech.error ? t("Microphone: {message}", { message: speech.error }) : null,
+    backend.health === 'offline' && !capture.running ? t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.") : null,
+  ].filter((text): text is string => !!text)
+
   const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   function showConversation() {
     conversationRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
@@ -303,7 +312,7 @@ export default function LiveConversationPage() {
           the avatar stays centred between them. The conversation log is one
           wheel step below (see the wheel handler above). */}
       <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)' } as CSSProperties}
-        className="live-stage relative flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 pt-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0">
+        className={`live-stage relative flex flex-col gap-3 overflow-hidden ${fullscreen ? '' : 'rounded-xl2'} p-3 pt-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0`}>
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
             mannequin on it; it starts under the topbar and ends above the
             caption, so the head and hands are never covered. */}
@@ -322,23 +331,22 @@ export default function LiveConversationPage() {
         </div>
 
         <div className={`flex justify-center md:absolute md:bottom-3 ${besideSides}`}>
-          <LiveCaption caption={caption} className="w-full max-w-[40rem]" />
+          <LiveCaption caption={caption} className="w-full min-w-[15rem] max-w-[44rem] shrink-0" />
         </div>
 
         {/* Left: notices on top (camera off; device problems, hidden while
             all is well), the avatar's controls and staff's reply at the bottom. */}
-        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:left-4 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)]">
-          {/* Problems only (no hands, low light, camera or server trouble);
+        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:left-3 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)]">
+          {/* Problems only (camera, hands, shoulders, light, microphone, server);
               nothing here while everything works. */}
-          {(cameraNotices(feed).length > 0 || (backend.health === 'offline' && !capture.running)) && (
+          {(cameraNotices(feed).length > 0 || stageNotices.length > 0) && (
             <div className="flex shrink-0 flex-col gap-2" aria-live="polite">
               <CameraNotices feed={feed} className="[&>li]:shadow-lg" />
-              {backend.health === 'offline' && !capture.running && (
-                <p role="status" className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
-                  <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
+              {stageNotices.map(text => (
+                <p key={text} role="status" className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{text}
                 </p>
-              )}
+              ))}
             </div>
           )}
           <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
@@ -348,7 +356,7 @@ export default function LiveConversationPage() {
         </div>
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
-        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)] md:justify-end">
+        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
             <div className="rounded-lg bg-signal-light px-3 py-2.5">
@@ -406,7 +414,7 @@ export default function LiveConversationPage() {
             )}
           </StagePanel>
           {/* The camera is always shown: no fold, picture only. */}
-          <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-2 shadow-lg">
+          <section aria-label={t("Camera")} className="shrink-0 overflow-hidden rounded-xl2 shadow-lg">
             <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false}
               offContent={<span className="flex flex-col items-center gap-1.5 text-sm"><VideoOff size={28} aria-hidden="true" />{t("Camera off. Turn it on in Sign recognition.")}</span>} />
           </section>
@@ -416,7 +424,7 @@ export default function LiveConversationPage() {
       {/* Below the stage: the full conversation, one wheel step
           away. Its card is one screen tall under the sticky topbar, so
           its header stays in view while the log scrolls inside it. */}
-      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
+      <div ref={conversationRef} className="mt-[var(--main-pad,0.75rem)] scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
         <ConversationTimeline
           className="md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] md:min-h-[20rem]"
           messages={messages}
