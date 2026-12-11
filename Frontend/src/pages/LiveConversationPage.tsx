@@ -341,7 +341,7 @@ export default function LiveConversationPage() {
           while the page scrolls. */}
       <div className="pointer-events-none sticky top-0 z-40 hidden h-0 justify-end pr-3 md:flex">
         <div className="transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
-          style={{ transform: `translate(-0.75rem, ${atConversation ? '0.75rem' : 'calc(var(--live-topbar, 4rem) + 1.5rem)'})` }}>
+          style={{ transform: `translateY(${atConversation ? '0.75rem' : 'calc(var(--live-topbar, 4rem) + 1.5rem)'})` }}>
           <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
             aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
             title={atConversation ? t("Back to sign recognition") : t("Conversation")}

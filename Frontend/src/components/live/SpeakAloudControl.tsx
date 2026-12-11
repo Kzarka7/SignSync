@@ -17,6 +17,17 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
+      {/* Replay / stop first, then the speak-aloud switch and its language. */}
+      <button
+        type="button"
+        disabled={!supported || (!isSpeaking && !lastSpoken)}
+        onClick={isSpeaking ? synthesis.cancel : synthesis.replay}
+        aria-label={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
+        title={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
+        className={`${chip} icon-btn border-border bg-surface px-0 text-text-2 enabled:hover:bg-sky`}
+      >
+        {isSpeaking ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
+      </button>
       <button
         type="button"
         role="switch"
@@ -43,16 +54,6 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        disabled={!supported || (!isSpeaking && !lastSpoken)}
-        onClick={isSpeaking ? synthesis.cancel : synthesis.replay}
-        aria-label={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
-        title={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
-        className={`${chip} icon-btn border-border bg-surface px-0 text-text-2 enabled:hover:bg-sky`}
-      >
-        {isSpeaking ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
-      </button>
       {problem && <p role="status" className="w-full text-right text-sm text-amber-dark">{problem}</p>}
     </div>
   )
