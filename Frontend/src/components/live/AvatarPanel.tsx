@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react'
 import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
 import { t } from '../../i18n'
+import StagePanel from './StagePanel'
 
 interface AvatarPanelProps {
   // Instantiated once in LiveConversationPage, which also mounts the avatar
@@ -30,9 +31,9 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
   }, [lastId, lastText, render])
 
   return (
-    <section className={`flex flex-col gap-3 ${className}`} aria-label={t("Avatar and reply")}>
+    <StagePanel id="avatar" title={t("Avatar and reply")} className={className} bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">{t("Avatar and reply")}</h2>
+        <span className="text-sm text-text-2">{t("Avatar speed")}</span>
         <div className="flex flex-wrap gap-1.5">
           {playable && !isPlaying && (
             <button type="button" onClick={replay} title={t("Play the signs again")}
@@ -98,6 +99,6 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
       )}
 
       {children}
-    </section>
+    </StagePanel>
   )
 }

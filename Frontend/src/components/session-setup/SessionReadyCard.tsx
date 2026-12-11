@@ -20,7 +20,7 @@ export default function SessionReadyCard({ devicesBlocked, devicesChecking, onBe
           ? t("The camera and microphone need to work before you can begin. See Devices below.")
           : devicesChecking
             ? t("Checking your camera and microphone. This only takes a moment.")
-            : t("The camera turns on when the conversation opens. Press Start recognition when the signer is ready.")}
+            : t("In the conversation, turn on the camera, then press Start recognition when the signer is ready.")}
       </p>
       <Button
         variant="primary"

@@ -4,7 +4,39 @@ import type { CameraFeedState } from '../../hooks/useCameraFeed'
 import type { ReactNode } from 'react'
 import { t } from '../../i18n'
 
-export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false }: {
+type NoticeFeed = Pick<CameraFeedState, 'enabled' | 'error' | 'modelError' | 'handsDetected' | 'lightLevel' | 'cameraReady'>
+
+// The camera's warnings as plain messages, so a page can show them outside
+// the picture (Live puts them in Sign recognition and keeps the camera clean).
+export function cameraNotices(feed: NoticeFeed, showHandsWarning = true) {
+  const notices: { id: string; text: string; alert: boolean }[] = []
+  if (feed.error) notices.push({ id: 'error', text: feed.error, alert: true })
+  if (!feed.enabled || !feed.cameraReady || feed.error) return notices
+  if (feed.modelError) notices.push({ id: 'model', text: feed.modelError, alert: true })
+  else {
+    if (showHandsWarning && !feed.handsDetected) notices.push({ id: 'hands', text: t("No hands detected — make sure your hands are visible in frame."), alert: false })
+    if (feed.lightLevel === 'warning') notices.push({ id: 'light', text: t("Lighting is a little low — move closer to a window for better accuracy."), alert: false })
+  }
+  return notices
+}
+
+export function CameraNotices({ feed, className = '' }: { feed: NoticeFeed; className?: string }) {
+  const notices = cameraNotices(feed)
+  if (!notices.length) return null
+  return (
+    <ul className={`flex flex-col gap-1.5 ${className}`} aria-label={t("Camera notices")}>
+      {notices.map(notice => (
+        <li key={notice.id} role={notice.alert ? 'alert' : 'status'}
+          className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{notice.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false, showGuide = true, showNotices = true }: {
   feed: CameraFeedState
   countdown?: number | null
   showHandsWarning?: boolean
@@ -12,6 +44,10 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
   showTiming?: boolean
   // Picture-in-picture on the Live stage: smaller notices so they don't cover the image.
   compact?: boolean
+  // The dashed square that frames the signer (Setup, Lab); Live leaves it out.
+  showGuide?: boolean
+  // Warnings over the picture; off when the page shows CameraNotices elsewhere.
+  showNotices?: boolean
 }) {
   const handsWarning = showHandsWarning && feed.enabled && !feed.error && !feed.modelError && !feed.handsDetected
   const lightWarning = feed.enabled && !feed.error && !feed.modelError && feed.lightLevel === 'warning'
@@ -26,18 +62,18 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
         {!feed.enabled ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 px-8 text-center">
             <VideoOff size={40} />
-            <span className={message}>{t("The camera is off. Press Start (top left) to turn it on.")}</span>
+            {showNotices && <span className={message}>{t("The camera is off. Press Start (top left) to turn it on.")}</span>}
           </div>
         ) : feed.error ? (
-          <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-white/60 px-8 text-center">
+          <div role={showNotices ? "alert" : undefined} className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-white/60 px-8 text-center">
             <VideoOff size={40} />
-            <span className={`${message} leading-relaxed max-w-xs`}>{feed.error}</span>
+            {showNotices && <span className={`${message} leading-relaxed max-w-xs`}>{feed.error}</span>}
           </div>
         ) : (
           <>
             <video ref={feed.videoRef} muted playsInline className="absolute inset-0 w-full h-full" />
             <canvas ref={feed.canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
-            <div className="absolute border-[1.5px] border-dashed border-white/35 rounded-2xl pointer-events-none" style={{ inset: '14%' }} />
+            {showGuide && <div className="absolute border-[1.5px] border-dashed border-white/35 rounded-2xl pointer-events-none" style={{ inset: '14%' }} />}
             {!feed.cameraReady && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-camera/95 text-white/70">
                 <Loader2 size={28} className="animate-spin" />
@@ -54,7 +90,7 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
           </div>
         )}
 
-        {feed.enabled && feed.cameraReady && (
+        {showNotices && feed.enabled && feed.cameraReady && (
           (handsWarning || lightWarning || feed.modelError) && (
             <div className={`absolute flex flex-col gap-1.5 z-10 ${compact ? 'bottom-2 left-2 right-2' : 'bottom-3 left-3 right-3'}`}>
               {feed.modelError && (

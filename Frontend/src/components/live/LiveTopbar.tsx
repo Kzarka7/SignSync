@@ -1,5 +1,5 @@
 import { ReactNode, useEffect } from 'react'
-import { Download } from 'lucide-react'
+import { Clock, Download, LogOut } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
 import { useSessionSetupStore } from '../../store/sessionSetupStore'
@@ -15,10 +15,12 @@ interface LiveTopbarProps {
   recognition: { running: boolean; starting: boolean; label: string }
   // Page-wide controls (recognition mode, speak aloud), placed before End.
   children?: ReactNode
+  // Placed after the page controls (Live: the Conversation / Sign recognition jump).
+  extra?: ReactNode
   className?: string
 }
 
-export default function LiveTopbar({ onEnd, onExport, recognition, children, className = '' }: LiveTopbarProps) {
+export default function LiveTopbar({ onEnd, onExport, recognition, children, extra, className = '' }: LiveTopbarProps) {
   const { elapsedSeconds, tick, endSession } = useSessionStore()
   const { conversationType, sessionName } = useSessionSetupStore()
 
@@ -33,23 +35,34 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, cla
   }
 
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
+  const type = t(CONVERSATION_TYPE_LABELS[conversationType])
   return (
-    <header className={`flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5 [@media(max-height:760px)]:py-2 ${className}`}>
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="min-w-0 font-display text-xl font-bold xl:text-2xl tracking-tight text-ink [overflow-wrap:anywhere]">
-          {sessionName || t("Untitled session")}
-        </h1>
-        {!sessionName.startsWith(t(CONVERSATION_TYPE_LABELS[conversationType])) && (
-          <span className="text-base text-text-2">{t(CONVERSATION_TYPE_LABELS[conversationType])}</span>
-        )}
-        <span className="font-mono text-base tabular-nums text-text-2" aria-label={t("Time since the conversation began")}>{formatElapsedTime(elapsedSeconds)}</span>
-        <span className="hidden items-center gap-1.5 text-base text-text-2 lg:flex" role="status">
-          <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
-          {recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
+    <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 border border-border bg-surface px-3 py-2 shadow-sm sm:px-4 ${className}`}>
+      {/* Who and how long: the session name over one quiet line of facts. */}
+      <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
+          <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{t("Live")}
         </span>
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-ink xl:text-xl" title={sessionName || undefined}>
+            {sessionName || t("Untitled session")}
+          </h1>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-text-2">
+            {!sessionName.startsWith(type) && <span>{type}</span>}
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums" aria-label={t("Time since the conversation began")}>
+              <Clock size={13} aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
+            </span>
+            <span className="inline-flex min-w-0 items-center gap-1.5" role="status">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+              <span className="truncate">{recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}</span>
+            </span>
+          </p>
+        </div>
       </div>
+      {/* Page-wide controls (recognition mode), then the way out. */}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {children}
+        {extra}
         {onExport && (
           <Button size="sm" onClick={onExport}>
             <Download size={16} aria-hidden="true" />
@@ -57,6 +70,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, cla
           </Button>
         )}
         <Button variant="danger" onClick={handleEnd}>
+          <LogOut size={16} aria-hidden="true" />
           {t("End conversation")}
         </Button>
       </div>

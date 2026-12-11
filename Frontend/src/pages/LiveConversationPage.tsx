@@ -14,7 +14,8 @@ import { saveCorrectionSynced, saveSessionSynced } from '../services/historySync
 import { SavedSession } from '../types/session'
 import { ConversationMessage } from '../types/message'
 import LiveTopbar from '../components/live/LiveTopbar'
-import CameraPanel from '../components/live/CameraPanel'
+import CameraPanel, { CameraNotices } from '../components/live/CameraPanel'
+import StagePanel from '../components/live/StagePanel'
 import ConversationTimeline from '../components/live/ConversationTimeline'
 import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
@@ -153,14 +154,8 @@ export default function LiveConversationPage() {
     return () => main.removeEventListener('wheel', onWheel)
   }, [isReadyToBegin])
 
-  // Setup already checked the camera, so Live turns it on by itself: one
-  // Start (recognition) instead of two in different places (finding L2).
-  const cameraAutoStarted = useRef(false)
-  useEffect(() => {
-    if (!isReadyToBegin || cameraAutoStarted.current) return
-    cameraAutoStarted.current = true
-    if (!feed.enabled) feed.toggleCamera()
-  }, [isReadyToBegin, feed])
+  // The camera starts off (owner's choice, 2026-12-11): staff turn it on
+  // with Start on the camera or "Turn on the camera" in Sign recognition.
 
   // Recognition stopped (button, Esc, mode switch): say the signs so far
   // instead of waiting out the pause.
@@ -260,7 +255,6 @@ export default function LiveConversationPage() {
 
   // Floating panels on the stage: paper with the Floating elevation
   // (DESIGN.md), a little tighter on short screens.
-  const panel = 'rounded-xl2 bg-surface p-4 shadow-lg [@media(max-height:760px)]:p-3'
   // Both side columns share one fluid width, so the avatar in between stays
   // centred on the stage at every window size.
   const besideSides = 'md:left-[calc(var(--side)+1.5rem)] md:right-[calc(var(--side)+1.5rem)]'
@@ -270,7 +264,21 @@ export default function LiveConversationPage() {
       {/* Sticks flush with the window top: it reaches up over the page's top padding, so nothing shows above it while scrolling. */}
       <div ref={topbarRef} className="sticky -top-5 z-30 -mt-5 bg-sky pt-5 lg:-top-8 lg:-mt-8 lg:pt-8">
       <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
-        starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}>
+        starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
+        extra={
+          /* Always points to the other half: down to the conversation from the stage, back up from the conversation. */
+          <Button size="sm" onClick={atConversation ? showRecognition : showConversation}>
+            {atConversation ? (
+              <><ChevronUp size={16} aria-hidden="true" />{t("Sign recognition")}</>
+            ) : (
+              <>
+                <ChevronDown size={16} aria-hidden="true" />
+                {t("Conversation")}
+                <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
+              </>
+            )}
+          </Button>
+        }>
         <div className="flex" role="group" aria-label={t("Recognition mode")}>
           {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
             aria-pressed={recognitionMode === mode}
@@ -291,11 +299,11 @@ export default function LiveConversationPage() {
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
           wheel step below (see the wheel handler above). */}
-      <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(13.5rem, 23vw, 25rem)' } as CSSProperties}
+      <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)' } as CSSProperties}
         className="live-stage relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 md:block md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] md:min-h-[22rem] md:p-0">
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
             mannequin on it; it ends above the caption so the hands stay in view. */}
-        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-0 md:bottom-[9.25rem] md:h-auto md:[@media(max-height:700px)]:bottom-[7.75rem]">
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-0 md:bottom-[5.25rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.25rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -309,14 +317,13 @@ export default function LiveConversationPage() {
           )}
         </div>
 
-        <div className={`flex justify-center md:absolute md:bottom-[4.5rem] ${besideSides} md:[@media(max-height:700px)]:bottom-[4.25rem]`}>
+        <div className={`flex justify-center md:absolute md:bottom-3 ${besideSides}`}>
           <LiveCaption caption={caption} className="w-full max-w-[40rem]" />
         </div>
 
         {/* Left: the avatar's controls and staff's reply, merged. */}
         <div className="md:absolute md:bottom-4 md:left-4 md:top-4 md:flex md:w-[var(--side)] md:flex-col md:justify-end">
-          <AvatarPanel avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
-            className={`${panel} custom-scrollbar min-h-0 overflow-y-auto`}>
+          <AvatarPanel avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
             <ReplyComposer speech={speech} onSubmit={submitSpeech} />
           </AvatarPanel>
@@ -324,10 +331,8 @@ export default function LiveConversationPage() {
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
         <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-4 md:w-[var(--side)] md:justify-end">
-          <section className={`${panel} custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto [@media(max-height:760px)]:gap-2`} aria-label={t("Sign recognition")}>
-            <h2 className="text-lg font-bold text-ink">{t("Sign recognition")}{" "}
-              <span className="text-sm font-normal text-text-2">· {recognitionLabel}</span>
-            </h2>
+          <StagePanel id="recognition" title={t("Sign recognition")} subtitle={`· ${recognitionLabel}`}
+            bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
             <div className="rounded-lg bg-signal-light px-3 py-2.5">
               {fingerspelling ? (
                 <form onSubmit={event => { event.preventDefault(); sendDraft() }}>
@@ -337,7 +342,7 @@ export default function LiveConversationPage() {
                     className="w-full rounded-md bg-transparent font-display text-2xl font-extrabold tracking-wide text-ink placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-2" />
                 </form>
               ) : (
-                <p className={`truncate font-display text-2xl font-extrabold tracking-wide ${lastSign ? 'text-ink' : 'text-base font-normal tracking-normal text-text-2'}`}
+                <p className={`truncate font-display text-xl font-extrabold lg:text-2xl tracking-wide ${lastSign ? 'text-ink' : 'text-base font-normal tracking-normal text-text-2'}`}
                   aria-label={lastSign ? t("Last sign: {sign}", { sign: lastSign.text }) : undefined}>
                   {lastSign ? lastSign.text : t("No sign yet")}
                 </p>
@@ -356,6 +361,13 @@ export default function LiveConversationPage() {
             </div>
             {/* Sign -> speech output belongs with the signer's side. */}
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
+            {/* The camera's warnings live here, so the picture stays clear. */}
+            <CameraNotices feed={feed} />
+            {!feed.enabled && (
+              <Button variant="primary-ghost" onClick={feed.toggleCamera} className="w-full justify-center">
+                {t("Turn on the camera")}
+              </Button>
+            )}
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
@@ -401,10 +413,10 @@ export default function LiveConversationPage() {
             <div className="border-t border-border pt-3 [@media(max-height:760px)]:pt-2">
               <LiveStatusLine feed={feed} server={backend.health} />
             </div>
-          </section>
-          <div className="shrink-0 overflow-hidden rounded-xl2 shadow-lg ring-4 ring-surface">
-            <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact />
-          </div>
+          </StagePanel>
+          <StagePanel id="camera" title={t("Camera")} className="shrink-0" bodyClassName="!px-2 !pb-2">
+            <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} />
+          </StagePanel>
         </div>
       </section>
 
@@ -420,23 +432,6 @@ export default function LiveConversationPage() {
         />
       </div>
 
-      {/* One floating button that always points to the other half: down to
-          the conversation from the stage, back up to recognition from the
-          conversation. Sticky at the bottom of the window, centred. */}
-      <div className="pointer-events-none sticky bottom-0 z-20 flex h-0 justify-center">
-        <button type="button" onClick={atConversation ? showRecognition : showConversation}
-          className="pointer-events-auto inline-flex min-h-10 -translate-y-[calc(100%+0.5rem)] items-center gap-2 rounded-full bg-surface px-4 text-base font-semibold text-ink shadow-lg transition-colors duration-150 hover:bg-sky">
-          {atConversation ? (
-            <><ChevronUp size={18} aria-hidden="true" />{t("Sign recognition")}</>
-          ) : (
-            <>
-              <ChevronDown size={18} aria-hidden="true" />
-              {t("Conversation")}
-              <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
-            </>
-          )}
-        </button>
-      </div>
     </div>
   )
 }
