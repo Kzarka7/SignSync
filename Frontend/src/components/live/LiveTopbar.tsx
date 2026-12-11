@@ -43,7 +43,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, cla
           <span className="text-base text-text-2">{t(CONVERSATION_TYPE_LABELS[conversationType])}</span>
         )}
         <span className="font-mono text-base tabular-nums text-text-2" aria-label={t("Time since the conversation began")}>{formatElapsedTime(elapsedSeconds)}</span>
-        <span className="flex items-center gap-1.5 text-base text-text-2" role="status">
+        <span className="hidden items-center gap-1.5 text-base text-text-2 lg:flex" role="status">
           <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
           {recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
         </span>
