@@ -63,6 +63,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private manuallyStopped = false
   private paused = false
 
+  constructor(private readonly lang: string) {}
+
   start(onUpdate: (update: TranscriptUpdate) => void, onError?: (message: string) => void) {
     const SpeechRecognitionCtor = window.SpeechRecognition ?? window.webkitSpeechRecognition
 
@@ -79,7 +81,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     const recognition = new SpeechRecognitionCtor()
     recognition.continuous = true
     recognition.interimResults = true
-    recognition.lang = 'en-US' // swap to 'fil-PH' if/when the browser's engine supports it well
+    // 'en-US' or 'fil-PH' from the microphone language setting. Chrome and
+    // Edge both recognize Filipino; textToGlosses handles either language.
+    recognition.lang = this.lang
 
     recognition.onresult = (event) => {
       // The engine can fire one more "final" result asynchronously after
@@ -142,6 +146,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   resume() { this.paused = false }
 }
 
-export function createSpeechRecognitionService(): ISpeechRecognitionService {
-  return USE_MOCK_SPEECH ? new MockSpeechRecognitionService() : new RealSpeechRecognitionService()
+// `lang` is a BCP-47 tag: 'en-US' (default) or 'fil-PH' (see SPEECH_INPUT_TAGS).
+export function createSpeechRecognitionService(lang = 'en-US'): ISpeechRecognitionService {
+  return USE_MOCK_SPEECH ? new MockSpeechRecognitionService() : new RealSpeechRecognitionService(lang)
 }

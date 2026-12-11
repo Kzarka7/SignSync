@@ -11,7 +11,13 @@ export interface SpeechOutputSettings {
   // voiceURI per language; null = pick automatically (see pickVoice).
   voiceEn: string | null
   voiceFil: string | null
+  // Language the microphone listens in (speech -> sign). Separate from
+  // `language`, which is the language signed messages are spoken in.
+  inputLanguage: SpeechLanguage
 }
+
+// BCP-47 tags the browser's speech recognition is started with.
+export const SPEECH_INPUT_TAGS: Record<SpeechLanguage, string> = { en: 'en-US', fil: 'fil-PH' }
 
 export const SPEECH_LANGUAGES: { value: SpeechLanguage; label: string; short: string }[] = [
   { value: 'en', label: 'English', short: 'EN' },
@@ -25,6 +31,7 @@ export const DEFAULT_SPEECH_OUTPUT_SETTINGS: SpeechOutputSettings = {
   rate: 1,
   voiceEn: null,
   voiceFil: null,
+  inputLanguage: 'en',
 }
 
 const storageKey = 'signsync.speechOutputSettings'
@@ -39,6 +46,7 @@ function sanitize(saved: Partial<SpeechOutputSettings> | null | undefined): Spee
     rate: SPEECH_RATES.includes(saved?.rate as SpeechRate) ? saved!.rate as SpeechRate : d.rate,
     voiceEn: typeof saved?.voiceEn === 'string' ? saved.voiceEn : null,
     voiceFil: typeof saved?.voiceFil === 'string' ? saved.voiceFil : null,
+    inputLanguage: saved?.inputLanguage === 'en' || saved?.inputLanguage === 'fil' ? saved.inputLanguage : d.inputLanguage,
   }
 }
 

@@ -272,8 +272,15 @@ export const FIL: Record<string, string> = {
   'Speaks each signed sentence after a short pause, and each fingerspelled word when sent.':
     'Binabasa ang bawat sinenyas na pangungusap pagkatapos ng maikling hinto, at ang bawat fingerspelled na salita kapag ipinadala.',
   'Spoken language': 'Wikang sinasalita',
-  'English is the default. Filipino uses a word-for-word reading of the signs.':
-    'Ingles ang default. Salita-por-salitang pagbasa ng mga senyas ang Filipino.',
+  'Language signed messages are spoken in. English is the default.':
+    'Ang wikang ginagamit sa pagbigkas ng mga sinenyas na mensahe. Ingles ang default.',
+  'Microphone language': 'Wika ng mikropono',
+  'Fingerspelling {letter}': 'Fingerspelling ng {letter}',
+  'Language the hearing person speaks in, for speech to sign. Also on the microphone button in Live Conversation.':
+    'Ang wikang sinasalita ng taong nakakarinig, para sa pananalita tungo sa senyas. Nasa tabi rin ng button ng mikropono sa Live na usapan.',
+  'Microphone language: {language}': 'Wika ng mikropono: {language}',
+  'Stop the microphone to change its language': 'Ihinto ang mikropono para palitan ang wika nito',
+  'Microphone listens in {language}. Switch to {other}.': 'Nakikinig ang mikropono sa {language}. Lumipat sa {other}.',
   '{language} voice': 'Boses na {language}',
   '1 {language} voice in this browser.': '1 boses na {language} sa browser na ito.',
   '{n} {language} voices in this browser.': '{n} boses na {language} sa browser na ito.',

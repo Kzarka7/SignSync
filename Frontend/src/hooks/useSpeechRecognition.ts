@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createSpeechRecognitionService, ISpeechRecognitionService } from '../services/speech/speechRecognitionService'
+import {
+  getSpeechOutputSettings, SPEECH_INPUT_TAGS, subscribeSpeechOutputSettings, updateSpeechOutputSettings, type SpeechLanguage,
+} from '../services/speech/speechOutputSettings'
 
 export function useSpeechRecognition() {
   const [isListening, setIsListening] = useState(false)
@@ -9,6 +12,8 @@ export function useSpeechRecognition() {
   const [error, setError] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const serviceRef = useRef<ISpeechRecognitionService | null>(null)
+  const [inputLanguage, setInputLanguageState] = useState<SpeechLanguage>(() => getSpeechOutputSettings().inputLanguage)
+  useEffect(() => subscribeSpeechOutputSettings(settings => setInputLanguageState(settings.inputLanguage)), [])
 
   // Belt-and-suspenders: makes sure an in-progress recognition session is
   // always stopped when the owning component (AvatarPanel) unmounts -
@@ -21,7 +26,7 @@ export function useSpeechRecognition() {
   }, [])
 
   function start() {
-    const service = createSpeechRecognitionService()
+    const service = createSpeechRecognitionService(SPEECH_INPUT_TAGS[getSpeechOutputSettings().inputLanguage])
     serviceRef.current = service
     setTranscript('')
     setConfidence(null)
@@ -60,5 +65,11 @@ export function useSpeechRecognition() {
     setIsPaused(false)
   }
 
-  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume }
+  // Microphone language. Applies from the next start; the Live page only
+  // offers the switch while the mic is off.
+  function setInputLanguage(language: SpeechLanguage) {
+    setInputLanguageState(updateSpeechOutputSettings({ inputLanguage: language }).inputLanguage)
+  }
+
+  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume, inputLanguage, setInputLanguage }
 }

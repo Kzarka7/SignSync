@@ -5,6 +5,7 @@ import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
 import AvatarView from '../avatar/AvatarView'
 import { t } from '../../i18n'
+import { SPEECH_LANGUAGES } from '../../services/speech/speechOutputSettings'
 
 interface AvatarPanelProps {
   onSubmitSpeech: (text: string, confidence: number | null) => void
@@ -27,9 +28,12 @@ interface AvatarPanelProps {
 // hooks/useSpeechRecognition.ts and hooks/useAvatarRenderer.ts) - this
 // component just presents them and drives the interactions.
 export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
-  const { isListening, isPaused, transcript, confidence, error, start, stop, reset } = speech
-  const { isRendering, isPlaying, render, replay, tokens, signs, current, speed, setSpeed, bindEngine } = avatar
+  const { isListening, isPaused, transcript, confidence, error, start, stop, reset, inputLanguage, setInputLanguage } = speech
+  const micLanguage = SPEECH_LANGUAGES.find(l => l.value === inputLanguage) ?? SPEECH_LANGUAGES[0]
+  const otherLanguage = SPEECH_LANGUAGES.find(l => l.value !== inputLanguage) ?? SPEECH_LANGUAGES[0]
+  const { isRendering, isPlaying, render, replay, tokens, signs, current, letter, speed, setSpeed, bindEngine } = avatar
   const currentSign = current >= 0 ? signs[current] : null
+  const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
 
   // Every new spoken message or quick phrase is turned into signs once.
   const lastId = lastMessage?.id
@@ -85,7 +89,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
       aria-label={t("Sign avatar")}
     >
       <div className="absolute top-3.5 right-3.5 flex gap-1.5">
-        {signs.length > 0 && !isPlaying && (
+        {playable && !isPlaying && (
           <button type="button" onClick={replay} title={t("Play the signs again")} aria-label={t("Play the signs again")}
             className="px-1.5 py-0.5 rounded-md text-xs flex items-center gap-1 border bg-white text-text-2 border-border">
             <RotateCcw size={12} />{" "}{t("Replay")}
@@ -107,8 +111,19 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
       </div>
 
       <div className="mt-6 mb-16 flex w-full flex-col items-center">
-        <AvatarView label={currentSign} active={isPlaying || isListening || isRendering} onEngine={bindEngine} />
-        {!currentSign && (
+        <div className="relative flex w-full justify-center">
+          <AvatarView label={currentSign} active={isPlaying || isListening || isRendering} onEngine={bindEngine} />
+          {/* Fingerspelled names: the avatar has no A-Z animations yet, so each letter is shown over it. */}
+          {letter && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="polite">
+              <span aria-label={t("Fingerspelling {letter}", { letter: letter.char })}
+                className="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-signal bg-white/90 font-mono text-5xl font-bold text-signal shadow">
+                {letter.char}
+              </span>
+            </div>
+          )}
+        </div>
+        {!currentSign && !letter && (
           <div className="mt-3.5 text-base text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
         )}
         {tokens.length > 0 && (
@@ -118,7 +133,18 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
                 return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-text-2">{token.text}</li>
               }
               if (token.kind === 'fingerspell') {
-                return <li key={index} title={t("Fingerspell this name")} className="rounded-md border border-border bg-sky px-2 py-0.5 font-mono text-xs text-trust">{token.text.split('').join('-')}</li>
+                const spelling = letter?.token === index
+                return (
+                  <li key={index} title={t("Fingerspell this name")} aria-current={spelling ? 'step' : undefined}
+                    className={`rounded-md border px-2 py-0.5 font-mono text-xs ${spelling ? 'border-signal bg-signal-light text-signal' : 'border-border bg-sky text-trust'}`}>
+                    {token.text.split('').map((ch, i) => (
+                      <span key={i}>
+                        {i > 0 ? '-' : ''}
+                        <span className={spelling && letter.index === i ? 'rounded bg-signal px-0.5 font-bold text-white' : undefined}>{ch}</span>
+                      </span>
+                    ))}
+                  </li>
+                )
               }
               const signIndex = tokens.slice(0, index).filter(t => t.kind === 'sign').length
               const playing = signIndex === current
@@ -136,13 +162,24 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
         )}
       </div>
 
-      <div className="absolute bottom-3.5 left-3.5 right-[92px] bg-black/45 backdrop-blur-sm rounded-lg px-3 py-2 mr-2.5 min-h-[38px] flex items-center">
+      <div className="absolute bottom-3.5 left-3.5 right-[140px] bg-black/45 backdrop-blur-sm rounded-lg px-3 py-2 mr-2.5 min-h-[38px] flex items-center">
         <span className={`text-sm leading-snug line-clamp-2 ${error ? 'text-amber' : 'text-white'}`}>
           {error ?? (isListening ? (isPaused ? t("Paused while SignSync speaks...") : t("Listening...")) : t("Tap the microphone to speak"))}
         </span>
       </div>
 
       <div className="absolute bottom-3.5 right-3.5 flex gap-1.5">
+        <button
+          type="button"
+          onClick={() => setInputLanguage(otherLanguage.value)}
+          disabled={isListening}
+          aria-label={t("Microphone language: {language}", { language: t(micLanguage.label) })}
+          title={isListening
+            ? t("Stop the microphone to change its language")
+            : t("Microphone listens in {language}. Switch to {other}.", { language: t(micLanguage.label), other: t(otherLanguage.label) })}
+          className="h-[38px] min-w-[42px] px-1.5 rounded-lg flex items-center justify-center border bg-white text-text-2 border-border text-xs font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
+          {micLanguage.short}
+        </button>
         <button
           onClick={toggleMic}
           title={isListening ? t("Stop microphone") : t("Start microphone")}

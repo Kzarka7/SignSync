@@ -53,7 +53,16 @@ const SIGNS100_V1_MODEL = 'lab-signs100-motion-e-v1'
 // view like 'lab-alphabet', the fingerspelling path (fingerspelling.ts) and the live motion profile.
 // v2 ('lab-alphabet-motion-e-v2') was removed 2026-12-07 (owner): the Lab keeps the earliest alphabet model and v3.
 const ALPHABET_E_V3_MODEL = LIVE_FINGERSPELLING_MODEL
-const isFingerspellingMode = (mode: string) => mode === ALPHABET_E_V3_MODEL
+// EXPERIMENTAL joint v2 (signs112_alphabet26_motion_e_v2): one 138-output model for 100 signs + 12 IX/POSS + A-Z that
+// passed 4 of 7 offline gates and failed 3; Lab only, Live keeps the parent models. Signs / Fingerspelling score only
+// their own label family (backend app/joint_v2_recognition.py); All (owner 2026-12-10) is unmasked, every output
+// competes. The letters mode takes the fingerspelling path like Alphabet v3; Signs and All take the 100 Signs v1 path.
+const JOINT_V2_SIGNS_MODEL = 'lab-joint-v2-signs'
+const JOINT_V2_LETTERS_MODEL = 'lab-joint-v2-letters'
+const JOINT_V2_ALL_MODEL = 'lab-joint-v2-all'
+const isJointV2Mode = (mode: string) => mode === JOINT_V2_SIGNS_MODEL || mode === JOINT_V2_LETTERS_MODEL
+  || mode === JOINT_V2_ALL_MODEL
+const isFingerspellingMode = (mode: string) => mode === ALPHABET_E_V3_MODEL || mode === JOINT_V2_LETTERS_MODEL
 const isAlphabetMode = (mode: string) => mode === 'lab-alphabet' || isFingerspellingMode(mode)
 // Motion E (sign-motion-cues-v1 features, bidirectional GRU) is the live model since 2026-11-25;
 // it replaced the 43 Similar Signs v1 baseline ('lab-signs43-similarity') here and in Live Conversation.
@@ -71,6 +80,9 @@ const LAB_MODES = [
   { value: 'p4-candidate', label: 'P4 experimental' },
   { value: 'lab-alphabet', label: 'Alphabet A–Z' },
   { value: ALPHABET_E_V3_MODEL, label: 'Alphabet A–Z v3 (motion E, transitions)' },
+  { value: JOINT_V2_SIGNS_MODEL, label: 'Joint v2 · Signs (experimental, failed gates)' },
+  { value: JOINT_V2_LETTERS_MODEL, label: 'Joint v2 · Fingerspelling (experimental, failed gates)' },
+  { value: JOINT_V2_ALL_MODEL, label: 'Joint v2 · All, unmasked (experimental, failed gates)' },
 ] as const satisfies readonly { value: LabRecognitionMode | 'p4-candidate'; label: string }[]
 // Wider than LAB_MODES so the branches for archived models still typecheck if they are restored.
 type VisibleLabMode = LabRecognitionMode | 'p4-candidate'
@@ -249,7 +261,7 @@ export default function RecognitionLabPage() {
   const supportsMotionEvidence = modelMode === 'lab-signs43-shape-motion' || modelMode === LIVE_SIGNS_MODEL
     || modelMode === V2_MODEL || modelMode === EXPANDED_MODEL || modelMode === COMBINED_MODEL || modelMode === COMBINED_E_MODEL
     || modelMode === COMBINED_E_V2_MODEL || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL
-    || modelMode === SIGNS100_V1_MODEL
+    || modelMode === SIGNS100_V1_MODEL || modelMode === JOINT_V2_SIGNS_MODEL || modelMode === JOINT_V2_ALL_MODEL
   const [videoQueue, setVideoQueue] = useState<QueuedVideo[]>([])
   const [videoId, setVideoId] = useState<number | null>(null)
   const file = videoQueue.find(item => item.id === videoId)?.file ?? null
@@ -449,6 +461,7 @@ export default function RecognitionLabPage() {
         // The combined motion E candidate contains all 43 Motion E signs, so it uses the same profile.
         ...(modelMode === MOTION_E_MODEL || modelMode === COMBINED_E_MODEL || modelMode === COMBINED_E_V2_MODEL
           || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL || modelMode === SIGNS100_V1_MODEL
+          || modelMode === JOINT_V2_SIGNS_MODEL || modelMode === JOINT_V2_ALL_MODEL
           || isFingerspellingMode(modelMode) ? { motionProfile: LIVE_MOTION_PROFILE } : {}),
         // Letter holds without re-arming on wrist motion; J/Z only with their end handshape (fingerspelling.ts).
         ...(isFingerspellingMode(modelMode) ? { fingerspelling: true } : {}),
@@ -748,6 +761,14 @@ export default function RecognitionLabPage() {
 
           {(modelMode === 'lab-signs33' || modelMode === 'lab-signs43-numbers') && <p className="text-sm text-text-2">
             Overlapping hands can obscure key landmarks. This pilot can mistake month signs and idle movement for supported signs.
+          </p>}
+          {isJointV2Mode(modelMode) && <p role="note" className="rounded-lg border border-border bg-sky px-3 py-2 text-sm text-ink">
+            Experimental joint model (100 signs, indexing and possessives, A–Z in one model). It passed 4 of 7 offline
+            checks and failed 3: the 26 newest signs, indexing and possessives (POSS-3 often reads as POSS-3pl) and
+            letters without the handshape rules. Switch between its Signs, Fingerspelling and All modes above; Live
+            does not use it.
+            {modelMode === JOINT_V2_ALL_MODEL && <> All is unmasked: signs and letters compete. On held-out people,
+              7.8% of letters were read as signs and 170 of 7,841 signs as letters.</>}
           </p>}
           {isAlphabetMode(modelMode) && <p className="text-sm text-text-2">
             Hold letters steady. Use the complete movement for J and Z.
