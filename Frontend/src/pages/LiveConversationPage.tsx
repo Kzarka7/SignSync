@@ -1,5 +1,5 @@
 import SecondsInput from '../components/shared/SecondsInput'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
@@ -95,6 +95,19 @@ export default function LiveConversationPage() {
   const developerMode = useAppSettings(state => state.developerMode)
   const stageRef = useRef<HTMLElement>(null)
   const conversationRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const topbarRef = useRef<HTMLDivElement>(null)
+  // The stage is one screen tall under the topbar, whose height changes with
+  // the window width and Large text, so it is measured rather than guessed.
+  useLayoutEffect(() => {
+    const bar = topbarRef.current, page = pageRef.current
+    if (!bar || !page) return
+    const update = () => page.style.setProperty('--live-topbar', `${bar.offsetHeight}px`)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [isReadyToBegin])
 
   // Setup already checked the camera, so Live turns it on by itself: one
   // Start (recognition) instead of two in different places (finding L2).
@@ -205,8 +218,9 @@ export default function LiveConversationPage() {
   const panel = 'rounded-xl2 bg-surface p-4 shadow-lg'
 
   return (
-    <div className="mx-auto max-w-[1800px]">
-      <LiveTopbar className="sticky top-0 z-30" onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
+    <div ref={pageRef} className="mx-auto max-w-[1800px]">
+      <div ref={topbarRef} className="sticky top-0 z-30">
+      <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
         starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}>
         <div className="flex" role="group" aria-label={t("Recognition mode")}>
           {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
@@ -221,15 +235,15 @@ export default function LiveConversationPage() {
             {mode === 'signs' ? t("Signs") : t("Fingerspelling")}
           </Button>)}
         </div>
-        <SpeakAloudControl synthesis={synthesis} />
       </LiveTopbar>
+      </div>
 
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the hands' space in the middle stays clear. The conversation log is
           below, out of view until someone scrolls or presses its button. */}
       <section ref={stageRef} aria-label={t("Avatar stage")}
-        className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-7.5rem)] lg:min-h-[36rem] lg:p-0">
+        className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,4.5rem)-3.25rem)] lg:min-h-[34rem] lg:p-0">
         <div className="relative h-[24rem] lg:absolute lg:inset-y-0 lg:left-[21rem] lg:right-[19rem] lg:h-auto xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
@@ -295,6 +309,8 @@ export default function LiveConversationPage() {
                 <div className="mb-1.5 mt-1 h-[5px] rounded bg-surface" aria-hidden="true" />
               )}
             </div>
+            {/* Sign -> speech output belongs with the signer's side. */}
+            <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
@@ -350,9 +366,9 @@ export default function LiveConversationPage() {
       {/* Below the stage: the full conversation. Its card is one screen tall
           under the sticky topbar, so its header stays in view while the log
           scrolls inside it. */}
-      <div ref={conversationRef} className="mt-3 scroll-mt-[5.5rem]">
+      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,4.5rem)+0.75rem)]">
         <ConversationTimeline
-          className="lg:h-[calc(100dvh-7.5rem)] lg:min-h-[30rem]"
+          className="lg:h-[calc(100dvh-var(--live-topbar,4.5rem)-1.5rem)] lg:min-h-[30rem]"
           messages={messages}
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
