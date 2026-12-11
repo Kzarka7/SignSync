@@ -4,11 +4,12 @@ import type { CameraFeedState } from '../../hooks/useCameraFeed'
 import type { ReactNode } from 'react'
 import { t } from '../../i18n'
 
-export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent }: {
+export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true }: {
   feed: CameraFeedState
   countdown?: number | null
   showHandsWarning?: boolean
   topRightContent?: ReactNode
+  showTiming?: boolean
 }) {
   const handsWarning = showHandsWarning && feed.enabled && !feed.error && !feed.modelError && !feed.handsDetected
   const lightWarning = feed.enabled && !feed.error && !feed.modelError && feed.lightLevel === 'warning'
@@ -16,12 +17,12 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
   return (
     <div>
       <div className="relative rounded-xl2 overflow-hidden bg-camera" style={{ aspectRatio: '16 / 9' }}>
-        <CameraToolbar feed={feed} topRightContent={topRightContent} />
+        <CameraToolbar feed={feed} topRightContent={topRightContent} showTiming={showTiming} />
 
         {!feed.enabled ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 px-8 text-center">
             <VideoOff size={40} />
-            <span className="text-base">{t("Click \"Start\" to use camera detection.")}</span>
+            <span className="text-base">{t("The camera is off. Press Start (top left) to turn it on.")}</span>
           </div>
         ) : feed.error ? (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-white/60 px-8 text-center">

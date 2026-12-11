@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { tokenColor } from '../../styles/tokens'
-import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Check, Pencil } from 'lucide-react'
+import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Check, Pencil, Keyboard } from 'lucide-react'
 import { ConversationMessage } from '../../types/message'
 import Badge from '../shared/Badge'
 import ConfidenceBar from '../shared/ConfidenceBar'
 import { useSessionStore } from '../../store/sessionStore'
 import { formatElapsedTime, elapsedSecondsBetween } from '../../utils/time'
-import { CONFIDENCE_CATEGORY_LABELS } from '../../utils/confidence'
+import { CONFIDENCE_BAND_TONE, CONFIDENCE_BAND_WORD, CONFIDENCE_CATEGORY_LABELS, confidenceBand } from '../../utils/confidence'
 import { textToLabel } from '../../services/signCorrections'
 import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
 import LabelPicker from '../collector/LabelPicker'
@@ -31,9 +31,11 @@ interface MessageBubbleProps {
   onCorrect?: (message: ConversationMessage, correctedLabel: string) => void
   // Reads the message aloud again. Without it the Replay button is hidden.
   onReplay?: (message: ConversationMessage) => void
+  // The newest message on Live is set larger, for reading across the counter.
+  emphasis?: boolean
 }
 
-export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onReplay }: MessageBubbleProps) {
+export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onReplay, emphasis = false }: MessageBubbleProps) {
   const [correcting, setCorrecting] = useState(false)
   const [correctionLabel, setCorrectionLabel] = useState('')
   const [copied, setCopied] = useState(false)
@@ -56,8 +58,10 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
 
   const accentColor = tokenColor(isSign ? 'message-sign' : isPhrase ? 'message-phrase' : 'message-speech')
   const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-muted text-trust'
-  const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : <Mic size={16} />
-  const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : t('Spoken')
+  const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : message.typed ? <Keyboard size={16} /> : <Mic size={16} />
+  const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : message.typed ? t('Typed') : t('Spoken')
+  const band = hasConfidence ? confidenceBand(message.confidence as number) : null
+  const iconButton = 'flex h-10 w-10 items-center justify-center rounded-lg text-text-2 transition-colors duration-150 hover:bg-muted hover:text-ink'
 
   return (
     <div
@@ -66,7 +70,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
     >
       <div className="flex items-center gap-2 mb-1.5">
         <span className="flex items-center gap-1.5 text-sm font-semibold text-text-2">
-          <span className={`w-8 h-8 rounded-md flex items-center justify-center ${iconBg}`}>
+          <span className={`w-8 h-8 rounded-md flex items-center justify-center ${iconBg}`} aria-hidden="true">
             {icon}
           </span>
           {label}
@@ -74,23 +78,24 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
         <span className="font-mono font-medium text-sm text-text-2 ml-auto">{time}</span>
       </div>
 
-      <div className="mb-1.5 text-lg leading-relaxed text-ink [overflow-wrap:anywhere]">{message.text}</div>
+      <div className={`mb-1.5 leading-relaxed text-ink [overflow-wrap:anywhere] ${emphasis ? 'text-2xl font-semibold' : 'text-lg'}`}>{message.text}</div>
       {message.correctedFrom && (
-        <p className="mb-1.5 text-base text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
+        <p className="mb-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-sm text-ink">
+          <Pencil size={14} aria-hidden="true" />
+          <span className="font-semibold">{t("Corrected")}</span>
+          <span className="text-text-2">· {t("recognized as")} <span className="font-semibold text-ink">{message.correctedFrom}</span></span>
+        </p>
       )}
 
       {hasConfidence && (
-        <ConfidenceBar 
-          bar={message}
-          rate={(message.confidence ?? 0) >= 90 ? 'ok' : 'med'}
-        />
+        <ConfidenceBar value={message.confidence as number} />
       )}
 
       {breakdownEntries.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-1.5">
           {breakdownEntries.map(([category, value]) => (
-            <Badge key={category} className="text-xs" tone={value >= 90 ? 'ok' : 'med'}>
-              {CONFIDENCE_CATEGORY_LABELS[category]}: {value}{t("% confidence")}
+            <Badge key={category} className="text-xs" tone={CONFIDENCE_BAND_TONE[confidenceBand(value)]}>
+              {t(CONFIDENCE_CATEGORY_LABELS[category])}: {value}{t("% confidence")}
             </Badge>
           ))}
         </div>
@@ -98,20 +103,20 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
 
       <div className="flex items-center gap-3">
         {hasConfidence ? (
-          <Badge className="text-sm" tone={(message.confidence as number) >= 90 ? 'ok' : 'med'}>
-            {breakdownEntries.length > 0 ? t("Overall: ") : ''}{message.confidence}{t("% confidence")}
+          <Badge tone={CONFIDENCE_BAND_TONE[band!]}>
+            {t(CONFIDENCE_BAND_WORD[band!])} · {breakdownEntries.length > 0 ? t("Overall: ") : ''}{message.confidence}{t("% confidence")}
           </Badge>
         ) : (
-          <span className="text-sm text-text-2">{t("Manually selected")}</span>
+          <span className="text-sm text-text-2">{message.typed ? t("Typed by staff") : t("Manually selected")}</span>
         )}
         <div className="flex gap-1 ml-auto">
           {onReplay && (
-            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
+            <button type="button" className={iconButton}
               title={t("Read aloud again")} aria-label={t("Read this message aloud again")} onClick={() => onReplay(message)}>
               <RotateCcw size={16} />
             </button>
           )}
-          <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
+          <button type="button" className={iconButton}
             title={copied ? t("Copied") : t("Copy")} aria-label={copied ? t("Copied") : t("Copy message")}
             onClick={() => {
               void navigator.clipboard?.writeText(message.text).then(() => {
@@ -122,13 +127,13 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
             {copied ? <Check size={16} /> : <Copy size={16} />}
           </button>
           {canCorrect && (
-            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
+            <button type="button" className="flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-sky"
               title={t("Correct this sign")} aria-label={t("Correct this sign")} aria-expanded={correcting}
               onClick={() => {
                 setCorrectionLabel(textToLabel(message.text))
                 setCorrecting(open => !open)
               }}>
-              <Pencil size={16} />
+              <Pencil size={16} aria-hidden="true" />{t("Correct")}
             </button>
           )}
         </div>

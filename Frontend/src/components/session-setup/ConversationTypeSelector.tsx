@@ -27,9 +27,9 @@ export default function ConversationTypeSelector({ value, onChange }: Conversati
           onClick={() => onChange(typeValue)}
           variant={value === typeValue ? 'primary-ghost' : 'default'}
           aria-pressed={value === typeValue}
-          className="min-h-[104px] flex-col items-center justify-center gap-2 rounded-xl2 border px-2 py-3 text-base transition-colors focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]"
+          className="min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl2 px-2 py-3"
         >
-          <Icon size={24} />
+          <Icon size={24} aria-hidden="true" />
           <span className="text-base font-semibold">{t(label)}</span>
         </Button>
       ))}

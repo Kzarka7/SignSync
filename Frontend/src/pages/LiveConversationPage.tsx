@@ -18,9 +18,10 @@ import CameraPanel from '../components/live/CameraPanel'
 import ConversationTimeline from '../components/live/ConversationTimeline'
 import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
-import DetectionStatusPanel from '../components/live/DetectionStatusPanel'
-import PlaybackPanel from '../components/live/PlaybackPanel'
-import SpeechSubtitle from '../components/live/SpeechSubtitle'
+import ReplyComposer from '../components/live/ReplyComposer'
+import SpeakAloudControl from '../components/live/SpeakAloudControl'
+import LiveStatusLine from '../components/live/LiveStatusLine'
+import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
 import { useBackendHealth } from '../hooks/useBackendHealth'
@@ -85,6 +86,16 @@ export default function LiveConversationPage() {
   const captureActive = capture.running || capture.loading || capture.countdown !== null
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
+  const developerMode = useAppSettings(state => state.developerMode)
+
+  // Setup already checked the camera, so Live turns it on by itself: one
+  // Start (recognition) instead of two in different places (finding L2).
+  const cameraAutoStarted = useRef(false)
+  useEffect(() => {
+    if (!isReadyToBegin || cameraAutoStarted.current) return
+    cameraAutoStarted.current = true
+    if (!feed.enabled) feed.toggleCamera()
+  }, [isReadyToBegin, feed])
 
   // Recognition stopped (button, Esc, mode switch): say the signs so far
   // instead of waiting out the pause.
@@ -161,39 +172,44 @@ export default function LiveConversationPage() {
 
   if (!isReadyToBegin) return null
 
+  const recognitionLabel = fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL
+
   return (
     <div className="mx-auto max-w-[1800px]">
-      <LiveTopbar onEnd={handleEnd} onExport={exportSession} recognition={{ running: capture.running,
-        starting: capture.loading || capture.countdown !== null,
-        label: fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL }} />
+      <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
+        starting: capture.loading || capture.countdown !== null, label: recognitionLabel }} />
 
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 items-start min-[1100px]:grid-cols-[5fr_3fr]">
-          <div className="flex flex-col gap-4">
-            <CameraPanel
-              feed={feed}
-              countdown={capture.countdown}
-              topRightContent={fingerspelling && draft.length > 0 && <form className="relative max-w-full rounded-lg bg-black/80 text-base font-semibold" onSubmit={event => {
-                event.preventDefault()
-                sendDraft()
-              }}>
-                <span aria-hidden="true" className="invisible block min-h-10 overflow-hidden whitespace-pre px-2.5">{draft}</span>
-                <input aria-label={t("Fingerspelling draft")} value={draft} onChange={event => updateDraft(event.currentTarget.value)}
-                  autoComplete="off" spellCheck={false}
-                  className="absolute inset-0 w-full rounded-lg bg-transparent px-2.5 text-right text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
-              </form>}
-            />
-            <section className="rounded-xl border border-border bg-white p-4 space-y-3" aria-label={t("Sign recognition")}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-semibold">{t("Live sign recognition")}
-                  <span className="text-xs text-text-2"> · {fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL}</span>
-                </h2>
-                <span className="text-base" role="status">{friendlyLiveStatus(capture.status)}</span>
-              </div>
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t("Recognition mode")}>
-                {(['signs', 'fingerspelling'] as const).map(mode => <Button key={mode} type="button" size="sm"
+      {/* Two columns from 1024 px (L5): the signer's side (camera, recognition,
+          avatar) and the conversation, which is the tallest area and stays
+          in view (Clear Window Rule, L1). */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {/* From 1536 px the avatar sits beside the camera, so the signer sees both. */}
+        <div className="flex min-w-0 flex-col gap-4 2xl:grid 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:items-start">
+          <div className="flex min-w-0 flex-col gap-4">
+          <CameraPanel
+            feed={feed}
+            countdown={capture.countdown}
+            showTiming={developerMode}
+            topRightContent={fingerspelling && draft.length > 0 && <form className="relative max-w-full rounded-lg bg-black/80 text-base font-semibold" onSubmit={event => {
+              event.preventDefault()
+              sendDraft()
+            }}>
+              <span aria-hidden="true" className="invisible block min-h-10 overflow-hidden whitespace-pre px-2.5">{draft}</span>
+              <input aria-label={t("Fingerspelling draft")} value={draft} onChange={event => updateDraft(event.currentTarget.value)}
+                autoComplete="off" spellCheck={false}
+                className="absolute inset-0 w-full rounded-lg bg-transparent px-2.5 text-right text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
+            </form>}
+          />
+          <section className="flex flex-col gap-3 rounded-xl2 border border-border bg-surface p-4 sm:p-5" aria-label={t("Sign recognition")}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-ink">{t("Sign recognition")}{" "}
+                <span className="text-sm font-normal text-text-2">· {recognitionLabel}</span>
+              </h2>
+              <div className="flex" role="group" aria-label={t("Recognition mode")}>
+                {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
                   aria-pressed={recognitionMode === mode}
                   variant={recognitionMode === mode ? 'primary-ghost' : 'default'}
+                  className={`relative ${index === 0 ? 'rounded-r-none' : '-ml-px rounded-l-none'}`}
                   onClick={() => {
                     if (recognitionMode === mode) return
                     if (captureActive) capture.stop()
@@ -202,70 +218,82 @@ export default function LiveConversationPage() {
                   {mode === 'signs' ? t("Signs") : t("Fingerspelling")}
                 </Button>)}
               </div>
-              <div className="flex items-center gap-3 flex-wrap">
-              <Button data-sign-capture-control aria-keyshortcuts="Space Escape" variant={capture.running || capture.loading || capture.countdown!==null ? 'danger-solid' : 'primary'}
-                disabled={!capture.running && !capture.loading && capture.countdown===null && (!feed.cameraReady || !feed.poseDetected)}
-                onClick={capture.running || capture.loading || capture.countdown!==null ? capture.stop : capture.start}>
-                {capture.loading || capture.countdown!==null ? t("Cancel") : capture.running ? t("Stop recognition") : t("Start recognition")}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button data-sign-capture-control aria-keyshortcuts="Space Escape" size="lg"
+                variant={captureActive ? 'danger-solid' : 'primary'}
+                disabled={!captureActive && !canStart}
+                onClick={captureActive ? capture.stop : capture.start}
+                className="min-w-[12rem] justify-center">
+                {capture.loading || capture.countdown !== null ? t("Cancel") : capture.running ? t("Stop recognition") : t("Start recognition")}
               </Button>
-              <span className="text-xs text-text-2"><kbd className="px-1 py-0.5 rounded border border-border bg-sky font-mono">{t("Space")}</kbd>{" "}{t("start/stop ·")}{" "}<kbd className="px-1 py-0.5 rounded border border-border bg-sky font-mono">{t("Esc")}</kbd>{" "}{t("cancel")}</span>
+              {/* Same place, every state, so nothing jumps while people talk. */}
+              <p className="min-h-6 min-w-0 flex-1 text-base font-medium text-ink" role="status">
+                {!feed.enabled ? t("Turn the camera on to start.")
+                  : !feed.cameraReady ? t("Starting the camera…")
+                  : !feed.poseDetected ? t("Keep both shoulders in view.")
+                  : friendlyLiveStatus(capture.status)}
+              </p>
+            </div>
+            <p className="text-sm text-text-2">
+              <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Space")}</kbd>{" "}{t("start/stop ·")}{" "}
+              <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Esc")}</kbd>{" "}{t("cancel")}
+            </p>
+            {developerMode && (
               <div className="flex items-center gap-1.5 text-sm text-text-2" role="group" aria-label={t("Recognition start delay")}>
                 <span>{t("Delay:")}</span>
                 <SecondsInput label={t("Recognition start delay (seconds)")} value={capture.countdownSeconds}
-                  disabled={capture.running || capture.loading || capture.countdown !== null} onChange={capture.setCountdownSeconds} />
-                <span className="text-xs">{t("seconds (0 = none)")}</span>
+                  disabled={captureActive} onChange={capture.setCountdownSeconds} />
+                <span>{t("seconds (0 = none)")}</span>
               </div>
+            )}
+            {backend.health === 'offline' && !capture.running && (
+              <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
+                {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
+              </p>
+            )}
+            {liveError && (
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
+                <p className="text-base text-danger-ink" title={liveError.detail}>{liveError.message}</p>
+                {!captureActive && (
+                  <Button size="sm" variant="danger" disabled={!canStart}
+                    onClick={() => { backend.recheck(); void capture.start() }}>
+                    {t("Try again")}
+                  </Button>
+                )}
               </div>
-              {feed.cameraReady && !feed.poseDetected && <p className="text-base">{t("Keep both shoulders in view.")}</p>}
-              {backend.health === 'offline' && !capture.running && (
-                <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
-                  {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
+            )}
+            {!fingerspelling && signToSpeech.utterance.glosses.length > 0 && (
+              <div className="rounded-lg bg-sky px-3 py-2" aria-live="polite" aria-label={t("Signed sentence")}>
+                <p className="text-sm text-text-2">
+                  {t("Signed:")} <span className="font-mono">{signToSpeech.utterance.glosses.join(' ').replace(/_/g, ' ')}</span>
                 </p>
-              )}
-              {liveError && (
-                <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
-                  <p className="text-base text-danger" title={liveError.detail}>{liveError.message}</p>
-                  {!captureActive && (
-                    <Button type="button" size="sm" variant="danger" disabled={!canStart}
-                      onClick={() => { backend.recheck(); void capture.start() }}>
-                      {t("Try again")}
-                    </Button>
-                  )}
-                </div>
-              )}
-              {!fingerspelling && signToSpeech.utterance.glosses.length > 0 && (
-                <div className="rounded-lg bg-sky px-3 py-2" aria-live="polite" aria-label={t("Signed sentence")}>
-                  <p className="text-xs text-text-2">
-                    {t("Signed:")} <span className="font-mono">{signToSpeech.utterance.glosses.join(' ').replace(/_/g, ' ')}</span>
-                  </p>
-                  <p className={`mt-0.5 text-base ${signToSpeech.utterance.sentence ? 'font-semibold text-ink' : 'text-text-2'}`}>
-                    {signToSpeech.utterance.sentence ?? t("Building the sentence when you pause…")}
-                  </p>
-                </div>
-              )}
-            </section>
-            <SpeechSubtitle message={lastMessage ?? null} />
-            <QuickPhraseRow onSelectPhrase={submitPhrase} />
+                <p className={`mt-0.5 text-lg ${signToSpeech.utterance.sentence ? 'font-semibold text-ink' : 'text-text-2'}`}>
+                  {signToSpeech.utterance.sentence ?? t("Building the sentence when you pause…")}
+                </p>
+              </div>
+            )}
+            <div className="border-t border-border pt-3">
+              <LiveStatusLine feed={feed} server={backend.health} />
+            </div>
+          </section>
           </div>
-
-          <div className="flex flex-col gap-4">
-            <AvatarPanel
-              onSubmitSpeech={submitSpeech}
-              speech={speech}
-              avatar={avatar}
-              lastMessage={lastSpokenOrPhraseMessage}
-            />
-            <PlaybackPanel synthesis={synthesis} />
-            <DetectionStatusPanel feed={feed} speaker={{ supported: synthesis.supported, speaking: synthesis.isSpeaking }}
-              microphone={{ listening: speech.isListening && !speech.isPaused, error: !!speech.error }}
-              server={backend.health} />
-          </div>
+          <AvatarPanel speech={speech} avatar={avatar} lastMessage={lastSpokenOrPhraseMessage} />
         </div>
 
-        <div className="col-span-2">
-          <ConversationTimeline messages={messages} onCorrect={handleCorrect}
-            onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))} />
-        </div>
+        <ConversationTimeline
+          className="lg:sticky lg:top-4 lg:h-[calc(100dvh-9.5rem)] lg:min-h-[30rem]"
+          messages={messages}
+          onCorrect={handleCorrect}
+          onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
+          headerActions={<SpeakAloudControl synthesis={synthesis} />}
+          footer={
+            <div className="flex flex-col gap-3">
+              <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
+              <ReplyComposer speech={speech} onSubmit={submitSpeech} />
+            </div>
+          }
+        />
       </div>
     </div>
   )

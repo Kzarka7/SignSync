@@ -1,58 +1,72 @@
-import { useLayoutEffect, useRef } from "react";
+import { ReactNode, useLayoutEffect, useRef } from "react";
 import { ConversationMessage } from "../../types/message";
 import MessageBubble from "./MessageBubble";
 import Card from "../shared/Card";
 import { t } from '../../i18n'
 
+// The conversation is the Live page's main area (Clear Window Rule, finding
+// L1): its own tall column, newest message at the bottom next to the reply
+// box and set larger, older ones scrolling above.
 export default function ConversationTimeline({
   messages,
   onCorrect,
   onReplay,
+  headerActions,
+  footer,
+  className = '',
 }: {
   messages: ConversationMessage[];
   onCorrect?: (message: ConversationMessage, correctedLabel: string) => void;
   onReplay?: (message: ConversationMessage) => void;
+  headerActions?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // Follow new messages, unless someone has scrolled up to read back.
   useLayoutEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
-
-    const threshold = 100;
-    const distanceToBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-    const shouldScroll = distanceToBottom <= threshold + 150;
-
-    if (shouldScroll) {
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: "smooth",
-      });
+    const distanceToBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+    if (distanceToBottom <= 250) {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      container.scrollTo({ top: container.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     }
   }, [messages]);
 
   return (
-    <Card>
+    <Card className={`flex min-h-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-ink">
+          {t("Conversation")}{" "}
+          <span className="text-base font-semibold text-text-2">
+            {messages.length === 1 ? t("1 message") : t("{n} messages", { n: messages.length })}
+          </span>
+        </h2>
+        {headerActions}
+      </div>
       <div
         ref={scrollContainerRef}
         role="log"
         aria-live="polite"
         aria-label={t("Conversation")}
         tabIndex={0}
-        className="max-h-[430px] overflow-y-auto flex flex-col divide-y divide-border pr-2 custom-scrollbar"
+        className="custom-scrollbar flex min-h-[12rem] flex-1 flex-col divide-y divide-border overflow-y-auto pr-2"
       >
         {messages.length === 0 && (
-          <div className="text-base text-text-2 py-6 text-center">
-            {t("Waiting for the first signed or spoken message...")}
+          <div className="m-auto max-w-sm py-6 text-center text-base text-text-2">
+            {t("Signed and spoken messages appear here. Press Start recognition when the signer is ready, or reply below.")}
           </div>
         )}
-        {messages.map((m) => (
+        {messages.map((m, index) => (
           <div key={m.id} className="py-3 first:pt-0 last:pb-0">
-            <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onReplay={onReplay} />
+            <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onReplay={onReplay}
+              emphasis={index === messages.length - 1} />
           </div>
         ))}
       </div>
+      {footer}
     </Card>
   );
 }
