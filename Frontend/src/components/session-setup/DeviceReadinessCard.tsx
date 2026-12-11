@@ -1,114 +1,70 @@
-import { Volume2, Video, Mic } from 'lucide-react'
+import { Volume2, Video, Mic, RotateCcw, type LucideIcon } from 'lucide-react'
 import Card from '../shared/Card'
 import Button from '../shared/Button'
 import Badge from '../shared/Badge'
-import type { DeviceReadiness } from '../../hooks/useDeviceReadiness'
+import type { DeviceProblem, DeviceReadiness } from '../../hooks/useDeviceReadiness'
 import { t } from '../../i18n'
 
 interface DeviceReadinessCardProps {
   readiness: DeviceReadiness
 }
 
-// Maps the readiness hook's own vocabulary (checking/warning/error/idle)
-// down to the three states the status dot and badge actually distinguish:
-// ready (green), checking (orange), and not tested (neutral). 'warning'
-// reads as still-in-progress rather than failed, so it shares checking's
-// orange; 'error' shares the same neutral treatment as 'idle' - the label
-// text next to it still says "Not available", the color just isn't used
-// to separate that from "never checked".
-type DotState = 'ready' | 'checking' | 'none'
-
-function toDotState(state: string): DotState {
-  if (state === 'ready') return 'ready'
-  if (state === 'checking' || state === 'warning') return 'checking'
-  return 'none' // 'error' or 'idle' (speaker, untested)
+// Each state has a word and a color that means one thing (DESIGN.md):
+// green ready, amber still checking, red blocked, grey not tested yet.
+const STATES: Record<string, { label: string; tone: 'ok' | 'med' | 'bad' | 'neutral'; dot: string }> = {
+  ready: { label: 'Ready', tone: 'ok', dot: 'bg-success' },
+  checking: { label: 'Checking…', tone: 'med', dot: 'bg-amber' },
+  warning: { label: 'Limited', tone: 'med', dot: 'bg-amber' },
+  error: { label: 'Not working', tone: 'bad', dot: 'bg-danger' },
+  idle: { label: 'Not tested', tone: 'neutral', dot: 'bg-text-2' },
 }
 
-const dotColor: Record<DotState, string> = {
-  ready: 'bg-success',
-  checking: 'bg-amber',
-  none: 'bg-text-2',
+// What to do next, in plain words, for each reason the check can fail (S7).
+const ADVICE: Record<DeviceProblem, string> = {
+  denied: 'The browser blocked the camera or microphone. Click the camera icon in the address bar, choose Allow, then press Check again.',
+  missing: 'No camera or microphone was found. Plug one in, then press Check again.',
+  'in-use': 'Another program is using the camera. Close it (for example Zoom or Teams), then press Check again.',
+  unsupported: 'This browser can only use the camera when SignSync is opened on this PC itself. Open http://127.0.0.1:8000 (or the address your team gave you for this PC).',
+  unknown: 'The camera or microphone did not start. Check that they are plugged in and allowed, then press Check again.',
 }
 
-const dotToTone: Record<DotState, 'ok' | 'med' | 'neutral'> = {
-  ready: 'ok',
-  checking: 'med',
-  none: 'neutral',
-}
-
-// Small status dot, colored to match its badge's text color (not the pale
-// badge background) so it still reads clearly against the pill itself.
-function StatusDot({ state }: { state: string }) {
-  const dot = toDotState(state)
+function DeviceRow({ icon: Icon, name, state }: { icon: LucideIcon; name: string; state: string }) {
+  const look = STATES[state] ?? STATES.idle
   return (
-    <span
-      className={`inline-block h-2 w-2 rounded-full ${dotColor[dot]}`}
-      aria-hidden="true"
-    />
+    <div className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Icon size={20} /></span>
+      <span className="min-w-0 text-base font-bold text-ink">{t(name)}</span>
+      <Badge tone={look.tone} className="ml-auto">
+        <span className={`inline-block h-2 w-2 rounded-full ${look.dot}`} aria-hidden="true" />
+        {t(look.label)}
+      </Badge>
+    </div>
   )
 }
 
-function readableLabel(state: string): string {
-  switch (state) {
-    case 'ready':
-      return 'Ready'
-    case 'checking':
-      return 'Checking...'
-    case 'warning':
-      return 'Limited'
-    case 'error':
-      return 'Not available'
-    case 'idle':
-      return 'Not tested'
-    default:
-      return state
-  }
-}
-
 export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardProps) {
+  const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
-    <Card className="border-border p-4 shadow-sm sm:p-5">
-      <div className="mb-4 grid grid-cols-[1fr_20fr] items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center font-bold text-xl rounded-full bg-signal-light text-signal">3</span>
-        <div>
-          <h2 className="text-xl font-bold text-ink">{t("Device readiness")}</h2>
-          <p className="text-base text-text-2">{t("Check these before starting your conversation.")}</p>
-        </div>
+    <Card className="p-4 shadow-sm sm:p-5">
+      <h2 className="text-xl font-bold text-ink">{t("Devices")}</h2>
+      <p className="mt-1 text-base text-text-2">{t("SignSync checks these when the page opens.")}</p>
+      <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3" aria-live="polite">
+        <DeviceRow icon={Video} name="Camera" state={readiness.camera} />
+        <DeviceRow icon={Mic} name="Microphone" state={readiness.microphone} />
+        <DeviceRow icon={Volume2} name="Speaker" state={readiness.speaker} />
       </div>
-      <div className="flex flex-col gap-1 border-t border-border pt-4" aria-live="polite" aria-atomic="false">
-        <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Video size={20} /></span>
-          <span className="text-dm font-bold tracking-wide">{t("Camera")}</span>
-          <span className="ml-auto">
-            <Badge tone={dotToTone[toDotState(readiness.camera)]} className="flex items-center gap-2">
-              <StatusDot state={readiness.camera} />
-              {readableLabel(readiness.camera)}
-            </Badge>
-          </span>
+      {blocked && (
+        <div role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-light px-3 py-3 text-base text-ink">
+          <p>{t(ADVICE[readiness.problem ?? 'unknown'])}</p>
+          {readiness.problem !== 'unsupported' && (
+            <Button size="md" className="mt-3" onClick={readiness.recheckDevices}>
+              <RotateCcw size={18} aria-hidden="true" />{t("Check again")}
+            </Button>
+          )}
         </div>
-        <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Mic size={20} /></span>
-          <span className="text-base font-bold tracking-wide">{t("Microphone")}</span>
-          <span className="ml-auto">
-            <Badge tone={dotToTone[toDotState(readiness.microphone)]} className="flex items-center gap-2">
-              <StatusDot state={readiness.microphone} />
-              {readableLabel(readiness.microphone)}
-            </Badge>
-          </span>
-        </div>
-        <div className="flex min-h-12 items-center rounded-lg py-1.5 px-2 even:bg-sky gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Volume2 size={20} /></span>
-          <span className="text-base font-bold tracking-wide">{t("Speaker")}</span>
-          <span className="ml-auto">
-            <Badge tone={dotToTone[toDotState(readiness.speaker)]} className="flex items-center gap-2">
-              <StatusDot state={readiness.speaker} />
-              {readableLabel(readiness.speaker)}
-            </Badge>
-          </span>
-        </div>
-      </div>
-      <Button size="sm" className="mt-4 min-h-11 w-full justify-center text-base" onClick={readiness.testSpeaker}>
-        {t("Test speaker")}
+      )}
+      <Button className="mt-3 w-full justify-center" onClick={readiness.testSpeaker}>
+        <Volume2 size={18} aria-hidden="true" />{t("Test speaker")}
       </Button>
     </Card>
   )

@@ -84,7 +84,7 @@ export default function CameraCheckCard({ result, onResult }: {
           ))}
         </ul>
       )}
-      <Button type="button" size="sm" variant={result ? 'default' : 'primary'} disabled={showCamera} onClick={run}>
+      <Button disabled={showCamera} onClick={run}>
         {result ? t("Check again") : t("Run camera check")}
       </Button>
       {result && !result.ok && !showCamera && (
