@@ -22,6 +22,7 @@ import {
 import { ConfidenceBreakdown, ConversationMessage } from "../types/message";
 import { averageConfidenceByCategory } from "../utils/confidence";
 import { locale, t } from '../i18n'
+import { formatDuration as formatDurationText } from '../utils/time'
 
 interface SummaryViewModel {
   sessionName: string;
@@ -38,12 +39,7 @@ interface SummaryViewModel {
   phrasesUsed: string[];
 }
 
-function formatDuration(totalSeconds: number): string {
-  const safeSeconds = Math.max(0, Math.round(totalSeconds));
-  const m = Math.floor(safeSeconds / 60);
-  const s = safeSeconds % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
-}
+const formatDuration = (seconds: number) => formatDurationText(seconds, (key, values) => t(key, values))
 
 async function loadSummary(
   sessionId: string | undefined,
@@ -146,7 +142,16 @@ export default function SessionSummaryPage() {
         })}`}
       />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        {/* What was said comes first (T6): the widest column, in view while
+            the page scrolls, with its own scrolling list. */}
+        <TranscriptCard
+          messages={summary.messages}
+          sessionStartedAt={new Date(summary.startedAt).getTime()}
+          className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
+          onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
+        />
+
         <section className="grid min-w-0 grid-cols-1 gap-4" aria-label={t("Session overview")}>
           <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
             <DurationCard durationLabel={summary.durationLabel} />
@@ -160,15 +165,6 @@ export default function SessionSummaryPage() {
 
           <PhrasesUsedCard phrases={summary.phrasesUsed} />
         </section>
-
-        {/* Stays in view beside the overview while the page scrolls; its own
-            list scrolls inside it. */}
-        <TranscriptCard
-          messages={summary.messages}
-          sessionStartedAt={new Date(summary.startedAt).getTime()}
-          className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
-          onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
-        />
       </div>
 
         <SummaryActions

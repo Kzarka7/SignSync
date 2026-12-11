@@ -19,7 +19,7 @@ export default function TranscriptCard({ messages, sessionStartedAt, className, 
     <Card className={`border-border p-4 shadow-sm sm:p-5 ${className ?? ''}`}>
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{t("Transcript")}</h2>
-        <span className="text-sm font-semibold text-text-2">{messages.length} {messages.length === 1 ? 'message' : 'messages'}</span>
+        <span className="text-sm font-semibold text-text-2">{messages.length === 1 ? t("1 message") : t("{n} messages", { n: messages.length })}</span>
       </div>
       {messages.length === 0 ? (
         <p className="rounded-lg bg-sky px-4 py-5 text-base text-text-2">{t("No messages were recorded during this session.")}</p>

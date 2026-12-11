@@ -16,3 +16,16 @@ export function formatElapsedTime(totalSeconds: number): string {
 export function elapsedSecondsBetween(startMs: number, atMs: number): number {
   return Math.max(0, Math.floor((atMs - startMs) / 1000))
 }
+
+// A length of time for people to read (Summary, finding H5): "38 s",
+// "4 min 38 s", "3 h 25 min". Hours drop the seconds; nobody needs them.
+export function formatDuration(totalSeconds: number, translate: (key: string, values: Record<string, number>) => string = (key, values) =>
+  key.replace(/\{(\w+)\}/g, (_, name) => String(values[name]))): string {
+  const safe = Math.max(0, Math.round(totalSeconds))
+  const h = Math.floor(safe / 3600)
+  const m = Math.floor((safe % 3600) / 60)
+  const s = safe % 60
+  if (h > 0) return m > 0 ? translate('{h} h {m} min', { h, m }) : translate('{h} h', { h })
+  if (m > 0) return s > 0 ? translate('{m} min {s} s', { m, s }) : translate('{m} min', { m })
+  return translate('{s} s', { s })
+}
