@@ -245,7 +245,7 @@ export default function LiveConversationPage() {
           below, out of view until someone scrolls or presses its button. */}
       <section ref={stageRef} aria-label={t("Avatar stage")}
         className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] lg:min-h-[34rem] lg:p-0">
-        <div className="relative h-[24rem] lg:absolute lg:bottom-[8.5rem] lg:top-0 lg:left-[21rem] lg:right-[19rem] lg:h-auto xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
+        <div className="relative h-[24rem] lg:absolute lg:bottom-[8.5rem] lg:top-0 lg:left-[18rem] lg:right-[17rem] lg:h-auto xl:left-[23rem] xl:right-[21rem] 2xl:left-[27rem] 2xl:right-[24rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -259,7 +259,7 @@ export default function LiveConversationPage() {
           )}
         </div>
 
-        <div className="flex flex-col items-center gap-2 lg:pointer-events-none lg:absolute lg:bottom-4 lg:left-[21rem] lg:right-[19rem] xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
+        <div className="flex flex-col items-center gap-2 lg:pointer-events-none lg:absolute lg:bottom-4 lg:left-[18rem] lg:right-[17rem] xl:left-[23rem] xl:right-[21rem] 2xl:left-[27rem] 2xl:right-[24rem]">
           <LiveCaption caption={caption} className="pointer-events-auto w-full max-w-[40rem]" />
           <button type="button" onClick={showConversation}
             className="pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-4 text-base font-semibold text-ink shadow-lg transition-colors duration-150 hover:bg-sky">
@@ -270,7 +270,7 @@ export default function LiveConversationPage() {
         </div>
 
         {/* Left: the avatar's controls and staff's reply, merged. */}
-        <div className="lg:absolute lg:bottom-4 lg:left-4 lg:top-4 lg:flex lg:w-[20rem] lg:flex-col lg:justify-end xl:w-[24rem] 2xl:w-[26rem]">
+        <div className="lg:absolute lg:bottom-4 lg:left-4 lg:top-4 lg:flex lg:w-[17rem] lg:flex-col lg:justify-end xl:w-[22rem] 2xl:w-[26rem]">
           <AvatarPanel avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
             className={`${panel} custom-scrollbar min-h-0 overflow-y-auto`}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
@@ -279,7 +279,7 @@ export default function LiveConversationPage() {
         </div>
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
-        <div className="flex flex-col gap-3 lg:absolute lg:bottom-4 lg:right-4 lg:top-4 lg:w-[18rem] lg:justify-end xl:w-[21rem] 2xl:w-[23rem]">
+        <div className="flex flex-col gap-3 lg:absolute lg:bottom-4 lg:right-4 lg:top-4 lg:w-[16rem] lg:justify-end xl:w-[20rem] 2xl:w-[23rem]">
           <section className={`${panel} custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto`} aria-label={t("Sign recognition")}>
             <h2 className="text-lg font-bold text-ink">{t("Sign recognition")}{" "}
               <span className="text-sm font-normal text-text-2">· {recognitionLabel}</span>
