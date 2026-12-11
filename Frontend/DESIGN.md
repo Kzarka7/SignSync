@@ -216,6 +216,8 @@ The target screens are PCs from 1024 to 1920 px wide. There is no phone layout t
 ### Named Rules
 **The Clear Window Rule.** On the Live screen, the conversation takes the largest area. Camera, avatar, status and controls keep fixed positions and sizes so nothing moves while people are talking.
 
+**The Stage Rule (Live, 2026-12-11).** Live is laid out like a stream: under a sticky topbar, the avatar stage fills one screen and the panels float over its edges with the Floating elevation: avatar and reply bottom-left, sign recognition above the camera picture-in-picture bottom-right. The avatar's own area stops above the caption so its hands are never covered. A caption bar in the middle shows whoever is talking (staff's words going to avatar signing, or the signer's signs going to text and speech). The full conversation log sits below the stage, out of view until someone scrolls to it or presses its button; its card is one screen tall, so its header stays in view. The sidebar starts as the icon rail on Live.
+
 ## Elevation & Depth
 
 Flat and border-led. Surfaces are separated by a 1 px Hairline Grey border and the Paper-on-Sky contrast, not by shadows. Shadows appear only where something sits above the page.
