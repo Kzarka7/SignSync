@@ -119,6 +119,40 @@ export default function LiveConversationPage() {
     return () => observer.disconnect()
   }, [isReadyToBegin])
 
+  // One scroll between the two halves: a wheel step down on the stage goes to
+  // the conversation, a step up at the top of the conversation goes back,
+  // like pressing the floating button. A panel or the message log that can
+  // still scroll that way gets the wheel first. From 768 px wide only (the
+  // stage layout); below that the page scrolls normally.
+  useEffect(() => {
+    const main = document.getElementById('main-content')
+    if (!main) return
+    let busyUntil = 0
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || window.innerWidth < 768 || Math.abs(event.deltaY) < 4 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      const down = event.deltaY > 0
+      for (let el = event.target as HTMLElement | null; el && el !== main; el = el.parentElement) {
+        const { overflowY } = getComputedStyle(el)
+        if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          const canScroll = down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0
+          if (canScroll) return
+        }
+      }
+      const conversation = conversationRef.current, page = pageRef.current
+      if (!conversation || !page) return
+      const showingConversation = conversation.getBoundingClientRect().top < window.innerHeight / 2
+      const target = down && !showingConversation ? conversation : !down && showingConversation ? page : null
+      if (!target) return
+      event.preventDefault()
+      if (Date.now() < busyUntil) return
+      busyUntil = Date.now() + 700
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }
+    main.addEventListener('wheel', onWheel, { passive: false })
+    return () => main.removeEventListener('wheel', onWheel)
+  }, [isReadyToBegin])
+
   // Setup already checked the camera, so Live turns it on by itself: one
   // Start (recognition) instead of two in different places (finding L2).
   const cameraAutoStarted = useRef(false)
@@ -232,7 +266,7 @@ export default function LiveConversationPage() {
   const besideSides = 'md:left-[calc(var(--side)+1.5rem)] md:right-[calc(var(--side)+1.5rem)]'
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-[1800px] snap-start scroll-mt-5 lg:scroll-mt-8">
+    <div ref={pageRef} className="mx-auto max-w-[1800px] scroll-mt-5 lg:scroll-mt-8">
       {/* Sticks flush with the window top: it reaches up over the page's top padding, so nothing shows above it while scrolling. */}
       <div ref={topbarRef} className="sticky -top-5 z-30 -mt-5 bg-sky pt-5 lg:-top-8 lg:-mt-8 lg:pt-8">
       <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
@@ -256,7 +290,7 @@ export default function LiveConversationPage() {
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
-          scroll below (the page snaps between the two). */}
+          wheel step below (see the wheel handler above). */}
       <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(13.5rem, 23vw, 25rem)' } as CSSProperties}
         className="live-stage relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 md:block md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] md:min-h-[22rem] md:p-0">
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
@@ -374,10 +408,10 @@ export default function LiveConversationPage() {
         </div>
       </section>
 
-      {/* Below the stage: the full conversation, one scroll away (the page
-          snaps to it). Its card is one screen tall under the sticky topbar, so
+      {/* Below the stage: the full conversation, one wheel step
+          away. Its card is one screen tall under the sticky topbar, so
           its header stays in view while the log scrolls inside it. */}
-      <div ref={conversationRef} className="mt-3 snap-start scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
+      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
         <ConversationTimeline
           className="md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] md:min-h-[20rem]"
           messages={messages}
