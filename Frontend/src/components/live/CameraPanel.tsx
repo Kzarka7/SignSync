@@ -27,7 +27,7 @@ export function CameraNotices({ feed, className = '' }: { feed: NoticeFeed; clas
     <ul className={`flex flex-col ${className.includes('gap-') ? '' : 'gap-1.5'} ${className}`} aria-label={t("Camera notices")}>
       {notices.map(notice => (
         <li key={notice.id} role={notice.alert ? 'alert' : 'status'}
-          className="flex items-start gap-2 rounded-lg border border-amber/50 bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark">
+          className="flex items-start gap-2 rounded-xl border border-amber/50 bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{notice.text}</span>
         </li>
@@ -60,7 +60,7 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
 
   return (
     <div>
-      <div className="relative rounded-xl2 overflow-hidden bg-camera" style={{ aspectRatio: '16 / 9' }}>
+      <div className="relative rounded-xl overflow-hidden bg-camera" style={{ aspectRatio: '16 / 9' }}>
         <CameraToolbar feed={feed} topRightContent={topRightContent} showTiming={showTiming} showControls={showControls} />
 
         {!feed.enabled ? (

@@ -226,12 +226,12 @@ input:disabled {
 .stage-panel-head {
   background: rgb(var(--color-signal-light) / calc(var(--a) * 0.85));
   border-bottom: 1px solid rgb(var(--color-border) / 0.45);
-  border-radius: 14px 14px 0 0;
+  border-radius: 11px 11px 0 0;
 }
 .stage-panel-head:has(+ [hidden]) {
   margin-bottom: 0;
   border-bottom: 0;
-  border-radius: 14px;
+  border-radius: 11px;
 }
 
 /* One icon size and weight across Live (stage, panels, conversation):

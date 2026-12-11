@@ -409,7 +409,7 @@ export default function LiveConversationPage() {
             <div className="flex shrink-0 flex-col gap-3" aria-live="polite">
               <CameraNotices feed={feed} className="gap-3 [&>li]:shadow-lg" />
               {stageNotices.map(text => (
-                <p key={text} role="status" className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
+                <p key={text} role="status" className="flex items-start gap-2 rounded-xl border border-amber/50 bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
                   <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{text}
                 </p>
               ))}
@@ -486,7 +486,7 @@ export default function LiveConversationPage() {
               feed.enabled ? 'grid-rows-[1fr] translate-y-0 opacity-100' : '-mt-3 grid-rows-[0fr] translate-y-6 opacity-0'}`}>
             {/* Padding inside the clip leaves room for the camera's shadow. */}
             <div className={`-mx-4 min-h-0 overflow-hidden px-4 ${feed.enabled ? '-mb-4 pb-4' : ''}`}>
-              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl2 border border-border shadow-lg">
+              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl border border-border shadow-lg">
                 <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} />
               </section>
             </div>
