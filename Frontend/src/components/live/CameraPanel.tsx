@@ -24,7 +24,7 @@ export function CameraNotices({ feed, className = '' }: { feed: NoticeFeed; clas
   const notices = cameraNotices(feed)
   if (!notices.length) return null
   return (
-    <ul className={`flex flex-col gap-1.5 ${className}`} aria-label={t("Camera notices")}>
+    <ul className={`flex flex-col ${className.includes('gap-') ? '' : 'gap-1.5'} ${className}`} aria-label={t("Camera notices")}>
       {notices.map(notice => (
         <li key={notice.id} role={notice.alert ? 'alert' : 'status'}
           className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark">

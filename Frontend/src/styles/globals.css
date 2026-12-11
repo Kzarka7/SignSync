@@ -176,3 +176,22 @@ input:disabled {
 .dialog-panel-in {
   animation: dialog-panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Every button on the Live stage (topbar and panels) answers the same way:
+   colours ease over 150 ms, a press scales to 0.97 (transform only, so
+   nothing around it moves), disabled shows the not-allowed cursor, and the
+   keyboard focus ring is the same 3 px Signal Blue. Shared Button already
+   does this; this brings the panels' own small buttons in line. */
+.live-stage button {
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.live-stage button:not(:disabled):active { transform: scale(0.97); }
+.live-stage button:disabled { cursor: not-allowed; }
+.live-stage button:focus-visible { outline: 3px solid rgb(var(--color-signal)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .live-stage button { transition: none; }
+  .live-stage button:not(:disabled):active { transform: none; }
+}

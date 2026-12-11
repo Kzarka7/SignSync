@@ -45,25 +45,20 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   const type = t(CONVERSATION_TYPE_LABELS[conversationType])
   return (
     <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 bg-surface px-3 py-2 shadow-lg sm:px-4 ${className}`}>
-      {/* Who and how long: the session name over one quiet line of facts. */}
-      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
-          <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{t("Live")}
-        </span>
-        <div className="min-w-0">
-          <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-ink xl:text-xl" title={sessionName || undefined}>
-            {sessionName || t("Untitled session")}
-          </h1>
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-text-2">
-            {!sessionName.startsWith(type) && <span>{type}</span>}
-            <span className="inline-flex items-center gap-1 font-mono tabular-nums" aria-label={t("Time since the conversation began")}>
-              <Clock size={13} aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
-            </span>
-            <span className="inline-flex min-w-0 items-center gap-1.5" role="status">
-              <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-              <span className="truncate">{recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}</span>
-            </span>
-          </p>
+      {/* Who and how long: the session name, then type, time and recognition state stacked in one column. */}
+      <div className="min-w-0 flex-1 basis-48">
+        <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-ink xl:text-xl" title={sessionName || undefined}>
+          {sessionName || t("Untitled session")}
+        </h1>
+        <div className="mt-0.5 flex flex-col text-sm leading-5 text-text-2">
+          {!sessionName.startsWith(type) && <span>{type}</span>}
+          <span className="inline-flex items-center gap-1.5 font-mono tabular-nums" aria-label={t("Time since the conversation began")}>
+            <Clock size={13} aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-1.5" role="status">
+            <span className={`ml-[3px] h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+            <span className="truncate">{recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}</span>
+          </span>
         </div>
       </div>
       {/* Page-wide controls (recognition mode), then the way out. */}
@@ -71,16 +66,15 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
         {children}
         {extra}
         {onExport && (
-          <Button size="sm" onClick={onExport}>
+          <Button size="sm" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
             <Download size={16} aria-hidden="true" />
-            {t("Export JSON")}
           </Button>
         )}
         <Button size="sm" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
           aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
           {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
         </Button>
-        <Button variant="danger" onClick={handleEnd} aria-label={t("End conversation")}>
+        <Button variant="danger-solid" onClick={handleEnd} aria-label={t("End conversation")}>
           <LogOut size={16} aria-hidden="true" />
           <span className="hidden xl:inline">{t("End conversation")}</span>
           <span className="xl:hidden" aria-hidden="true">{t("End")}</span>

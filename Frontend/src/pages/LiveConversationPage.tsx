@@ -110,16 +110,6 @@ export default function LiveConversationPage() {
     return () => observer.disconnect()
   }, [isReadyToBegin])
 
-  // Which half of the page is in view, so the floating button points to the other one.
-  const [atConversation, setAtConversation] = useState(false)
-  useEffect(() => {
-    const target = conversationRef.current
-    if (!target) return
-    const observer = new IntersectionObserver(([entry]) => setAtConversation(entry.isIntersecting), { threshold: 0.5 })
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [isReadyToBegin])
-
   // One scroll between the two halves: a wheel step down on the stage goes to
   // the conversation, a step up at the top of the conversation goes back,
   // like pressing the floating button. A panel or the message log that can
@@ -246,7 +236,8 @@ export default function LiveConversationPage() {
   // Warnings that are not about the picture itself, shown with the camera's at the top left.
   const stageNotices = [
     feed.enabled && feed.cameraReady && !feed.error && !feed.modelError && !feed.poseDetected ? t("Keep both shoulders in view.") : null,
-    speech.error ? t("Microphone: {message}", { message: speech.error }) : null,
+    // "aborted" only means the mic was stopped (by staff or by SignSync speaking): not a problem.
+    speech.error && !/aborted/i.test(speech.error) ? t("Microphone: {message}", { message: speech.error }) : null,
     backend.health === 'offline' && !capture.running ? t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.") : null,
   ].filter((text): text is string => !!text)
 
@@ -267,56 +258,46 @@ export default function LiveConversationPage() {
   const besideSides = 'md:left-[calc(var(--side)+1.5rem)] md:right-[calc(var(--side)+1.5rem)]'
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-[1800px] scroll-mt-5 lg:scroll-mt-8">
-      {/* The topbar floats over the stage's top edge like the other panels and
-          stays at the window top while the conversation is in view. The
-          zero-height holder keeps it out of the flow. */}
-      <div className="sticky top-0 z-30 h-0">
-      <div ref={topbarRef} className="px-3 pt-3">
-      <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
-        starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
-        extra={
-          /* Always points to the other half: down to the conversation from the stage, back up from the conversation. */
-          <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
-            aria-label={atConversation ? t("Sign recognition") : `${t("Conversation")} (${messages.length})`}>
-            {atConversation ? (
-              <><ChevronUp size={16} aria-hidden="true" /><span className="hidden lg:inline">{t("Sign recognition")}</span></>
-            ) : (
-              <>
-                <ChevronDown size={16} aria-hidden="true" />
-                <span className="hidden lg:inline">{t("Conversation")}</span>
-                <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
-              </>
-            )}
-          </Button>
-        }>
-        <div className="flex" role="group" aria-label={t("Recognition mode")}>
-          {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
-            aria-pressed={recognitionMode === mode}
-            variant={recognitionMode === mode ? 'primary-ghost' : 'default'}
-            className={`relative ${index === 0 ? 'rounded-r-none' : '-ml-px rounded-l-none'}`}
-            onClick={() => {
-              if (recognitionMode === mode) return
-              if (captureActive) capture.stop()
-              setRecognitionMode(mode)
-            }}>
-            {mode === 'signs' ? t("Signs") : t("Fingerspelling")}
-          </Button>)}
-        </div>
-      </LiveTopbar>
-      </div>
-      </div>
-
+    <div ref={pageRef} className="scroll-mt-[var(--main-pad,1.5rem)]">
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
           wheel step below (see the wheel handler above). */}
       <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)' } as CSSProperties}
-        className={`live-stage relative flex flex-col gap-3 overflow-hidden ${fullscreen ? '' : 'rounded-xl2'} p-3 pt-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0`}>
+        className={`live-stage relative flex flex-col gap-3 overflow-hidden ${fullscreen ? '' : 'rounded-xl2'} p-3 md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0`}>
+        {/* The topbar floats over the stage's top edge like the other panels
+            and belongs to the stage: it scrolls away with it when the
+            conversation is in view. */}
+        <div ref={topbarRef} className="relative z-30 md:absolute md:inset-x-3 md:top-3">
+        <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
+          starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
+          extra={
+            /* Down to the conversation; its card has the way back up. */
+            <Button size="sm" onClick={showConversation} aria-label={`${t("Conversation")} (${messages.length})`}>
+              <ChevronDown size={16} aria-hidden="true" />
+              <span className="hidden lg:inline">{t("Conversation")}</span>
+              <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
+            </Button>
+          }>
+          <div className="flex" role="group" aria-label={t("Recognition mode")}>
+            {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
+              aria-pressed={recognitionMode === mode}
+              variant={recognitionMode === mode ? 'primary-ghost' : 'default'}
+              className={`relative ${index === 0 ? 'rounded-r-none' : '-ml-px rounded-l-none'}`}
+              onClick={() => {
+                if (recognitionMode === mode) return
+                if (captureActive) capture.stop()
+                setRecognitionMode(mode)
+              }}>
+              {mode === 'signs' ? t("Signs") : t("Fingerspelling")}
+            </Button>)}
+          </div>
+        </LiveTopbar>
+        </div>
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
             mannequin on it; it starts under the topbar and ends above the
             caption, so the head and hands are never covered. */}
-        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[var(--live-topbar,4.5rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -336,12 +317,12 @@ export default function LiveConversationPage() {
 
         {/* Left: notices on top (camera off; device problems, hidden while
             all is well), the avatar's controls and staff's reply at the bottom. */}
-        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:left-3 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)]">
+        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:left-3 md:top-[calc(var(--live-topbar,4rem)+1.5rem)] md:w-[var(--side)]">
           {/* Problems only (camera, hands, shoulders, light, microphone, server);
               nothing here while everything works. */}
           {(cameraNotices(feed).length > 0 || stageNotices.length > 0) && (
-            <div className="flex shrink-0 flex-col gap-2" aria-live="polite">
-              <CameraNotices feed={feed} className="[&>li]:shadow-lg" />
+            <div className="flex shrink-0 flex-col gap-3" aria-live="polite">
+              <CameraNotices feed={feed} className="gap-3 [&>li]:shadow-lg" />
               {stageNotices.map(text => (
                 <p key={text} role="status" className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
                   <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{text}
@@ -356,7 +337,7 @@ export default function LiveConversationPage() {
         </div>
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
-        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)] md:justify-end">
+        <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4rem)+1.5rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
             <div className="rounded-lg bg-signal-light px-3 py-2.5">
@@ -413,20 +394,31 @@ export default function LiveConversationPage() {
               </div>
             )}
           </StagePanel>
-          {/* The camera is always shown: no fold, picture only. */}
-          <section aria-label={t("Camera")} className="shrink-0 overflow-hidden rounded-xl2 shadow-lg">
-            <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false}
-              offContent={<span className="flex flex-col items-center gap-1.5 text-sm"><VideoOff size={28} aria-hidden="true" />{t("Camera off. Turn it on in Sign recognition.")}</span>} />
-          </section>
+          {/* The camera appears only while it is on: it grows up from the
+              bottom and pushes Sign recognition up with it (rows 0fr -> 1fr). */}
+          <div aria-hidden={!feed.enabled}
+            className={`grid shrink-0 transition-[grid-template-rows,opacity,transform,margin] duration-300 ease-out motion-reduce:transition-none ${
+              feed.enabled ? 'grid-rows-[1fr] translate-y-0 opacity-100' : '-mt-3 grid-rows-[0fr] translate-y-6 opacity-0'}`}>
+            <div className="min-h-0 overflow-hidden">
+              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl2 shadow-lg">
+                <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} />
+              </section>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Below the stage: the full conversation, one wheel step
           away. Its card is one screen tall under the sticky topbar, so
           its header stays in view while the log scrolls inside it. */}
-      <div ref={conversationRef} className="mt-[var(--main-pad,0.75rem)] scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
+      <div ref={conversationRef} className="mt-[var(--main-pad,1.5rem)] scroll-mt-[var(--main-pad,1.5rem)]">
         <ConversationTimeline
-          className="md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] md:min-h-[20rem]"
+          className="md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem]"
+          headerActions={
+            <Button size="sm" onClick={showRecognition}>
+              <ChevronUp size={16} aria-hidden="true" />{t("Back to sign recognition")}
+            </Button>
+          }
           messages={messages}
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
