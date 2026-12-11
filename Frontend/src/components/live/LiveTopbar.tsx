@@ -52,7 +52,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
           {sessionName || t("Untitled session")}
         </h1>
         {!sessionName.startsWith(type) && <span className="hidden text-sm text-text-2 xl:inline">{type}</span>}
-        <span className="inline-flex items-center gap-1.5 font-mono text-sm tabular-nums text-text-2" aria-label={t("Time since the conversation began")}>
+        <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-ink" aria-label={t("Time since the conversation began")}>
           <Clock aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
         </span>
         <span className="hidden min-w-0 items-center gap-1.5 text-sm text-text-2 lg:inline-flex" role="status">
@@ -65,11 +65,11 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
         {children}
         {extra}
         {onExport && (
-          <Button size="sm" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
+          <Button size="sm" className="icon-btn" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
             <Download size={16} aria-hidden="true" />
           </Button>
         )}
-        <Button size="sm" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
+        <Button size="sm" className="icon-btn" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
           aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
           {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
         </Button>

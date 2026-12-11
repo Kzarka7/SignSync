@@ -75,7 +75,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           aria-pressed={isListening}
           aria-label={isListening ? t("Stop microphone") : t("Start microphone")}
           title={isListening ? t("Stop microphone") : t("Start microphone")}
-          className="w-11 shrink-0 justify-center !px-0"
+          className="icon-btn shrink-0"
         >
           {isListening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
         </Button>
@@ -87,7 +87,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           autoComplete="off"
           className="min-h-11 min-w-[7rem] flex-1 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
         />
-        <Button type="submit" variant="primary" disabled={!text.trim()} className="w-11 shrink-0 justify-center px-0"
+        <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn shrink-0"
           aria-label={t("Send")} title={t("Send")}>
           <Send aria-hidden="true" />
         </Button>

@@ -45,7 +45,7 @@ export default function ConversationStats({ messages, elapsedSeconds, onSelectPh
   const signerShare = messages.length ? Math.round((signs.length / messages.length) * 100) : 0
 
   return (
-    <section aria-labelledby="conversation-stats-heading" className={`flex min-h-0 flex-col gap-5 overflow-y-auto rounded-xl2 border border-border bg-surface p-4 sm:p-5 custom-scrollbar ${className}`}>
+    <section aria-labelledby="conversation-stats-heading" className={`live-card flex min-h-0 flex-col gap-5 overflow-y-auto rounded-xl2 border border-border bg-surface p-4 sm:p-5 custom-scrollbar ${className}`}>
       <h2 id="conversation-stats-heading" className="text-xl font-bold text-ink">{t("Statistics")}</h2>
 
       <Group title={t("Overview")}>
@@ -103,7 +103,7 @@ export default function ConversationStats({ messages, elapsedSeconds, onSelectPh
               return (
                 <li key={m.id}>
                   <button type="button" onClick={() => onShowMessage(m.id)}
-                    className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-border px-3 text-left text-base hover:bg-sky">
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 text-left text-base hover:bg-sky">
                     <AlertTriangle aria-hidden="true" className={BAND_TEXT[band]} />
                     <span className="min-w-0 flex-1 truncate font-semibold text-ink">{m.text}</span>
                     <span className={`text-sm font-semibold ${BAND_TEXT[band]}`}>{t(CONFIDENCE_BAND_WORD[band])} · {Math.round(m.confidence)}%</span>

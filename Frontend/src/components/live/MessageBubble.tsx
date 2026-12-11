@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { tokenColor } from '../../styles/tokens'
 import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Check, Pencil, Keyboard } from 'lucide-react'
 import { ConversationMessage } from '../../types/message'
 import Badge from '../shared/Badge'
@@ -56,18 +55,16 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       )
     : []
 
-  const accentColor = tokenColor(isSign ? 'message-sign' : isPhrase ? 'message-phrase' : 'message-speech')
+  // Each speaker's card: a full thin border and a faint tint of its colour, plus the icon and label (no bar down one side).
+  const card = isSign ? 'border-signal/30 bg-signal-light/50' : isPhrase ? 'border-success/30 bg-success-light/50' : 'border-trust/25 bg-sky'
   const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-muted text-trust'
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : message.typed ? <Keyboard size={16} /> : <Mic size={16} />
   const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : message.typed ? t('Typed') : t('Spoken')
   const band = hasConfidence ? confidenceBand(message.confidence as number) : null
-  const iconButton = 'flex h-10 w-10 items-center justify-center rounded-lg text-text-2 transition-colors duration-150 hover:bg-muted hover:text-ink'
+  const iconButton = 'icon-btn flex h-11 w-11 items-center justify-center rounded-lg text-text-2 transition-colors duration-150 hover:bg-muted hover:text-ink'
 
   return (
-    <div
-      className="pl-4 relative"
-      style={{ borderLeft: `3px solid ${accentColor}` }}
-    >
+    <div className={`relative rounded-xl border p-3 ${card}`}>
       <div className="flex items-center gap-2 mb-1.5">
         <span className="flex items-center gap-1.5 text-sm font-semibold text-text-2">
           <span className={`w-8 h-8 rounded-md flex items-center justify-center ${iconBg}`} aria-hidden="true">

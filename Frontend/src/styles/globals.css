@@ -205,6 +205,7 @@ input:disabled {
 .stage-panel {
   --a: var(--panel-alpha, 1);
   background: linear-gradient(180deg, rgb(var(--color-surface) / var(--a)) 0%, rgb(var(--color-surface-tint) / var(--a)) 100%);
+  border: 1px solid rgb(var(--color-border) / 0.8);
   box-shadow: inset 0 1px 0 rgb(var(--color-surface) / 0.9), 0 18px 40px -18px rgb(var(--color-ink) / 0.55), 0 2px 6px rgb(var(--color-ink) / 0.12);
   backdrop-filter: blur(14px) saturate(1.25);
   -webkit-backdrop-filter: blur(14px) saturate(1.25);
@@ -229,4 +230,26 @@ input:disabled {
   height: 1.25rem;
   stroke-width: 2.25;
   flex-shrink: 0;
+}
+
+/* One control height on Live: every rounded button, field and select is
+   44 px tall, and an icon-only button is a 44 x 44 square (.icon-btn). */
+.live-page :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])) {
+  min-height: 2.75rem;
+}
+.live-page .icon-btn {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Conversation and Statistics: the same lit paper as the stage panels
+   (white fading to the faint blue tint, a light top edge, a soft shadow),
+   but solid, since nothing sits behind them. */
+.live-page .live-card {
+  background: linear-gradient(180deg, rgb(var(--color-surface)) 0%, rgb(var(--color-surface-tint)) 100%);
+  border: 1px solid rgb(var(--color-border) / 0.8);
+  box-shadow: inset 0 1px 0 rgb(var(--color-surface)), 0 12px 32px -18px rgb(var(--color-ink) / 0.35);
 }

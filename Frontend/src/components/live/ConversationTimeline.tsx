@@ -36,7 +36,7 @@ export default function ConversationTimeline({
   }, [messages]);
 
   return (
-    <Card className={`flex min-h-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
+    <Card className={`live-card flex min-h-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-bold text-ink">
           {t("Conversation")}{" "}
@@ -52,7 +52,7 @@ export default function ConversationTimeline({
         aria-live="polite"
         aria-label={t("Conversation")}
         tabIndex={0}
-        className="custom-scrollbar flex min-h-[12rem] flex-1 flex-col divide-y divide-border overflow-y-auto pr-2"
+        className="custom-scrollbar flex min-h-[12rem] flex-1 flex-col gap-2 overflow-y-auto pr-2"
       >
         {messages.length === 0 && (
           <div className="m-auto max-w-sm py-6 text-center text-base text-text-2">
@@ -60,7 +60,7 @@ export default function ConversationTimeline({
           </div>
         )}
         {messages.map((m, index) => (
-          <div key={m.id} data-message-id={m.id} tabIndex={-1} className="rounded-md py-3 outline-none transition-colors duration-300 first:pt-0 last:pb-0 data-[flash]:bg-amber-light">
+          <div key={m.id} data-message-id={m.id} tabIndex={-1} className="rounded-xl outline-none ring-amber transition-shadow duration-300 data-[flash]:ring-4">
             <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onReplay={onReplay}
               emphasis={index === messages.length - 1} />
           </div>

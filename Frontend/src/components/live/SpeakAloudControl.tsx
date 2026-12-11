@@ -25,7 +25,7 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
         onClick={() => synthesis.setAutoSpeak(!settings.autoSpeak)}
         aria-label={settings.autoSpeak ? t("Speaking signs aloud") : t("Signs not spoken")}
         title={problem ?? (settings.autoSpeak ? t("Speaking signs aloud") : t("Signs not spoken"))}
-        className={`${chip} w-10 justify-center px-0 ${settings.autoSpeak ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-text-2 enabled:hover:bg-sky'}`}
+        className={`${chip} icon-btn ${settings.autoSpeak ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-text-2 enabled:hover:bg-sky'}`}
       >
         {settings.autoSpeak ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
       </button>
@@ -49,7 +49,7 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
         onClick={isSpeaking ? synthesis.cancel : synthesis.replay}
         aria-label={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
         title={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
-        className={`${chip} w-10 justify-center border-border bg-surface px-0 text-text-2 enabled:hover:bg-sky`}
+        className={`${chip} icon-btn border-border bg-surface px-0 text-text-2 enabled:hover:bg-sky`}
       >
         {isSpeaking ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>

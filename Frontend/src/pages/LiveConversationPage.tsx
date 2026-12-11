@@ -113,12 +113,22 @@ export default function LiveConversationPage() {
     return () => observer.disconnect()
   }, [isReadyToBegin])
 
+  // Which half is in view, so the fixed button points to the other one.
+  const [atConversation, setAtConversation] = useState(false)
+  useEffect(() => {
+    const target = conversationRef.current
+    if (!target) return
+    const observer = new IntersectionObserver(([entry]) => setAtConversation(entry.isIntersecting), { threshold: 0.5 })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [isReadyToBegin])
+
   // One step between the two halves (stage <-> conversation), by mouse
   // wheel, keyboard (Arrow/Page Up and Down) or a touch swipe. A panel or the
   // message log that can still scroll that way, and any text field, gets the
   // input first. From 768 px wide only (the stage layout); below that the
-  // page scrolls normally. Keyboard steps jump without animation (they repeat
-  // often); wheel and swipe glide, unless reduced motion is on.
+  // page scrolls normally. Every step glides (owner's choice for keys too),
+  // unless reduced motion is on.
   useEffect(() => {
     const main = document.getElementById('main-content')
     if (!main) return
@@ -160,7 +170,7 @@ export default function LiveConversationPage() {
       if (focus && (focus.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(focus.tagName) || focus.closest('[role="listbox"],[role="menu"],[role="slider"]'))) return
       const down = KEYS[event.key]
       if (canScrollInside(focus, down)) return
-      if (step(down, false)) event.preventDefault()
+      if (step(down, true)) event.preventDefault()
     }
 
     // Touch: follow a vertical swipe only when nothing under the finger can
@@ -335,14 +345,7 @@ export default function LiveConversationPage() {
         <div ref={topbarRef} className="relative z-30 md:absolute md:inset-x-3 md:top-3">
         <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
           starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
-          extra={
-            /* Down to the conversation; its card has the way back up. */
-            <Button size="sm" onClick={showConversation} aria-label={`${t("Conversation")} (${messages.length})`}>
-              <ChevronDown size={16} aria-hidden="true" />
-              <span className="hidden lg:inline">{t("Conversation")}</span>
-              <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
-            </Button>
-          }>
+        >
           <div className="flex" role="group" aria-label={t("Recognition mode")}>
             {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
               aria-pressed={recognitionMode === mode}
@@ -361,7 +364,7 @@ export default function LiveConversationPage() {
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
             mannequin on it; it starts under the topbar and ends above the
             caption, so the head and hands are never covered. */}
-        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[8.75rem] md:h-auto md:[@media(max-height:700px)]:bottom-[7.75rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -375,7 +378,7 @@ export default function LiveConversationPage() {
           )}
         </div>
 
-        <div className={`flex justify-center md:absolute md:bottom-3 ${besideSides}`}>
+        <div className={`flex justify-center md:absolute md:bottom-[4.25rem] ${besideSides}`}>
           <LiveCaption caption={caption} className="w-full min-w-[15rem] max-w-[44rem] shrink-0" />
         </div>
 
@@ -478,11 +481,6 @@ export default function LiveConversationPage() {
       <div ref={conversationRef} className="mt-[var(--main-pad,1.5rem)] grid scroll-mt-[var(--main-pad,1.5rem)] gap-3 md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem] lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <ConversationTimeline
           className="min-h-[20rem] md:h-full"
-          headerActions={
-            <Button size="sm" onClick={showRecognition}>
-              <ChevronUp size={16} aria-hidden="true" />{t("Back to sign recognition")}
-            </Button>
-          }
           messages={messages}
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
@@ -492,6 +490,22 @@ export default function LiveConversationPage() {
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
       </div>
 
+      {/* One button in a fixed place at the bottom centre: down to the
+          conversation from the stage, back up from the conversation. */}
+      <div className="pointer-events-none sticky bottom-0 z-30 hidden h-0 justify-center md:flex">
+        {/* The offset sits on a wrapper so the button's press scale cannot replace it. */}
+        <div className="-translate-y-[calc(100%+var(--main-pad,1.5rem)+0.75rem)]">
+        <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
+          aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
+          className="pointer-events-auto shadow-lg">
+          {atConversation ? (
+            <><ChevronUp aria-hidden="true" />{t("Back to sign recognition")}</>
+          ) : (
+            <><ChevronDown aria-hidden="true" />{t("Conversation")}<span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span></>
+          )}
+        </Button>
+        </div>
+      </div>
     </div>
   )
 }
