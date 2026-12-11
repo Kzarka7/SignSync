@@ -36,7 +36,7 @@ export function CameraNotices({ feed, className = '' }: { feed: NoticeFeed; clas
   )
 }
 
-export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false, showGuide = true, showNotices = true }: {
+export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false, showGuide = true, showNotices = true, showControls = true, offContent }: {
   feed: CameraFeedState
   countdown?: number | null
   showHandsWarning?: boolean
@@ -48,6 +48,10 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
   showGuide?: boolean
   // Warnings over the picture; off when the page shows CameraNotices elsewhere.
   showNotices?: boolean
+  // Start/Stop and the on/off label over the picture (see CameraToolbar).
+  showControls?: boolean
+  // Shown in the middle of the picture while the camera is off (Live: Turn on the camera).
+  offContent?: ReactNode
 }) {
   const handsWarning = showHandsWarning && feed.enabled && !feed.error && !feed.modelError && !feed.handsDetected
   const lightWarning = feed.enabled && !feed.error && !feed.modelError && feed.lightLevel === 'warning'
@@ -57,12 +61,13 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
   return (
     <div>
       <div className="relative rounded-xl2 overflow-hidden bg-camera" style={{ aspectRatio: '16 / 9' }}>
-        <CameraToolbar feed={feed} topRightContent={topRightContent} showTiming={showTiming} />
+        <CameraToolbar feed={feed} topRightContent={topRightContent} showTiming={showTiming} showControls={showControls} />
 
         {!feed.enabled ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 px-8 text-center">
             {/* The compact picture's toolbar already says "Camera off". */}
             {!compact && <VideoOff size={40} />}
+            {offContent}
             {showNotices && <span className={message}>{t("The camera is off. Press Start (top left) to turn it on.")}</span>}
           </div>
         ) : feed.error ? (

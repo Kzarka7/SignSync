@@ -13,14 +13,13 @@ import { saveCorrectionSynced, saveSessionSynced } from '../services/historySync
 import { SavedSession } from '../types/session'
 import { ConversationMessage } from '../types/message'
 import LiveTopbar from '../components/live/LiveTopbar'
-import CameraPanel, { CameraNotices } from '../components/live/CameraPanel'
+import CameraPanel, { CameraNotices, cameraNotices } from '../components/live/CameraPanel'
 import StagePanel from '../components/live/StagePanel'
 import ConversationTimeline from '../components/live/ConversationTimeline'
 import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
-import LiveStatusLine, { deviceStatusProblem } from '../components/live/LiveStatusLine'
 import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
@@ -29,7 +28,7 @@ import { replayText } from '../services/speech/replayText'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
-import { ChevronDown, ChevronUp, VideoOff } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
 import AvatarView from '../components/avatar/AvatarView'
 import LiveCaption from '../components/live/LiveCaption'
 import { pickCaption } from '../services/liveCaption'
@@ -329,20 +328,18 @@ export default function LiveConversationPage() {
         {/* Left: notices on top (camera off; device problems, hidden while
             all is well), the avatar's controls and staff's reply at the bottom. */}
         <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:left-4 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)]">
-          {!feed.enabled && (
-            <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-3 shadow-lg lg:p-4">
-              <p className="flex items-center gap-2 text-base font-semibold text-ink">
-                <VideoOff size={18} aria-hidden="true" className="shrink-0 text-text-2" />{t("Turn the camera on to start.")}
-              </p>
-              <Button variant="primary" size="sm" onClick={feed.toggleCamera} className="mt-2 w-full justify-center">
-                {t("Turn on the camera")}
-              </Button>
-            </section>
-          )}
-          {deviceStatusProblem(feed, backend.health) && (
-            <section aria-label={t("Device status")} className="shrink-0 rounded-xl2 bg-surface p-3 shadow-lg ring-2 ring-amber lg:p-4">
-              <LiveStatusLine feed={feed} server={backend.health} />
-            </section>
+          {/* Problems only (no hands, low light, camera or server trouble);
+              nothing here while everything works. */}
+          {(cameraNotices(feed).length > 0 || (backend.health === 'offline' && !capture.running)) && (
+            <div className="flex shrink-0 flex-col gap-2" aria-live="polite">
+              <CameraNotices feed={feed} className="[&>li]:shadow-lg" />
+              {backend.health === 'offline' && !capture.running && (
+                <p role="status" className="flex items-start gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm font-medium text-amber-dark shadow-lg">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
+                </p>
+              )}
+            </div>
           )}
           <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
@@ -382,8 +379,11 @@ export default function LiveConversationPage() {
             </div>
             {/* Sign -> speech output belongs with the signer's side. */}
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
-            {/* The camera's warnings live here, so the picture stays clear. */}
-            <CameraNotices feed={feed} />
+            {!feed.enabled && (
+              <Button variant="primary-ghost" onClick={feed.toggleCamera} className="w-full justify-center">
+                {t("Turn on the camera")}
+              </Button>
+            )}
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
@@ -394,15 +394,16 @@ export default function LiveConversationPage() {
             {/* Same place, every state, so nothing jumps while people talk. */}
             <p className="min-h-6 text-base font-medium text-ink" role="status">
               {!feed.enabled ? null
-                : feed.error ? t("The camera isn't working. See the message above.")
+                : feed.error ? t("The camera isn't working.")
                 : !feed.cameraReady ? t("Starting the camera…")
                 : !feed.poseDetected ? t("Keep both shoulders in view.")
                 : friendlyLiveStatus(capture.status)}
             </p>
-            {backend.health === 'offline' && !capture.running && (
-              <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
-                {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
-              </p>
+            {feed.enabled && !captureActive && (
+              <button type="button" onClick={feed.toggleCamera}
+                className="self-start rounded text-sm text-text-2 underline-offset-2 transition-colors duration-150 hover:text-ink hover:underline">
+                {t("Turn off the camera")}
+              </button>
             )}
             {liveError && (
               <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
@@ -418,7 +419,8 @@ export default function LiveConversationPage() {
           </StagePanel>
           {/* The camera is always shown: no fold, picture only. */}
           <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-2 shadow-lg">
-            <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} />
+            <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false}
+              offContent={<Button variant="primary" size="sm" onClick={feed.toggleCamera}>{t("Turn on the camera")}</Button>} />
           </section>
         </div>
       </section>

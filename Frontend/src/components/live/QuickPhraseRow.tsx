@@ -25,9 +25,9 @@ export default function QuickPhraseRow({ conversationType, onSelectPhrase }: Qui
         <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-text-2 transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none" />
         {t("Quick phrases")}{" "}<span className="font-normal text-text-2">({shown.length})</span>
       </summary>
-      <div className="mt-1.5 flex flex-wrap gap-2">
+      <div className="mt-1 flex flex-wrap gap-1.5">
         {shown.map((p) => (
-          <PhraseChip key={p.id} text={p.text} onClick={() => onSelectPhrase(p.text)} />
+          <PhraseChip key={p.id} size="sm" text={p.text} onClick={() => onSelectPhrase(p.text)} />
         ))}
       </div>
     </details>

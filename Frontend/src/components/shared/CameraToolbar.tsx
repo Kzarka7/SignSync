@@ -10,12 +10,15 @@ const cameraStatusClass = 'inline-flex items-center gap-1.5 rounded-full bg-blac
 export type CameraToolbarFeed = Pick<CameraFeedState, 'enabled' | 'cameraReady' | 'error' | 'modelError' | 'toggleCamera'>
   & Partial<Pick<CameraFeedState, 'getLiveTiming'>>
 
-export default function CameraToolbar({ feed, cameraToggleDisabled = false, topRightContent, showTiming = true }: {
+export default function CameraToolbar({ feed, cameraToggleDisabled = false, topRightContent, showTiming = true, showControls = true }: {
   feed: CameraToolbarFeed
   cameraToggleDisabled?: boolean
   topRightContent?: ReactNode
   // Inference time, FPS and delegate: developer detail. Live shows it only in Developer mode.
   showTiming?: boolean
+  // Start/Stop and the on/off label. Live leaves them out: the camera is
+  // turned on from Sign recognition and the picture shows only the FPS.
+  showControls?: boolean
 }) {
   const [timing, setTiming] = useState<LiveCameraTiming | null>(null)
   const readTiming = feed.getLiveTiming
@@ -42,11 +45,11 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
   return (
     <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={feed.toggleCamera} disabled={cameraToggleDisabled} aria-label={feed.enabled ? t("Stop camera") : t("Start camera")}
+        {showControls && <button type="button" onClick={feed.toggleCamera} disabled={cameraToggleDisabled} aria-label={feed.enabled ? t("Stop camera") : t("Start camera")}
           className={`${cameraControlClass} transition-colors duration-150 hover:bg-black/90 disabled:opacity-50`}>
           {feed.enabled ? <Square aria-hidden="true" size={12} /> : <Play aria-hidden="true" size={12} />}
           {feed.enabled ? t("Stop") : t("Start")}
-        </button>
+        </button>}
         {live && showTiming ? (
           <span className={cameraControlClass}
             title={t("Latest hands and pose inference time, processed FPS, and inference delegate")}>
@@ -59,7 +62,7 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
             </span>
           </span>
         ) : (
-          (readTiming || !showTiming) && <span className={cameraStatusClass} role="status"><span aria-hidden="true" className={`size-2 rounded-full ${stateDot}`} />{state}</span>
+          showControls && (readTiming || !showTiming) && <span className={cameraStatusClass} role="status"><span aria-hidden="true" className={`size-2 rounded-full ${stateDot}`} />{state}</span>
         )}
       </div>
       {(topRightContent || (live && handCount > 0)) && (
