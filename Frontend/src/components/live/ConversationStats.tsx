@@ -3,7 +3,6 @@ import { AlertTriangle, Hand, MessageSquare } from 'lucide-react'
 import type { ConversationMessage } from '../../types/message'
 import { CONFIDENCE_BAND_WORD, confidenceBand, type ConfidenceBand } from '../../utils/confidence'
 import { formatElapsedTime } from '../../utils/time'
-import PhraseChip from '../shared/PhraseChip'
 import { t } from '../../i18n'
 
 const BAND_DOT: Record<ConfidenceBand, string> = { sure: 'bg-success', unsure: 'bg-amber', low: 'bg-danger' }
@@ -13,10 +12,9 @@ const BAND_TEXT: Record<ConfidenceBand, string> = { sure: 'text-success-dark', u
 // screen (nothing new is recorded). Sits beside the log: who has spoken
 // how much, how far to trust the recognized signs, what gets used most,
 // the pace, and the signs worth a second look (each jumps to its message).
-export default function ConversationStats({ messages, elapsedSeconds, onSelectPhrase, onShowMessage, className = '' }: {
+export default function ConversationStats({ messages, elapsedSeconds, onShowMessage, className = '' }: {
   messages: ConversationMessage[]
   elapsedSeconds: number
-  onSelectPhrase: (text: string) => void
   onShowMessage: (id: string) => void
   className?: string
 }) {
@@ -90,7 +88,13 @@ export default function ConversationStats({ messages, elapsedSeconds, onSelectPh
       <Group title={t("Quick phrases used")}>
         {topPhrases.length ? (
           <div className="flex flex-wrap gap-1.5">
-            {topPhrases.map(([text, count]) => <PhraseChip key={text} size="sm" text={`${text} · ${count}×`} onClick={() => onSelectPhrase(text)} />)}
+            {/* Read-only: a hover tint and a tooltip, no click (sending happens in Avatar and reply). */}
+            {topPhrases.map(([text, count]) => (
+              <span key={text} title={t("Used {n} times", { n: count })}
+                className="inline-flex min-h-8 cursor-default items-center rounded-md border border-border bg-signal-light px-2.5 py-1 text-sm font-medium text-signal-ink transition-colors duration-150 hover:bg-signal-light-hover">
+                {text} · {count}×
+              </span>
+            ))}
           </div>
         ) : <Empty>{t("No quick phrases yet.")}</Empty>}
       </Group>

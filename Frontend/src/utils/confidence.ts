@@ -56,4 +56,4 @@ export function confidenceBand(value: number): ConfidenceBand {
 }
 
 export const CONFIDENCE_BAND_TONE: Record<ConfidenceBand, 'ok' | 'med' | 'bad'> = { sure: 'ok', unsure: 'med', low: 'bad' }
-export const CONFIDENCE_BAND_WORD: Record<ConfidenceBand, string> = { sure: 'Sure', unsure: 'Unsure', low: 'Not sure' }
+export const CONFIDENCE_BAND_WORD: Record<ConfidenceBand, string> = { sure: 'High', unsure: 'Medium', low: 'Low' }

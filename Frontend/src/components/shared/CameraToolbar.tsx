@@ -6,6 +6,10 @@ import { t } from '../../i18n'
 const cameraControlClass = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/40 bg-black/70 px-2.5 text-sm font-semibold text-white'
 // Status reads as a label, not a button: round, borderless, with a dot (finding L4).
 const cameraStatusClass = 'inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-sm text-white'
+// Readouts over the picture (Live ML timing, hands): small rounded rectangles, parts split by short
+// vertical rules that stop short of the edges.
+const readoutClass = 'inline-flex min-h-7 items-center gap-2 rounded-md border border-white/30 bg-black/65 px-2 text-xs font-semibold text-white'
+const Rule = () => <span aria-hidden="true" className="h-3 w-px shrink-0 bg-white/40" />
 
 export type CameraToolbarFeed = Pick<CameraFeedState, 'enabled' | 'cameraReady' | 'error' | 'modelError' | 'toggleCamera'>
   & Partial<Pick<CameraFeedState, 'getLiveTiming'>>
@@ -51,15 +55,15 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
           {feed.enabled ? t("Stop") : t("Start")}
         </button>}
         {live && showTiming ? (
-          <span className={cameraControlClass}
+          <span className={readoutClass}
             title={t("Latest hands and pose inference time, processed FPS, and inference delegate")}>
-            <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
             {t("Live ML")}
-            <span className="border-l border-white/30 pl-1.5 text-xs font-normal tabular-nums">
-              {Math.round(live.latest.handMs + live.latest.poseMs)} ms
-              {' · '}{live.processedFps?.toFixed(1) ?? '—'}{" "}{t("FPS")}
-              {delegate ? ` · ${delegate}` : ''}
-            </span>
+            <Rule />
+            <span className="font-normal tabular-nums">{Math.round(live.latest.handMs + live.latest.poseMs)} ms</span>
+            <Rule />
+            <span className="font-normal tabular-nums">{live.processedFps?.toFixed(1) ?? '—'} {t("FPS")}</span>
+            {delegate && <><Rule /><span className="font-normal">{delegate}</span></>}
           </span>
         ) : (
           showControls && (readTiming || !showTiming) && <span className={cameraStatusClass} role="status"><span aria-hidden="true" className={`size-2 rounded-full ${stateDot}`} />{state}</span>
@@ -68,9 +72,9 @@ export default function CameraToolbar({ feed, cameraToggleDisabled = false, topR
       {(topRightContent || (live && handCount > 0)) && (
         <div className="ml-auto flex min-w-0 max-w-full flex-col items-end gap-2">
           {topRightContent}
-          {live && handCount > 0 && <span className={cameraStatusClass}>
+          {live && handCount > 0 && <span className={readoutClass}>
             {handCount === 1 ? t('1 hand') : t('{n} hands', { n: handCount })}
-            {handCount === 1 && live.latest.singleHandSide && ` · ${live.latest.singleHandSide}`}
+            {handCount === 1 && live.latest.singleHandSide && <><Rule /><span className="font-normal">{live.latest.singleHandSide}</span></>}
           </span>}
         </div>
       )}

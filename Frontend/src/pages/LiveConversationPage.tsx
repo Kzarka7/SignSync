@@ -341,15 +341,12 @@ export default function LiveConversationPage() {
           while the page scrolls. */}
       <div className="pointer-events-none sticky top-0 z-40 hidden h-0 justify-end pr-3 md:flex">
         <div className="transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
-          style={{ transform: atConversation ? 'translate(-0.75rem, 0.75rem)' /* clear of the Statistics scrollbar */ : 'translateY(calc(var(--live-topbar, 4rem) + 1.5rem))' }}>
+          style={{ transform: `translate(-0.75rem, ${atConversation ? '0.75rem' : 'calc(var(--live-topbar, 4rem) + 1.5rem)'})` }}>
           <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
             aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
-            className="pointer-events-auto shadow-lg">
-            {atConversation ? (
-              <><ChevronUp aria-hidden="true" />{t("Sign recognition")}</>
-            ) : (
-              <><ChevronDown aria-hidden="true" />{t("Conversation")}<span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span></>
-            )}
+            title={atConversation ? t("Back to sign recognition") : t("Conversation")}
+            className="icon-btn pointer-events-auto shadow-lg">
+            {atConversation ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
           </Button>
         </div>
       </div>
@@ -428,7 +425,7 @@ export default function LiveConversationPage() {
         <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4rem)+1.5rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
-            <div className="rounded-lg bg-signal-light px-3 py-2.5">
+            <div className="rounded-lg border border-border bg-signal-light px-3 py-2.5">
               {fingerspelling ? (
                 <form onSubmit={event => { event.preventDefault(); sendDraft() }}>
                   <label htmlFor="live-fingerspelling-draft" className="sr-only">{t("Fingerspelling draft")}</label>
@@ -487,8 +484,9 @@ export default function LiveConversationPage() {
           <div aria-hidden={!feed.enabled}
             className={`grid shrink-0 transition-[grid-template-rows,opacity,transform,margin] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
               feed.enabled ? 'grid-rows-[1fr] translate-y-0 opacity-100' : '-mt-3 grid-rows-[0fr] translate-y-6 opacity-0'}`}>
-            <div className="min-h-0 overflow-hidden">
-              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl2 shadow-lg">
+            {/* Padding inside the clip leaves room for the camera's shadow. */}
+            <div className={`-mx-4 min-h-0 overflow-hidden px-4 ${feed.enabled ? '-mb-4 pb-4' : ''}`}>
+              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl2 border border-border shadow-lg">
                 <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} />
               </section>
             </div>
@@ -507,7 +505,7 @@ export default function LiveConversationPage() {
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
         {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}
-        <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds} onSelectPhrase={submitPhrase}
+        <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
       </div>
 
