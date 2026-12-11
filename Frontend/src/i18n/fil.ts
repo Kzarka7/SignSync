@@ -613,6 +613,8 @@ export const FIL: Record<string, string> = {
   'Live': 'Live',
   'Turn on the camera': 'Buksan ang kamera',
   'End': 'Tapusin',
+  'Full screen': 'Buong screen',
+  'Exit full screen': 'Lumabas sa buong screen',
   "The camera isn't working. See the message above.": 'Hindi gumagana ang kamera. Tingnan ang mensahe sa itaas.',
   'Camera problem': 'May problema sa kamera',
   'Camera on': 'Bukas ang kamera',
