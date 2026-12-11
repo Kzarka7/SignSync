@@ -56,6 +56,20 @@
   touch-action: manipulation;
 }
 
+/*
+  Live stage (DESIGN.md, Stage Rule): a lit studio backdrop in Deep Harbor
+  Teal, darkest at the edges, with a soft Signal Blue spotlight behind the
+  avatar's upper body and a faint floor glow, so the light mannequin stands
+  out instead of white on near-white. Built from tokens only.
+*/
+.live-stage {
+  background:
+    radial-gradient(ellipse 34% 52% at 50% 38%, rgb(var(--color-signal) / 0.42), transparent 72%),
+    radial-gradient(ellipse 60% 26% at 50% 100%, rgb(var(--color-on-trust) / 0.12), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgb(var(--color-trust)), rgb(var(--color-trust-deep)));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-trust-deep));
+}
+
 /* Keyboard focus is always visible (not only in high contrast). */
 :focus-visible {
   outline: var(--focus-width) solid rgb(var(--color-focus));
