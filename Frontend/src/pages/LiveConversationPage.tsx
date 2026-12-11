@@ -219,7 +219,8 @@ export default function LiveConversationPage() {
 
   return (
     <div ref={pageRef} className="mx-auto max-w-[1800px]">
-      <div ref={topbarRef} className="sticky top-0 z-30">
+      {/* Sticks flush with the window top: it reaches up over the page's top padding, so nothing shows above it while scrolling. */}
+      <div ref={topbarRef} className="sticky -top-5 z-30 -mt-5 bg-sky pt-5 lg:-top-8 lg:-mt-8 lg:pt-8">
       <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
         starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}>
         <div className="flex" role="group" aria-label={t("Recognition mode")}>
@@ -243,7 +244,7 @@ export default function LiveConversationPage() {
           the hands' space in the middle stays clear. The conversation log is
           below, out of view until someone scrolls or presses its button. */}
       <section ref={stageRef} aria-label={t("Avatar stage")}
-        className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,4.5rem)-3.25rem)] lg:min-h-[34rem] lg:p-0">
+        className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] lg:min-h-[34rem] lg:p-0">
         <div className="relative h-[24rem] lg:absolute lg:bottom-[8.5rem] lg:top-0 lg:left-[21rem] lg:right-[19rem] lg:h-auto xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
@@ -366,9 +367,9 @@ export default function LiveConversationPage() {
       {/* Below the stage: the full conversation. Its card is one screen tall
           under the sticky topbar, so its header stays in view while the log
           scrolls inside it. */}
-      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,4.5rem)+0.75rem)]">
+      <div ref={conversationRef} className="mt-3 scroll-mt-[calc(var(--live-topbar,6.5rem)+0.75rem)]">
         <ConversationTimeline
-          className="lg:h-[calc(100dvh-var(--live-topbar,4.5rem)-1.5rem)] lg:min-h-[30rem]"
+          className="lg:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.5rem)] lg:min-h-[30rem]"
           messages={messages}
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
