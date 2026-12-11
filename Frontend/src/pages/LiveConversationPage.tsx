@@ -493,8 +493,8 @@ export default function LiveConversationPage() {
       {/* One button in a fixed place at the bottom centre: down to the
           conversation from the stage, back up from the conversation. */}
       <div className="pointer-events-none sticky bottom-0 z-30 hidden h-0 justify-center md:flex">
-        {/* The offset sits on a wrapper so the button's press scale cannot replace it. */}
-        <div className="-translate-y-[calc(100%+var(--main-pad,1.5rem)+0.75rem)]">
+        {/* Sticky stops at the stage bottom (main padding); lift by the 44 px button + 12 px gap. On a wrapper, so the press scale cannot replace it. */}
+        <div className="-translate-y-[3.5rem]">
         <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
           aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
           className="pointer-events-auto shadow-lg">
