@@ -598,7 +598,7 @@ export const FIL: Record<string, string> = {
   'Last sign: {sign}': 'Huling senyas: {sign}',
   'No sign yet': 'Wala pang senyas',
   'Back to the avatar': 'Bumalik sa avatar',
-  'Speak with the microphone, or type a reply': 'Magsalita gamit ang mikropono, o mag-type ng sagot',
+  'Type a reply': 'Mag-type ng sagot',
   'Send': 'Ipadala',
   'No voice for this language in this browser; using the default voice.': 'Walang boses para sa wikang ito sa browser na ito; ginagamit ang default na boses.',
   'Speaking signs aloud': 'Binibigkas ang mga senyas',

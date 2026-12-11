@@ -30,13 +30,17 @@
     height: 0;
   }
   .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
     background: transparent;
   }
+  /* The 6 px thumb is drawn in the right part of an 8 px track, so it sits
+     2 px closer to the container's edge. */
   .custom-scrollbar::-webkit-scrollbar-thumb {
     background-color: rgb(var(--color-border-strong));
+    border-left: 2px solid transparent;
+    background-clip: padding-box;
     border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {

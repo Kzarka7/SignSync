@@ -24,8 +24,8 @@ export default function ConversationTimeline({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Right padding matches the left; while a scrollbar shows (6 px), the
-  // padding shrinks by that much so the gap to the card edge stays the same.
+  // Right padding matches the left; while a scrollbar shows, the
+  // padding shrinks by its 8 px track so the gap to the card edge stays the same.
   const [scrolling, setScrolling] = useState(false);
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -66,7 +66,7 @@ export default function ConversationTimeline({
         aria-label={t("Conversation")}
         tabIndex={0}
         data-scrolling={scrolling || undefined}
-        className="custom-scrollbar -mr-4 flex min-h-[12rem] flex-1 flex-col gap-2 overflow-y-auto pr-4 data-[scrolling]:pr-2.5 sm:-mr-5 sm:pr-5 sm:data-[scrolling]:pr-3.5"
+        className="custom-scrollbar -mr-4 flex min-h-[12rem] flex-1 flex-col gap-2 overflow-y-auto pr-4 data-[scrolling]:pr-2 sm:-mr-5 sm:pr-5 sm:data-[scrolling]:pr-3"
       >
         {messages.length === 0 && (
           <div className="m-auto max-w-sm py-6 text-center text-base text-text-2">

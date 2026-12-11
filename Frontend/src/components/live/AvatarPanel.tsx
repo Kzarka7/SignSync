@@ -60,7 +60,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
       </div>
 
       {tokens.length > 0 ? (
-        <div className="rounded-lg bg-sky px-3 py-2">
+        <div className="rounded-lg border border-border bg-sky px-3 py-2">
           <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
             {tokens.map((token, index) => {
               if (token.kind === 'word') {

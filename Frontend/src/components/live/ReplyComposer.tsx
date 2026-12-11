@@ -83,7 +83,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           id="live-reply"
           value={text}
           onChange={event => setText(event.target.value)}
-          placeholder={t("Speak with the microphone, or type a reply")}
+          placeholder={t("Type a reply")}
           autoComplete="off"
           className="min-h-11 min-w-[7rem] flex-1 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
         />

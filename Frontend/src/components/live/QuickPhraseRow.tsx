@@ -29,7 +29,7 @@ export default function QuickPhraseRow({ conversationType, onSelectPhrase }: Qui
   const list = all ? shown : few;
   const more = shown.length - few.length;
   return (
-    <div>
+    <div className="border-t border-border pt-3">
       <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}
         className="flex min-h-9 w-full items-center gap-2 rounded-lg text-left text-base font-semibold text-ink transition-colors duration-150 hover:text-signal">
         <ChevronRight size={18} aria-hidden="true"
