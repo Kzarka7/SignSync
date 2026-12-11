@@ -37,7 +37,7 @@ export default function ConversationTimeline({
 
   return (
     <Card className={`live-card flex min-h-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="live-card-head -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:-mx-5 sm:-mt-5 sm:px-5">
         <h2 className="text-xl font-bold text-ink">
           {t("Conversation")}{" "}
           <span className="text-base font-semibold text-text-2">
