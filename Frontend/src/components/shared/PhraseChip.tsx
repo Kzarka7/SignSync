@@ -8,7 +8,7 @@ export default function PhraseChip({ text, onClick, size = 'md' }: { text: strin
     <button
       type="button"
       onClick={onClick}
-      className={`${look} border border-signal/25 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-signal-light-hover active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100`}
+      className={`${look} border border-border text-left transition-[background-color,transform] duration-150 ease-out hover:bg-signal-light-hover active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100`}
     >
       {text}
     </button>

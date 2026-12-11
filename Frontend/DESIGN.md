@@ -8,7 +8,7 @@ colors:
   signal-hover: "#1257BF"
   signal-light: "#EAF3FB"
   signal-light-active: "#E3F1FF"
-  sky: "#F5F9FD"
+  sky: "#EAEFF5"
   surface: "#FFFFFF"
   border: "#CBD0D6"
   text-2: "#5B6B82"

@@ -56,7 +56,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
     : []
 
   // Each speaker's card: a full thin border and a faint tint of its colour, plus the icon and label (no bar down one side).
-  const card = isSign ? 'border-signal/30 bg-signal-light/50' : isPhrase ? 'border-success/30 bg-success-light/50' : 'border-trust/25 bg-sky'
+  const card = isSign ? 'border-border bg-signal-light/50' : isPhrase ? 'border-border bg-success-light/50' : 'border-border bg-surface-tint'
   const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-muted text-trust'
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : message.typed ? <Keyboard size={16} /> : <Mic size={16} />
   const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : message.typed ? t('Typed') : t('Spoken')

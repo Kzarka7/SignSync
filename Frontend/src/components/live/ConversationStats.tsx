@@ -46,7 +46,7 @@ export default function ConversationStats({ messages, elapsedSeconds, onSelectPh
 
   return (
     <section aria-labelledby="conversation-stats-heading" className={`live-card flex min-h-0 flex-col gap-5 overflow-y-auto rounded-xl2 border border-border bg-surface p-4 sm:p-5 custom-scrollbar ${className}`}>
-      <h2 id="conversation-stats-heading" className="live-card-head -mx-4 -mt-4 px-4 py-3 text-xl font-bold text-ink sm:-mx-5 sm:-mt-5 sm:px-5">{t("Statistics")}</h2>
+      <h2 id="conversation-stats-heading" className="live-card-head -mx-4 -mt-4 flex min-h-[4.25rem] items-center px-4 text-xl font-bold text-ink sm:-mx-5 sm:-mt-5 sm:px-5">{t("Statistics")}</h2>
 
       <Group title={t("Overview")}>
         <Row label={t("Duration")} value={formatElapsedTime(elapsedSeconds)} />

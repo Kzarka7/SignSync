@@ -333,6 +333,27 @@ export default function LiveConversationPage() {
 
   return (
     <div ref={pageRef} className="live-page scroll-mt-[var(--main-pad,1.5rem)]">
+      {/* One switch between the halves. On the stage it waits top-right,
+          just under the topbar; when the conversation comes into view it
+          glides up to sit on the Statistics card's title strip (one
+          ease-in-out move, transform only; no movement under reduced
+          motion). Sticky in a zero-height holder, so it stays in place
+          while the page scrolls. */}
+      <div className="pointer-events-none sticky top-0 z-40 hidden h-0 justify-end pr-3 md:flex">
+        <div className="transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
+          style={{ transform: `translateY(${atConversation ? '0.75rem' : 'calc(var(--live-topbar, 4rem) + 1.5rem)'})` }}>
+          <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
+            aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
+            className="pointer-events-auto shadow-lg">
+            {atConversation ? (
+              <><ChevronUp aria-hidden="true" />{t("Sign recognition")}</>
+            ) : (
+              <><ChevronDown aria-hidden="true" />{t("Conversation")}<span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span></>
+            )}
+          </Button>
+        </div>
+      </div>
+
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
@@ -364,7 +385,7 @@ export default function LiveConversationPage() {
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
             mannequin on it; it starts under the topbar and ends above the
             caption, so the head and hands are never covered. */}
-        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[8.75rem] md:h-auto md:[@media(max-height:700px)]:bottom-[7.75rem]">
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -378,7 +399,7 @@ export default function LiveConversationPage() {
           )}
         </div>
 
-        <div className={`flex justify-center md:absolute md:bottom-[4.25rem] ${besideSides}`}>
+        <div className={`flex justify-center md:absolute md:bottom-3 ${besideSides}`}>
           <LiveCaption caption={caption} className="w-full min-w-[15rem] max-w-[44rem] shrink-0" />
         </div>
 
@@ -490,22 +511,6 @@ export default function LiveConversationPage() {
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
       </div>
 
-      {/* One button in a fixed place at the bottom centre: down to the
-          conversation from the stage, back up from the conversation. */}
-      <div className="pointer-events-none sticky bottom-0 z-30 hidden h-0 justify-center md:flex">
-        {/* Sticky stops at the stage bottom (main padding); lift by the 44 px button + 12 px gap. On a wrapper, so the press scale cannot replace it. */}
-        <div className="-translate-y-[3.5rem]">
-        <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
-          aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
-          className="pointer-events-auto shadow-lg">
-          {atConversation ? (
-            <><ChevronUp aria-hidden="true" />{t("Back to sign recognition")}</>
-          ) : (
-            <><ChevronDown aria-hidden="true" />{t("Conversation")}<span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span></>
-          )}
-        </Button>
-        </div>
-      </div>
     </div>
   )
 }
