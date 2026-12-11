@@ -244,7 +244,7 @@ export default function LiveConversationPage() {
           below, out of view until someone scrolls or presses its button. */}
       <section ref={stageRef} aria-label={t("Avatar stage")}
         className="relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-3 lg:block lg:h-[calc(100dvh-var(--live-topbar,4.5rem)-3.25rem)] lg:min-h-[34rem] lg:p-0">
-        <div className="relative h-[24rem] lg:absolute lg:inset-y-0 lg:left-[21rem] lg:right-[19rem] lg:h-auto xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
+        <div className="relative h-[24rem] lg:absolute lg:bottom-[8.5rem] lg:top-0 lg:left-[21rem] lg:right-[19rem] lg:h-auto xl:left-[25rem] xl:right-[22rem] 2xl:left-[27rem] 2xl:right-[24rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
