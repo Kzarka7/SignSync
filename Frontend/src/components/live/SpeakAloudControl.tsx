@@ -54,7 +54,7 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
           </button>
         ))}
       </div>
-      {problem && <p role="status" className="w-full text-right text-sm text-amber-dark">{problem}</p>}
+      {problem && <p role="status" className="w-full text-left text-sm text-amber-dark">{problem}</p>}
     </div>
   )
 }

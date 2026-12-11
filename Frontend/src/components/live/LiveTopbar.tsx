@@ -1,4 +1,6 @@
-import { ReactNode, useEffect } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import ConfirmDialog from '../shared/ConfirmDialog'
 import { exitStageFullscreen, toggleStageFullscreen, useStageFullscreen } from '../../hooks/useStageFullscreen'
 import { Clock, Download, LogOut, Maximize, Minimize } from 'lucide-react'
 import Button from '../shared/Button'
@@ -32,6 +34,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
 
   // Full screen hides the sidebar too (App.tsx), so the stage gets the whole screen.
   const fullscreen = useStageFullscreen()
+  const [confirmEnd, setConfirmEnd] = useState(false)
   // Leaving Live ends full screen, so other pages get their sidebar back.
   useEffect(() => exitStageFullscreen, [])
 
@@ -53,7 +56,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
         </h1>
         {!sessionName.startsWith(type) && <span className="hidden text-sm text-text-2 xl:inline">{type}</span>}
         <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-ink" aria-label={t("Time since the conversation began")}>
-          <Clock aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
+          <Clock aria-hidden="true" className="icon-16" />{formatElapsedTime(elapsedSeconds)}
         </span>
         <span className="hidden min-w-0 items-center gap-1.5 text-sm text-text-2 lg:inline-flex" role="status">
           <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
@@ -64,21 +67,32 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
       <div className="flex shrink-0 items-center justify-end gap-2">
         {children}
         {extra}
-        {onExport && (
-          <Button size="sm" className="icon-btn" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
-            <Download size={16} aria-hidden="true" />
-          </Button>
-        )}
         <Button size="sm" className="icon-btn" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
           aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
           {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
         </Button>
-        <Button variant="danger-solid" onClick={handleEnd} aria-label={t("End conversation")}>
+        {/* Developer export sits with End: both close out the session's data. */}
+        {onExport && (
+          <Button size="sm" variant="primary" className="icon-btn" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
+            <Download size={16} aria-hidden="true" />
+          </Button>
+        )}
+        <Button variant="danger-solid" onClick={() => setConfirmEnd(true)} aria-label={t("End conversation")}>
           <LogOut size={16} aria-hidden="true" />
           <span className="hidden xl:inline">{t("End conversation")}</span>
           <span className="xl:hidden" aria-hidden="true">{t("End")}</span>
         </Button>
       </div>
+      {/* Ending saves and leaves the conversation, so it asks first. Portalled
+          to <body>: the topbar's backdrop blur would otherwise trap the
+          fixed overlay inside the bar. */}
+      {confirmEnd && createPortal(
+        <ConfirmDialog title={t("End this conversation?")} confirmLabel={t("End conversation")} cancelLabel={t("Keep talking")}
+          onCancel={() => setConfirmEnd(false)} onConfirm={() => { setConfirmEnd(false); handleEnd() }}>
+          {t("The conversation is saved to History and recognition stops. You can't continue it afterwards.")}
+        </ConfirmDialog>,
+        document.body,
+      )}
     </header>
   )
 }

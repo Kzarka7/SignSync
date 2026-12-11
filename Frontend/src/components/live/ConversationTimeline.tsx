@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect, useRef } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ConversationMessage } from "../../types/message";
 import MessageBubble from "./MessageBubble";
 import Card from "../shared/Card";
@@ -24,6 +24,19 @@ export default function ConversationTimeline({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // Right padding matches the left; while a scrollbar shows (6 px), the
+  // padding shrinks by that much so the gap to the card edge stays the same.
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const update = () => setScrolling(container.scrollHeight > container.clientHeight + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [messages.length]);
+
   // Follow new messages, unless someone has scrolled up to read back.
   useLayoutEffect(() => {
     const container = scrollContainerRef.current;
@@ -36,7 +49,7 @@ export default function ConversationTimeline({
   }, [messages]);
 
   return (
-    <Card className={`live-card flex min-h-0 flex-col gap-3 p-4 sm:p-5 ${className}`}>
+    <Card className={`live-card flex min-h-0 flex-col gap-4 p-4 sm:gap-5 sm:p-5 ${className}`}>
       <div className="live-card-head -mx-4 -mt-4 flex min-h-[4.25rem] flex-wrap items-center justify-between gap-2 px-4 sm:-mx-5 sm:-mt-5 sm:px-5">
         <h2 className="text-xl font-bold text-ink">
           {t("Conversation")}{" "}
@@ -52,7 +65,8 @@ export default function ConversationTimeline({
         aria-live="polite"
         aria-label={t("Conversation")}
         tabIndex={0}
-        className="custom-scrollbar -mr-4 flex min-h-[12rem] flex-1 flex-col gap-2 overflow-y-auto pr-1 sm:-mr-5 sm:pr-2"
+        data-scrolling={scrolling || undefined}
+        className="custom-scrollbar -mr-4 flex min-h-[12rem] flex-1 flex-col gap-2 overflow-y-auto pr-4 data-[scrolling]:pr-2.5 sm:-mr-5 sm:pr-5 sm:data-[scrolling]:pr-3.5"
       >
         {messages.length === 0 && (
           <div className="m-auto max-w-sm py-6 text-center text-base text-text-2">

@@ -37,7 +37,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
         <div className="flex flex-wrap gap-1.5">
           {playable && !isPlaying && (
             <button type="button" onClick={replay} title={t("Play the signs again")}
-              className="flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
+              className="keep-size flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
               <RotateCcw aria-hidden="true" />{t("Replay")}
             </button>
           )}
@@ -48,7 +48,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
                 type="button"
                 aria-pressed={speed === s}
                 onClick={() => setSpeed(s)}
-                className={`flex h-8 min-w-10 items-center justify-center rounded-md border px-1.5 text-sm transition-colors duration-150 ${
+                className={`keep-size flex h-8 min-w-10 items-center justify-center rounded-md border px-1.5 text-sm transition-colors duration-150 ${
                   speed === s ? 'border-signal bg-signal text-white' : 'border-border bg-surface text-text-2 hover:bg-sky'
                 }`}
               >

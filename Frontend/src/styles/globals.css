@@ -17,9 +17,17 @@
     }
   }
 
-  .custom-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(var(--color-border-strong)) transparent;
+  /* Firefox only: in Chrome/Edge the standard properties override the
+     ::-webkit rules below and bring back the arrow buttons. */
+  @supports not selector(::-webkit-scrollbar) {
+    .custom-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(var(--color-border-strong)) transparent;
+    }
+  }
+  .custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -234,7 +242,7 @@ input:disabled {
 
 /* One control height on Live: every rounded button, field and select is
    44 px tall, and an icon-only button is a 44 x 44 square (.icon-btn). */
-.live-page :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])) {
+.live-page :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):not(.keep-size) {
   min-height: 2.75rem;
 }
 .live-page .icon-btn {
@@ -258,4 +266,10 @@ input:disabled {
   background: rgb(var(--color-signal-light) / 0.85);
   border-bottom: 1px solid rgb(var(--color-border) / 0.45);
   border-radius: 14px 14px 0 0;
+}
+
+/* Small icons that sit inside a line of text (the topbar timer). */
+.live-page svg.lucide.icon-16 {
+  width: 1rem;
+  height: 1rem;
 }
