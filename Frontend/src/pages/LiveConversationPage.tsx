@@ -379,6 +379,7 @@ export default function LiveConversationPage() {
             {/* Same place, every state, so nothing jumps while people talk. */}
             <p className="min-h-6 text-base font-medium text-ink" role="status">
               {!feed.enabled ? t("Turn the camera on to start.")
+                : feed.error ? t("The camera isn't working. See the message above.")
                 : !feed.cameraReady ? t("Starting the camera…")
                 : !feed.poseDetected ? t("Keep both shoulders in view.")
                 : friendlyLiveStatus(capture.status)}
