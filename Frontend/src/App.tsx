@@ -85,11 +85,14 @@ export default function App() {
     return () => media.removeEventListener('change', update)
   }, [])
   useEffect(() => setCompactExpanded(false), [pathname])
-  const sidebarCollapsed = compact ? !compactExpanded : isCollapsed
+  // Live is a full-width stage (avatar, camera, panels over it), so the sidebar
+  // starts as the icon rail there too; the toggle opens it until the next page.
+  const railByDefault = compact || pathname === '/live'
+  const sidebarCollapsed = railByDefault ? !compactExpanded : isCollapsed
 
   function toggleSidebar() {
     if (captureWorkspace && narrow) { setMobileNavigationOpen(previous => !previous); return }
-    if (compact) { setCompactExpanded(previous => !previous); return }
+    if (railByDefault) { setCompactExpanded(previous => !previous); return }
     setIsCollapsed((prev) => {
       const next = !prev
       localStorage.setItem('daloy:sidebar-collapsed', String(next))

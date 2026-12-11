@@ -22,7 +22,7 @@ interface AvatarViewProps {
   /** The sign shown or playing now (caption under the avatar). */
   label: string | null
   active?: boolean
-  size?: 'md' | 'lg'
+  size?: 'md' | 'lg' | 'stage'
   onEngine?: (engine: AvatarEngine | null) => void
   mirror?: boolean
   view?: View
@@ -40,22 +40,28 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
   useEffect(() => { if (!use3d) onEngine?.(null) }, [use3d, onEngine])
   const onStatus = useCallback((s: 'loading' | 'ready' | 'error') => setStatus(s), [])
 
-  if (!use3d) return <SignPlaceholder label={label} size={size} active={active} />
+  // 'stage' fills its container (the Live page's avatar stage); the sign's
+  // name is then shown by the stage caption, not under the avatar.
+  const stage = size === 'stage'
+  if (!use3d) {
+    const card = <SignPlaceholder label={label} size={stage ? 'lg' : size} active={active} />
+    return stage ? <div className="flex h-full w-full items-center justify-center">{card}</div> : card
+  }
 
   const big = size === 'lg'
   const loadingCard = (
     <div className="flex h-full items-center justify-center text-base text-text-2">{t('Loading avatar...')}</div>
   )
   return (
-    <div className="flex w-full flex-col items-center text-center" aria-live="polite">
-      <div className={`relative w-full ${big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
+    <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">
+      <div className={`relative w-full ${stage ? 'h-full' : big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
         <Suspense fallback={loadingCard}>
           <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view}
             label={label ? t('Avatar signing {sign}', { sign: label.replace(/_/g, ' ') }) : t('Sign avatar')} />
         </Suspense>
         {status === 'loading' && <div className="pointer-events-none absolute inset-0">{loadingCard}</div>}
       </div>
-      {label && (
+      {label && !stage && (
         <>
           <p className={`mt-2 font-bold tracking-wide text-ink ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
           <p className="text-base text-text-2">
