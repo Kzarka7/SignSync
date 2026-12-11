@@ -14,12 +14,16 @@ export interface AppPreferences {
   avatar3d: boolean
   // Starting speed of the avatar's speed buttons on Live.
   avatarSpeed: AvatarSpeedSetting
+  // How solid the floating panels on the Live stage are, in percent (100 = no see-through).
+  livePanelOpacity: LivePanelOpacity
 }
 
 export const AVATAR_SPEED_OPTIONS = [0.75, 1, 1.25] as const
 export type AvatarSpeedSetting = (typeof AVATAR_SPEED_OPTIONS)[number]
+export const LIVE_PANEL_OPACITY_OPTIONS = [100, 90, 80, 70] as const
+export type LivePanelOpacity = (typeof LIVE_PANEL_OPACITY_OPTIONS)[number]
 
-export const DEFAULT_APP_PREFERENCES: AppPreferences = { highContrast: false, largeText: false, developerMode: false, language: 'en', avatar3d: true, avatarSpeed: 1 }
+export const DEFAULT_APP_PREFERENCES: AppPreferences = { highContrast: false, largeText: false, developerMode: false, language: 'en', avatar3d: true, avatarSpeed: 1, livePanelOpacity: 90 }
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 
@@ -37,7 +41,8 @@ export function readAppPreferences(store: Storage | null = storage()): AppPrefer
     const pick = (key: 'highContrast' | 'largeText' | 'developerMode' | 'avatar3d') => typeof saved?.[key] === 'boolean' ? saved[key] : DEFAULT_APP_PREFERENCES[key]
     return { highContrast: pick('highContrast'), largeText: pick('largeText'), developerMode: pick('developerMode'),
       language: saved?.language === 'fil' ? 'fil' : 'en', avatar3d: pick('avatar3d'),
-      avatarSpeed: (AVATAR_SPEED_OPTIONS as readonly number[]).includes(saved?.avatarSpeed) ? saved.avatarSpeed : DEFAULT_APP_PREFERENCES.avatarSpeed }
+      avatarSpeed: (AVATAR_SPEED_OPTIONS as readonly number[]).includes(saved?.avatarSpeed) ? saved.avatarSpeed : DEFAULT_APP_PREFERENCES.avatarSpeed,
+      livePanelOpacity: (LIVE_PANEL_OPACITY_OPTIONS as readonly number[]).includes(saved?.livePanelOpacity) ? saved.livePanelOpacity : DEFAULT_APP_PREFERENCES.livePanelOpacity }
   } catch {
     return { ...DEFAULT_APP_PREFERENCES }
   }

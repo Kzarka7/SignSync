@@ -93,6 +93,7 @@ export default function LiveConversationPage() {
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
   const developerMode = useAppSettings(state => state.developerMode)
+  const panelOpacity = useAppSettings(state => state.livePanelOpacity)
   const fullscreen = useStageFullscreen()
   const stageRef = useRef<HTMLElement>(null)
   const conversationRef = useRef<HTMLDivElement>(null)
@@ -263,7 +264,7 @@ export default function LiveConversationPage() {
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
           wheel step below (see the wheel handler above). */}
-      <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)' } as CSSProperties}
+      <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)', '--panel-alpha': panelOpacity / 100 } as CSSProperties}
         className={`live-stage relative flex flex-col gap-3 overflow-hidden ${fullscreen ? '' : 'rounded-xl2'} p-3 md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0`}>
         {/* The topbar floats over the stage's top edge like the other panels
             and belongs to the stage: it scrolls away with it when the

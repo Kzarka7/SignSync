@@ -33,8 +33,8 @@ export default function StagePanel({ id, title, subtitle, actions, children, cla
     })
   }
   return (
-    <section aria-label={title} className={`flex min-h-0 flex-col rounded-xl2 bg-surface shadow-lg ${className}`}>
-      <div className="flex shrink-0 items-center gap-2 py-1.5 pl-1.5 pr-3">
+    <section aria-label={title} className={`stage-panel flex min-h-0 flex-col rounded-xl2 ${className}`}>
+      <div className="stage-panel-head mb-2 flex shrink-0 items-center gap-2 py-1.5 pl-1.5 pr-3">
         <button type="button" onClick={toggle} aria-expanded={open} aria-controls={bodyId}
           className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 text-left transition-colors duration-150 hover:bg-sky">
           <ChevronDown size={18} aria-hidden="true"

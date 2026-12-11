@@ -44,22 +44,22 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   const type = t(CONVERSATION_TYPE_LABELS[conversationType])
   return (
-    <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 bg-surface px-3 py-2 shadow-lg sm:px-4 ${className}`}>
-      {/* Who and how long: the session name, then type, time and recognition state stacked in one column. */}
+    <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 stage-panel rounded-xl2 px-3 py-2 sm:px-4 ${className}`}>
+      {/* Who and how long: the session name over one row of type · time · recognition state. */}
       <div className="min-w-0 flex-1 basis-48">
         <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-ink xl:text-xl" title={sessionName || undefined}>
           {sessionName || t("Untitled session")}
         </h1>
-        <div className="mt-0.5 flex flex-col text-sm leading-5 text-text-2">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-text-2">
           {!sessionName.startsWith(type) && <span>{type}</span>}
           <span className="inline-flex items-center gap-1.5 font-mono tabular-nums" aria-label={t("Time since the conversation began")}>
             <Clock size={13} aria-hidden="true" />{formatElapsedTime(elapsedSeconds)}
           </span>
           <span className="inline-flex min-w-0 items-center gap-1.5" role="status">
-            <span className={`ml-[3px] h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+            <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
             <span className="truncate">{recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}</span>
           </span>
-        </div>
+        </p>
       </div>
       {/* Page-wide controls (recognition mode), then the way out. */}
       <div className="flex flex-wrap items-center justify-end gap-2">

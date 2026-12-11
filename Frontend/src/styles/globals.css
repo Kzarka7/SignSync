@@ -195,3 +195,28 @@ input:disabled {
   .live-stage button { transition: none; }
   .live-stage button:not(:disabled):active { transform: none; }
 }
+
+/* Floating panels on the Live stage (topbar, side panels). Paper that fades
+   to the faint blue tint, a little see-through (Settings → Live panel
+   opacity sets --panel-alpha on the stage) with the stage blurred behind
+   it, a light top edge and a soft teal-tinted shadow, so they read as
+   lit cards over the stage instead of flat white boxes. */
+.stage-panel {
+  --a: var(--panel-alpha, 1);
+  background: linear-gradient(180deg, rgb(var(--color-surface) / var(--a)) 0%, rgb(var(--color-surface-tint) / var(--a)) 100%);
+  border: 1px solid rgb(var(--color-surface) / 0.55);
+  box-shadow: inset 0 1px 0 rgb(var(--color-surface) / 0.9), 0 18px 40px -18px rgb(var(--color-ink) / 0.55), 0 2px 6px rgb(var(--color-ink) / 0.12);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+/* A Signal Wash strip behind each panel's title, so headers are easy to find. */
+.stage-panel-head {
+  background: rgb(var(--color-signal-light) / calc(var(--a) * 0.85));
+  border-bottom: 1px solid rgb(var(--color-border) / 0.45);
+  border-radius: 13px 13px 0 0;
+}
+.stage-panel-head:has(+ [hidden]) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-radius: 13px;
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import { useAppSettings } from '../store/appSettingsStore'
-import { AVATAR_SPEED_OPTIONS } from '../services/appPreferences'
+import { AVATAR_SPEED_OPTIONS, LIVE_PANEL_OPACITY_OPTIONS } from '../services/appPreferences'
 import Dropdown from '../components/shared/Dropdown'
 import PageHeader from '../components/layout/PageHeader'
 import Card from '../components/shared/Card'
@@ -121,6 +121,12 @@ export default function SettingsPage() {
                 description={t("The speed the avatar starts at on Live. You can still change it there.")}
                 control={<Dropdown value={preferences.avatarSpeed} onChange={(v) => preferences.update({ avatarSpeed: v })} ariaLabel={t("Avatar speed")}
                   options={AVATAR_SPEED_OPTIONS.map(s => ({ label: `${s}x`, value: s }))} />}
+              />
+              <SettingRow
+                label={t("Live panel opacity")}
+                description={t("How solid the panels over the avatar on Live are. Lower lets more of the stage show through.")}
+                control={<Dropdown value={preferences.livePanelOpacity} onChange={(v) => preferences.update({ livePanelOpacity: v })} ariaLabel={t("Live panel opacity")}
+                  options={LIVE_PANEL_OPACITY_OPTIONS.map(o => ({ label: o === 100 ? t("Solid") : `${o}%`, value: o }))} />}
               />
             </Card>
           </section>

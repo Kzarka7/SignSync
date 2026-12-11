@@ -91,7 +91,8 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           <Send size={18} aria-hidden="true" />{t("Send")}
         </Button>
       </div>
-      <p className={`mt-1.5 min-h-6 text-sm text-text-2`} role="status" aria-live="polite">{status}</p>
+      {/* The red mic button already shows listening; the words are for screen readers only. */}
+      <p className="sr-only" role="status" aria-live="polite">{status}</p>
     </form>
   )
 }
