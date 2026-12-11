@@ -18,6 +18,9 @@ function StageUnavailable({ onStatus }: AvatarStageProps) {
 }
 const AvatarStage = lazy(() => import('./AvatarStage').catch(() => ({ default: StageUnavailable })))
 
+// The Live stage is wide, so the figure has head room to grow into.
+const STAGE_ZOOM = 1.15
+
 interface AvatarViewProps {
   /** The sign shown or playing now (caption under the avatar). */
   label: string | null
@@ -59,7 +62,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
     <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">
       <div className={`relative w-full ${stage ? 'h-full' : big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
         <Suspense fallback={loadingCard}>
-          <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view}
+          <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view} zoom={stage ? STAGE_ZOOM : 1}
             label={label ? t('Avatar signing {sign}', { sign: label.replace(/_/g, ' ') }) : t('Sign avatar')} />
         </Suspense>
         {status === 'loading' && <div className="pointer-events-none absolute inset-0">{loadingCard}</div>}

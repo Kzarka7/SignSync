@@ -8,6 +8,14 @@ const DOT: Record<Tone, string> = { ok: 'bg-success', wait: 'bg-text-2', warn: '
 // One quiet line under the camera, always in the same place (Clear Window
 // Rule). Words say what is happening; "not started" is never shown as a
 // failure (finding L3), and nothing pulses (M1).
+// True when something needs fixing (a red or amber item); Live shows the
+// status card only then. "Off" and "Waiting" are not problems.
+export function deviceStatusProblem(feed: CameraFeedState, server: BackendHealth) {
+  const cameraOn = feed.enabled && feed.cameraReady && !feed.error
+  return !!feed.error || server === 'offline'
+    || (cameraOn && (!!feed.modelError || !feed.handsDetected || feed.lightLevel === 'warning'))
+}
+
 export default function LiveStatusLine({ feed, server }: { feed: CameraFeedState; server: BackendHealth }) {
   const cameraOn = feed.enabled && feed.cameraReady && !feed.error
   const items: { label: string; value: string; tone: Tone }[] = [

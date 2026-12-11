@@ -1,5 +1,5 @@
-import { ReactNode, useEffect } from 'react'
-import { Clock, Download, LogOut } from 'lucide-react'
+import { ReactNode, useEffect, useState } from 'react'
+import { Clock, Download, LogOut, Maximize, Minimize } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
 import { useSessionSetupStore } from '../../store/sessionSetupStore'
@@ -29,7 +29,20 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
     return () => clearInterval(timer)
   }, [tick])
 
+  // Full screen hides the sidebar too (App.tsx), so the stage gets the whole screen.
+  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const update = () => setFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [])
+  function toggleFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined)
+  }
+
   function handleEnd() {
+    if (document.fullscreenElement) void document.exitFullscreen()
     endSession() // stops + clears the persisted timer
     onEnd() // sends the WS control message + resets Session Setup gate
   }
@@ -37,7 +50,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   const type = t(CONVERSATION_TYPE_LABELS[conversationType])
   return (
-    <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 border border-border bg-surface px-3 py-2 shadow-sm sm:px-4 ${className}`}>
+    <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 bg-surface px-3 py-2 shadow-lg sm:px-4 ${className}`}>
       {/* Who and how long: the session name over one quiet line of facts. */}
       <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
         <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
@@ -69,6 +82,10 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
             {t("Export JSON")}
           </Button>
         )}
+        <Button size="sm" onClick={toggleFullscreen} aria-pressed={fullscreen}
+          aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
+          {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
+        </Button>
         <Button variant="danger" onClick={handleEnd} aria-label={t("End conversation")}>
           <LogOut size={16} aria-hidden="true" />
           <span className="hidden xl:inline">{t("End conversation")}</span>

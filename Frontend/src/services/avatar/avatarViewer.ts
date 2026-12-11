@@ -31,6 +31,7 @@ export class AvatarViewer implements AvatarEngine {
   private options: AvatarPlayOptions | null = null
   private speed = 1
   private view: AvatarView = 'front'
+  private zoom = 1
   private visible = true
   private raf = 0
   private disposed = false
@@ -101,6 +102,13 @@ export class AvatarViewer implements AvatarEngine {
 
   setView(view: AvatarView) {
     this.view = view
+    this.applyView()
+    this.renderOnce()
+  }
+
+  /** Above 1 the figure fills more of the box (the Live stage); the waist stays on the bottom edge. */
+  setZoom(zoom: number) {
+    this.zoom = Math.max(0.5, zoom)
     this.applyView()
     this.renderOnce()
   }
@@ -264,7 +272,8 @@ export class AvatarViewer implements AvatarEngine {
     const tan = Math.tan(MathUtils.degToRad(FOV / 2))
     const vertical = height / 2 / tan
     const horizontal = width / 2 / tan / Math.max(this.camera.aspect, 0.01)
-    const distance = Math.max(vertical, horizontal) * 1.05
+    // Zoom trims head room only; the width (signs reach out) is never cut.
+    const distance = Math.max(vertical / this.zoom, horizontal) * 1.05
     // Level camera whose bottom edge sits on the waist: a wide panel shows
     // more room above the head, never more below the waist.
     const target = new Vector3(center.x, waist + distance * tan, center.z)

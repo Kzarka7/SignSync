@@ -1,4 +1,3 @@
-import SecondsInput from '../components/shared/SecondsInput'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
@@ -21,7 +20,7 @@ import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
-import LiveStatusLine from '../components/live/LiveStatusLine'
+import LiveStatusLine, { deviceStatusProblem } from '../components/live/LiveStatusLine'
 import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
@@ -30,7 +29,7 @@ import { replayText } from '../services/speech/replayText'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyLiveStatus, friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, VideoOff } from 'lucide-react'
 import AvatarView from '../components/avatar/AvatarView'
 import LiveCaption from '../components/live/LiveCaption'
 import { pickCaption } from '../services/liveCaption'
@@ -261,8 +260,11 @@ export default function LiveConversationPage() {
 
   return (
     <div ref={pageRef} className="mx-auto max-w-[1800px] scroll-mt-5 lg:scroll-mt-8">
-      {/* Sticks flush with the window top: it reaches up over the page's top padding, so nothing shows above it while scrolling. */}
-      <div ref={topbarRef} className="sticky -top-5 z-30 -mt-5 bg-sky pt-5 lg:-top-8 lg:-mt-8 lg:pt-8">
+      {/* The topbar floats over the stage's top edge like the other panels and
+          stays at the window top while the conversation is in view. The
+          zero-height holder keeps it out of the flow. */}
+      <div className="sticky top-0 z-30 h-0">
+      <div ref={topbarRef} className="px-3 pt-3">
       <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
         starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
         extra={
@@ -295,16 +297,18 @@ export default function LiveConversationPage() {
         </div>
       </LiveTopbar>
       </div>
+      </div>
 
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
           wheel step below (see the wheel handler above). */}
       <section ref={stageRef} aria-label={t("Avatar stage")} style={{ '--side': 'clamp(11rem, 18vw + 2.5rem, 24rem)' } as CSSProperties}
-        className="live-stage relative mt-3 flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 md:block md:h-[calc(100dvh-var(--live-topbar,6.5rem)-1.25rem)] md:min-h-[22rem] md:p-0">
+        className="live-stage relative flex flex-col gap-3 overflow-hidden rounded-xl2 p-3 pt-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:block md:h-[calc(100dvh-2*var(--main-pad,2rem))] md:min-h-[24rem] md:p-0">
         {/* The avatar's box spans the whole stage, so the 3D camera centres the
-            mannequin on it; it ends above the caption so the hands stay in view. */}
-        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-0 md:bottom-[5.25rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.25rem]">
+            mannequin on it; it starts under the topbar and ends above the
+            caption, so the head and hands are never covered. */}
+        <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[var(--live-topbar,4.5rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
           {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
@@ -322,16 +326,32 @@ export default function LiveConversationPage() {
           <LiveCaption caption={caption} className="w-full max-w-[40rem]" />
         </div>
 
-        {/* Left: the avatar's controls and staff's reply, merged. */}
-        <div className="md:absolute md:bottom-4 md:left-4 md:top-4 md:flex md:w-[var(--side)] md:flex-col md:justify-end">
-          <AvatarPanel avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
+        {/* Left: notices on top (camera off; device problems, hidden while
+            all is well), the avatar's controls and staff's reply at the bottom. */}
+        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:left-4 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)]">
+          {!feed.enabled && (
+            <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-3 shadow-lg lg:p-4">
+              <p className="flex items-center gap-2 text-base font-semibold text-ink">
+                <VideoOff size={18} aria-hidden="true" className="shrink-0 text-text-2" />{t("Turn the camera on to start.")}
+              </p>
+              <Button variant="primary" size="sm" onClick={feed.toggleCamera} className="mt-2 w-full justify-center">
+                {t("Turn on the camera")}
+              </Button>
+            </section>
+          )}
+          {deviceStatusProblem(feed, backend.health) && (
+            <section aria-label={t("Device status")} className="shrink-0 rounded-xl2 bg-surface p-3 shadow-lg ring-2 ring-amber lg:p-4">
+              <LiveStatusLine feed={feed} server={backend.health} />
+            </section>
+          )}
+          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
             <ReplyComposer speech={speech} onSubmit={submitSpeech} />
           </AvatarPanel>
         </div>
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
-        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-4 md:w-[var(--side)] md:justify-end">
+        <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-[calc(var(--live-topbar,4.5rem)+0.75rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
             <div className="rounded-lg bg-signal-light px-3 py-2.5">
@@ -364,11 +384,6 @@ export default function LiveConversationPage() {
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
             {/* The camera's warnings live here, so the picture stays clear. */}
             <CameraNotices feed={feed} />
-            {!feed.enabled && (
-              <Button variant="primary-ghost" onClick={feed.toggleCamera} className="w-full justify-center">
-                {t("Turn on the camera")}
-              </Button>
-            )}
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
@@ -378,24 +393,12 @@ export default function LiveConversationPage() {
             </Button>
             {/* Same place, every state, so nothing jumps while people talk. */}
             <p className="min-h-6 text-base font-medium text-ink" role="status">
-              {!feed.enabled ? t("Turn the camera on to start.")
+              {!feed.enabled ? null
                 : feed.error ? t("The camera isn't working. See the message above.")
                 : !feed.cameraReady ? t("Starting the camera…")
                 : !feed.poseDetected ? t("Keep both shoulders in view.")
                 : friendlyLiveStatus(capture.status)}
             </p>
-            <p className="text-sm text-text-2 [@media(max-height:760px)]:hidden">
-              <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Space")}</kbd>{" "}{t("start/stop ·")}{" "}
-              <kbd className="rounded border border-border bg-sky px-1 py-0.5 font-mono">{t("Esc")}</kbd>{" "}{t("cancel")}
-            </p>
-            {developerMode && (
-              <div className="flex flex-wrap items-center gap-1.5 text-sm text-text-2" role="group" aria-label={t("Recognition start delay")}>
-                <span>{t("Delay:")}</span>
-                <SecondsInput label={t("Recognition start delay (seconds)")} value={capture.countdownSeconds}
-                  disabled={captureActive} onChange={capture.setCountdownSeconds} />
-                <span>{t("seconds (0 = none)")}</span>
-              </div>
-            )}
             {backend.health === 'offline' && !capture.running && (
               <p role="status" className="rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
                 {t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.")}
@@ -412,13 +415,11 @@ export default function LiveConversationPage() {
                 )}
               </div>
             )}
-            <div className="border-t border-border pt-3 [@media(max-height:760px)]:pt-2">
-              <LiveStatusLine feed={feed} server={backend.health} />
-            </div>
           </StagePanel>
-          <StagePanel id="camera" title={t("Camera")} className="shrink-0" bodyClassName="!px-2 !pb-2">
+          {/* The camera is always shown: no fold, picture only. */}
+          <section aria-label={t("Camera")} className="shrink-0 rounded-xl2 bg-surface p-2 shadow-lg">
             <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} />
-          </StagePanel>
+          </section>
         </div>
       </section>
 

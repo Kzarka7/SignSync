@@ -88,6 +88,14 @@ export default function App() {
   // Live is a full-width stage (avatar, camera, panels over it), so the sidebar
   // starts as the icon rail there too; the toggle opens it until the next page.
   const railByDefault = compact || pathname === '/live'
+  // Full screen on Live (topbar button): the stage takes the whole screen, no sidebar.
+  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const update = () => setFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [])
+  const stageOnly = fullscreen && pathname === '/live'
   const sidebarCollapsed = railByDefault ? !compactExpanded : isCollapsed
 
   function toggleSidebar() {
@@ -101,7 +109,7 @@ export default function App() {
   }
 
   return (
-    <div className={`grid ${captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
+    <div className={`grid ${stageOnly ? 'grid-cols-[minmax(0,1fr)]' : captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-ink focus:shadow-lg"
         onClick={event => { event.preventDefault(); mainRef.current?.focus() }}>
         {t("Skip to main content")}
@@ -110,9 +118,9 @@ export default function App() {
       <div ref={mobileNavigation} role={captureWorkspace && narrow && mobileNavigationOpen ? 'dialog' : undefined}
         aria-modal={captureWorkspace && narrow && mobileNavigationOpen || undefined} aria-label={captureWorkspace && narrow && mobileNavigationOpen ? t("Navigation") : undefined}
         className={captureWorkspace && narrow && mobileNavigationOpen ? 'fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-trust [&>aside]:min-h-full' : captureWorkspace ? 'contents [&>aside]:sticky [&>aside]:top-0 [&>aside]:h-[100dvh] [&>aside]:overflow-y-auto' : 'contents'}>
-        <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />
+        {!stageOnly && <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />}
       </div>
-      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden'}`}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${stageOnly ? 'min-w-0 p-2 overflow-x-hidden [--main-pad:0.5rem]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
         <Routes key={language}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />

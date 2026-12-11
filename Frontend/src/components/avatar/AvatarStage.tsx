@@ -10,17 +10,18 @@ export interface AvatarStageProps {
   onStatus?: (status: 'loading' | 'ready' | 'error', reason?: string) => void
   mirror?: boolean
   view?: AvatarView
+  zoom?: number
   className?: string
   label?: string
 }
 
-export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', className = '', label }: AvatarStageProps) {
+export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', zoom = 1, className = '', label }: AvatarStageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<AvatarViewer | null>(null)
   const callbacks = useRef({ onEngine, onStatus })
   callbacks.current = { onEngine, onStatus }
-  const display = useRef({ mirror, view })
-  display.current = { mirror, view }
+  const display = useRef({ mirror, view, zoom })
+  display.current = { mirror, view, zoom }
 
   useEffect(() => {
     const element = canvas.current
@@ -37,6 +38,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
       viewer.current = v
       v.setMirror(display.current.mirror)
       v.setView(display.current.view)
+      v.setZoom(display.current.zoom)
       const size = () => v.resize(element.clientWidth, element.clientHeight)
       size()
       resize = new ResizeObserver(size)
@@ -67,6 +69,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
 
   useEffect(() => { viewer.current?.setMirror(mirror) }, [mirror])
   useEffect(() => { viewer.current?.setView(view) }, [view])
+  useEffect(() => { viewer.current?.setZoom(zoom) }, [zoom])
 
   return <canvas ref={canvas} className={`block h-full w-full ${className}`} role="img" aria-label={label} />
 }
