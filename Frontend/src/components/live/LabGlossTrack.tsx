@@ -221,7 +221,7 @@ export default function LabGlossTrack({ suggestions, annotations, onChange, dura
           </label>)}
         </fieldset>}
       </>}
-      {error && <p role="alert" className="text-sm text-[#a3372f]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger-ink">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" variant="primary">Save annotation</Button>
         <Button type="button" size="sm" onClick={() => edit(null)}>Cancel</Button>

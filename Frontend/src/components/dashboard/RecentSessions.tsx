@@ -68,7 +68,7 @@ export default function RecentSessions() {
           {s.avgConfidence !== undefined ? (
             <Badge tone={s.avgConfidence >= 90 ? 'ok' : 'med'}>{s.avgConfidence}{t("% confidence")}</Badge>
           ) : (
-            <span className="text-right text-sm font-medium text-text-3">{t("No score")}</span>
+            <span className="text-right text-sm font-medium text-text-2">{t("No score")}</span>
           )}
         </div>
       ))}

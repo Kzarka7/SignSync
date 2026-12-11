@@ -11,7 +11,7 @@ const stateColor: Record<DeviceState, string> = {
   tracking: 'bg-success',
   listening: 'bg-success',
   warning: 'bg-amber',
-  offline: 'bg-text-3',
+  offline: 'bg-text-2',
 }
 
 const ringColor: Record<DeviceState, string> = {
@@ -19,7 +19,7 @@ const ringColor: Record<DeviceState, string> = {
   tracking: 'border-success',
   listening: 'border-success',
   warning: 'border-amber',
-  offline: 'border-text-3',
+  offline: 'border-text-2',
 }
 
 // The signature "pulse ring" indicator, reused across the sidebar,

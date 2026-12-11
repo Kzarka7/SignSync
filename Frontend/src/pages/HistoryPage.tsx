@@ -131,7 +131,7 @@ export default function HistoryPage() {
             <p className="text-sm font-semibold text-text-2" aria-live="polite">
               {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
             </p>
-            {(search || location !== 'all' || range !== 'all') && <p className="text-sm text-text-3">{t("Filters applied")}</p>}
+            {(search || location !== 'all' || range !== 'all') && <p className="text-sm text-text-2">{t("Filters applied")}</p>}
           </div>
           {filteredSessions.length === 0 && (
             <div className="rounded-xl2 bg-sky px-5 py-10 text-center text-base leading-relaxed text-text-2">

@@ -1,3 +1,5 @@
+// Status label. Green = confirmed, amber = unsure, grey = neutral (DESIGN.md:
+// the Status Means One Thing Rule); the text always says what the color means.
 export default function Badge({
   tone,
   children,
@@ -12,10 +14,10 @@ export default function Badge({
       ? "bg-success-light text-success-dark"
       : tone === "med"
         ? "bg-amber-light text-amber-dark"
-        : "bg-[#EFF3F7] text-text-2";
+        : "bg-muted text-text-2";
   return (
     <span
-      className={`text-sm font-semibold px-2.5 py-1 rounded-md ${styles} ${className || ""}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold ${styles} ${className || ""}`}
     >
       {children}
     </span>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tokenColor } from '../../styles/tokens'
 import { HandMetal, Mic, MessageSquareText, RotateCcw, Copy, Check, Pencil } from 'lucide-react'
 import { ConversationMessage } from '../../types/message'
 import Badge from '../shared/Badge'
@@ -53,8 +54,8 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       )
     : []
 
-  const accentColor = isSign ? '#2D7FF9' : isPhrase ? '#1FAA59' : '#1B4B66'
-  const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-[#EFF3F7] text-trust'
+  const accentColor = tokenColor(isSign ? 'message-sign' : isPhrase ? 'message-phrase' : 'message-speech')
+  const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-muted text-trust'
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : <Mic size={16} />
   const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : t('Spoken')
 
@@ -70,12 +71,12 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           </span>
           {label}
         </span>
-        <span className="font-mono font-medium text-sm text-text-3 ml-auto">{time}</span>
+        <span className="font-mono font-medium text-sm text-text-2 ml-auto">{time}</span>
       </div>
 
-      <div className="text-md leading-relaxed mb-1.5">{message.text}</div>
+      <div className="mb-1.5 text-lg leading-relaxed text-ink [overflow-wrap:anywhere]">{message.text}</div>
       {message.correctedFrom && (
-        <p className="mb-1.5 text-sm text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
+        <p className="mb-1.5 text-base text-text-2">{t("Corrected · recognized as")}{" "}<span className="font-semibold">{message.correctedFrom}</span></p>
       )}
 
       {hasConfidence && (
@@ -101,16 +102,16 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
             {breakdownEntries.length > 0 ? t("Overall: ") : ''}{message.confidence}{t("% confidence")}
           </Badge>
         ) : (
-          <span className="text-sm text-text-3">{t("Manually selected")}</span>
+          <span className="text-sm text-text-2">{t("Manually selected")}</span>
         )}
         <div className="flex gap-1 ml-auto">
           {onReplay && (
-            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
               title={t("Read aloud again")} aria-label={t("Read this message aloud again")} onClick={() => onReplay(message)}>
               <RotateCcw size={16} />
             </button>
           )}
-          <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+          <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
             title={copied ? t("Copied") : t("Copy")} aria-label={copied ? t("Copied") : t("Copy message")}
             onClick={() => {
               void navigator.clipboard?.writeText(message.text).then(() => {
@@ -121,7 +122,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
             {copied ? <Check size={16} /> : <Copy size={16} />}
           </button>
           {canCorrect && (
-            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-3 hover:bg-[#F0F4F8] hover:text-ink"
+            <button type="button" className="w-8 h-8 rounded-md flex items-center justify-center text-text-2 hover:bg-muted hover:text-ink"
               title={t("Correct this sign")} aria-label={t("Correct this sign")} aria-expanded={correcting}
               onClick={() => {
                 setCorrectionLabel(textToLabel(message.text))

@@ -53,7 +53,7 @@ export default function SpeechOutputSettings() {
       <Card>
         <div>
           <h2 id="speech-output-heading" className="text-lg font-semibold text-ink">{t("Speech output")}</h2>
-          <p className="text-sm text-text-2">{t("How SignSync reads signed messages aloud in Live Conversation.")}</p>
+          <p className="text-base text-text-2">{t("How SignSync reads signed messages aloud in Live Conversation.")}</p>
         </div>
         <SettingRow
           label={t("Read signed messages aloud")}

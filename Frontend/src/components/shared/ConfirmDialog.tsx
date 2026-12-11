@@ -36,21 +36,21 @@ export default function ConfirmDialog({ title, children, confirmLabel, cancelLab
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="presentation">
+    <div className="dialog-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="presentation">
       <div ref={dialog} role="alertdialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
-        className="w-full max-w-md rounded-xl2 border border-border bg-white p-5 shadow-2xl sm:p-6">
+        className="dialog-panel-in w-full max-w-md rounded-xl2 border border-border bg-surface p-5 shadow-2xl sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-light text-danger" aria-hidden="true"><AlertTriangle size={23} /></span>
-          <div>
+          <div className="min-w-0">
             <h2 id={`${id}-title`} className="text-xl font-bold text-ink">{title}</h2>
             <div id={`${id}-description`} className="mt-2 text-base leading-relaxed text-text-2">{children}</div>
           </div>
           <button type="button" onClick={onCancel} aria-label={cancelLabel}
-            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-2 hover:bg-sky active:scale-[0.97]"><X size={22} /></button>
+            className="-mr-2 -mt-2 ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-2 transition-[background-color,transform] duration-150 ease-out hover:bg-sky active:scale-[0.97] motion-reduce:transition-none"><X size={22} /></button>
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <Button ref={cancel} type="button" onClick={onCancel} className="min-h-12 justify-center text-base active:scale-[0.97]">{cancelLabel}</Button>
-          <Button type="button" variant="danger-solid" disabled={busy} onClick={onConfirm} className="min-h-12 justify-center text-base active:scale-[0.97] disabled:opacity-60">{confirmLabel}</Button>
+          <Button ref={cancel} size="lg" onClick={onCancel} className="justify-center">{cancelLabel}</Button>
+          <Button size="lg" variant="danger-solid" loading={busy} onClick={onConfirm} className="justify-center">{confirmLabel}</Button>
         </div>
       </div>
     </div>

@@ -49,8 +49,8 @@ export default function SessionSetupPage() {
         actions={
           <div className="flex items-center gap-2">
             <span className="bg-signal-light text-signal font-bold rounded-full px-4 py-1">{t("Step 1: Session Setup")}</span>
-            <ChevronRight className="text-text-3"/>
-            <span className="text-text-3 font-bold">{t("Step 2: Live Conversation")}</span>
+            <ChevronRight className="text-text-2"/>
+            <span className="text-text-2 font-bold">{t("Step 2: Live Conversation")}</span>
           </div>
         }
       />
@@ -63,7 +63,7 @@ export default function SessionSetupPage() {
               <div>
                 <div className="flex justify-between">
                   <h2 className="text-xl font-bold text-ink">{t("Choose a conversation type")}</h2>
-                  <p className="text-base text-sm leading-relaxed text-text-3">{t("select one category")}</p>
+                  <p className="text-base leading-relaxed text-text-2">{t("select one category")}</p>
                 </div>
                 <p className="text-base text-text-2">{t("This helps prepare the right phrases and context for your conversation.")}</p>
               </div>

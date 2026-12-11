@@ -33,14 +33,14 @@ export default function SignCorrectionsSettings() {
     <section id="sign-corrections-settings" aria-labelledby="sign-corrections-heading" tabIndex={-1}>
       <Card>
         <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">{t("Sign corrections")}</h2>
-        <p className="mt-1 text-sm text-text-2">
+        <p className="mt-1 text-base text-text-2">
           {t("When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign. Corrections are saved on this device and copied to the SignSync server when it is running.")}
         </p>
         <p className="mt-3 text-base font-semibold text-ink" role="status">
           {corrections.length === 0 ? t("No corrections yet") : (corrections.length === 1 ? t('1 correction saved') : t('{n} corrections saved', { n: corrections.length }))}
         </p>
         {mostConfused.length > 0 && (
-          <ul className="mt-2 space-y-1 text-sm text-text-2" aria-label={t("Most frequent corrections")}>
+          <ul className="mt-2 space-y-1 text-base text-text-2" aria-label={t("Most frequent corrections")}>
             {mostConfused.map(([pair, count]) => <li key={pair}><span className="font-semibold text-ink">{pair}</span> · {count}×</li>)}
           </ul>
         )}

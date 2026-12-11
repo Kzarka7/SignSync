@@ -43,7 +43,7 @@ export default function ConversationTimeline({
         className="max-h-[430px] overflow-y-auto flex flex-col divide-y divide-border pr-2 custom-scrollbar"
       >
         {messages.length === 0 && (
-          <div className="text-sm text-text-2 py-6 text-center">
+          <div className="text-base text-text-2 py-6 text-center">
             {t("Waiting for the first signed or spoken message...")}
           </div>
         )}

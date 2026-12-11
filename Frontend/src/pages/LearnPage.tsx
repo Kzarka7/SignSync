@@ -82,14 +82,14 @@ export default function LearnPage() {
         </div>
         <label className="relative min-w-[220px] flex-1 max-w-md">
           <span className="sr-only">{t("Search signs")}</span>
-          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-3" aria-hidden="true" />
+          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-2" aria-hidden="true" />
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isLetter ? t("Search a letter") : t("Search: thank you, mother, 5, I/Me…")}
             className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
         </label>
-        <label className="flex items-center gap-2 text-sm text-text-2">
+        <label className="flex items-center gap-2 text-base text-text-2">
           {t("Show")}
           <select value={filter} onChange={event => setFilter(event.target.value as ProgressFilter)}
-            className="min-h-11 rounded-lg border border-border bg-white px-2 text-sm text-ink">
+            className="min-h-11 rounded-lg border border-border bg-white px-2 text-base text-ink">
             <option value="all">{t("All")}</option>
             <option value="not-passed">{t("Not passed yet")}</option>
             <option value="passed">{t("Passed")}</option>
@@ -114,7 +114,7 @@ export default function LearnPage() {
                         {progress[label]?.passedAt && <CheckCircle2 size={14} className="ml-auto text-success" aria-label={t("Passed")} />}
                       </span>
                       {!isLetter && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
-                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-3">{signFilipino(label)}</span>}
+                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-2">{signFilipino(label)}</span>}
                     </button>
                   </li>
                 ))}
@@ -125,7 +125,7 @@ export default function LearnPage() {
 
         <aside ref={detail} className="order-first scroll-mt-4 xl:order-none xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
-            <div className="rounded-xl bg-gradient-to-b from-[#F7FBFF] to-signal-light py-6">
+            <div className="rounded-xl bg-gradient-to-b from-surface-tint to-signal-light py-6">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} />
               {engine && !isLetter && (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label={t("Avatar controls")}>
@@ -149,17 +149,17 @@ export default function LearnPage() {
                 </div>
               )}
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
               {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
               {!isLetter && signFilipino(selected) && <><dt className="text-text-2">{t("Filipino")}</dt><dd className="font-semibold text-ink">{signFilipino(selected)}</dd></>}
               {!isLetter && categoryOf(selected) && <><dt className="text-text-2">{t("Category")}</dt><dd className="text-ink">{t(categoryOf(selected) ?? '')}</dd></>}
               <dt className="text-text-2">{t("Practice")}</dt>
               <dd className="text-ink">{status?.passedAt ? (status.attempts === 1 ? t('Passed · 1 try') : t('Passed · {n} tries', { n: status.attempts })) : status ? (status.attempts === 1 ? t('1 try, not passed yet') : t('{n} tries, not passed yet', { n: status.attempts })) : t("Not tried yet")}</dd>
             </dl>
-            {isLetter && <p className="text-sm text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
+            {isLetter && <p className="text-base text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
             {related.length > 0 && (
               <div>
-                <p className="mb-1.5 text-sm text-text-2">{t("Related signs")}</p>
+                <p className="mb-1.5 text-base text-text-2">{t("Related signs")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {related.map(label => (
                     <button key={label} type="button" onClick={() => choose(label)}

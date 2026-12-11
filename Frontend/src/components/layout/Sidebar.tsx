@@ -58,7 +58,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   );
 
   return (
-    <aside className="bg-trust text-[#EAF3FB] px-2 py-4 flex flex-col gap-1.5 transition-all duration-300">
+    <aside className="bg-trust text-on-trust px-2 py-4 flex flex-col gap-1.5 transition-all duration-300">
       {/* Logo & Toggle Button */}
       <div
         className={`flex items-center ${
@@ -79,7 +79,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
         <button
           onClick={onToggle}
-          className="group rounded-[10px] hover:bg-white/10 text-[#C9DDEF] hover:text-white transition-colors"
+          className="group rounded-[10px] hover:bg-white/10 text-on-trust-nav hover:text-white transition-colors"
           aria-label={isCollapsed ? t("Open sidebar") : t("Close sidebar")}
         >
           {isCollapsed ? (
@@ -116,10 +116,10 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             title={isCollapsed ? t(label) : undefined}
             className={`flex items-center ${
               isCollapsed ? "py-3 px-3" : "gap-3 px-3"
-            } py-2.5 rounded-[10px] text-md font-medium transition-colors ${
+            } py-2.5 rounded-[10px] text-base font-medium transition-colors ${
               isActive
                 ? "bg-signal-light text-trust"
-                : "text-[#C9DDEF] hover:bg-white/10 hover:text-white"
+                : "text-on-trust-nav hover:bg-white/10 hover:text-white"
             }`}
           >
             <Icon size={20} className="flex-shrink-0" />
@@ -139,13 +139,13 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </nav>
 
       {isCollapsed ? (
-        <div className="mt-auto flex flex-col items-center px-1 py-1.5 rounded-xl bg-white/5 text-xs text-[#AFCBE4] leading-relaxed"
+        <div className="mt-auto flex flex-col items-center px-1 py-1.5 rounded-xl bg-white/5 text-xs text-on-trust-muted leading-relaxed"
           title={t('Live models: {signs}, {letters}', { signs: LIVE_CONVERSATION_LABEL, letters: LIVE_FINGERSPELLING_LABEL })}>
           v{APP_VERSION}
         </div>
       ) : (
-        <div className="mt-auto p-3.5 rounded-xl bg-white/5 text-sm text-[#AFCBE4] leading-relaxed">
-          <b className="block text-[13px] text-[#EAF3FB] font-display mb-0.5">{t("Live models")}</b>
+        <div className="mt-auto p-3.5 rounded-xl bg-white/5 text-sm text-on-trust-muted leading-relaxed">
+          <b className="block text-[13px] text-on-trust font-display mb-0.5">{t("Live models")}</b>
           {LIVE_CONVERSATION_LABEL} · {LIVE_FINGERSPELLING_LABEL}
           <span className="block text-xs">{t("App v{version}", { version: APP_VERSION })}</span>
         </div>

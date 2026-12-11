@@ -27,14 +27,14 @@ export default function SessionDetails({
       </div>
       <div className="flex flex-col gap-4 border-t border-border pt-4">
         <div>
-          <label htmlFor="session-name" className="mb-1.5 block text-base font-bold text-ink">{t("Session name")}{" "}<span className="font-normal text-text-3">{t("(optional)")}</span></label>
+          <label htmlFor="session-name" className="mb-1.5 block text-base font-bold text-ink">{t("Session name")}{" "}<span className="font-normal text-text-2">{t("(optional)")}</span></label>
           <input
             id="session-name"
             type="text"
             value={sessionName}
             onChange={(e) => onSessionNameChange(e.target.value)}
             placeholder={t("e.g. Hospital reception, 2nd floor")}
-            className="min-h-12 w-full rounded-lg border border-border bg-white px-3 text-base font-medium text-ink placeholder:text-text-3 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+            className="min-h-12 w-full rounded-lg border border-border bg-white px-3 text-base font-medium text-ink placeholder:text-text-2 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

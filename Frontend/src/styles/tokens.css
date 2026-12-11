@@ -1,0 +1,161 @@
+/*
+  SignSync design tokens (UI/UX Phase 2, findings F3–F5).
+
+  Three layers, as in DESIGN.md:
+    1. Primitives: the raw palette, named by hue and step. Nothing outside
+       this file uses them directly.
+    2. Semantic: what a color is for (ink, signal, border, danger …).
+       tailwind.config.js maps every Tailwind color name to one of these.
+    3. Component: values only one component needs (sidebar, camera frame,
+       tracking timeline). Built from primitives, never from raw hex.
+
+  Values are space-separated RGB channels so Tailwind's opacity modifiers
+  work (bg-ink/60). Use them in CSS as rgb(var(--color-ink)) and in
+  inline styles through tokenColor() in src/styles/tokens.ts.
+
+  High contrast (Settings → Display) is a token override at the bottom:
+  every class that reads a semantic token follows automatically.
+*/
+
+:root {
+  /* 1. Primitives -------------------------------------------------- */
+  --white: 255 255 255;
+
+  --navy-900: 20 33 61; /* #14213D */
+
+  --teal-800: 27 75 102; /* #1B4B66 */
+  --teal-900: 21 58 80; /* #153A50 */
+
+  --blue-25: 247 251 255; /* #F7FBFF */
+  --blue-50: 234 243 251; /* #EAF3FB */
+  --blue-75: 227 241 255; /* #E3F1FF */
+  --blue-100: 220 236 251; /* #DCECFB */
+  --blue-150: 212 229 240; /* #D4E5F0 */
+  --blue-200: 201 221 239; /* #C9DDEF */
+  --blue-300: 175 203 228; /* #AFCBE4 */
+  --blue-600: 23 103 220; /* #1767DC */
+  --blue-700: 18 87 191; /* #1257BF */
+  --blue-750: 11 79 184; /* #0B4FB8 */
+  --blue-800: 12 68 124; /* #0C447C */
+
+  --sky-50: 245 249 253; /* #F5F9FD */
+
+  --slate-100: 239 243 247; /* #EFF3F7 */
+  --slate-200: 220 228 236; /* #DCE4EC */
+  --slate-300: 203 208 214; /* #CBD0D6 */
+  --slate-350: 166 170 176; /* #A6AAB0 */
+  --slate-600: 91 107 130; /* #5B6B82 */
+  --slate-700: 74 85 102; /* #4A5566 */
+  --slate-800: 31 42 58; /* #1F2A3A */
+
+  --night-900: 15 27 43; /* #0F1B2B */
+
+  --green-50: 231 247 238; /* #E7F7EE */
+  --green-500: 34 197 94; /* #22C55E */
+  --green-600: 31 170 89; /* #1FAA59 */
+  --green-800: 19 107 59; /* #136B3B */
+  --green-900: 10 70 38; /* #0A4626 */
+
+  --amber-50: 253 243 225; /* #FDF3E1 */
+  --amber-200: 253 217 138; /* #FDD98A */
+  --amber-400: 242 169 59; /* #F2A93B */
+  --amber-500: 245 158 11; /* #F59E0B */
+  --amber-700: 180 83 9; /* #B45309 */
+  --amber-800: 138 90 16; /* #8A5A10 */
+  --amber-900: 92 58 5; /* #5C3A05 */
+
+  --red-50: 252 234 233; /* #FCEAE9 */
+  --red-200: 244 199 195; /* #F4C7C3 */
+  --red-600: 197 58 48; /* #C53A30 */
+  --red-650: 163 55 47; /* #A3372F */
+  --red-700: 156 44 35; /* #9C2C23 */
+  --red-800: 163 36 27; /* #A3241B */
+  --rose-600: 225 29 72; /* #E11D48 */
+  --rose-700: 190 18 60; /* #BE123C */
+
+  --sky-400: 56 189 248; /* #38BDF8 */
+  --violet-400: 167 139 250; /* #A78BFA */
+  --violet-600: 147 51 234; /* #9333EA */
+
+  /* 2. Semantic ---------------------------------------------------- */
+  --color-ink: var(--navy-900); /* headings, main text, modal overlay */
+  --color-text-2: var(--slate-600); /* secondary text */
+  --color-surface: var(--white); /* cards, dialogs, default buttons */
+  --color-surface-tint: var(--blue-25); /* a faintly blue panel inside a card */
+  --color-sky: var(--sky-50); /* page background, default-button hover */
+  --color-muted: var(--slate-100); /* neutral wash: neutral badge, quiet panels */
+  --color-muted-strong: var(--slate-200); /* switch track when off */
+  --color-border: var(--slate-300);
+  --color-border-strong: var(--slate-350); /* scrollbar thumb, dividers that must show */
+
+  --color-trust: var(--teal-800); /* sidebar, logo */
+  --color-trust-deep: var(--teal-900);
+
+  --color-signal: var(--blue-600); /* actions, selection, focus (the One Blue Rule) */
+  --color-signal-hover: var(--blue-700);
+  --color-signal-ink: var(--blue-800); /* text on Signal Wash */
+  --color-signal-light: var(--blue-50); /* Signal Wash */
+  --color-signal-light-active: var(--blue-75);
+  --color-signal-light-hover: var(--blue-100);
+  --color-signal-light-strong: var(--blue-150); /* text selection */
+
+  --color-success: var(--green-600);
+  --color-success-light: var(--green-50);
+  --color-success-dark: var(--green-800);
+
+  --color-amber: var(--amber-400);
+  --color-amber-light: var(--amber-50);
+  --color-amber-dark: var(--amber-800);
+
+  --color-danger: var(--red-600);
+  --color-danger-hover: var(--red-700);
+  --color-danger-ink: var(--red-650); /* text of the quiet danger button */
+  --color-danger-light: var(--red-50);
+  --color-danger-border: var(--red-200);
+
+  --color-focus: var(--blue-600);
+  --focus-width: 2px;
+
+  /* 3. Component --------------------------------------------------- */
+  /* Text on Deep Harbor Teal (sidebar, Dashboard quick start). */
+  --color-on-trust: var(--blue-50);
+  --color-on-trust-soft: var(--blue-150);
+  --color-on-trust-nav: var(--blue-200);
+  --color-on-trust-muted: var(--blue-300);
+  --color-camera-bg: var(--night-900);
+  --color-camera-warn: var(--amber-200); /* warning text on the dark camera frame */
+  --color-message-sign: var(--blue-600); /* accent of a signed message */
+  --color-message-speech: var(--teal-800); /* accent of a spoken / typed message */
+  --color-message-phrase: var(--green-600); /* accent of a quick phrase */
+
+  /* Tracking timeline (Dataset Collector, developer page). */
+  --color-track-left: var(--green-500);
+  --color-track-right: var(--sky-400);
+  --color-track-shoulders: var(--violet-400);
+  --color-track-moving: var(--blue-600);
+  --color-track-clipped: var(--amber-500);
+  --color-track-uncertain: var(--amber-700);
+  --color-track-overlap: var(--violet-600);
+  --color-track-occlusion: var(--rose-600);
+  --color-track-rejected: var(--rose-700);
+}
+
+/*
+  High contrast: darker secondary text, borders and status text, a white
+  page and a thicker dark focus ring. Values chosen so every text pair
+  stays at or above 4.5:1 (checked in Phase 2).
+*/
+html.high-contrast {
+  --color-text-2: var(--slate-800);
+  --color-border: var(--slate-700);
+  --color-border-strong: var(--slate-700);
+  --color-signal: var(--blue-750);
+  --color-signal-hover: var(--blue-800);
+  --color-success-dark: var(--green-900);
+  --color-amber-dark: var(--amber-900);
+  --color-danger: var(--red-800);
+  --color-danger-ink: var(--red-800);
+  --color-sky: var(--white);
+  --color-focus: var(--navy-900);
+  --focus-width: 3px;
+}

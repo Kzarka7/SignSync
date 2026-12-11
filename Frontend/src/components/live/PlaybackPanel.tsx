@@ -25,7 +25,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
   return (
     <Card>
       <div className="flex items-center gap-2 mb-2.5">
-        <h3 className="text-md uppercase tracking-wide text-text-2 font-semibold">{t("Playback")}</h3>
+        <h3 className="text-base uppercase tracking-wide text-text-2 font-semibold">{t("Playback")}</h3>
         <div className="ml-auto flex gap-1" role="group" aria-label={t("Spoken language")}>
           {SPEECH_LANGUAGES.map((language) => (
             <button
@@ -48,7 +48,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
             aria-label={t("Auto-speak signed messages")}
             onClick={() => synthesis.setAutoSpeak(!settings.autoSpeak)}
             className={`w-6 h-6 rounded-md flex items-center justify-center border ${
-              settings.autoSpeak ? "bg-signal-light text-signal border-signal" : "bg-white text-text-3 border-border"
+              settings.autoSpeak ? "bg-signal-light text-signal border-signal" : "bg-white text-text-2 border-border"
             }`}
           >
             {settings.autoSpeak ? <Volume2 size={14} /> : <VolumeX size={14} />}
@@ -56,7 +56,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
         </div>
       </div>
 
-      <p className={`text-sm mb-2 min-h-5 break-words ${shown ? "text-ink font-medium" : "text-text-3"}`} aria-live="polite">
+      <p className={`text-base mb-2 min-h-5 break-words ${shown ? "text-ink font-medium" : "text-text-2"}`} aria-live="polite">
         {shown ? shown.text : settings.autoSpeak ? t("Signed messages will be spoken here.") : t("Auto-speak is off.")}
       </p>
 
@@ -72,7 +72,7 @@ export default function PlaybackPanel({ synthesis }: PlaybackPanelProps) {
         >
           {isSpeaking ? <Square size={16} /> : <Play size={16} />}
         </Button>
-        <div className="flex-1 h-1 bg-[#EAF0F6] rounded overflow-hidden" role="progressbar"
+        <div className="flex-1 h-1 bg-muted rounded overflow-hidden" role="progressbar"
           aria-label={t("Speech progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((shown ? progress : 0) * 100)}>
           <span className="block h-full bg-signal rounded transition-[width] duration-200" style={{ width: `${(shown ? progress : 0) * 100}%` }} />
         </div>

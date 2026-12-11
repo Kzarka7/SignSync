@@ -133,17 +133,17 @@ export default function PrivacyPage() {
           <h2 id="privacy-choices-heading" className="text-lg font-semibold text-ink">{t("Your choices")}</h2>
           <div className="space-y-1">
             <Button type="button" onClick={download}><Download size={18} aria-hidden="true" />{t("Download my data")}</Button>
-            <p className="text-sm text-text-2">{t("One JSON file with your history, corrections and settings from this browser.")}</p>
+            <p className="text-base text-text-2">{t("One JSON file with your history, corrections and settings from this browser.")}</p>
           </div>
           <div className="space-y-1">
             <Button type="button" variant="danger" onClick={() => setPending('conversations')}><Trash2 size={18} aria-hidden="true" />{t("Delete conversation history and corrections")}</Button>
-            <p className="text-sm text-text-2">{t("Removes every saved session and correction from this browser and the SignSync server, including its backups.")}</p>
+            <p className="text-base text-text-2">{t("Removes every saved session and correction from this browser and the SignSync server, including its backups.")}</p>
           </div>
           <div className="space-y-1">
             <Button type="button" variant="danger" onClick={() => setPending('preferences')}><RotateCcw size={18} aria-hidden="true" />{t("Reset settings and learning progress")}</Button>
-            <p className="text-sm text-text-2">{t("Puts every setting back to its default and clears your Learn page progress.")}</p>
+            <p className="text-base text-text-2">{t("Puts every setting back to its default and clears your Learn page progress.")}</p>
           </div>
-          {developerMode && <p className="text-sm text-text-2">{t("Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.")}</p>}
+          {developerMode && <p className="text-base text-text-2">{t("Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.")}</p>}
         </Card>
       </section>
 

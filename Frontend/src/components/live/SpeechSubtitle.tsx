@@ -1,4 +1,5 @@
 import { HandMetal, Mic, MessageSquareText } from "lucide-react";
+import { tokenColor } from "../../styles/tokens";
 import { ConversationMessage } from "../../types/message";
 import Card from "../shared/Card";
 import ConfidenceBar from '../shared/ConfidenceBar'
@@ -31,17 +32,17 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
       : null
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : <Mic size={16} />;
   const label = isSign ? t("Signed") : isPhrase ? t("Phrase") : t("Spoken");
-  const iconBg = isSign ? "bg-signal-light text-signal" : isPhrase ? "bg-success-light text-success-dark" : "bg-[#EFF3F7] text-trust";
-  const borderColor = isSign ? "#2D7FF9" : isPhrase ? "#1FAA59" : "#1B4B66";
+  const iconBg = isSign ? "bg-signal-light text-signal" : isPhrase ? "bg-success-light text-success-dark" : "bg-muted text-trust";
+  const borderColor = tokenColor(isSign ? 'message-sign' : isPhrase ? 'message-phrase' : 'message-speech');
 
   return (
     <Card className="relative overflow-hidden pl-7 w-full min-w-0">
       <div className="flex justify-between items-center">
-        <span className="text-md text-text-2 font-bold uppercase tracking-wide">
+        <span className="text-base text-text-2 font-bold uppercase tracking-wide">
           {t("Transcription")}
         </span>
         {time && (
-          <span className="font-mono font-medium text-sm text-text-3 ml-auto">
+          <span className="font-mono font-medium text-sm text-text-2 ml-auto">
             {time}
           </span>
         )}
@@ -60,11 +61,11 @@ export default function SpeechSubtitle({ message, sessionStartedAt } : SpeechSub
       )}
       <div
         className="absolute left-0 top-0 bottom-0 w-[4px] "
-        style={{ borderLeft: `3px solid ${hasMessage ? borderColor : '#CBD5E1'}` }}
+        style={{ borderLeft: `3px solid ${hasMessage ? borderColor : tokenColor('border')}` }}
       />
 
       {/* Content wrapper with auto-wrap rules */}
-      <div className={`text-2xl leading-relaxed break-words whitespace-normal ${hasMessage ? 'text-[#1E293B] font-bold' : 'text-text-3 font-medium mt-1.5'}`}>
+      <div className={`text-2xl leading-relaxed break-words whitespace-normal ${hasMessage ? 'text-ink font-bold' : 'text-text-2 font-medium mt-1.5'}`}>
         {hasMessage ? message.text : t("Waiting for signed or spoken input...")}
       </div>
       {hasMessage && typeof message.confidence==='number' && <div className="mt-2 space-y-1.5">

@@ -77,7 +77,7 @@ test('pending camera videos share Recorded samples without appearing as approved
   assert.match(html, /Waiting to process/)
   assert.match(html, /Process all/)
   assert.doesNotMatch(html, /Recorded videos|No saved samples yet|Prepare training package|Export JSON/)
-  assert.equal((html.match(/bg-white border border-border rounded-xl2 p-5/g) ?? []).length, 1)
+  assert.equal((html.match(/rounded-xl2 border border-border bg-surface p-5/g) ?? []).length, 1)
 })
 
 test('live camera clip download sits to the right of the landmark actions and requires a saved clip', () => {
@@ -92,8 +92,9 @@ test('live camera clip download sits to the right of the landmark actions and re
     assert.ok(download)
     assert.match(download[1], /type="number".*min="1".*value="1"/)
     assert.match(download[1], /aria-label="Start number"/)
-    assert.equal(/\bdisabled\b/.test(download[1]), !withClip)
-    assert.equal(/\bdisabled\b/.test(download[2]), !withClip)
+    // The attribute, not the word inside a `disabled:` style class.
+    assert.equal(/\sdisabled=""/.test(download[1]), !withClip)
+    assert.equal(/\sdisabled=""/.test(download[2]), !withClip)
     assert.match(download[2], /aria-label="Download all as video"/)
     assert.match(download[3], /^<svg.*<\/svg>$/)
   }

@@ -72,30 +72,30 @@ export default function TryItPanel({ target, mode, onResult }: {
   return (
     <section aria-label={t('Try signing {sign}', { sign: pretty(target) })} className="space-y-3">
       <CameraPanel feed={feed} countdown={capture.countdown} />
-      {!feed.enabled && <p className="text-sm text-text-2">{t("Turn the camera on above, then press Start.")}</p>}
-      {feed.enabled && feed.cameraReady && !feed.poseDetected && <p className="text-sm text-text-2">{t("Keep both shoulders in view.")}</p>}
+      {!feed.enabled && <p className="text-base text-text-2">{t("Turn the camera on above, then press Start.")}</p>}
+      {feed.enabled && feed.cameraReady && !feed.poseDetected && <p className="text-base text-text-2">{t("Keep both shoulders in view.")}</p>}
       <div className="flex flex-wrap items-center gap-3">
         {busy
           ? <Button type="button" variant="danger-solid" onClick={capture.stop}>{t("Stop")}</Button>
           : <Button type="button" variant="primary" disabled={!ready} onClick={start}>
               {result.state === 'idle' || result.state === 'trying' ? t('Start, then sign {sign}', { sign: pretty(target) }) : t("Try again")}
             </Button>}
-        <span role="status" className="text-sm text-text-2">
+        <span role="status" className="text-base text-text-2">
           {capture.loading ? t("Loading model…") : capture.running ? friendlyLiveStatus(capture.status) + ' ' + t('You have {n} seconds.', { n: TRY_WINDOW_MS / 1000 }) : ''}
         </span>
       </div>
       {result.state === 'passed' && (
-        <p role="alert" className="flex items-center gap-2 rounded-lg bg-success-light px-3 py-2 text-sm font-semibold text-success-dark">
+        <p role="alert" className="flex items-center gap-2 rounded-lg bg-success-light px-3 py-2 text-base font-semibold text-success-dark">
           <CheckCircle2 size={18} aria-hidden="true" />{" "}{t('Recognized {sign}. Well done!', { sign: pretty(target) })}
         </p>
       )}
       {result.state === 'missed' && (
-        <p role="alert" className="flex items-center gap-2 rounded-lg bg-amber-light px-3 py-2 text-sm text-amber-dark">
+        <p role="alert" className="flex items-center gap-2 rounded-lg bg-amber-light px-3 py-2 text-base text-amber-dark">
           <XCircle size={18} aria-hidden="true" />
           {t("Not recognized yet.")}{result.seen.length > 0 ? ' ' + t('The model saw: {signs}.', { signs: result.seen.map(pretty).join(', ') }) : ' ' + t('No sign was recognized.')}{" "}{t("Try again.")}
         </p>
       )}
-      {error && <p role="alert" className="text-sm text-danger" title={error.detail}>{error.message}</p>}
+      {error && <p role="alert" className="text-base text-danger" title={error.detail}>{error.message}</p>}
     </section>
   )
 }

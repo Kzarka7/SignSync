@@ -15,7 +15,7 @@ export default function SessionNotFoundCard({ onBackToHistory }: SessionNotFound
       <p className="mb-5 mt-2 text-base leading-relaxed text-text-2">
         {t("This session may have been deleted, or the link is no longer valid.")}
       </p>
-      <Button variant="primary" onClick={onBackToHistory} className="min-h-12 px-5 text-base focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal active:scale-[0.97]">
+      <Button variant="primary" size="lg" onClick={onBackToHistory}>
         {t("Back to History")}
       </Button>
     </Card>

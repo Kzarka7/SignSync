@@ -799,7 +799,7 @@ export default function RecognitionLabPage() {
             } }} />
           )}
 
-          {captureError && <p role="alert" className="break-words rounded-lg bg-danger-light px-3 py-2 text-sm text-[#a3372f]">{captureError}</p>}
+          {captureError && <p role="alert" className="break-words rounded-lg bg-danger-light px-3 py-2 text-sm text-danger-ink">{captureError}</p>}
 
           <div className="flex flex-wrap items-center gap-2">
             {source === 'video' && (
@@ -904,7 +904,7 @@ export default function RecognitionLabPage() {
                       aria-label={summary.confirmed ? 'Confirmed signs' : 'Unconfirmed prediction'}
                       title={summary.confirmed ? 'Confirmed: ' + signText : summary.labels.length ? 'Most frequent prediction (unconfirmed): ' + signText : 'No predictions yet'}>
                       {summary.confirmed && <span aria-hidden="true">✓ </span>}{signText}</span>
-                    <span className={`shrink-0 text-xs ${itemStatus === 'Failed' ? 'text-[#a3372f]' : 'text-text-2'}`}>{itemStatus}</span>
+                    <span className={`shrink-0 text-xs ${itemStatus === 'Failed' ? 'text-danger-ink' : 'text-text-2'}`}>{itemStatus}</span>
                   </button>
                   <button type="button" disabled={running} aria-label={`Remove ${item.file.name} from queue`}
                     className="grid size-9 shrink-0 place-items-center rounded text-text-2 enabled:hover:bg-sky disabled:opacity-40"

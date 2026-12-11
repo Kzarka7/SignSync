@@ -1,8 +1,11 @@
-import { ReactNode } from 'react'
+import { HTMLAttributes, ReactNode } from 'react'
 
-export default function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+// Paper on Morning Sky with a hairline border; no shadow of its own
+// (DESIGN.md, Border-First Rule). min-w-0 so a card inside a grid or flex
+// row wraps its content instead of widening the row (H1).
+export default function Card({ children, className = '', ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`bg-white border border-border rounded-xl2 p-5 ${className}`}>
+    <div className={`min-w-0 rounded-xl2 border border-border bg-surface p-5 ${className}`} {...rest}>
       {children}
     </div>
   )

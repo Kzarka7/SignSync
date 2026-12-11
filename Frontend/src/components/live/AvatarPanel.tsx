@@ -84,7 +84,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
 
   return (
     <div
-      className="relative bg-gradient-to-b from-[#F7FBFF] to-signal-light border border-border rounded-xl2 flex flex-col items-center justify-center p-4"
+      className="relative bg-gradient-to-b from-surface-tint to-signal-light border border-border rounded-xl2 flex flex-col items-center justify-center p-4"
       style={{ minHeight: 300 }}
       aria-label={t("Sign avatar")}
     >
@@ -124,13 +124,13 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
           )}
         </div>
         {!currentSign && !letter && (
-          <div className="mt-3.5 text-sm text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
+          <div className="mt-3.5 text-base text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
         )}
         {tokens.length > 0 && (
           <ol className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5" aria-label={t("Signs for the last message")}>
             {tokens.map((token, index) => {
               if (token.kind === 'word') {
-                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-text-3">{token.text}</li>
+                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-text-2">{token.text}</li>
               }
               if (token.kind === 'fingerspell') {
                 const spelling = letter?.token === index
@@ -158,7 +158,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
           </ol>
         )}
         {tokens.some(t => t.kind === 'word') && (
-          <p className="mt-1.5 text-xs text-text-3">{t("Dashed words have no sign yet.")}</p>
+          <p className="mt-1.5 text-xs text-text-2">{t("Dashed words have no sign yet.")}</p>
         )}
       </div>
 

@@ -28,7 +28,7 @@ export default function PhrasesUsedCard({ phrases, className }: PhrasesUsedCardP
           {uniquePhrases.map((phrase) => (
             <span
               key={phrase}
-              className="inline-flex min-h-10 max-w-full items-center break-words rounded-lg bg-signal-light px-3.5 py-2 text-base font-semibold text-[#0c447c] [overflow-wrap:anywhere]"
+              className="inline-flex min-h-10 max-w-full items-center break-words rounded-lg bg-signal-light px-3.5 py-2 text-base font-semibold text-signal-ink [overflow-wrap:anywhere]"
             >
               {phrase}
             </span>

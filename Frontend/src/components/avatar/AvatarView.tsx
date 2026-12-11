@@ -44,7 +44,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
 
   const big = size === 'lg'
   const loadingCard = (
-    <div className="flex h-full items-center justify-center text-sm text-text-3">{t('Loading avatar...')}</div>
+    <div className="flex h-full items-center justify-center text-base text-text-2">{t('Loading avatar...')}</div>
   )
   return (
     <div className="flex w-full flex-col items-center text-center" aria-live="polite">
@@ -58,7 +58,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
       {label && (
         <>
           <p className={`mt-2 font-bold tracking-wide text-ink ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
-          <p className="text-sm text-text-2">
+          <p className="text-base text-text-2">
             {signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}
           </p>
         </>
