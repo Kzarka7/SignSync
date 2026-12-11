@@ -47,7 +47,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   const type = t(CONVERSATION_TYPE_LABELS[conversationType])
   return (
-    <header className={`flex items-center gap-x-4 stage-panel rounded-xl2 px-3 py-2 sm:px-4 ${className}`}>
+    <header className={`flex items-center gap-x-4 stage-panel rounded-xl px-3 py-2 sm:px-2.5 ${className}`}>
       {/* One row: the session name, then type · time · recognition state.
           The facts drop out from the right edge first on narrow windows. */}
       <div className="flex min-w-0 flex-1 items-center gap-x-4 whitespace-nowrap">
