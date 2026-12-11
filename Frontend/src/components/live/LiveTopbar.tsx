@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { Download } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
@@ -13,9 +13,12 @@ interface LiveTopbarProps {
   onExport?: () => void
   // Sign recognition state, so the status never claims detection that isn't running.
   recognition: { running: boolean; starting: boolean; label: string }
+  // Page-wide controls (recognition mode, speak aloud), placed before End.
+  children?: ReactNode
+  className?: string
 }
 
-export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarProps) {
+export default function LiveTopbar({ onEnd, onExport, recognition, children, className = '' }: LiveTopbarProps) {
   const { elapsedSeconds, tick, endSession } = useSessionStore()
   const { conversationType, sessionName } = useSessionSetupStore()
 
@@ -31,7 +34,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
 
   const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   return (
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5">
+    <header className={`flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5 ${className}`}>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="min-w-0 font-display text-2xl font-bold tracking-tight text-ink [overflow-wrap:anywhere]">
           {sessionName || t("Untitled session")}
@@ -45,7 +48,8 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
           {recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
         </span>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {children}
         {onExport && (
           <Button size="sm" onClick={onExport}>
             <Download size={16} aria-hidden="true" />
