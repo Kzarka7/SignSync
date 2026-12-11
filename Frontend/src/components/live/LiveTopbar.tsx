@@ -39,7 +39,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   return (
     <header className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl2 border border-border bg-surface px-3 py-2 shadow-sm sm:px-4 ${className}`}>
       {/* Who and how long: the session name over one quiet line of facts. */}
-      <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
         <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-white sm:inline-flex">
           <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{t("Live")}
         </span>
@@ -69,9 +69,10 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
             {t("Export JSON")}
           </Button>
         )}
-        <Button variant="danger" onClick={handleEnd}>
+        <Button variant="danger" onClick={handleEnd} aria-label={t("End conversation")}>
           <LogOut size={16} aria-hidden="true" />
-          {t("End conversation")}
+          <span className="hidden xl:inline">{t("End conversation")}</span>
+          <span className="xl:hidden" aria-hidden="true">{t("End")}</span>
         </Button>
       </div>
     </header>

@@ -267,13 +267,14 @@ export default function LiveConversationPage() {
         starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
         extra={
           /* Always points to the other half: down to the conversation from the stage, back up from the conversation. */
-          <Button size="sm" onClick={atConversation ? showRecognition : showConversation}>
+          <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
+            aria-label={atConversation ? t("Sign recognition") : `${t("Conversation")} (${messages.length})`}>
             {atConversation ? (
-              <><ChevronUp size={16} aria-hidden="true" />{t("Sign recognition")}</>
+              <><ChevronUp size={16} aria-hidden="true" /><span className="hidden lg:inline">{t("Sign recognition")}</span></>
             ) : (
               <>
                 <ChevronDown size={16} aria-hidden="true" />
-                {t("Conversation")}
+                <span className="hidden lg:inline">{t("Conversation")}</span>
                 <span className="rounded-full bg-signal px-2 text-sm text-white">{messages.length}</span>
               </>
             )}
@@ -331,7 +332,7 @@ export default function LiveConversationPage() {
 
         {/* Right: recognition above the camera, which sits bottom-right. */}
         <div className="flex flex-col gap-3 md:absolute md:bottom-4 md:right-4 md:top-4 md:w-[var(--side)] md:justify-end">
-          <StagePanel id="recognition" title={t("Sign recognition")} subtitle={`· ${recognitionLabel}`}
+          <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
             <div className="rounded-lg bg-signal-light px-3 py-2.5">
               {fingerspelling ? (

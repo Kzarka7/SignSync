@@ -61,7 +61,8 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
 
         {!feed.enabled ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 px-8 text-center">
-            <VideoOff size={40} />
+            {/* The compact picture's toolbar already says "Camera off". */}
+            {!compact && <VideoOff size={40} />}
             {showNotices && <span className={message}>{t("The camera is off. Press Start (top left) to turn it on.")}</span>}
           </div>
         ) : feed.error ? (

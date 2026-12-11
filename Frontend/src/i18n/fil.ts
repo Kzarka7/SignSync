@@ -612,6 +612,7 @@ export const FIL: Record<string, string> = {
   'Camera notices': 'Mga paalala ng kamera',
   'Live': 'Live',
   'Turn on the camera': 'Buksan ang kamera',
+  'End': 'Tapusin',
   'Camera problem': 'May problema sa kamera',
   'Camera on': 'Bukas ang kamera',
   'Camera off': 'Sarado ang kamera',
