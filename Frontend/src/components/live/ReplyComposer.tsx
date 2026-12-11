@@ -85,7 +85,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           onChange={event => setText(event.target.value)}
           placeholder={t("Speak with the microphone, or type a reply")}
           autoComplete="off"
-          className="min-h-11 min-w-[8rem] flex-1 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
+          className="min-h-11 min-w-[7rem] flex-1 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
         />
         <Button type="submit" variant="primary" disabled={!text.trim()} className="shrink-0">
           <Send size={18} aria-hidden="true" />{t("Send")}

@@ -33,7 +33,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
     <section className={`flex flex-col gap-3 ${className}`} aria-label={t("Avatar and reply")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-ink">{t("Avatar and reply")}</h2>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {playable && !isPlaying && (
             <button type="button" onClick={replay} title={t("Play the signs again")}
               className="flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
