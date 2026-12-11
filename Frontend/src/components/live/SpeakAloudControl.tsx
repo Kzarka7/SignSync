@@ -23,11 +23,11 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
         aria-checked={settings.autoSpeak}
         disabled={!supported}
         onClick={() => synthesis.setAutoSpeak(!settings.autoSpeak)}
-        title={problem ?? undefined}
-        className={`${chip} ${settings.autoSpeak ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-text-2 enabled:hover:bg-sky'}`}
+        aria-label={settings.autoSpeak ? t("Speaking signs aloud") : t("Signs not spoken")}
+        title={problem ?? (settings.autoSpeak ? t("Speaking signs aloud") : t("Signs not spoken"))}
+        className={`${chip} w-10 justify-center px-0 ${settings.autoSpeak ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-text-2 enabled:hover:bg-sky'}`}
       >
-        {settings.autoSpeak ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-        {settings.autoSpeak ? t("Speaking signs aloud") : t("Signs not spoken")}
+        {settings.autoSpeak ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
       </button>
       <div className="flex" role="group" aria-label={t("Spoken language")}>
         {SPEECH_LANGUAGES.map((language, index) => (
@@ -51,7 +51,7 @@ export default function SpeakAloudControl({ synthesis }: { synthesis: SpeechSynt
         title={isSpeaking ? t("Stop speaking") : t("Replay last spoken message")}
         className={`${chip} w-10 justify-center border-border bg-surface px-0 text-text-2 enabled:hover:bg-sky`}
       >
-        {isSpeaking ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+        {isSpeaking ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>
       {problem && <p role="status" className="w-full text-right text-sm text-amber-dark">{problem}</p>}
     </div>

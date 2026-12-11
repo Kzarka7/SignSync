@@ -60,7 +60,7 @@ export default function ConversationTimeline({
           </div>
         )}
         {messages.map((m, index) => (
-          <div key={m.id} className="py-3 first:pt-0 last:pb-0">
+          <div key={m.id} data-message-id={m.id} tabIndex={-1} className="rounded-md py-3 outline-none transition-colors duration-300 first:pt-0 last:pb-0 data-[flash]:bg-amber-light">
             <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onReplay={onReplay}
               emphasis={index === messages.length - 1} />
           </div>

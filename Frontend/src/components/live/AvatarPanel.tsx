@@ -38,7 +38,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
           {playable && !isPlaying && (
             <button type="button" onClick={replay} title={t("Play the signs again")}
               className="flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
-              <RotateCcw size={14} aria-hidden="true" />{t("Replay")}
+              <RotateCcw aria-hidden="true" />{t("Replay")}
             </button>
           )}
           <div className="flex gap-1" role="group" aria-label={t("Avatar speed")}>
@@ -64,13 +64,13 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
           <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
             {tokens.map((token, index) => {
               if (token.kind === 'word') {
-                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2 py-0.5 text-sm text-text-2">{token.text}</li>
+                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2.5 py-1 text-base text-text-2">{token.text}</li>
               }
               if (token.kind === 'fingerspell') {
                 const spelling = letter?.token === index
                 return (
                   <li key={index} title={t("Fingerspell this name")} aria-current={spelling ? 'step' : undefined}
-                    className={`rounded-md border px-2 py-0.5 font-mono text-sm ${spelling ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-trust'}`}>
+                    className={`rounded-md border px-2.5 py-1 font-mono text-base ${spelling ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-trust'}`}>
                     {token.text.split('').map((ch, i) => (
                       <span key={i}>
                         {i > 0 ? '-' : ''}
@@ -84,7 +84,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, className =
               const playing = signIndex === current
               return (
                 <li key={index} aria-current={playing ? 'step' : undefined}
-                  className={`rounded-md px-2 py-0.5 text-sm font-semibold ${playing ? 'bg-signal text-white' : 'border border-border bg-surface text-trust'}`}>
+                  className={`rounded-md px-2.5 py-1 text-base font-semibold ${playing ? 'bg-signal text-white' : 'border border-border bg-surface text-trust'}`}>
                   {token.label.replace(/_/g, ' ')}
                 </li>
               )

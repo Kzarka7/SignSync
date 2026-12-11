@@ -19,7 +19,7 @@ export default function LiveCaption({ caption, className = '' }: { caption: Capt
   const Icon = ICON[caption.channel]
   return (
     <div className={`rounded-xl bg-ink/90 px-3 py-2 text-center shadow-lg lg:px-5 lg:py-3 ${className}`} data-speaker={caption.speaker}>
-      <p className="text-lg font-semibold leading-snug md:text-xl lg:text-2xl xl:text-[1.75rem] text-white [overflow-wrap:anywhere]">
+      <p className="text-lg font-semibold leading-snug md:text-xl lg:text-2xl xl:text-3xl text-white [overflow-wrap:anywhere]">
         <span className={`mr-2 inline-flex -translate-y-0.5 items-center gap-1.5 rounded-md px-2 py-0.5 align-middle text-sm font-semibold ${
           caption.speaker === 'signer' ? 'bg-signal text-white' : 'bg-surface text-trust'}`}>
           <Icon size={14} aria-hidden="true" />{caption.who}

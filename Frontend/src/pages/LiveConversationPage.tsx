@@ -16,6 +16,7 @@ import LiveTopbar from '../components/live/LiveTopbar'
 import CameraPanel, { CameraNotices, cameraNotices } from '../components/live/CameraPanel'
 import StagePanel from '../components/live/StagePanel'
 import ConversationTimeline from '../components/live/ConversationTimeline'
+import ConversationStats from '../components/live/ConversationStats'
 import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
@@ -93,6 +94,7 @@ export default function LiveConversationPage() {
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
   const developerMode = useAppSettings(state => state.developerMode)
+  const elapsedSeconds = useSessionStore(state => state.elapsedSeconds)
   const panelOpacity = useAppSettings(state => state.livePanelOpacity)
   const fullscreen = useStageFullscreen()
   const stageRef = useRef<HTMLElement>(null)
@@ -111,38 +113,89 @@ export default function LiveConversationPage() {
     return () => observer.disconnect()
   }, [isReadyToBegin])
 
-  // One scroll between the two halves: a wheel step down on the stage goes to
-  // the conversation, a step up at the top of the conversation goes back,
-  // like pressing the floating button. A panel or the message log that can
-  // still scroll that way gets the wheel first. From 768 px wide only (the
-  // stage layout); below that the page scrolls normally.
+  // One step between the two halves (stage <-> conversation), by mouse
+  // wheel, keyboard (Arrow/Page Up and Down) or a touch swipe. A panel or the
+  // message log that can still scroll that way, and any text field, gets the
+  // input first. From 768 px wide only (the stage layout); below that the
+  // page scrolls normally. Keyboard steps jump without animation (they repeat
+  // often); wheel and swipe glide, unless reduced motion is on.
   useEffect(() => {
     const main = document.getElementById('main-content')
     if (!main) return
     let busyUntil = 0
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || window.innerWidth < 768 || Math.abs(event.deltaY) < 4 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-      const down = event.deltaY > 0
-      for (let el = event.target as HTMLElement | null; el && el !== main; el = el.parentElement) {
+    const canScrollInside = (start: Element | null, down: boolean) => {
+      for (let el = start as HTMLElement | null; el && el !== main; el = el.parentElement) {
         const { overflowY } = getComputedStyle(el)
         if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
-          const canScroll = down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0
-          if (canScroll) return
+          if (down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true
         }
       }
+      return false
+    }
+    // Returns true when it moved (or would have, but a move is still running).
+    const step = (down: boolean, glide: boolean) => {
       const conversation = conversationRef.current, page = pageRef.current
-      if (!conversation || !page) return
+      if (!conversation || !page) return false
       const showingConversation = conversation.getBoundingClientRect().top < window.innerHeight / 2
       const target = down && !showingConversation ? conversation : !down && showingConversation ? page : null
-      if (!target) return
-      event.preventDefault()
-      if (Date.now() < busyUntil) return
-      busyUntil = Date.now() + 700
+      if (!target) return false
+      if (Date.now() < busyUntil) return true
+      busyUntil = Date.now() + (glide ? 700 : 150)
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      target.scrollIntoView({ behavior: glide && !reduce ? 'smooth' : 'auto', block: 'start' })
+      return true
     }
+    const stageLayout = () => window.innerWidth >= 768
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || !stageLayout() || Math.abs(event.deltaY) < 4 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      if (canScrollInside(event.target as Element, event.deltaY > 0)) return
+      if (step(event.deltaY > 0, true)) event.preventDefault()
+    }
+
+    const KEYS: Record<string, boolean> = { ArrowDown: true, PageDown: true, ArrowUp: false, PageUp: false }
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.key in KEYS) || event.altKey || event.ctrlKey || event.metaKey || !stageLayout()) return
+      const focus = document.activeElement as HTMLElement | null
+      if (focus && (focus.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(focus.tagName) || focus.closest('[role="listbox"],[role="menu"],[role="slider"]'))) return
+      const down = KEYS[event.key]
+      if (canScrollInside(focus, down)) return
+      if (step(down, false)) event.preventDefault()
+    }
+
+    // Touch: follow a vertical swipe only when nothing under the finger can
+    // scroll that way; a quick flick counts even if it is short.
+    let touch: { y: number; t: number; target: Element | null; mode: 'undecided' | 'native' | 'snap' } | null = null
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || !stageLayout()) { touch = null; return }
+      touch = { y: event.touches[0].clientY, t: Date.now(), target: event.target as Element, mode: 'undecided' }
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      if (!touch || event.touches.length !== 1) return
+      const dy = touch.y - event.touches[0].clientY
+      if (touch.mode === 'undecided' && Math.abs(dy) > 8) touch.mode = canScrollInside(touch.target, dy > 0) ? 'native' : 'snap'
+      if (touch.mode === 'snap') event.preventDefault()
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!touch || touch.mode !== 'snap') { touch = null; return }
+      const dy = touch.y - (event.changedTouches[0]?.clientY ?? touch.y)
+      const velocity = Math.abs(dy) / Math.max(1, Date.now() - touch.t)
+      if (Math.abs(dy) > 60 || velocity > 0.11) step(dy > 0, true)
+      touch = null
+    }
+
     main.addEventListener('wheel', onWheel, { passive: false })
-    return () => main.removeEventListener('wheel', onWheel)
+    document.addEventListener('keydown', onKey)
+    main.addEventListener('touchstart', onTouchStart, { passive: true })
+    main.addEventListener('touchmove', onTouchMove, { passive: false })
+    main.addEventListener('touchend', onTouchEnd)
+    return () => {
+      main.removeEventListener('wheel', onWheel)
+      document.removeEventListener('keydown', onKey)
+      main.removeEventListener('touchstart', onTouchStart)
+      main.removeEventListener('touchmove', onTouchMove)
+      main.removeEventListener('touchend', onTouchEnd)
+    }
   }, [isReadyToBegin])
 
   // The camera starts off (owner's choice, 2026-12-11): staff turn it on
@@ -242,6 +295,16 @@ export default function LiveConversationPage() {
     backend.health === 'offline' && !capture.running ? t("The recognition server is not responding. Start the backend; this message clears by itself once it's up.") : null,
   ].filter((text): text is string => !!text)
 
+  // From the statistics: bring a message into view in the log and flash it.
+  function showMessage(id: string) {
+    const row = conversationRef.current?.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`)
+    if (!row) return
+    row.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' })
+    row.focus({ preventScroll: true })
+    row.dataset.flash = ''
+    window.setTimeout(() => { delete row.dataset.flash }, 1200)
+  }
+
   const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   function showConversation() {
     conversationRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
@@ -259,7 +322,7 @@ export default function LiveConversationPage() {
   const besideSides = 'md:left-[calc(var(--side)+1.5rem)] md:right-[calc(var(--side)+1.5rem)]'
 
   return (
-    <div ref={pageRef} className="scroll-mt-[var(--main-pad,1.5rem)]">
+    <div ref={pageRef} className="live-page scroll-mt-[var(--main-pad,1.5rem)]">
       {/* The stage: the avatar fills one screen under the topbar, like a
           stream; camera, recognition and the reply float over its edges and
           the avatar stays centred between them. The conversation log is one
@@ -398,7 +461,7 @@ export default function LiveConversationPage() {
           {/* The camera appears only while it is on: it grows up from the
               bottom and pushes Sign recognition up with it (rows 0fr -> 1fr). */}
           <div aria-hidden={!feed.enabled}
-            className={`grid shrink-0 transition-[grid-template-rows,opacity,transform,margin] duration-300 ease-out motion-reduce:transition-none ${
+            className={`grid shrink-0 transition-[grid-template-rows,opacity,transform,margin] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
               feed.enabled ? 'grid-rows-[1fr] translate-y-0 opacity-100' : '-mt-3 grid-rows-[0fr] translate-y-6 opacity-0'}`}>
             <div className="min-h-0 overflow-hidden">
               <section aria-label={t("Camera")} className="overflow-hidden rounded-xl2 shadow-lg">
@@ -412,9 +475,9 @@ export default function LiveConversationPage() {
       {/* Below the stage: the full conversation, one wheel step
           away. Its card is one screen tall under the sticky topbar, so
           its header stays in view while the log scrolls inside it. */}
-      <div ref={conversationRef} className="mt-[var(--main-pad,1.5rem)] scroll-mt-[var(--main-pad,1.5rem)]">
+      <div ref={conversationRef} className="mt-[var(--main-pad,1.5rem)] grid scroll-mt-[var(--main-pad,1.5rem)] gap-3 md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem] lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <ConversationTimeline
-          className="md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem]"
+          className="min-h-[20rem] md:h-full"
           headerActions={
             <Button size="sm" onClick={showRecognition}>
               <ChevronUp size={16} aria-hidden="true" />{t("Back to sign recognition")}
@@ -424,6 +487,9 @@ export default function LiveConversationPage() {
           onCorrect={handleCorrect}
           onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
+        {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}
+        <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds} onSelectPhrase={submitPhrase}
+          onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
       </div>
 
     </div>
