@@ -36,6 +36,8 @@ export interface ConversationMessage {
   // Per-stage detail behind `confidence` above. Absent wherever
   // `confidence` itself is absent (phrases).
   confidenceBreakdown?: ConfidenceBreakdown
+  // A 'speech' message staff typed instead of spoke (no recognition ran).
+  typed?: boolean
   // Sign messages the user corrected: what the model originally showed.
   // `text` then holds the corrected sign; `confidence` stays the model's
   // score for its own (wrong) guess.

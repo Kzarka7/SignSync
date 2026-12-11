@@ -142,12 +142,12 @@ export function useTranslationStream(externalRecognition = false) {
   // Speech confidence is the browser's own measure (see speechConfidence.ts);
   // without one the message carries no score. Nothing else is measured for
   // speech, so there is no 'translation' score.
-  const submitSpeech = (text: string, speechConfidence: number | null = null) => {
+  const submitSpeech = (text: string, speechConfidence: number | null = null, typed = false) => {
     const scored = typeof speechConfidence === 'number'
     const confidenceBreakdown: ConfidenceBreakdown | undefined = scored ? { speechRecognition: speechConfidence } : undefined
     setMessages(prev => [...prev, {
       id: crypto.randomUUID(), sessionId: useSessionStore.getState().sessionId ?? 'live', source: 'speech', text,
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString(), ...(typed ? { typed: true } : {}),
       ...(confidenceBreakdown ? { confidence: averageConfidence(confidenceBreakdown), confidenceBreakdown } : {}),
     }])
   }

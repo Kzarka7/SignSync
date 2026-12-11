@@ -14,7 +14,7 @@ export interface SpokenUtterance {
 const ELAPSED_TICK_MS = 200
 
 // Sign -> speech playback (text-to-speech). Instantiated once in
-// LiveConversationPage so PlaybackPanel, DetectionStatusPanel and the mic
+// LiveConversationPage so the speak-aloud control, status line and the mic
 // echo guard all read the same state. Sentences are queued, never dropped:
 // a new one waits for the current one to finish.
 export function useSpeechSynthesis() {

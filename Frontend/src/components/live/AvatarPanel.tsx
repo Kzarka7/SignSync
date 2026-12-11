@@ -1,14 +1,12 @@
 import { useEffect } from 'react'
-import { Check, Mic, RotateCcw, Square } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
 import AvatarView from '../avatar/AvatarView'
 import { t } from '../../i18n'
-import { SPEECH_LANGUAGES } from '../../services/speech/speechOutputSettings'
 
 interface AvatarPanelProps {
-  onSubmitSpeech: (text: string, confidence: number | null) => void
   // Instantiated once in LiveConversationPage (not here) so CameraPanel's
   // status indicator can read the same isListening/isRendering/isPlaying
   // state instead of a second, disconnected copy of it.
@@ -27,10 +25,8 @@ interface AvatarPanelProps {
 // recognition and sign-generation state both live in the parent (see
 // hooks/useSpeechRecognition.ts and hooks/useAvatarRenderer.ts) - this
 // component just presents them and drives the interactions.
-export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessage }: AvatarPanelProps) {
-  const { isListening, isPaused, transcript, confidence, error, start, stop, reset, inputLanguage, setInputLanguage } = speech
-  const micLanguage = SPEECH_LANGUAGES.find(l => l.value === inputLanguage) ?? SPEECH_LANGUAGES[0]
-  const otherLanguage = SPEECH_LANGUAGES.find(l => l.value !== inputLanguage) ?? SPEECH_LANGUAGES[0]
+export default function AvatarPanel({ speech, avatar, lastMessage }: AvatarPanelProps) {
+  const { isListening, transcript } = speech
   const { isRendering, isPlaying, render, replay, tokens, signs, current, letter, speed, setSpeed, bindEngine } = avatar
   const currentSign = current >= 0 ? signs[current] : null
   const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
@@ -59,58 +55,39 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
     ? lastMessage.text
     : t('Waiting for spoken input...')
 
-  function toggleMic() {
-    if (isListening) {
-      stop()
-      reset()
-    } 
-    else start()
-  }
-
-  async function handleSubmit() {
-    const text = transcript.trim()
-    if (!text) return
-    const measured = confidence
-    stop()
-    // Clear the transcript up front, before the async render call below -
-    // not after it. Submit button re-disables (transcript.trim() is now
-    // empty) the instant this runs, instead of staying enabled with the
-    // same text for the whole render() await, where a fast second click
-    // would submit the same speech again.
-    reset()
-    // The new message reaches this panel as lastMessage, which renders it.
-    onSubmitSpeech(text, measured)
-  }
-
   return (
-    <div
-      className="relative bg-gradient-to-b from-surface-tint to-signal-light border border-border rounded-xl2 flex flex-col items-center justify-center p-4"
-      style={{ minHeight: 300 }}
+    <section
+      className="flex flex-col items-center rounded-xl2 border border-border bg-gradient-to-b from-surface-tint to-signal-light p-4"
       aria-label={t("Sign avatar")}
     >
-      <div className="absolute top-3.5 right-3.5 flex gap-1.5">
-        {playable && !isPlaying && (
-          <button type="button" onClick={replay} title={t("Play the signs again")} aria-label={t("Play the signs again")}
-            className="px-1.5 py-0.5 rounded-md text-xs flex items-center gap-1 border bg-white text-text-2 border-border">
-            <RotateCcw size={12} />{" "}{t("Replay")}
-          </button>
-        )}
-        {AVATAR_SPEEDS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={speed === s}
-            onClick={() => setSpeed(s)}
-            className={`px-1 py-0.5 rounded-md text-xs flex items-center justify-center border ${
-              speed === s ? 'bg-signal text-white border-signal' : 'bg-white text-text-2 border-border'
-            }`}
-          >
-            {s}x
-          </button>
-        ))}
+      <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-ink">{t("Avatar")}<span className="text-sm font-normal text-text-2"> · {t("signs what staff say")}</span></h2>
+        <div className="flex gap-1.5">
+          {playable && !isPlaying && (
+            <button type="button" onClick={replay} title={t("Play the signs again")}
+              className="flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
+              <RotateCcw size={14} aria-hidden="true" />{t("Replay")}
+            </button>
+          )}
+          <div className="flex gap-1" role="group" aria-label={t("Avatar speed")}>
+            {AVATAR_SPEEDS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={speed === s}
+                onClick={() => setSpeed(s)}
+                className={`flex h-8 min-w-10 items-center justify-center rounded-md border px-1.5 text-sm transition-colors duration-150 ${
+                  speed === s ? 'border-signal bg-signal text-white' : 'border-border bg-surface text-text-2 hover:bg-sky'
+                }`}
+              >
+                {s}x
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div className="mt-6 mb-16 flex w-full flex-col items-center">
+      <div className="mt-2 flex w-full flex-col items-center">
         <div className="relative flex w-full justify-center">
           <AvatarView label={currentSign} active={isPlaying || isListening || isRendering} onEngine={bindEngine} />
           {/* Fingerspelled names: the avatar has no A-Z animations yet, so each letter is shown over it. */}
@@ -124,7 +101,7 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
           )}
         </div>
         {!currentSign && !letter && (
-          <div className="mt-3.5 text-base text-text-2 text-center max-w-[450px] leading-relaxed">{subtitleText}</div>
+          <div className="mt-2 max-w-[450px] text-center text-base leading-relaxed text-text-2">{subtitleText}</div>
         )}
         {tokens.length > 0 && (
           <ol className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5" aria-label={t("Signs for the last message")}>
@@ -162,41 +139,6 @@ export default function AvatarPanel({ onSubmitSpeech, speech, avatar, lastMessag
         )}
       </div>
 
-      <div className="absolute bottom-3.5 left-3.5 right-[140px] bg-black/45 backdrop-blur-sm rounded-lg px-3 py-2 mr-2.5 min-h-[38px] flex items-center">
-        <span className={`text-sm leading-snug line-clamp-2 ${error ? 'text-amber' : 'text-white'}`}>
-          {error ?? (isListening ? (isPaused ? t("Paused while SignSync speaks...") : t("Listening...")) : t("Tap the microphone to speak"))}
-        </span>
-      </div>
-
-      <div className="absolute bottom-3.5 right-3.5 flex gap-1.5">
-        <button
-          type="button"
-          onClick={() => setInputLanguage(otherLanguage.value)}
-          disabled={isListening}
-          aria-label={t("Microphone language: {language}", { language: t(micLanguage.label) })}
-          title={isListening
-            ? t("Stop the microphone to change its language")
-            : t("Microphone listens in {language}. Switch to {other}.", { language: t(micLanguage.label), other: t(otherLanguage.label) })}
-          className="h-[38px] min-w-[42px] px-1.5 rounded-lg flex items-center justify-center border bg-white text-text-2 border-border text-xs font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
-          {micLanguage.short}
-        </button>
-        <button
-          onClick={toggleMic}
-          title={isListening ? t("Stop microphone") : t("Start microphone")}
-          className={`w-[38px] h-[38px] rounded-lg flex items-center justify-center border transition-colors ${
-            isListening ? 'bg-danger text-white border-danger' : 'bg-white text-text-2 border-border'
-          }`}
-        >
-          {isListening ? <Square size={18} /> : <Mic size={18} />}
-        </button>
-        <button
-          onClick={handleSubmit}
-          disabled={!transcript.trim()}
-          title={t("Submit for signing")}
-          className="w-[38px] h-[38px] rounded-lg flex items-center justify-center border transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-success text-white border-success">
-          <Check size={18} />
-        </button>
-      </div>
-    </div>
+    </section>
   )
 }

@@ -43,3 +43,17 @@ export function averageConfidenceByCategory(messages: ConversationMessage[]): Co
   }
   return result
 }
+
+// Three bands, each with a word, so a weak guess never looks like a sure one
+// (PRODUCT.md, "Honest about uncertainty"; finding L13). The tone follows
+// DESIGN.md's Status Means One Thing Rule.
+export type ConfidenceBand = 'sure' | 'unsure' | 'low'
+export const CONFIDENCE_SURE = 90
+export const CONFIDENCE_UNSURE = 60
+
+export function confidenceBand(value: number): ConfidenceBand {
+  return value >= CONFIDENCE_SURE ? 'sure' : value >= CONFIDENCE_UNSURE ? 'unsure' : 'low'
+}
+
+export const CONFIDENCE_BAND_TONE: Record<ConfidenceBand, 'ok' | 'med' | 'bad'> = { sure: 'ok', unsure: 'med', low: 'bad' }
+export const CONFIDENCE_BAND_WORD: Record<ConfidenceBand, string> = { sure: 'Sure', unsure: 'Unsure', low: 'Not sure' }

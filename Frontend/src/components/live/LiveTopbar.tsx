@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Download } from 'lucide-react'
 import Button from '../shared/Button'
-import StatusPill from '../shared/StatusPill'
 import { useSessionStore } from '../../store/sessionStore'
 import { useSessionSetupStore } from '../../store/sessionSetupStore'
 import { CONVERSATION_TYPE_LABELS } from '../../types/conversation'
@@ -10,14 +9,15 @@ import { t } from '../../i18n'
 
 interface LiveTopbarProps {
   onEnd: () => void
-  onExport: () => void
-  // Sign recognition state, so the pill never claims detection that isn't running.
+  // Developer mode only (finding L14): a JSON export is not a mid-conversation task.
+  onExport?: () => void
+  // Sign recognition state, so the status never claims detection that isn't running.
   recognition: { running: boolean; starting: boolean; label: string }
 }
 
 export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarProps) {
   const { elapsedSeconds, tick, endSession } = useSessionStore()
-  const { conversationType, sessionName  } = useSessionSetupStore()
+  const { conversationType, sessionName } = useSessionSetupStore()
 
   useEffect(() => {
     const timer = setInterval(tick, 1000)
@@ -29,32 +29,33 @@ export default function LiveTopbar({ onEnd, onExport, recognition }: LiveTopbarP
     onEnd() // sends the WS control message + resets Session Setup gate
   }
 
+  const dot = recognition.running ? 'bg-success' : recognition.starting ? 'bg-amber' : 'bg-text-2'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-border rounded-xl2 px-4.5 py-3 mb-4" style={{ padding: '12px 18px' }}>
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <span className="text-lg font-bold text-ink capitalize tracking-wide self-center whitespace-nowrap">
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-border bg-surface px-4 py-3 sm:px-5">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="min-w-0 font-display text-2xl font-bold tracking-tight text-ink [overflow-wrap:anywhere]">
           {sessionName || t("Untitled session")}
+        </h1>
+        {!sessionName.startsWith(t(CONVERSATION_TYPE_LABELS[conversationType])) && (
+          <span className="text-base text-text-2">{t(CONVERSATION_TYPE_LABELS[conversationType])}</span>
+        )}
+        <span className="font-mono text-base tabular-nums text-text-2" aria-label={t("Time since the conversation began")}>{formatElapsedTime(elapsedSeconds)}</span>
+        <span className="flex items-center gap-1.5 text-base text-text-2" role="status">
+          <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+          {recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
         </span>
-        –
-        <span className="text-sm font-medium text-text-2 tracking-wide self-center whitespace-nowrap">
-          {t(CONVERSATION_TYPE_LABELS[conversationType])}
-        </span>
-        <StatusPill
-          label={recognition.running ? t('Recognizing · {model}', { model: recognition.label }) : recognition.starting ? t("Starting recognition…") : t("Recognition stopped")}
-          state={recognition.running ? 'tracking' : recognition.starting ? 'warning' : 'offline'}
-          className="text-text-2"
-        />
-        <span className="font-mono font-medium text-sm text-text-2">{formatElapsedTime(elapsedSeconds)}</span>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" onClick={onExport}>
-          <Download size={16} />
-          {t("Export")}
-        </Button>
-        <Button size="sm" variant="danger" onClick={handleEnd}>
-          {t("End session")}
+        {onExport && (
+          <Button size="sm" onClick={onExport}>
+            <Download size={16} aria-hidden="true" />
+            {t("Export JSON")}
+          </Button>
+        )}
+        <Button variant="danger" onClick={handleEnd}>
+          {t("End conversation")}
         </Button>
       </div>
-    </div>
+    </header>
   )
 }

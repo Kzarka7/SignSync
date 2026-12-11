@@ -5,7 +5,7 @@ import mockStatus from '../../mocks/deviceStatus.json'
 // The contract components depend on. A future MediaPipe Holistic
 // integration implements the same interface - mapping landmark results
 // (hands/face presence, frame brightness) into this DeviceStatus shape -
-// so CameraPanel and DetectionStatusPanel never need to change.
+// so CameraPanel and LiveStatusLine never need to change.
 export interface ICameraDetectionService {
   subscribe(callback: (status: DeviceStatus) => void): () => void // returns unsubscribe
 }
