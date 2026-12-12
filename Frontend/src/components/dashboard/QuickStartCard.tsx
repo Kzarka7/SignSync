@@ -34,7 +34,7 @@ export default function QuickStartCard() {
           {t("One session, both directions. SignSync listens and watches at the same time, so no one has to switch modes mid-sentence.")}
         </p>
 
-        <h3 className="mb-3 mt-7 text-base font-semibold text-white">{t("Before you start")}</h3>
+        <h3 className="mb-3 mt-7 text-base font-semibold text-white [@media(max-height:860px)]:mt-5">{t("Before you start")}</h3>
         <ul className="grid gap-2.5 2xl:grid-cols-3">
           {checks.map(({ icon: Icon, text, why }) => (
             <li key={text} className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3.5 text-base text-white 2xl:flex-col 2xl:gap-4 2xl:px-5 2xl:py-5">
@@ -49,7 +49,7 @@ export default function QuickStartCard() {
 
         <Button
           variant="primary"
-          className="mt-7 min-h-12 !rounded-xl !border-none !bg-white !px-6 !text-base !text-trust hover:!bg-white/90 focus-visible:outline-white"
+          className="mt-7 [@media(max-height:860px)]:mt-5 min-h-12 !rounded-xl !border-none !bg-white !px-6 !text-base !text-trust hover:!bg-white/90 focus-visible:outline-white"
           onClick={() => navigate('/setup')}
         >
           {t("Start Conversation")}
