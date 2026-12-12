@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowRight, CircleHelp, MessagesSquare, ShieldCheck, type LucideIcon } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Page from '../components/layout/Page'
 import { t } from '../i18n'
@@ -6,13 +7,14 @@ import { t } from '../i18n'
 // Read page: one column, each answer starts with the short answer.
 // Only facts the app itself shows elsewhere (Setup, Live, Settings, Privacy).
 interface Question { q: string; a: string; more?: string; link?: { to: string; label: string } }
-const groups: { title: string; questions: Question[] }[] = [
+const groups: { title: string; icon: LucideIcon; questions: Question[] }[] = [
   {
     title: 'Using SignSync',
+    icon: MessagesSquare,
     questions: [
       { q: 'How do I start a conversation?',
         a: 'Press Start conversation on the Dashboard.',
-        more: 'Session setup asks for the setting, checks the camera and microphone, then opens the conversation.',
+        more: 'Session setup checks the camera and microphone, then opens the conversation.',
         link: { to: '/setup', label: 'Go to Session setup' } },
       { q: 'Where should the signer stand?',
         a: 'Facing the camera, with both shoulders in view.',
@@ -29,12 +31,13 @@ const groups: { title: string; questions: Question[] }[] = [
         link: { to: '/learn', label: 'Open Learn signs' } },
       { q: 'Where are past conversations?',
         a: 'In History.',
-        more: 'Open a session to read the transcript, print it or export it.',
+        more: 'Open a session to read the transcript or export it.',
         link: { to: '/history', label: 'Open History' } },
     ],
   },
   {
     title: 'Privacy and settings',
+    icon: ShieldCheck,
     questions: [
       { q: 'Is the camera video recorded?',
         a: 'No. Camera video is never recorded or uploaded.',
@@ -60,18 +63,25 @@ export default function FAQPage() {
       <PageHeader title={t("FAQ")} description={t("Short answers to common questions about using SignSync.")} />
       <div className="space-y-4">
         {groups.map(group => (
-          <section key={group.title} aria-labelledby={`faq-${group.title}`} className="rounded-xl2 border border-border bg-white px-5 py-2 sm:px-6">
-            <h2 id={`faq-${group.title}`} className="pb-1 pt-4 text-xl font-bold text-ink">{t(group.title)}</h2>
-            <dl className="divide-y divide-border">
+          <section key={group.title} aria-labelledby={`faq-${group.title}`} className="overflow-hidden rounded-xl2 border border-border bg-white">
+            {/* A tinted header band with the group's icon, then the questions. */}
+            <div className="flex items-center gap-3 border-b border-border bg-gradient-to-r from-trust/10 to-signal-light/60 px-5 py-3.5 sm:px-6">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-trust text-white" aria-hidden="true"><group.icon size={20} /></span>
+              <h2 id={`faq-${group.title}`} className="text-xl font-bold text-ink">{t(group.title)}</h2>
+              <span className="ml-auto rounded-md bg-white/80 px-2 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.questions.length}</span>
+            </div>
+            <dl className="divide-y divide-border px-5 sm:px-6">
               {group.questions.map(item => (
-                <div key={item.q} className="max-w-[68ch] py-4">
-                  <dt className="text-lg font-semibold text-ink">{t(item.q)}</dt>
-                  <dd className="mt-1 text-base leading-relaxed text-text-2">
+                <div key={item.q} className="max-w-[72ch] py-4">
+                  <dt className="flex gap-3 text-lg font-semibold text-ink">
+                    <CircleHelp size={20} aria-hidden="true" className="mt-1 shrink-0 text-trust" />{t(item.q)}
+                  </dt>
+                  <dd className="mt-1 pl-8 text-base leading-relaxed text-text-2">
                     <span className="font-medium text-ink">{t(item.a)}</span>
                     {item.more && <>{' '}{t(item.more)}</>}
                     {item.link && (
-                      <Link to={item.link.to} className="mt-2 block w-fit font-semibold text-signal underline underline-offset-4 hover:text-signal-hover">
-                        {t(item.link.label)}
+                      <Link to={item.link.to} className="mt-2.5 flex w-fit items-center gap-1.5 rounded-lg bg-signal-light px-3 py-1.5 font-semibold text-signal transition-colors duration-150 hover:bg-signal-light-hover">
+                        {t(item.link.label)}<ArrowRight size={16} aria-hidden="true" />
                       </Link>
                     )}
                   </dd>

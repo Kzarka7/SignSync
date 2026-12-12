@@ -16,11 +16,15 @@ import { matchesProgress, readProgress, recordAttempt, type ProgressFilter } fro
 import { scrollBehavior } from '../utils/scrollBehavior'
 import { t } from '../i18n'
 
-type Tab = 'signs' | 'alphabet'
 const pretty = (label: string) => label.replace(/_/g, ' ')
+// Signs and the alphabet in one list; the alphabet is the last category.
+const ALPHABET_TITLE = 'Alphabet A–Z'
+const ALL_LABELS: readonly string[] = [...AVATAR_SIGN_LABELS, ...ALPHABET_LABELS]
+const LETTERS = new Set(ALPHABET_LABELS)
+const CATEGORIES = [...SIGN_CATEGORIES.map(c => ({ title: c.title, labels: c.labels })), { title: ALPHABET_TITLE, labels: ALPHABET_LABELS }]
 
 export default function LearnPage() {
-  const [tab, setTab] = useState<Tab>('signs')
+  const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<ProgressFilter>('all')
   const [selected, setSelected] = useState<string>('HELLO')
@@ -36,14 +40,15 @@ export default function LearnPage() {
   const speedRef = useRef(learnSpeed)
   speedRef.current = learnSpeed
 
-  const labels = tab === 'signs' ? AVATAR_SIGN_LABELS : ALPHABET_LABELS
+  const labels = ALL_LABELS
   const visible = useMemo(() => {
     const searched = query.trim() ? new Set(findSignLabels([...labels], query)) : null
     return new Set(labels.filter(label => (!searched || searched.has(label)) && matchesProgress(label, progress, filter)))
   }, [labels, query, filter, progress])
-  const groups = tab === 'signs'
-    ? SIGN_CATEGORIES.map(c => ({ title: c.title, labels: c.labels.filter(l => visible.has(l)) })).filter(c => c.labels.length > 0)
-    : [{ title: 'Alphabet A–Z', labels: ALPHABET_LABELS.filter(l => visible.has(l)) }].filter(c => c.labels.length > 0)
+  const groups = CATEGORIES
+    .filter(c => category === 'all' || c.title === category)
+    .map(c => ({ title: c.title, labels: c.labels.filter(l => visible.has(l)) }))
+    .filter(c => c.labels.length > 0)
   const passedCount = labels.filter(l => progress[l]?.passedAt).length
 
   function choose(label: string) {
@@ -52,13 +57,8 @@ export default function LearnPage() {
     // Below lg the details sit above the list: bring them into view.
     if (window.matchMedia('(max-width: 1023px)').matches) detail.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }
-  function switchTab(next: Tab) {
-    setTab(next)
-    setQuery('')
-    choose(next === 'signs' ? 'HELLO' : 'A')
-  }
 
-  const isLetter = tab === 'alphabet'
+  const isLetter = LETTERS.has(selected)
   const related = isLetter ? [] : relatedSigns(selected)
   const status = progress[selected]
 
@@ -68,27 +68,25 @@ export default function LearnPage() {
     else engine.play([selected], { speed: speedRef.current, loop: true })
   }, [engine, selected, isLetter, replays])
   useEffect(() => { engine?.setSpeed(learnSpeed) }, [engine, learnSpeed])
-  const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold ${on ? 'border-signal bg-signal text-white' : 'border-border bg-white text-text-2 hover:bg-sky'}`
+  // Controls sit on the dark stage: light outline chips, the chosen one solid white.
+  const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition-colors duration-150 ${on ? 'border-white bg-white text-trust' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`
 
   return (
     <Page>
       <PageHeader title={t("Learn signs")} description={t("Look up a sign, see what it means, and practise it with your camera.")} />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-lg border border-border bg-white p-1" role="tablist" aria-label={t("Sign sets")}>
-          {(['signs', 'alphabet'] as const).map(value => (
-            <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => switchTab(value)}
-              className={`rounded-md px-3 py-1.5 text-sm font-semibold ${tab === value ? 'bg-signal text-white' : 'text-text-2 hover:bg-sky'}`}>
-              {value === 'signs' ? t('Signs ({n})', { n: AVATAR_SIGN_LABELS.length }) : t("Alphabet (A–Z)")}
-            </button>
-          ))}
-        </div>
         <label className="relative min-w-[220px] flex-1 max-w-md">
           <span className="sr-only">{t("Search signs")}</span>
           <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-2" aria-hidden="true" />
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isLetter ? t("Search a letter") : t("Search: thank you, mother, 5, I/Me…")}
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search: thank you, mother, 5, A…")}
             className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
         </label>
+        <Dropdown value={category} onChange={v => setCategory(v)} ariaLabel={t("Category")} className="min-w-[220px]"
+          options={[
+            { label: t("All categories"), value: 'all' },
+            ...CATEGORIES.map(c => ({ label: `${t(c.title)} (${c.labels.length})`, value: c.title })),
+          ]} />
         <Dropdown value={filter} onChange={v => setFilter(v as ProgressFilter)} ariaLabel={t("Show")} className="min-w-[170px]"
           options={[
             { label: t("All signs"), value: 'all' },
@@ -103,18 +101,21 @@ export default function LearnPage() {
           {groups.length === 0 && <Card><p className="text-text-2">{t("No signs match. Try another word.")}</p></Card>}
           {groups.map(group => (
             <section key={group.title} aria-label={t(group.title)}>
-              <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-text-2">{t(group.title)}</h2>
+              <h2 className="mb-2.5 flex items-center gap-2 text-base font-bold text-ink">
+                {t(group.title)}
+                <span className="rounded-md bg-trust/10 px-1.5 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.labels.length}</span>
+              </h2>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
                 {group.labels.map(label => (
                   <li key={label}>
                     <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
-                      className={`flex h-full w-full flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors ${selected === label ? 'border-signal bg-signal-light' : 'border-border bg-white hover:bg-sky'}`}>
+                      className={`flex h-full w-full flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors duration-150 ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
                       <span className="flex w-full items-center gap-1 text-sm font-bold text-ink">
                         {pretty(label)}
                         {progress[label]?.passedAt && <CheckCircle2 size={14} className="ml-auto text-success" aria-label={t("Passed")} />}
                       </span>
-                      {!isLetter && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
-                      {!isLetter && signFilipino(label) && <span className="text-xs text-text-2">{signFilipino(label)}</span>}
+                      {!LETTERS.has(label) && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
+                      {!LETTERS.has(label) && signFilipino(label) && <span className="text-xs text-text-2">{signFilipino(label)}</span>}
                     </button>
                   </li>
                 ))}
@@ -125,20 +126,21 @@ export default function LearnPage() {
 
         <aside ref={detail} className="order-first scroll-mt-4 lg:order-none lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto custom-scrollbar" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
-            <div className="rounded-xl bg-gradient-to-b from-surface-tint to-signal-light py-6">
-              <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} />
+            {/* The same stage backdrop as Live, so the mannequin looks the same in both places. */}
+            <div className="live-stage rounded-xl px-3 py-6">
+              <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} onDark />
               {engine && !isLetter && (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label={t("Avatar controls")}>
                   {([0.5, 1] as const).map(s => (
                     <button key={s} type="button" aria-pressed={learnSpeed === s} onClick={() => setLearnSpeed(s)} className={chip(learnSpeed === s)}>{s}x</button>
                   ))}
-                  <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
                   {(['front', 'side'] as const).map(a => (
                     <button key={a} type="button" aria-pressed={angle === a} onClick={() => setAngle(a)} className={chip(angle === a)}>
                       {a === 'front' ? t("Front") : t("Side")}
                     </button>
                   ))}
-                  <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
                   <button type="button" aria-pressed={mirror} onClick={() => setMirror(m => !m)} className={chip(mirror)}
                     title={t("Mirror the avatar for left-handed signing")}>
                     <FlipHorizontal2 size={12} aria-hidden="true" />{t("Mirror")}

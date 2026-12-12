@@ -5,7 +5,7 @@ import { t } from '../../i18n'
 // instead of numbers that would all read zero. Start conversation stays the one
 // primary action, in the card beside this one.
 const steps = [
-  { title: 'Set up', text: 'Pick the setting. SignSync checks the camera and microphone.' },
+  { title: 'Set up', text: 'SignSync checks the camera and microphone.' },
   { title: 'Talk', text: 'The signer signs to the camera. The hearing person speaks or types, and the avatar signs the reply.' },
   { title: 'Look back', text: 'When you end the conversation, its transcript is saved in History.' },
 ]

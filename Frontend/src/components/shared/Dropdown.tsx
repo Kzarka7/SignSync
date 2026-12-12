@@ -125,7 +125,7 @@ export default function Dropdown<T extends string | number>({
                   onChange(option.value);
                   close();
                 }}
-                className={`flex min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-base transition-colors duration-150 ease-out motion-reduce:transition-none ${isSelected ? "bg-signal-light font-semibold text-signal" : "text-ink hover:bg-sky focus-visible:bg-sky"}`}
+                className={`flex min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-base font-semibold transition-colors duration-150 ease-out motion-reduce:transition-none ${isSelected ? "bg-signal-light text-signal" : "text-ink hover:bg-sky focus-visible:bg-sky"}`}
               >
                 <span className="min-w-0">{option.label}</span>
                 {isSelected && <Check size={16} aria-hidden="true" className="shrink-0" />}

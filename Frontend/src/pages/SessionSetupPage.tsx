@@ -3,7 +3,6 @@ import { ChevronRight } from 'lucide-react'
 import Card from '../components/shared/Card'
 import PageHeader from '../components/layout/PageHeader'
 import Page from '../components/layout/Page'
-import ConversationTypeSelector from '../components/session-setup/ConversationTypeSelector'
 import DeviceReadinessCard from '../components/session-setup/DeviceReadinessCard'
 import SessionDetails from '../components/session-setup/SessionDetails'
 import SessionReadyCard from '../components/session-setup/SessionReadyCard'
@@ -21,7 +20,7 @@ import { locale, t } from '../i18n'
 export default function SessionSetupPage() {
   const navigate = useNavigate()
   const readiness = useDeviceReadiness()
-  const { conversationType, setConversationType, sessionName, setSessionName, beginConversation, cameraCheck, setCameraCheck } =
+  const { conversationType, sessionName, setSessionName, beginConversation, cameraCheck, setCameraCheck } =
     useSessionSetupStore()
   const startSession = useSessionStore((s) => s.startSession)
 
@@ -48,7 +47,7 @@ export default function SessionSetupPage() {
     <Page>
       <PageHeader
         title={t("Session setup")}
-        description={t("Choose the setting, check your devices, then begin.")}
+        description={t("Name the session if you like, check your devices, then begin.")}
         actions={
           <ol className="flex items-center gap-2 text-base" aria-label={t("Steps")}>
             <li aria-current="step" className="rounded-full bg-signal-light px-4 py-1 font-bold text-signal">{t("1. Setup")}</li>
@@ -60,11 +59,6 @@ export default function SessionSetupPage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)]">
         <section className="flex min-w-0 flex-col gap-4" aria-label={t("Conversation details")}>
-          <Card className="p-4 shadow-sm sm:p-5">
-            <h2 className="text-xl font-bold text-ink">{t("Setting")}</h2>
-            <p className="mb-4 mt-1 text-base text-text-2">{t("Where this conversation takes place. It decides which quick phrases are offered.")}</p>
-            <ConversationTypeSelector value={conversationType} onChange={setConversationType} />
-          </Card>
           <SessionDetails
             sessionName={sessionName}
             onSessionNameChange={setSessionName}

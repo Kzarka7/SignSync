@@ -112,7 +112,7 @@ export default function HistoryPage() {
       <div className="shrink-0">
         <PageHeader
           title={t("History")}
-          description={t("Find a past conversation to read, print or export it.")}
+          description={t("Find a past conversation to read or export it.")}
         />
       </div>
       <Card className="flex min-h-0 flex-1 flex-col border-border p-4 shadow-sm sm:p-5">
@@ -153,7 +153,6 @@ export default function HistoryPage() {
               key={s.id}
               session={s}
               onOpen={handleOpen}
-              onPrint={(session) => navigate(`/summary/${session.id}?print=1`)}
               onDownload={handleDownload}
               onDelete={setSessionPendingDeletion}
             />

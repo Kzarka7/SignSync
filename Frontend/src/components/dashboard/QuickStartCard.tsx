@@ -1,13 +1,18 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Camera, PersonStanding, Sun } from 'lucide-react'
 import Button from '../shared/Button'
-import ConversationTypeSelector from '../session-setup/ConversationTypeSelector'
-import { useSessionSetupStore } from '../../store/sessionSetupStore'
 import { t } from '../../i18n'
+
+// SignSync runs at a school, so there is no setting to choose. In its place:
+// the three things that make recognition work, checked before starting.
+const checks = [
+  { icon: Camera, text: 'The camera faces the signer' },
+  { icon: PersonStanding, text: 'Both shoulders and hands are in view' },
+  { icon: Sun, text: 'The room is well lit' },
+]
 
 export default function QuickStartCard() {
   const navigate = useNavigate()
-  const { conversationType, setConversationType } = useSessionSetupStore()
 
   return (
     <section className="relative overflow-hidden rounded-xl2 bg-gradient-to-br from-trust to-trust-deep px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6" aria-labelledby="quick-start-title">
@@ -19,10 +24,15 @@ export default function QuickStartCard() {
         {t("One session, both directions. SignSync listens and watches at the same time, so no one has to switch modes mid-sentence.")}
       </p>
 
-      <p className="my-4 text-sm font-bold uppercase tracking-wide text-on-trust-soft">{t("Choose a conversation type")}</p>
-      <div className="mb-5">
-        <ConversationTypeSelector value={conversationType} onChange={setConversationType} />
-      </div>
+      <h3 className="mb-2.5 mt-4 text-base font-semibold text-white">{t("Before you start")}</h3>
+      <ul className="mb-5 grid gap-2 sm:grid-cols-3">
+        {checks.map(({ icon: Icon, text }) => (
+          <li key={text} className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-base text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={18} /></span>
+            <span className="min-w-0">{t(text)}</span>
+          </li>
+        ))}
+      </ul>
 
       <Button
         variant="primary"

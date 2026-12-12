@@ -31,9 +31,11 @@ interface AvatarViewProps {
   view?: View
   /** Force the sign card, e.g. for letters that have no animation yet. */
   placeholder?: boolean
+  /** Drawn on the dark stage backdrop (Learn): light text, sign card on its own paper. */
+  onDark?: boolean
 }
 
-export default function AvatarView({ label, active = true, size = 'md', onEngine, mirror, view, placeholder = false }: AvatarViewProps) {
+export default function AvatarView({ label, active = true, size = 'md', onEngine, mirror, view, placeholder = false, onDark = false }: AvatarViewProps) {
   const enabled = useAppSettings(s => s.avatar3d)
   const webgl = useMemo(() => webglAvailable(), [])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -49,14 +51,14 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
   if (!use3d) {
     const card = <SignPlaceholder label={label} size={stage ? 'lg' : size} active={active} />
     // On the dark stage the sign card sits on its own paper so its text stays readable.
-    return stage
+    return stage || onDark
       ? <div className="flex h-full w-full items-center justify-center"><div className="rounded-xl2 bg-surface p-6 shadow-lg">{card}</div></div>
       : card
   }
 
   const big = size === 'lg'
   const loadingCard = (
-    <div className={`flex h-full items-center justify-center text-base ${stage ? 'text-on-trust-soft' : 'text-text-2'}`}>{t('Loading avatar...')}</div>
+    <div className={`flex h-full items-center justify-center text-base ${stage || onDark ? 'text-on-trust-soft' : 'text-text-2'}`}>{t('Loading avatar...')}</div>
   )
   return (
     <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">
@@ -69,8 +71,8 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
       </div>
       {label && !stage && (
         <>
-          <p className={`mt-2 font-bold tracking-wide text-ink ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
-          <p className="text-base text-text-2">
+          <p className={`mt-2 font-bold tracking-wide ${onDark ? 'text-white' : 'text-ink'} ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
+          <p className={`text-base ${onDark ? 'text-on-trust-soft' : 'text-text-2'}`}>
             {signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}
           </p>
         </>

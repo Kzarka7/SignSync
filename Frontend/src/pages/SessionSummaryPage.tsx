@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../components/layout/PageHeader";
 import Page from '../components/layout/Page'
 import SessionNotFoundCard from "../components/session-summary/SessionNotFoundCard";
@@ -12,7 +11,6 @@ import SummaryActions from "../components/session-summary/SummaryActions";
 import { useAsync } from "../hooks/useAsync";
 import { getSessionById as getStoredSessionById } from "../services/sessionHistoryStorage";
 import { syncSessionHistory } from "../services/historySync";
-import PrintableTranscript from "../components/session-summary/PrintableTranscript";
 import { useSpeechSynthesis } from "../hooks/useSpeechSynthesis";
 import { replayText } from "../services/speech/replayText";
 import { getSpeechOutputSettings } from "../services/speech/speechOutputSettings";
@@ -74,21 +72,10 @@ export default function SessionSummaryPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const synthesis = useSpeechSynthesis();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [showConfidence, setShowConfidence] = useState(true);
   const { data: summary, loading } = useAsync(
     () => loadSummary(sessionId),
     [sessionId],
   );
-
-  // History's Print button opens /summary/:id?print=1: print once loaded.
-  const printRequested = searchParams.get("print") === "1";
-  useEffect(() => {
-    if (!printRequested || !summary) return;
-    setSearchParams({}, { replace: true });
-    const timer = setTimeout(() => window.print(), 300);
-    return () => clearTimeout(timer);
-  }, [printRequested, summary, setSearchParams]);
 
   if (loading) {
     return (
@@ -117,22 +104,15 @@ export default function SessionSummaryPage() {
 
   return (
     <>
-    <PrintableTranscript
-      sessionName={summary.sessionName}
-      typeLabel={summary.conversationTypeLabel}
-      startedAt={summary.startedAt}
-      durationLabel={summary.durationLabel}
-      messages={summary.messages}
-      showConfidence={showConfidence}
-    />
     {/*
-      The page scrolls as a whole; nothing is locked to the viewport height,
-      so Large text, Filipino and long data push content down instead of
-      drawing over it (F11). Every grid track is minmax(0, …) and every
-      column min-w-0, so a long phrase or session name wraps inside its card
-      instead of widening the grid past the page (H1).
+      From 1024 px the page fits the screen and does not scroll: the
+      transcript and the overview each scroll inside their own column, and
+      the actions stay at the bottom (as in the first version of the app).
+      Below 1024 px the page scrolls as a whole. Every grid track is
+      minmax(0, …) and every column min-w-0, so long text wraps inside its
+      card instead of widening the grid (H1).
     */}
-    <Page data-print-hide className="flex flex-col">
+    <Page className="flex flex-col lg:h-full">
       <PageHeader
         title={summary.sessionName}
         description={`${summary.conversationTypeLabel} · ${new Date(
@@ -143,17 +123,17 @@ export default function SessionSummaryPage() {
         })}`}
       />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
         {/* What was said comes first (T6): the widest column, in view while
             the page scrolls, with its own scrolling list. */}
         <TranscriptCard
           messages={summary.messages}
           sessionStartedAt={new Date(summary.startedAt).getTime()}
-          className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
+          className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:h-full lg:max-h-none lg:min-h-0"
           onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
 
-        <section className="grid min-w-0 grid-cols-1 gap-4" aria-label={t("Session overview")}>
+        <section className="custom-scrollbar grid min-w-0 grid-cols-1 content-start gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1" aria-label={t("Session overview")}>
           <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
             <DurationCard durationLabel={summary.durationLabel} />
             <MessageCountCard messageCount={summary.messages.length} />
@@ -171,9 +151,6 @@ export default function SessionSummaryPage() {
         <SummaryActions
           onStartNewConversation={() => navigate("/setup")}
           onDone={() => navigate("/history")}
-          onPrint={() => window.print()}
-          showConfidence={showConfidence}
-          onShowConfidenceChange={setShowConfidence}
         />
     </Page>
     </>

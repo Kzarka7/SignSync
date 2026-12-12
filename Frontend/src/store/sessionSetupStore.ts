@@ -21,7 +21,8 @@ interface SessionSetupState {
 }
 
 export const useSessionSetupStore = create<SessionSetupState>((set) => ({
-  conversationType: 'medical',
+  // SignSync is deployed at a school, so every conversation is a school one.
+  conversationType: 'school',
   sessionName: '',
   isReadyToBegin: false,
   cameraCheck: null,
