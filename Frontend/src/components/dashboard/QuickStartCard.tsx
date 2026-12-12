@@ -25,9 +25,9 @@ export default function QuickStartCard() {
       </p>
 
       <h3 className="mb-2.5 mt-4 text-base font-semibold text-white">{t("Before you start")}</h3>
-      <ul className="mb-5 grid gap-2 sm:grid-cols-3">
+      <ul className="mb-5 grid gap-2 2xl:grid-cols-3">
         {checks.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-base text-white">
+          <li key={text} className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-base text-white">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={18} /></span>
             <span className="min-w-0">{t(text)}</span>
           </li>

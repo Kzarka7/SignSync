@@ -72,7 +72,7 @@ export default function FAQPage() {
             </div>
             <dl className="divide-y divide-border px-5 sm:px-6">
               {group.questions.map(item => (
-                <div key={item.q} className="max-w-[72ch] py-4">
+                <div key={item.q} className="py-4 [&>*]:max-w-[72ch]">
                   <dt className="flex gap-3 text-lg font-semibold text-ink">
                     <CircleHelp size={20} aria-hidden="true" className="mt-1 shrink-0 text-trust" />{t(item.q)}
                   </dt>
