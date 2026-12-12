@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, FlipHorizontal2, RotateCcw, Search } from 'lucide-react'
+import { CheckCircle2, FlipHorizontal2, Pause, Play, RotateCcw, Search } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Page from '../components/layout/Page'
 import Card from '../components/shared/Card'
@@ -75,7 +75,10 @@ export default function LearnPage() {
     if (isLetter || !engine.has(selected)) engine.stop()
     else engine.play([selected], { speed: speedRef.current, loop: true })
   }, [engine, selected, isLetter, replays])
-  useEffect(() => { engine?.setSpeed(learnSpeed) }, [engine, learnSpeed])
+  // Pause freezes the clip in place (speed 0); a new sign or Replay plays again.
+  const [paused, setPaused] = useState(false)
+  useEffect(() => { setPaused(false) }, [selected, replays])
+  useEffect(() => { engine?.setSpeed(paused ? 0 : learnSpeed) }, [engine, learnSpeed, paused])
   // Controls sit on the dark stage: light outline chips, the chosen one solid white.
   const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2.5 py-1 text-sm font-semibold transition-colors duration-150 ${on ? 'border-white bg-white text-trust' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`
 
@@ -163,6 +166,11 @@ export default function LearnPage() {
                   </button>
                   <button type="button" onClick={() => setReplays(n => n + 1)} className={chip(false)} title={t("Play the sign again from the start")}>
                     <RotateCcw size={12} aria-hidden="true" />{t("Replay")}
+                  </button>
+                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
+                  <button type="button" aria-pressed={paused} onClick={() => setPaused(p => !p)} className={chip(paused)}
+                    aria-label={paused ? t('Play') : t('Pause')} title={paused ? t('Play') : t('Pause')}>
+                    {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
                   </button>
                 </div>
               )}
