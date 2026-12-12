@@ -877,4 +877,6 @@ export const FIL: Record<string, string> = {
   'Card language': 'Wika ng card',
   'Play': 'I-play',
   'Pause': 'I-pause',
+  'Speed': 'Bilis',
+  'View': 'Anggulo',
 }
