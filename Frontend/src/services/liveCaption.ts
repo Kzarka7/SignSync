@@ -1,5 +1,5 @@
 import type { ConversationMessage } from '../types/message'
-import { t } from '../i18n'
+import { phraseText, t } from '../i18n'
 
 export interface CaptionInput {
   // Staff speaking now: what the microphone hears so far.
@@ -43,7 +43,7 @@ export function pickCaption({ staffTranscript, signerSentence, signerGlosses = [
   }
   const signing = avatarSign ? t('Avatar signing {sign}', { sign: avatarSign.replace(/_/g, ' ') }) : t('Signed by the avatar')
   if (lastMessage.source === 'phrase') {
-    return { speaker: 'staff', channel: 'phrase', who: t('Staff'), text: lastMessage.text, route: `${t('Quick phrase')} · ${signing}`, live: false }
+    return { speaker: 'staff', channel: 'phrase', who: t('Staff'), text: phraseText(lastMessage.text, lastMessage.language), route: `${t('Quick phrase')} · ${signing}`, live: false }
   }
   return {
     speaker: 'staff', channel: lastMessage.typed ? 'typed' : 'spoken', who: t('Staff'), text: lastMessage.text, live: false,

@@ -449,7 +449,7 @@ export default function LiveConversationPage() {
           )}
           <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
             footer={<ReplyComposer speech={speech} onSubmit={submitSpeech} />}>
-            <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
+            <QuickPhraseRow conversationType={conversationType} language={speech.inputLanguage} onSelectPhrase={submitPhrase} />
           </AvatarPanel>
         </div>
 

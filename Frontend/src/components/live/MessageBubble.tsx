@@ -10,7 +10,7 @@ import { textToLabel } from '../../services/signCorrections'
 import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
 import LabelPicker from '../collector/LabelPicker'
 import Button from '../shared/Button'
-import { locale, t } from '../../i18n'
+import { phraseText, locale, t } from '../../i18n'
 
 interface MessageBubbleProps {
   message: ConversationMessage
@@ -43,6 +43,8 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
 
   const isSign = message.source === 'sign'
   const isPhrase = message.source === 'phrase'
+  // Quick phrases read in Filipino when sent in Filipino or when the app is in Filipino.
+  const shownText = isPhrase ? phraseText(message.text, message.language) : message.text
   const time =
     startedAt != null
       ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
@@ -79,7 +81,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
         <span className="font-mono font-medium text-sm text-text-2 ml-auto">{time}</span>
       </div>
 
-      <div className={`mb-1.5 leading-relaxed text-ink [overflow-wrap:anywhere] ${emphasis ? 'text-2xl font-semibold' : 'text-lg'}`}>{message.text}</div>
+      <div className={`mb-1.5 leading-relaxed text-ink [overflow-wrap:anywhere] ${emphasis ? 'text-2xl font-semibold' : 'text-lg'}`}>{shownText}</div>
       {message.correctedFrom && (
         <p className="mb-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-sm text-ink">
           <Pencil size={14} aria-hidden="true" />
@@ -120,7 +122,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           <button type="button" className={iconButton}
             title={copied ? t("Copied") : t("Copy")} aria-label={copied ? t("Copied") : t("Copy message")}
             onClick={() => {
-              void navigator.clipboard?.writeText(message.text).then(() => {
+              void navigator.clipboard?.writeText(shownText).then(() => {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)
               }).catch(() => {})

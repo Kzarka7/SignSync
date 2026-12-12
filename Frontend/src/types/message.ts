@@ -38,6 +38,9 @@ export interface ConversationMessage {
   confidenceBreakdown?: ConfidenceBreakdown
   // A 'speech' message staff typed instead of spoke (no recognition ran).
   typed?: boolean
+  // A 'phrase' message: the reply language it was sent in ('fil' shows the
+  // Filipino wording; the stored text stays English for the avatar).
+  language?: 'en' | 'fil'
   // Sign messages the user corrected: what the model originally showed.
   // `text` then holds the corrected sign; `confidence` stays the model's
   // score for its own (wrong) guess.

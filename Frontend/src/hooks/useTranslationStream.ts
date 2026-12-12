@@ -151,9 +151,9 @@ export function useTranslationStream(externalRecognition = false) {
       ...(confidenceBreakdown ? { confidence: averageConfidence(confidenceBreakdown), confidenceBreakdown } : {}),
     }])
   }
-  const submitPhrase = (text: string) => {
+  const submitPhrase = (text: string, language: 'en' | 'fil' = 'en') => {
     setMessages(prev => [...prev, {
-      id: crypto.randomUUID(), sessionId: useSessionStore.getState().sessionId ?? 'live', source: 'phrase', text,
+      id: crypto.randomUUID(), sessionId: useSessionStore.getState().sessionId ?? 'live', source: 'phrase', text, language,
       timestamp: new Date().toISOString(),
     }])
   }

@@ -4,18 +4,20 @@ import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import PhraseChip from "../shared/PhraseChip";
 import type { ConversationType } from "../../types/conversation";
-import { t } from '../../i18n'
+import { inLanguage, t } from '../../i18n'
 
 const PREVIEW_COUNT = 3;
 
 interface QuickPhraseRowProps {
   conversationType: ConversationType;
-  onSelectPhrase: (text: string) => void;
+  // The reply language (the EN / FIL button by the reply box): the phrases are shown in it.
+  language: 'en' | 'fil';
+  onSelectPhrase: (text: string, language: 'en' | 'fil') => void;
 }
 
 // Ready-made replies for staff: the chosen setting's phrases plus the
 // general ones (they were always the Medical set before).
-export default function QuickPhraseRow({ conversationType, onSelectPhrase }: QuickPhraseRowProps) {
+export default function QuickPhraseRow({ conversationType, language, onSelectPhrase }: QuickPhraseRowProps) {
   const { data: phrases } = useAsync(() => getPhrases(), []);
   const [open, setOpen] = useState(true);
   const [all, setAll] = useState(false);
@@ -39,7 +41,7 @@ export default function QuickPhraseRow({ conversationType, onSelectPhrase }: Qui
       {open && (
         <div className="mt-1 flex flex-wrap gap-1.5">
           {list.map((p) => (
-            <PhraseChip key={p.id} size="sm" text={t(p.text)} onClick={() => onSelectPhrase(p.text)} />
+            <PhraseChip key={p.id} size="sm" text={inLanguage(language, p.text)} onClick={() => onSelectPhrase(p.text, language)} />
           ))}
           {more > 0 && (
             <button type="button" onClick={() => setAll(value => !value)} aria-expanded={all}

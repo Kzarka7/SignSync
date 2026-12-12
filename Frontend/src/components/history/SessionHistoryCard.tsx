@@ -42,7 +42,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
   return (
     <article className="mb-3 flex flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 lg:flex-row lg:items-center lg:gap-5">
       <div className="flex min-w-0 flex-1 items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-trust to-trust-deep text-white shadow-sm" aria-hidden="true">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-trust bg-trust/10 text-trust" aria-hidden="true">
           <Video size={22} />
         </div>
         <div className="min-w-0 flex-1">
@@ -53,7 +53,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
               <span className="shrink-0 rounded-md border border-trust/20 bg-trust/10 px-2 py-0.5 text-sm font-semibold text-trust">{session.location}</span>
             )}
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-relaxed text-text-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-relaxed text-text-2">
             <Meta icon={CalendarDays}>{startedLabel(session.startedAt)}</Meta>
             <Meta icon={Clock3}>{session.durationMinutes < 1 ? t('Under 1 min') : t('{n} min', { n: session.durationMinutes })}</Meta>
             <Meta icon={MessageSquareText}>{session.messageCount === 1 ? t('1 message') : t('{n} messages', { n: session.messageCount })}</Meta>
@@ -67,11 +67,11 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
       </div>
       {/* One primary action (open the summary); export and delete are 44 x 44 icons, delete last. */}
       <div className="flex items-center gap-2 lg:shrink-0">
-        <Button size="md" variant="primary" className="min-h-11 justify-center !border-trust !bg-trust text-base enabled:hover:!border-trust-deep enabled:hover:!bg-trust-deep" onClick={() => onOpen?.(session)}>
+        <Button size="md" variant="primary" className="min-h-11 justify-center text-base" onClick={() => onOpen?.(session)}>
           <FileText size={18} aria-hidden="true" />
           <span>{t("Open")}</span>
         </Button>
-        <Button size="md" title={t("Export session")} aria-label={t('Export {name}', { name: session.title })} className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!bg-signal-light-hover" onClick={() => onDownload?.(session)}>
+        <Button size="md" title={t("Export session")} aria-label={t('Export {name}', { name: session.title })} className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white" onClick={() => onDownload?.(session)}>
           <Download size={18} aria-hidden="true" />
         </Button>
         <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger" className="h-11 w-11 justify-center !p-0 enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white" onClick={() => onDelete?.(session)}>

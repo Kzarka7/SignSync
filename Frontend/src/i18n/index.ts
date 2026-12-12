@@ -19,6 +19,19 @@ export function getLanguage(): Language {
 // Locale for dates and numbers.
 export const locale = () => (current === 'fil' ? 'fil-PH' : undefined)
 
+// A fixed string in a given language, whatever the interface language is
+// (quick phrases follow the reply language on Live).
+export function inLanguage(language: Language, key: string): string {
+  return language === 'fil' ? (FIL[key] ?? key) : key
+}
+
+// How a quick phrase reads on screen: in Filipino when it was sent in
+// Filipino or the interface is Filipino. The stored text stays English,
+// because the avatar signs the English words.
+export function phraseText(text: string, language?: Language): string {
+  return inLanguage(language === 'fil' || current === 'fil' ? 'fil' : 'en', text)
+}
+
 export function t(key: string, params?: Record<string, string | number>): string {
   const text = current === 'fil' ? (FIL[key] ?? key) : key
   if (!params) return text
