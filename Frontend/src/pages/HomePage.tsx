@@ -1,12 +1,13 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, ChevronRight, GraduationCap, History, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronRight, Clock3, GraduationCap, History, MessageSquare, type LucideIcon } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Page from '../components/layout/Page'
 import QuickStartCard from '../components/dashboard/QuickStartCard'
-import FirstRunGuide from '../components/dashboard/FirstRunGuide'
 import HeaderClock from '../components/dashboard/HeaderClock'
 import { useSessionHistory } from '../hooks/useSyncedList'
-import { t } from '../i18n'
+import { formatDuration } from '../utils/time'
+import { locale, t } from '../i18n'
 
 // Morning 5-11, Afternoon 12-16, Evening 17-20, Night 21-4 (wraps past midnight).
 function getGreeting(hour: number): string {
@@ -23,31 +24,87 @@ const helpLinks: { to: string; label: string; text: string; icon: LucideIcon }[]
   { to: '/faq', label: 'FAQ', text: 'Short answers to common questions.', icon: BookOpen },
 ]
 
-// The page the app opens on: one job, getting a conversation started.
-// Numbers about past conversations live on the Dashboard (Developer mode).
-export default function HomePage() {
-  const firstRun = useSessionHistory().length === 0
+function sameDay(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+}
+
+// Today at a glance: how many conversations, and the last one (with a way
+// back to its transcript). Facts only; the statistics live on the Dashboard.
+function TodayPanel() {
+  const sessions = useSessionHistory()
+  const { today, messagesToday, last } = useMemo(() => {
+    const now = new Date()
+    const sorted = [...sessions].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
+    const todays = sorted.filter(s => sameDay(new Date(s.startedAt), now))
+    return { today: todays.length, messagesToday: todays.reduce((n, s) => n + s.messages.length, 0), last: sorted[0] }
+  }, [sessions])
+
+  const lastWhen = last ? new Date(last.startedAt) : null
+  const whenText = lastWhen
+    ? sameDay(lastWhen, new Date())
+      ? t('Today, {time}', { time: lastWhen.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) })
+      : lastWhen.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : ''
+
   return (
-    <Page>
+    <section aria-labelledby="home-today-title" className="tint-card rounded-xl2 p-5">
+      <h2 id="home-today-title" className="text-xl font-bold text-ink">{t('Today')}</h2>
+      <p className="mt-2 text-base text-text-2">
+        <span className="font-display text-3xl font-bold tabular-nums text-ink">{today}</span>{' '}
+        {today === 1 ? t('conversation') : t('conversations')}
+        {today > 0 && <> · {t('{n} messages', { n: messagesToday })}</>}
+      </p>
+
+      <div className="mt-4 border-t border-border pt-4">
+        <h3 className="text-base font-semibold text-text-2">{t('Last conversation')}</h3>
+        {last ? (
+          <>
+            <p className="mt-1 truncate text-lg font-semibold text-ink" title={last.sessionName || t('Untitled session')}>{last.sessionName || t('Untitled session')}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-text-2">
+              <span className="inline-flex items-center gap-1.5"><Clock3 size={16} aria-hidden="true" />{whenText} · {formatDuration(last.durationSeconds, t)}</span>
+              <span className="inline-flex items-center gap-1.5"><MessageSquare size={16} aria-hidden="true" />{t('{n} messages', { n: last.messages.length })}</span>
+            </p>
+            <Link
+              to={`/summary/${encodeURIComponent(last.id)}`}
+              className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-signal underline-offset-4 hover:text-signal-hover hover:underline"
+            >
+              {t('Open its summary')}
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          </>
+        ) : (
+          <p className="mt-1 text-base leading-relaxed text-text-2">{t('No conversations yet. Your first one will show here.')}</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// The page the app opens on: one job, getting a conversation started.
+// Fills the window so the Start card leads and nothing floats in empty space.
+export default function HomePage() {
+  return (
+    <Page className="flex flex-col lg:min-h-[calc(100dvh-2*var(--main-pad))]">
       <PageHeader
         title={t(getGreeting(new Date().getHours()))}
         description={t("Start a conversation whenever you need it. Session setup checks your camera and microphone before you begin.")}
         actions={<HeaderClock />}
       />
 
-      <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(390px,1fr)]">
+      <div className="grid flex-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(360px,1fr)]">
         <QuickStartCard />
-        {firstRun ? (
-          <FirstRunGuide />
-        ) : (
-          <nav aria-labelledby="home-next-title" className="tint-card flex flex-col rounded-xl2 p-4 sm:p-5">
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <TodayPanel />
+
+          <nav aria-labelledby="home-next-title" className="tint-card flex flex-1 flex-col rounded-xl2 p-5">
             <h2 id="home-next-title" className="mb-3 text-xl font-bold text-ink">{t("Also here")}</h2>
-            <ul className="flex flex-1 flex-col gap-2">
+            <ul className="flex flex-1 flex-col gap-2.5">
               {helpLinks.map(({ to, label, text, icon: Icon }) => (
-                <li key={to} className="flex-1">
+                <li key={to} className="flex flex-1">
                   <Link
                     to={to}
-                    className="group flex h-full min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors duration-150 ease-out hover:border-signal/50 hover:bg-signal-light motion-reduce:transition-none"
+                    className="group flex w-full min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors duration-150 ease-out hover:border-signal/50 hover:bg-signal-light motion-reduce:transition-none"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-tint text-trust" aria-hidden="true">
                       <Icon size={20} />
@@ -62,7 +119,7 @@ export default function HomePage() {
               ))}
             </ul>
           </nav>
-        )}
+        </div>
       </div>
     </Page>
   )

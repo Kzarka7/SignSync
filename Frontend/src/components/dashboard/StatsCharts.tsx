@@ -25,6 +25,8 @@ export function EmptyNote({ children }: { children: ReactNode }) {
   return <p className="rounded-lg border border-border bg-surface px-4 py-5 text-base leading-relaxed text-text-2">{children}</p>
 }
 
+// The figures are "relative" so their screen-reader tables (sr-only, absolute)
+// stay inside the chart instead of stretching the whole page (blank scroll).
 export interface ColumnDatum { key: string; label: string; short: string; value: number; detail?: string }
 
 // Vertical bars from a baseline, one series, with a hover/focus tooltip.
@@ -43,7 +45,7 @@ export function ColumnChart({ data, caption, valueLabel, every = 1, height = 160
   const activeAt = activeDatum ? (data.indexOf(activeDatum) + 0.5) / data.length : 0.5
   const tipShift = activeAt < 0.2 ? '-translate-x-4' : activeAt > 0.8 ? '-translate-x-[calc(100%-1rem)]' : '-translate-x-1/2'
   return (
-    <figure className="m-0">
+    <figure className="relative m-0">
       <div className="relative">
         {/* Gridlines: the top value and the baseline. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-end" aria-hidden="true">
@@ -138,7 +140,7 @@ export function StackedBar({ segments, caption }: { segments: Segment[]; caption
   const total = segments.reduce((sum, s) => sum + s.value, 0)
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0)
   return (
-    <figure className="m-0">
+    <figure className="relative m-0">
       <div className="flex h-8 gap-[2px] overflow-hidden rounded-lg" aria-hidden="true">
         {segments.filter(s => s.value > 0).map(s => (
           <span key={s.key} className="h-full" style={{ flexGrow: s.value, background: s.color }} title={`${s.label}: ${s.value}`} />
