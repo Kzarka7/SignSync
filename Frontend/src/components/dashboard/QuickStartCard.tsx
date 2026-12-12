@@ -33,7 +33,7 @@ export default function QuickStartCard() {
             <li key={text} className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-base text-white">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={20} /></span>
               <span className="min-w-0">
-                <span className="block font-semibold">{t(text)}</span>
+                <span className="block font-semibold items-center">{t(text)}</span>
                 <span className="block leading-relaxed text-on-trust-soft [@media(max-height:820px)]:hidden">{t(why)}</span>
               </span>
             </li>
