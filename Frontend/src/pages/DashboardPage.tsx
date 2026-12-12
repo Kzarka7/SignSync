@@ -4,6 +4,8 @@ import QuickStartCard from '../components/dashboard/QuickStartCard'
 import MetricGrid from '../components/dashboard/MetricGrid'
 import RecentSessions from '../components/dashboard/RecentSessions'
 import FrequentPhrases from '../components/dashboard/FrequentPhrases'
+import FirstRunGuide from '../components/dashboard/FirstRunGuide'
+import { useSessionHistory } from '../hooks/useSyncedList'
 import { t } from '../i18n'
 
 // Morning 5-11, Afternoon 12-16, Evening 17-20, Night 21-4 (wraps past midnight).
@@ -15,6 +17,8 @@ function getGreeting(hour: number): string {
 }
 
 export default function DashboardPage() {
+  // No saved sessions yet: explain the flow instead of showing zeros.
+  const firstRun = useSessionHistory().length === 0
   return (
     <Page>
       <PageHeader
@@ -24,13 +28,17 @@ export default function DashboardPage() {
 
       <div className="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(390px,1fr)] xl:gap-4">
         <QuickStartCard />
-        <MetricGrid />
+        {firstRun ? <FirstRunGuide /> : <MetricGrid />}
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,1fr)] xl:gap-4">
-        <RecentSessions />
+      {firstRun ? (
         <FrequentPhrases />
-      </div>
+      ) : (
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,1fr)] xl:gap-4">
+          <RecentSessions />
+          <FrequentPhrases />
+        </div>
+      )}
     </Page>
   )
 }

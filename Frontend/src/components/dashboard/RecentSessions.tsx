@@ -2,27 +2,19 @@ import { useMemo } from 'react'
 import { Video } from 'lucide-react'
 import { useSessionHistory } from '../../hooks/useSyncedList'
 import { ConversationSession, SavedSession } from '../../types/session'
-import { ConversationType } from '../../types/conversation'
+import { CONVERSATION_TYPE_LABELS } from '../../types/conversation'
+import { Link } from 'react-router-dom'
 import Badge from '../shared/Badge'
 import Card from '../shared/Card'
 import { locale, t } from '../../i18n'
 
 const RECENT_SESSIONS_LIMIT = 3
 
-// Same mapping HistoryPage uses to fold a real saved session's
-// conversation type onto a location-style label.
-const CONVERSATION_TYPE_TO_LOCATION: Record<ConversationType, string> = {
-  medical: 'Hospital',
-  school: 'School',
-  government: 'Government office',
-  other: 'Other',
-}
-
 function toConversationSession(saved: SavedSession): ConversationSession {
   return {
     id: saved.id,
     title: saved.sessionName,
-    location: CONVERSATION_TYPE_TO_LOCATION[saved.conversationType] ?? 'Other',
+    location: t(CONVERSATION_TYPE_LABELS[saved.conversationType] ?? 'Other'),
     startedAt: saved.startedAt,
     durationMinutes: Math.max(0, Math.round(saved.durationSeconds / 60)),
     messageCount: saved.messages.length,
@@ -47,7 +39,7 @@ export default function RecentSessions() {
     <Card className="border-border p-4 shadow-sm sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{t("Recent sessions")}</h2>
-        {sessions.length > 0 && <span className="text-sm font-semibold text-text-2">{t("Latest")}{" "}{sessions.length}</span>}
+        {sessions.length > 0 && <Link to="/history" className="text-base font-semibold text-signal underline underline-offset-4 hover:text-signal-hover">{t("See all in History")}</Link>}
       </div>
       {sessions.length === 0 && (
         <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">{t("No sessions yet. Start a live conversation to see it here.")}</div>
@@ -58,10 +50,10 @@ export default function RecentSessions() {
             <Video size={20} />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-base font-bold text-ink">{s.title}</div>
+            <Link to={`/summary/${s.id}`} className="block truncate text-base font-bold text-ink underline-offset-4 hover:underline" title={s.title}>{s.title}</Link>
             <div className="mt-0.5 text-sm leading-relaxed text-text-2">
-              {new Date(s.startedAt).toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} ·{' '}
-              {t('{n} min', { n: s.durationMinutes })} · {s.messageCount === 1 ? t('1 message') : t('{n} messages', { n: s.messageCount })}
+              {s.location} · {new Date(s.startedAt).toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} ·{' '}
+              {s.durationMinutes < 1 ? t('Under 1 min') : t('{n} min', { n: s.durationMinutes })} · {s.messageCount === 1 ? t('1 message') : t('{n} messages', { n: s.messageCount })}
             </div>
           </div>
           <div className="flex-1" />
