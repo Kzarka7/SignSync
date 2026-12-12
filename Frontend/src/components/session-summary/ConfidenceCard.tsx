@@ -45,7 +45,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
         {/* The vertical line between the two halves (a horizontal one when stacked). */}
         <div className="h-px bg-border [@container(min-width:26rem)]:h-auto [@container(min-width:26rem)]:w-px" aria-hidden="true" />
 
-        <div className="flex min-w-0 flex-col justify-center gap-2.5">
+        <div className="flex min-w-0 flex-col justify-start gap-2.5">
           {categories.length > 0 ? categories.map(([category, value]) => (
             <div key={category} className="flex items-center justify-between gap-3 rounded-lg bg-sky px-3.5 py-2.5 text-base">
               <span className="min-w-0 text-text-2">{t(CONFIDENCE_CATEGORY_LABELS[category])}</span>
