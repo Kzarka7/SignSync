@@ -781,4 +781,6 @@ export const FIL: Record<string, string> = {
   'The room is on the left': 'Nasa kaliwa ang silid',
   'The room is on the right': 'Nasa kanan ang silid',
   'Please come back tomorrow': 'Bumalik po kayo bukas',
+  'Average for the whole session': 'Karaniwan sa buong session',
+  'No breakdown for this session.': 'Walang hati-hati para sa session na ito.',
 }
