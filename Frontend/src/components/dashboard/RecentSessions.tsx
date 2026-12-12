@@ -46,7 +46,7 @@ export default function RecentSessions() {
       )}
       {sessions.map((s) => (
         <div key={s.id} className="flex items-center gap-3 border-b border-border py-4 last:border-none">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-signal-light text-signal">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
             <Video size={20} />
           </div>
           <div className="min-w-0">

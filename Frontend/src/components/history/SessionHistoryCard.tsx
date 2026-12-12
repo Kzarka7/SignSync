@@ -42,7 +42,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
   return (
     <article className="mb-3 flex flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 lg:flex-row lg:items-center lg:gap-5">
       <div className="flex min-w-0 flex-1 items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-trust bg-trust/10 text-trust" aria-hidden="true">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
         </div>
         <div className="min-w-0 flex-1">
