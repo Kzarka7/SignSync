@@ -18,8 +18,8 @@ export default function HeaderClock() {
   }, [])
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-trust-light px-4 py-2.5 ring-1 ring-inset ring-trust-soft lg:text-right">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-trust to-trust-night text-white" aria-hidden="true">
+    <div className="flex items-center gap-3 rounded-xl border border-trust/20 bg-trust/5 px-4 py-2.5 lg:text-right">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-trust to-trust-deep text-white" aria-hidden="true">
         <Clock3 size={20} />
       </span>
       <div>
