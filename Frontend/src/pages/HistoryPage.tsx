@@ -10,6 +10,7 @@ import FilterBar, {
   RangeFilter,
 } from "../components/history/FilterBar";
 import Button from "../components/shared/Button";
+import { Download, Trash2 } from "lucide-react";
 import SessionHistoryCard from "../components/history/SessionHistoryCard";
 import Card from "../components/shared/Card";
 import { ConversationSession, SavedSession } from "../types/session";
@@ -93,6 +94,33 @@ export default function HistoryPage() {
     setSessionPendingDeletion(null)
   }
 
+  // Multi-select: ids of the ticked sessions (only those still shown count).
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
+  const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false)
+  const selectedShown = filteredSessions.filter(s => selectedIds.has(s.id))
+  const allShownSelected = filteredSessions.length > 0 && selectedShown.length === filteredSessions.length
+  function toggleSelected(session: ConversationSession, on: boolean) {
+    setSelectedIds(prev => { const next = new Set(prev); if (on) next.add(session.id); else next.delete(session.id); return next })
+  }
+  function toggleAllShown() {
+    setSelectedIds(allShownSelected ? new Set() : new Set(filteredSessions.map(s => s.id)))
+  }
+  function downloadSelected() {
+    const payload = selectedShown.map(s => storedSessions.find(x => x.id === s.id) ?? s)
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `signsync-sessions-${new Date().toISOString().slice(0, 10)}-${payload.length}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+  function deleteSelected() {
+    selectedShown.forEach(s => deleteSessionSynced(s.id))
+    setSelectedIds(new Set())
+    setConfirmingBulkDelete(false)
+  }
+
   function handleDownload(session: ConversationSession) {
     const stored = storedSessions.find((s) => s.id === session.id);
     const payload = stored ?? session;
@@ -133,6 +161,22 @@ export default function HistoryPage() {
             </p>
             {filtersApplied && filteredSessions.length > 0 && <Button size="sm" onClick={clearFilters}>{t("Clear filters")}</Button>}
           </div>
+          {filteredSessions.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-white/80 px-3 py-2">
+              <label className="mr-auto flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold text-ink">
+                <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal" />
+                {selectedShown.length > 0 ? t('{n} selected', { n: selectedShown.length }) : t("Select all shown")}
+              </label>
+              <Button size="md" disabled={selectedShown.length === 0} onClick={downloadSelected}
+                className="!border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
+                <Download size={18} aria-hidden="true" />{t("Export selected")}
+              </Button>
+              <Button size="md" variant="danger" disabled={selectedShown.length === 0} onClick={() => setConfirmingBulkDelete(true)}
+                className="enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
+                <Trash2 size={18} aria-hidden="true" />{t("Delete selected")}
+              </Button>
+            </div>
+          )}
           {filteredSessions.length === 0 && (
             <div className="flex flex-col items-center gap-4 rounded-xl2 bg-sky px-5 py-10 text-center text-base leading-relaxed text-text-2">
               {storedSessions.length === 0 ? (
@@ -155,11 +199,21 @@ export default function HistoryPage() {
               onOpen={handleOpen}
               onDownload={handleDownload}
               onDelete={setSessionPendingDeletion}
+              selected={selectedIds.has(s.id)}
+              onSelectChange={toggleSelected}
             />
           ))}
         </div>
       </Card>
 
+      {confirmingBulkDelete && (
+        <ConfirmDialog title={t("Delete the selected sessions?")} confirmLabel={t("Delete sessions")} cancelLabel={t("Keep sessions")}
+          onConfirm={deleteSelected} onCancel={() => setConfirmingBulkDelete(false)}>
+          {selectedShown.length === 1
+            ? t("1 session and its transcript will be permanently removed from this device and the SignSync server. This cannot be undone.")
+            : t("{n} sessions and their transcripts will be permanently removed from this device and the SignSync server. This cannot be undone.", { n: selectedShown.length })}
+        </ConfirmDialog>
+      )}
       {sessionPendingDeletion && (
         <ConfirmDialog title={t("Delete this session?")} confirmLabel={t("Delete session")} cancelLabel={t("Keep session")}
           onConfirm={() => handleDelete(sessionPendingDeletion)} onCancel={() => setSessionPendingDeletion(null)}>

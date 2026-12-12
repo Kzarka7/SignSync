@@ -10,6 +10,9 @@ interface SessionHistoryCardProps {
   onOpen?: (session: ConversationSession) => void
   onDownload?: (session: ConversationSession) => void
   onDelete?: (session: ConversationSession) => void
+  // Multi-select in History: a checkbox at the start of the card.
+  selected?: boolean
+  onSelectChange?: (session: ConversationSession, selected: boolean) => void
 }
 
 function startedLabel(iso: string) {
@@ -35,13 +38,19 @@ function Meta({ icon: Icon, children }: { icon: typeof Clock3; children: ReactNo
   )
 }
 
-export default function SessionHistoryCard({ session, onOpen, onDownload, onDelete }: SessionHistoryCardProps) {
+export default function SessionHistoryCard({ session, onOpen, onDownload, onDelete, selected = false, onSelectChange }: SessionHistoryCardProps) {
   const hasConfidence = session.avgConfidence !== undefined;
   const lowConfidence = hasConfidence && (session.avgConfidence as number) < 90;
 
   return (
-    <article className="mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 lg:flex-row lg:items-center lg:gap-5">
+    <article className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal ring-1 ring-signal' : ''} lg:flex-row lg:items-center lg:gap-5`}>
       <div className="flex min-w-0 flex-1 items-center gap-4">
+        {onSelectChange && (
+          <label className="-m-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+            <input type="checkbox" checked={selected} onChange={event => onSelectChange(session, event.target.checked)}
+              aria-label={t('Select {name}', { name: session.title })} className="h-5 w-5 cursor-pointer accent-signal" />
+          </label>
+        )}
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
         </div>
