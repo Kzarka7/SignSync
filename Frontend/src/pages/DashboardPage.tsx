@@ -165,7 +165,7 @@ export default function DashboardPage() {
         </StatPanel>
         <StatPanel titleId="stats-hours" title={t('Busiest hours')} description={t('Messages by hour of the day.')}>
           {stats.messageCount === 0 ? <EmptyNote>{t('No messages in this period.')}</EmptyNote> : (
-            <ColumnChart data={byHour} caption={t('Busiest hours')} valueLabel={t('messages')} every={byHour.length > 12 ? 2 : 1} height={140} />
+            <ColumnChart data={byHour} caption={t('Busiest hours')} valueLabel={t('messages')} every={byHour.length > 12 ? 3 : 2} height={140} />
           )}
         </StatPanel>
       </div>
