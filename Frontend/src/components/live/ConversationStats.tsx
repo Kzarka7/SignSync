@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Hand, MessageSquare } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import type { ConversationMessage } from '../../types/message'
 import { CONFIDENCE_BAND_WORD, confidenceBand, type ConfidenceBand } from '../../utils/confidence'
 import { formatElapsedTime } from '../../utils/time'
 import { t } from '../../i18n'
+import { StackedBar } from '../dashboard/StatsCharts'
+import { tokenColor } from '../../styles/tokens'
 
 const BAND_DOT: Record<ConfidenceBand, string> = { sure: 'bg-success', unsure: 'bg-amber', low: 'bg-danger' }
 const BAND_TEXT: Record<ConfidenceBand, string> = { sure: 'text-success-dark', unsure: 'text-amber-dark', low: 'text-danger-ink' }
@@ -26,7 +28,6 @@ export default function ConversationStats({ messages, elapsedSeconds, onShowMess
   }, [])
 
   const signs = messages.filter(m => m.source === 'sign')
-  const staff = messages.length - signs.length
   const scored = signs.filter((m): m is ConversationMessage & { confidence: number } => typeof m.confidence === 'number')
   const average = scored.length ? Math.round(scored.reduce((sum, m) => sum + m.confidence, 0) / scored.length) : null
   const bands: Record<ConfidenceBand, number> = { sure: 0, unsure: 0, low: 0 }
@@ -40,7 +41,9 @@ export default function ConversationStats({ messages, elapsedSeconds, onShowMess
   const last = messages[messages.length - 1]
   const sinceLast = last ? Math.max(0, Math.round((now - Date.parse(last.timestamp)) / 1000)) : null
   const attention = scored.filter(m => !m.correctedFrom && confidenceBand(m.confidence) !== 'sure').slice(-3).reverse()
-  const signerShare = messages.length ? Math.round((signs.length / messages.length) * 100) : 0
+  const phrases = messages.filter(m => m.source === 'phrase').length
+  const typed = messages.filter(m => m.source === 'speech' && m.typed).length
+  const spoken = messages.length - signs.length - phrases - typed
 
   return (
     <section aria-labelledby="conversation-stats-heading" className={`live-card flex min-h-0 flex-col gap-5 overflow-y-auto rounded-xl2 border border-border bg-surface p-4 sm:p-5 custom-scrollbar ${className}`}>
@@ -49,15 +52,17 @@ export default function ConversationStats({ messages, elapsedSeconds, onShowMess
       <Group title={t("Overview")}>
         <Row label={t("Duration")} value={formatElapsedTime(elapsedSeconds)} />
         <Row label={t("Messages")} value={String(messages.length)} />
-        <div className="mt-1">
-          <div className="flex h-2.5 overflow-hidden rounded-full bg-sky" aria-hidden="true">
-            <div className="bg-trust transition-[width] duration-300 ease-out" style={{ width: `${signerShare}%` }} />
-            <div className="flex-1 bg-border-strong" />
-          </div>
-          <p className="mt-1.5 flex justify-between text-sm text-text-2">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-trust" aria-hidden="true" /><Hand aria-hidden="true" />{t("Signer {n}", { n: signs.length })}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-border-strong" aria-hidden="true" /><MessageSquare aria-hidden="true" />{t("Staff {n}", { n: staff })}</span>
-          </p>
+        {/* Who said what: the same bar and legend as the Dashboard. */}
+        <div className="mt-2">
+          <StackedBar
+            caption={t('Who said what')}
+            segments={[
+              { key: 'signed', label: t('Signed'), value: signs.length, color: tokenColor('message-sign') },
+              { key: 'phrase', label: t('Quick phrase'), value: phrases, color: tokenColor('message-phrase') },
+              { key: 'speech', label: t('Spoken or typed'), value: spoken + typed, color: tokenColor('message-speech'),
+                detail: t('{spoken} spoken · {typed} typed', { spoken, typed }) },
+            ]}
+          />
         </div>
       </Group>
 

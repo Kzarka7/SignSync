@@ -166,11 +166,11 @@ export default function HistoryPage() {
               tick all, the count, Cancel and the one action. Checkboxes show only then. */}
           <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 pl-1 pr-[17px] sm:pr-[21px]">
             {selectMode ? (
-              <p className="text-sm font-semibold text-text-2" aria-live="polite">
+              <p className="text-base font-semibold text-text-2" aria-live="polite">
                 {t('{n} selected', { n: selectedShown.length })}
               </p>
             ) : (
-              <p className="text-sm font-semibold text-text-2" aria-live="polite">
+              <p className="text-base font-semibold text-text-2" aria-live="polite">
                 {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
               </p>
             )}

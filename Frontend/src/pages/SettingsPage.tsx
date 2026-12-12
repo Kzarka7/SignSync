@@ -41,7 +41,7 @@ export default function SettingsPage() {
         <div className="min-w-0 space-y-4">
           <section id="display-settings" aria-labelledby="display-settings-heading" tabIndex={-1}>
             <Card className="tint-card">
-              <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">{t("Display")}</h2>
+              <h2 id="display-settings-heading" className="text-xl font-bold text-ink">{t("Display")}</h2>
               <SettingRow
                 label={t("Interface language")}
                 description={t("Menus, Live Conversation, Session Setup, Summary, Learn and Settings. Developer tools stay in English.")}
@@ -75,7 +75,7 @@ export default function SettingsPage() {
           <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
             <Card className="tint-card space-y-4">
               <div>
-                <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
+                <h2 id="recognition-settings-heading" className="text-xl font-bold text-ink">{t("Recognition")}</h2>
                 <p className="text-base text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export default function SettingsPage() {
                   <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
                     <span>{t("Minimum confidence")}</span>
                     <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
+                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-sm font-normal text-text-2">{t("Default")}</span>}
                       {recognition.minimumConfidence}%
                     </span>
                   </span>
@@ -92,13 +92,13 @@ export default function SettingsPage() {
                     aria-describedby="recognition-confidence-help" className="block w-full accent-signal"
                     value={recognition.minimumConfidence}
                     onChange={event => setRecognition(updateRecognitionSettings({ minimumConfidence: event.currentTarget.valueAsNumber }))} />
-                  <span id="recognition-confidence-help" className="block text-xs text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
+                  <span id="recognition-confidence-help" className="block text-sm text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
                 </label>
                 <div className="min-w-0 space-y-1 text-base">
                   <div className="flex flex-wrap items-center justify-between gap-x-2 font-semibold">
                     <label htmlFor="recognition-speed-slider">{t("Acceptance speed")}</label>
                     <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
+                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-sm font-normal text-text-2">{t("Default")}</span>}
                       <input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
                         aria-label={t("Acceptance speed in milliseconds")}
                         aria-describedby="recognition-speed-help"
@@ -120,7 +120,7 @@ export default function SettingsPage() {
                     aria-describedby="recognition-speed-help" className="block w-full accent-signal"
                     value={recognition.acceptanceMs}
                     onChange={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)} />
-                  <span id="recognition-speed-help" className="block text-xs text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
+                  <span id="recognition-speed-help" className="block text-sm text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
                 </div>
               </div>
             </Card>
@@ -128,7 +128,7 @@ export default function SettingsPage() {
           <SignCorrectionsSettings />
           <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
             <Card className="tint-card">
-              <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
+              <h2 id="privacy-settings-heading" className="text-xl font-bold text-ink">{t("Privacy and your data")}</h2>
               <p className="mt-1 text-base text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
               <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-base font-semibold text-signal">
                 <ShieldCheck size={16} aria-hidden="true" />{t("Open Privacy and your data")}
@@ -137,7 +137,7 @@ export default function SettingsPage() {
           </section>
           <section id="developer-settings" aria-labelledby="developer-settings-heading" tabIndex={-1}>
             <Card className="tint-card">
-              <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">{t("Developer")}</h2>
+              <h2 id="developer-settings-heading" className="text-xl font-bold text-ink">{t("Developer")}</h2>
               <SettingRow
                 label={t("Developer mode")}
                 description={t("Shows Recognition Lab, Dataset Collector and Live test run in the sidebar.")}

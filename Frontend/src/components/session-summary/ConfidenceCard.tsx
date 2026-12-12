@@ -27,12 +27,12 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success-light text-success-dark" aria-hidden="true">
               <Target size={22} />
             </span>
-            <span className="text-sm font-bold uppercase tracking-wide text-text-2">{t("Confidence")}</span>
+            <span className="text-base font-semibold text-text-2">{t("Confidence")}</span>
           </div>
           {avgConfidence !== null && band ? (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="flex items-baseline gap-1">
-                <span className="text-4xl font-bold tracking-tight text-ink tabular-nums">{avgConfidence}</span>
+                <span className="font-display text-4xl font-bold tracking-tight text-ink tabular-nums">{avgConfidence}</span>
                 <span className="text-xl font-bold text-text-2">%</span>
               </span>
               <Badge tone={CONFIDENCE_BAND_TONE[band]}>{t(CONFIDENCE_BAND_WORD[band])} · {t("Overall")}</Badge>

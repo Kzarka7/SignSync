@@ -69,7 +69,7 @@ export default function LearnPage() {
   }, [engine, selected, isLetter, replays])
   useEffect(() => { engine?.setSpeed(learnSpeed) }, [engine, learnSpeed])
   // Controls sit on the dark stage: light outline chips, the chosen one solid white.
-  const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition-colors duration-150 ${on ? 'border-white bg-white text-trust' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`
+  const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2.5 py-1 text-sm font-semibold transition-colors duration-150 ${on ? 'border-white bg-white text-trust' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`
 
   return (
     <Page>
@@ -101,21 +101,22 @@ export default function LearnPage() {
           {groups.length === 0 && <Card><p className="text-text-2">{t("No signs match. Try another word.")}</p></Card>}
           {groups.map(group => (
             <section key={group.title} aria-label={t(group.title)} className="tint-card overflow-hidden rounded-xl2">
-              <h2 className="tint-head flex items-center gap-2 px-4 py-2.5 text-base font-bold text-ink">
+              <h2 className="tint-head flex items-center gap-2 px-4 py-3 text-xl font-bold text-ink">
                 {t(group.title)}
                 <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.labels.length}</span>
               </h2>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2 p-3">
+              {/* Bigger cards, at most four to a row (each at least 13rem wide). */}
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(13rem,calc((100%-2.25rem)/4)),1fr))] gap-3 p-4">
                 {group.labels.map(label => (
                   <li key={label}>
                     <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
-                      className={`flex h-full w-full flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors duration-150 ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
-                      <span className="flex w-full items-center gap-1 text-sm font-bold text-ink">
+                      className={`flex h-full min-h-[6.5rem] w-full flex-col items-start gap-1 rounded-xl border px-4 py-3.5 text-left transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
+                      <span className="flex w-full items-center gap-1.5 font-display text-xl font-bold tracking-[-0.01em] text-ink">
                         {pretty(label)}
-                        {progress[label]?.passedAt && <CheckCircle2 size={14} className="ml-auto text-success" aria-label={t("Passed")} />}
+                        {progress[label]?.passedAt && <CheckCircle2 size={20} className="ml-auto shrink-0 text-success" aria-label={t("Passed")} />}
                       </span>
-                      {!LETTERS.has(label) && <span className="text-xs text-text-2">{signMeaning(label)}</span>}
-                      {!LETTERS.has(label) && signFilipino(label) && <span className="text-xs text-text-2">{signFilipino(label)}</span>}
+                      {!LETTERS.has(label) && <span className="text-base text-text-2">{signMeaning(label)}</span>}
+                      {!LETTERS.has(label) && signFilipino(label) && <span className="text-sm text-text-2">{signFilipino(label)}</span>}
                     </button>
                   </li>
                 ))}
@@ -166,7 +167,7 @@ export default function LearnPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {related.map(label => (
                     <button key={label} type="button" onClick={() => choose(label)}
-                      className="rounded-md border border-border bg-white px-2 py-1 text-xs font-semibold text-trust hover:bg-sky">{pretty(label)}</button>
+                      className="rounded-md border border-border bg-white px-2.5 py-1 text-sm font-semibold text-trust hover:bg-sky">{pretty(label)}</button>
                   ))}
                 </div>
               </div>
