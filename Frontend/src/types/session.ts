@@ -6,6 +6,8 @@ export interface ConversationSession {
   id: string
   title: string
   location: string
+  // The setting chosen in Session setup; History filters on it.
+  type?: ConversationType
   startedAt: string // ISO 8601
   durationMinutes: number
   messageCount: number

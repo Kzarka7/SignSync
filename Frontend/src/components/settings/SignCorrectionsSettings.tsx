@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Download, Trash2 } from 'lucide-react'
 import Card from '../shared/Card'
 import Button from '../shared/Button'
+import ConfirmDialog from '../shared/ConfirmDialog'
 import { correctionsExport } from '../../services/signCorrections'
 import { clearCorrectionsSynced } from '../../services/historySync'
 import { useSignCorrections } from '../../hooks/useSyncedList'
@@ -48,21 +49,19 @@ export default function SignCorrectionsSettings() {
           <Button type="button" size="sm" disabled={corrections.length === 0} onClick={download}>
             <Download size={16} aria-hidden="true" />{" "}{t("Download JSON")}
           </Button>
-          {!confirmingClear ? (
-            <Button type="button" size="sm" variant="danger" disabled={corrections.length === 0} onClick={() => setConfirmingClear(true)}>
-              <Trash2 size={16} aria-hidden="true" />{" "}{t("Clear")}
-            </Button>
-          ) : (
-            <>
-              <Button type="button" size="sm" variant="danger-solid" onClick={() => {
-                clearCorrectionsSynced()
-                setConfirmingClear(false)
-              }}>{t("Delete all")}{" "}{corrections.length}</Button>
-              <Button type="button" size="sm" onClick={() => setConfirmingClear(false)}>{t("Cancel")}</Button>
-            </>
-          )}
+          <Button type="button" size="sm" variant="danger" disabled={corrections.length === 0} onClick={() => setConfirmingClear(true)}>
+            <Trash2 size={16} aria-hidden="true" />{" "}{t("Delete corrections")}
+          </Button>
         </div>
       </Card>
+      {confirmingClear && (
+        <ConfirmDialog title={t("Delete all sign corrections?")} confirmLabel={t("Delete corrections")} cancelLabel={t("Keep corrections")}
+          onConfirm={() => { clearCorrectionsSynced(); setConfirmingClear(false) }} onCancel={() => setConfirmingClear(false)}>
+          {corrections.length === 1
+            ? t("1 correction will be permanently deleted from this device and the SignSync server. This cannot be undone.")
+            : t("{n} corrections will be permanently deleted from this device and the SignSync server. This cannot be undone.", { n: corrections.length })}
+        </ConfirmDialog>
+      )}
     </section>
   )
 }

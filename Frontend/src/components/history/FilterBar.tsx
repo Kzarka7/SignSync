@@ -1,56 +1,58 @@
 import { Search } from 'lucide-react'
 import Dropdown from '../shared/Dropdown'
+import { ConversationType, CONVERSATION_TYPE_LABELS } from '../../types/conversation'
 import { t } from '../../i18n'
 
-export type LocationFilter = 'all' | 'hospital' | 'school' | 'government'
+// The same four settings Session setup offers, so a session is found under
+// the name it was started with.
+export type SettingFilter = 'all' | ConversationType
 export type RangeFilter = 'all' | '7d' | '30d'
 
 interface FilterBarProps {
   search: string
   onSearchChange: (value: string) => void
-  location: LocationFilter
-  onLocationChange: (value: LocationFilter) => void
+  setting: SettingFilter
+  onSettingChange: (value: SettingFilter) => void
   range: RangeFilter
   onRangeChange: (value: RangeFilter) => void
 }
 
-// Fully controlled - HistoryPage owns the actual filter state and computes
-// the filtered session list, so this component stays presentation-only.
+// Fully controlled - HistoryPage owns the filter state and the filtered list.
 export default function FilterBar({
   search,
   onSearchChange,
-  location,
-  onLocationChange,
+  setting,
+  onSettingChange,
   range,
   onRangeChange,
 }: FilterBarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <label className="relative min-w-0 flex-1">
+      <label className="relative min-w-0 flex-1 sm:min-w-[16rem]">
         <span className="sr-only">{t("Search sessions")}</span>
         <Search size={19} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-2" aria-hidden="true" />
         <input
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t("Search by session title or location")}
+          placeholder={t("Search by session name or setting")}
           className="min-h-11 w-full rounded-lg border border-border bg-white py-2.5 pl-10 pr-3 text-base font-medium text-ink placeholder:text-text-2 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
         />
       </label>
       <Dropdown
-        value={location}
-        onChange={(v) => onLocationChange(v as LocationFilter)}
+        value={setting}
+        onChange={(v) => onSettingChange(v as SettingFilter)}
+        ariaLabel={t("Setting")}
         options={[
-          { label: t('All locations'), value: 'all' },
-          { label: t('Hospital'), value: 'hospital' },
-          { label: t('School'), value: 'school' },
-          { label: t('Government office'), value: 'government' },
+          { label: t('All settings'), value: 'all' },
+          ...(Object.keys(CONVERSATION_TYPE_LABELS) as ConversationType[]).map(type => ({ label: t(CONVERSATION_TYPE_LABELS[type]), value: type })),
         ]}
         className="min-w-[180px]"
       />
       <Dropdown
         value={range}
         onChange={(v) => onRangeChange(v as RangeFilter)}
+        ariaLabel={t("Date range")}
         options={[
           { label: t('All time'), value: 'all' },
           { label: t('Last 30 days'), value: '30d' },

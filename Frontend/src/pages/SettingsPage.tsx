@@ -38,61 +38,6 @@ export default function SettingsPage() {
           section?.focus({ preventScroll: true })
         }} />
         <div className="min-w-0 space-y-4">
-          <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
-            <Card className="space-y-4">
-              <div>
-                <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
-                <p className="text-base text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block min-w-0 space-y-1 text-base">
-                  <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
-                    <span>{t("Minimum confidence")}</span>
-                    <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
-                      {recognition.minimumConfidence}%
-                    </span>
-                  </span>
-                  <input type="range" {...RECOGNITION_SETTING_LIMITS.minimumConfidence}
-                    aria-label={t("Minimum confidence")} aria-valuetext={t('{n} percent', { n: recognition.minimumConfidence })}
-                    aria-describedby="recognition-confidence-help" className="block w-full accent-signal"
-                    value={recognition.minimumConfidence}
-                    onChange={event => setRecognition(updateRecognitionSettings({ minimumConfidence: event.currentTarget.valueAsNumber }))} />
-                  <span id="recognition-confidence-help" className="block text-xs text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
-                </label>
-                <div className="min-w-0 space-y-1 text-base">
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 font-semibold">
-                    <label htmlFor="recognition-speed-slider">{t("Acceptance speed")}</label>
-                    <span className="inline-flex items-center gap-2 tabular-nums">
-                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
-                      <input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
-                        aria-label={t("Acceptance speed in milliseconds")}
-                        aria-describedby="recognition-speed-help"
-                        className="w-20 rounded border bg-transparent px-2 py-1 text-right"
-                        value={acceptanceDraft ?? recognition.acceptanceMs}
-                        onChange={event => setAcceptanceDraft(event.currentTarget.value)}
-                        onBlur={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)}
-                        onKeyDown={event => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault()
-                            event.currentTarget.blur()
-                          }
-                        }} />
-                      <span aria-hidden="true">ms</span>
-                    </span>
-                  </div>
-                  <input id="recognition-speed-slider" type="range" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
-                    aria-valuetext={t('{n} milliseconds', { n: recognition.acceptanceMs })}
-                    aria-describedby="recognition-speed-help" className="block w-full accent-signal"
-                    value={recognition.acceptanceMs}
-                    onChange={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)} />
-                  <span id="recognition-speed-help" className="block text-xs text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
-                </div>
-              </div>
-            </Card>
-          </section>
-          <SignCorrectionsSettings />
-          <SpeechOutputSettings />
           <section id="display-settings" aria-labelledby="display-settings-heading" tabIndex={-1}>
             <Card>
               <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">{t("Display")}</h2>
@@ -131,6 +76,70 @@ export default function SettingsPage() {
               />
             </Card>
           </section>
+          <SpeechOutputSettings />
+          <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
+            <Card className="space-y-4">
+              <div>
+                <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
+                <p className="text-base text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block min-w-0 space-y-1 text-base">
+                  <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
+                    <span>{t("Minimum confidence")}</span>
+                    <span className="inline-flex items-center gap-2 tabular-nums">
+                      {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
+                      {recognition.minimumConfidence}%
+                    </span>
+                  </span>
+                  <input type="range" {...RECOGNITION_SETTING_LIMITS.minimumConfidence}
+                    aria-label={t("Minimum confidence")} aria-valuetext={t('{n} percent', { n: recognition.minimumConfidence })}
+                    aria-describedby="recognition-confidence-help" className="block w-full accent-signal"
+                    value={recognition.minimumConfidence}
+                    onChange={event => setRecognition(updateRecognitionSettings({ minimumConfidence: event.currentTarget.valueAsNumber }))} />
+                  <span id="recognition-confidence-help" className="block text-xs text-text-2">{t("Each model’s own acceptance rules also apply.")}</span>
+                </label>
+                <div className="min-w-0 space-y-1 text-base">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 font-semibold">
+                    <label htmlFor="recognition-speed-slider">{t("Acceptance speed")}</label>
+                    <span className="inline-flex items-center gap-2 tabular-nums">
+                      {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-xs font-normal text-text-2">{t("Default")}</span>}
+                      <input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
+                        aria-label={t("Acceptance speed in milliseconds")}
+                        aria-describedby="recognition-speed-help"
+                        className="min-h-11 w-24 rounded-lg border border-border bg-white px-2 text-right"
+                        value={acceptanceDraft ?? recognition.acceptanceMs}
+                        onChange={event => setAcceptanceDraft(event.currentTarget.value)}
+                        onBlur={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)}
+                        onKeyDown={event => {
+                          if (event.key === 'Enter') {
+                            event.preventDefault()
+                            event.currentTarget.blur()
+                          }
+                        }} />
+                      <span aria-hidden="true">ms</span>
+                    </span>
+                  </div>
+                  <input id="recognition-speed-slider" type="range" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
+                    aria-valuetext={t('{n} milliseconds', { n: recognition.acceptanceMs })}
+                    aria-describedby="recognition-speed-help" className="block w-full accent-signal"
+                    value={recognition.acceptanceMs}
+                    onChange={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)} />
+                  <span id="recognition-speed-help" className="block text-xs text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
+                </div>
+              </div>
+            </Card>
+          </section>
+          <SignCorrectionsSettings />
+          <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
+            <Card>
+              <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
+              <p className="mt-1 text-base text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
+              <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-base font-semibold text-signal">
+                <ShieldCheck size={16} aria-hidden="true" />{t("Open Privacy and your data")}
+              </Link>
+            </Card>
+          </section>
           <section id="developer-settings" aria-labelledby="developer-settings-heading" tabIndex={-1}>
             <Card>
               <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">{t("Developer")}</h2>
@@ -139,16 +148,6 @@ export default function SettingsPage() {
                 description={t("Shows Recognition Lab, Dataset Collector and Live test run in the sidebar.")}
                 control={<Toggle label={t("Developer mode")} checked={preferences.developerMode} onChange={(v) => preferences.update({ developerMode: v })} />}
               />
-            </Card>
-          </section>
-
-          <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
-            <Card>
-              <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
-              <p className="mt-1 text-base text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
-              <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-base font-semibold text-signal">
-                <ShieldCheck size={16} aria-hidden="true" />{t("Open Privacy and your data")}
-              </Link>
             </Card>
           </section>
         </div>

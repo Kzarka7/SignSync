@@ -48,6 +48,9 @@ export default function PrivacyPage() {
     }
   }, [refresh])
 
+  // Only when both copies are known to be empty; an unreachable server may still hold data.
+  const nothingStored = local.sessions === 0 && local.corrections === 0 && !!server && server.sessions === 0 && server.corrections === 0
+
   function download() {
     const blob = new Blob([JSON.stringify(exportMyData(localStorage), null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -107,6 +110,25 @@ export default function PrivacyPage() {
         </Card>
       </section>
 
+      <section aria-labelledby="privacy-choices-heading">
+        <Card className="space-y-4">
+          <h2 id="privacy-choices-heading" className="text-lg font-semibold text-ink">{t("Your choices")}</h2>
+          <div className="space-y-1">
+            <Button type="button" onClick={download}><Download size={18} aria-hidden="true" />{t("Download my data")}</Button>
+            <p className="text-base text-text-2">{t("One JSON file with your history, corrections and settings from this browser.")}</p>
+          </div>
+          <div className="space-y-1">
+            <Button type="button" variant="danger" disabled={nothingStored} onClick={() => setPending('conversations')}><Trash2 size={18} aria-hidden="true" />{t("Delete conversation history and corrections")}</Button>
+            <p className="text-base text-text-2">{nothingStored ? t("Nothing to delete: no sessions or corrections are saved.") : t("Removes every saved session and correction from this browser and the SignSync server, including its backups.")}</p>
+          </div>
+          <div className="space-y-1">
+            <Button type="button" variant="danger" onClick={() => setPending('preferences')}><RotateCcw size={18} aria-hidden="true" />{t("Reset settings and learning progress")}</Button>
+            <p className="text-base text-text-2">{t("Puts every setting back to its default and clears your Learn page progress.")}</p>
+          </div>
+          {developerMode && <p className="text-base text-text-2">{t("Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.")}</p>}
+        </Card>
+      </section>
+
       <section aria-labelledby="privacy-not-kept-heading">
         <Card className="space-y-3">
           <h2 id="privacy-not-kept-heading" className="text-lg font-semibold text-ink">{t("What SignSync does not keep")}</h2>
@@ -129,24 +151,6 @@ export default function PrivacyPage() {
         </Card>
       </section>
 
-      <section aria-labelledby="privacy-choices-heading">
-        <Card className="space-y-4">
-          <h2 id="privacy-choices-heading" className="text-lg font-semibold text-ink">{t("Your choices")}</h2>
-          <div className="space-y-1">
-            <Button type="button" onClick={download}><Download size={18} aria-hidden="true" />{t("Download my data")}</Button>
-            <p className="text-base text-text-2">{t("One JSON file with your history, corrections and settings from this browser.")}</p>
-          </div>
-          <div className="space-y-1">
-            <Button type="button" variant="danger" onClick={() => setPending('conversations')}><Trash2 size={18} aria-hidden="true" />{t("Delete conversation history and corrections")}</Button>
-            <p className="text-base text-text-2">{t("Removes every saved session and correction from this browser and the SignSync server, including its backups.")}</p>
-          </div>
-          <div className="space-y-1">
-            <Button type="button" variant="danger" onClick={() => setPending('preferences')}><RotateCcw size={18} aria-hidden="true" />{t("Reset settings and learning progress")}</Button>
-            <p className="text-base text-text-2">{t("Puts every setting back to its default and clears your Learn page progress.")}</p>
-          </div>
-          {developerMode && <p className="text-base text-text-2">{t("Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.")}</p>}
-        </Card>
-      </section>
 
       {pending === 'conversations' && (
         <ConfirmDialog title={t("Delete all conversation history?")} confirmLabel={t("Delete everything")} cancelLabel={t("Cancel")}

@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { t } from '../../i18n'
 
 // Each entry scrolls to the section with that id on the Settings page.
+// Everyday settings first; Recognition also covers Sign corrections below it.
 const sections = [
-  { id: 'recognition-settings', label: 'Recognition' },
-  { id: 'sign-corrections-settings', label: 'Sign corrections' },
-  { id: 'speech-output-settings', label: 'Speech output' },
   { id: 'display-settings', label: 'Display' },
-  { id: 'developer-settings', label: 'Developer' },
+  { id: 'speech-output-settings', label: 'Speech output' },
+  { id: 'recognition-settings', label: 'Recognition' },
   { id: 'privacy-settings', label: 'Privacy and your data' },
+  { id: 'developer-settings', label: 'Developer' },
 ]
 
 export default function SettingsNav({ onSelect }: { onSelect: (sectionId: string) => void }) {
