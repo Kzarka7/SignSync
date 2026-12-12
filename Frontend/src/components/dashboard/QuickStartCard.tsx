@@ -57,7 +57,8 @@ export default function QuickStartCard() {
         </Button>
       </div>
 
-      <div className="relative mt-auto pt-8">
+      {/* Short windows (under 860 px tall) drop this footer so Home fits one screen. */}
+      <div className="relative mt-auto pt-8 [@media(max-height:860px)]:hidden">
         <h3 className="mb-3 text-base font-semibold text-on-trust-soft">{t("How a conversation works")}</h3>
         <ol className="grid gap-4 border-t border-white/15 pt-4 md:grid-cols-3 md:gap-6">
           {steps.map((step, index) => (

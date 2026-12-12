@@ -77,9 +77,10 @@ function TodayPanel() {
         )}
       </div>
 
-      {/* Earlier today: plain facts, read-only (History has the rest). */}
+      {/* Earlier today: plain facts, read-only (History has the rest). Short
+          windows (under 860 px tall) drop it, and the link descriptions, so Home fits one screen. */}
       {earlier.length > 0 && (
-        <div className="mt-4 border-t border-border pt-4">
+        <div className="mt-4 border-t border-border pt-4 [@media(max-height:860px)]:hidden">
           <h3 className="text-base font-semibold text-text-2">{t('Earlier today')}</h3>
           <ul className="mt-2 flex flex-col gap-2">
             {earlier.map(s => (
@@ -133,7 +134,7 @@ export default function HomePage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-base font-semibold text-ink">{t(label)}</span>
-                      <span className="block text-base leading-snug text-text-2">{t(text)}</span>
+                      <span className="block text-base leading-snug text-text-2 [@media(max-height:860px)]:hidden">{t(text)}</span>
                     </span>
                     <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-text-2 group-hover:text-signal" />
                   </Link>
