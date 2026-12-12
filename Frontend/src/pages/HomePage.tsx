@@ -45,7 +45,7 @@ export default function HomePage() {
 
           {/* The intro sits centred in the space above the steps on tall screens. */}
           <div className="relative my-auto">
-            <h2 id="home-about-title" className="max-w-[17ch] text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink 2xl:text-[3.5rem]">
+            <h2 id="home-about-title" className="max-w-[17ch] text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink 2xl:text-5xl">
               {t('Talk with a Deaf signer,')}{' '}
               <span className="text-trust">{t('without an interpreter.')}</span>
             </h2>
