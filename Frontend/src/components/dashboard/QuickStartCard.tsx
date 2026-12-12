@@ -11,37 +11,62 @@ const checks = [
   { icon: Sun, text: 'The room is well lit' },
 ]
 
+// What happens in a conversation, in order: a quiet footer of the card.
+const steps = [
+  { title: 'Set up', text: 'SignSync checks the camera and microphone.' },
+  { title: 'Talk', text: 'The signer signs to the camera. The hearing person speaks or types, and the avatar signs the reply.' },
+  { title: 'Look back', text: 'When you end the conversation, its transcript is saved in History.' },
+]
+
+// Home's one main action. Fills the height it is given: the start part at
+// the top, how a conversation works pinned to the bottom.
 export default function QuickStartCard() {
   const navigate = useNavigate()
 
   return (
-    <section className="relative overflow-hidden rounded-xl2 bg-gradient-to-br from-trust to-trust-deep px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6" aria-labelledby="quick-start-title">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full border border-white/10" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-28 right-20 h-48 w-48 rounded-full bg-signal/15" aria-hidden="true" />
+    <section className="relative flex min-h-full flex-col overflow-hidden rounded-xl2 bg-gradient-to-br from-trust to-trust-deep px-5 py-6 text-white shadow-sm sm:px-8 sm:py-8" aria-labelledby="quick-start-title">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full bg-signal/15" aria-hidden="true" />
+
       <div className="relative">
-      <h2 id="quick-start-title" className="mb-1.5 font-display text-2xl font-bold">{t("Start a conversation")}</h2>
-      <p className="max-w-xl text-base leading-relaxed text-on-trust-soft">
-        {t("One session, both directions. SignSync listens and watches at the same time, so no one has to switch modes mid-sentence.")}
-      </p>
+        <h2 id="quick-start-title" className="font-display text-3xl font-bold tracking-tight">{t("Start a conversation")}</h2>
+        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-on-trust-soft">
+          {t("One session, both directions. SignSync listens and watches at the same time, so no one has to switch modes mid-sentence.")}
+        </p>
 
-      <h3 className="mb-2.5 mt-4 text-base font-semibold text-white">{t("Before you start")}</h3>
-      <ul className="mb-5 grid gap-2 2xl:grid-cols-3">
-        {checks.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-base text-white">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={18} /></span>
-            <span className="min-w-0">{t(text)}</span>
-          </li>
-        ))}
-      </ul>
+        <h3 className="mb-3 mt-7 text-base font-semibold text-white">{t("Before you start")}</h3>
+        <ul className="grid gap-2.5 2xl:grid-cols-3">
+          {checks.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-3 text-base text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={20} /></span>
+              <span className="min-w-0">{t(text)}</span>
+            </li>
+          ))}
+        </ul>
 
-      <Button
-        variant="primary"
-        className="min-h-12 !rounded-xl !border-none !bg-white !px-5 !text-base !text-trust hover:!bg-white/90 focus-visible:outline-white"
-        onClick={() => navigate('/setup')}
-      >
-        {t("Start Conversation")}
-        <ArrowRight size={18} />
-      </Button>
+        <Button
+          variant="primary"
+          className="mt-7 min-h-12 !rounded-xl !border-none !bg-white !px-6 !text-base !text-trust hover:!bg-white/90 focus-visible:outline-white"
+          onClick={() => navigate('/setup')}
+        >
+          {t("Start Conversation")}
+          <ArrowRight size={18} />
+        </Button>
+      </div>
+
+      <div className="relative mt-auto pt-8">
+        <h3 className="mb-3 text-base font-semibold text-on-trust-soft">{t("How a conversation works")}</h3>
+        <ol className="grid gap-4 border-t border-white/15 pt-4 md:grid-cols-3 md:gap-6">
+          {steps.map((step, index) => (
+            <li key={step.title} className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 text-sm font-bold tabular-nums text-white" aria-hidden="true">{index + 1}</span>
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-white">{t(step.title)}</p>
+                <p className="text-base leading-relaxed text-on-trust-soft">{t(step.text)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

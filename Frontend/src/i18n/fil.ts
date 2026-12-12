@@ -853,4 +853,9 @@ export const FIL: Record<string, string> = {
   'Times each sign was recognized, compared with the period before.': 'Ilang beses nakilala ang bawat senyas, kumpara sa naunang panahon.',
   'The phrases staff picked most often.': 'Ang mga parirala na pinakamadalas piliin ng staff.',
   'No quick phrases used in this period.': 'Walang quick phrase na ginamit sa panahong ito.',
+  'Today': 'Ngayong araw',
+  'Today, {time}': 'Ngayong araw, {time}',
+  'Last conversation': 'Huling usapan',
+  'Open its summary': 'Buksan ang buod nito',
+  'No conversations yet. Your first one will show here.': 'Wala pang usapan. Dito lalabas ang una mo.',
 }
