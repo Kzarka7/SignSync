@@ -122,7 +122,7 @@ export default function CameraCheckCard({ result, onResult, cameraBlocked = fals
         )}
       </div>
       {result && !result.ok && !showCamera && (
-        <p className="mt-2 text-xs text-text-2">{t("You can still start; recognition may be less accurate until these are fixed.")}</p>
+        <p className="mt-2 text-sm text-text-2">{t("You can still start; recognition may be less accurate until these are fixed.")}</p>
       )}
     </Card>
   )

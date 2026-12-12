@@ -93,7 +93,7 @@ export default function PrivacyPage() {
 
       <section aria-labelledby="privacy-kept-heading">
         <Card className="space-y-3 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch]">
-          <h2 id="privacy-kept-heading" className="text-lg font-semibold text-ink">{t("What SignSync keeps")}</h2>
+          <h2 id="privacy-kept-heading" className="text-xl font-bold text-ink">{t("What SignSync keeps")}</h2>
           <ul className="list-disc space-y-2 pl-5 text-base text-text-2">
             <li><span className="font-semibold text-ink">{t("Conversation history")}</span>{": "}{t("the transcript of each session (signed and spoken messages), its date, length and confidence scores.")}</li>
             <li><span className="font-semibold text-ink">{t("Sign corrections")}</span>{": "}{t("the sign the app recognized and the sign you picked instead.")}</li>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
 
       <section aria-labelledby="privacy-choices-heading">
         <Card className="space-y-4 [&_p]:max-w-[68ch]">
-          <h2 id="privacy-choices-heading" className="text-lg font-semibold text-ink">{t("Your choices")}</h2>
+          <h2 id="privacy-choices-heading" className="text-xl font-bold text-ink">{t("Your choices")}</h2>
           <div className="space-y-1">
             <Button type="button" onClick={download}><Download size={18} aria-hidden="true" />{t("Download my data")}</Button>
             <p className="text-base text-text-2">{t("One JSON file with your history, corrections and settings from this browser.")}</p>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
 
       <section aria-labelledby="privacy-not-kept-heading">
         <Card className="space-y-3 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch]">
-          <h2 id="privacy-not-kept-heading" className="text-lg font-semibold text-ink">{t("What SignSync does not keep")}</h2>
+          <h2 id="privacy-not-kept-heading" className="text-xl font-bold text-ink">{t("What SignSync does not keep")}</h2>
           <ul className="list-disc space-y-2 pl-5 text-base text-text-2">
             <li>{t("Camera video is never recorded or uploaded. The browser finds hand and body points (landmarks) in each frame, and only those points are sent to the SignSync server to recognize the sign. They are not saved.")}</li>
             <li>{t("SignSync does not record or save microphone audio.")}</li>
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
 
       <section aria-labelledby="privacy-outside-heading">
         <Card className="space-y-3 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch]">
-          <h2 id="privacy-outside-heading" className="text-lg font-semibold text-ink">{t("Services outside SignSync")}</h2>
+          <h2 id="privacy-outside-heading" className="text-xl font-bold text-ink">{t("Services outside SignSync")}</h2>
           <ul className="list-disc space-y-2 pl-5 text-base text-text-2">
             <li>{t("Speech to text uses the browser's own speech service. While the microphone is on, Chrome sends the audio to Google and Edge sends it to Microsoft to turn it into text.")}</li>
             <li>{t("Spoken replies use the voices installed in the browser. Some voices, such as Edge's online voices, send the text to Microsoft to be spoken.")}</li>

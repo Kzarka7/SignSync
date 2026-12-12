@@ -141,7 +141,7 @@ export function StackedBar({ segments, caption }: { segments: Segment[]; caption
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0)
   return (
     <figure className="relative m-0">
-      <div className="flex h-8 gap-[2px] overflow-hidden rounded-lg" aria-hidden="true">
+      <div className="flex h-8 gap-[2px] overflow-hidden rounded-lg bg-muted" aria-hidden="true">
         {segments.filter(s => s.value > 0).map(s => (
           <span key={s.key} className="h-full" style={{ flexGrow: s.value, background: s.color }} title={`${s.label}: ${s.value}`} />
         ))}
