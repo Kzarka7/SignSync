@@ -26,6 +26,9 @@ const CATEGORIES = [...SIGN_CATEGORIES.map(c => ({ title: c.title, labels: c.lab
 export default function LearnPage() {
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
+  // Card language: English sign names by default, Filipino on request.
+  const [cardLanguage, setCardLanguage] = useState<'en' | 'fil'>('en')
+  const cardWord = (label: string) => (cardLanguage === 'fil' && !LETTERS.has(label) && signFilipino(label)) || pretty(label)
   const [filter, setFilter] = useState<ProgressFilter>('all')
   const [selected, setSelected] = useState<string>('HELLO')
   const [trying, setTrying] = useState(false)
@@ -82,6 +85,15 @@ export default function LearnPage() {
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search: thank you, mother, 5, A…")}
             className="min-h-11 w-full rounded-lg border border-border bg-white py-2 pl-10 pr-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal" />
         </label>
+        <div role="radiogroup" aria-label={t('Card language')} className="flex rounded-xl border border-border bg-sky p-1">
+          {(['en', 'fil'] as const).map(lang => (
+            <button key={lang} type="button" role="radio" aria-checked={cardLanguage === lang} onClick={() => setCardLanguage(lang)}
+              title={lang === 'en' ? t('English') : t('Filipino')}
+              className={`min-h-9 min-w-12 rounded-lg px-3 text-base font-semibold transition-colors duration-150 ease-out motion-reduce:transition-none ${cardLanguage === lang ? 'border border-border bg-surface text-signal-ink shadow-sm' : 'text-text-2 hover:text-ink'}`}>
+              {lang === 'en' ? 'EN' : 'FIL'}
+            </button>
+          ))}
+        </div>
         <Dropdown value={category} onChange={v => setCategory(v)} ariaLabel={t("Category")} className="min-w-[220px]"
           options={[
             { label: t("All categories"), value: 'all' },
@@ -110,13 +122,10 @@ export default function LearnPage() {
                 {group.labels.map(label => (
                   <li key={label}>
                     <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
-                      className={`flex h-full min-h-[6.5rem] w-full flex-col items-start gap-1 rounded-xl border px-4 py-3.5 text-left transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
-                      <span className="flex w-full items-center gap-1.5 font-display text-xl font-bold tracking-[-0.01em] text-ink">
-                        {pretty(label)}
-                        {progress[label]?.passedAt && <CheckCircle2 size={20} className="ml-auto shrink-0 text-success" aria-label={t("Passed")} />}
-                      </span>
-                      {!LETTERS.has(label) && <span className="text-base text-text-2">{signMeaning(label)}</span>}
-                      {!LETTERS.has(label) && signFilipino(label) && <span className="text-sm text-text-2">{signFilipino(label)}</span>}
+                      className={`relative flex h-full min-h-[6.5rem] w-full items-center justify-center rounded-xl border px-4 py-3.5 text-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
+                      {/* One word per card, in the chosen language, all caps. */}
+                      <span className="font-display text-xl font-bold uppercase tracking-[-0.01em] text-ink [overflow-wrap:anywhere]">{cardWord(label)}</span>
+                      {progress[label]?.passedAt && <CheckCircle2 size={20} className="absolute right-3 top-3 text-success" aria-label={t("Passed")} />}
                     </button>
                   </li>
                 ))}

@@ -34,36 +34,44 @@ export default function HomePage() {
     <Page className="flex flex-col lg:h-[calc(100dvh-2*var(--main-pad))]">
       <PageHeader title={t(getGreeting(new Date().getHours()))} actions={<HeaderClock />} />
 
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
-        <section aria-labelledby="home-about-title" className="flex min-h-0 flex-col rounded-xl2 border border-border bg-surface px-6 py-7 sm:px-10 sm:py-10">
-          {/* The intro sits centred in the space above the steps on tall screens. */}
-          <div className="my-auto">
-          <h2 id="home-about-title" className="max-w-[18ch] text-balance font-display text-4xl font-bold leading-[1.1] tracking-[-0.02em] text-ink 2xl:text-5xl">
-            {t('Talk with a Deaf signer, without an interpreter.')}
-          </h2>
-          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-text-2">
-            {t('SignSync turns Filipino Sign Language into text and speech, and turns spoken or typed replies into text and an avatar that signs. Both people share one screen.')}
-          </p>
-
-          <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8 [@media(max-height:820px)]:mt-6">
-            {features.map(({ icon: Icon, title, text }) => (
-              <li key={title}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-tint text-trust" aria-hidden="true">
-                  <Icon size={22} />
-                </span>
-                <h3 className="mt-3 text-lg font-bold text-ink">{t(title)}</h3>
-                <p className="mt-1 text-base leading-relaxed text-text-2">{t(text)}</p>
-              </li>
+      <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
+        <section aria-labelledby="home-about-title" className="home-panel relative flex min-h-0 flex-col overflow-hidden rounded-xl2 px-6 py-7 sm:px-10 sm:py-10">
+          {/* Crisp rings in the corner: geometry, not a picture (craft floor). */}
+          <svg className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] text-trust" viewBox="0 0 400 400" aria-hidden="true">
+            {[60, 110, 160, 200].map((r, i) => (
+              <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeOpacity={0.09 - i * 0.015} strokeWidth="1.5" />
             ))}
-          </ul>
+          </svg>
+
+          {/* The intro sits centred in the space above the steps on tall screens. */}
+          <div className="relative my-auto">
+            <h2 id="home-about-title" className="max-w-[17ch] text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink 2xl:text-[3.5rem]">
+              {t('Talk with a Deaf signer,')}{' '}
+              <span className="text-trust">{t('without an interpreter.')}</span>
+            </h2>
+            <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-text-2">
+              {t('SignSync turns Filipino Sign Language into text and speech, and turns spoken or typed replies into text and an avatar that signs. Both people share one screen.')}
+            </p>
+
+            <ul className="mt-9 grid gap-6 md:grid-cols-3 md:gap-8 [@media(max-height:820px)]:mt-6">
+              {features.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-trust to-trust-deep text-white shadow-[0_8px_18px_-8px_rgb(var(--color-trust-deep)/0.7)]" aria-hidden="true">
+                    <Icon size={22} />
+                  </span>
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.01em] text-ink">{t(title)}</h3>
+                  <p className="mt-1 text-base leading-relaxed text-text-2">{t(text)}</p>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="pt-8 [@media(max-height:820px)]:hidden">
+          <div className="relative pt-8 [@media(max-height:820px)]:hidden">
             <h3 className="text-base font-semibold text-text-2">{t('How a conversation works')}</h3>
             <ol className="mt-3 grid gap-4 border-t border-border pt-4 md:grid-cols-3 md:gap-8">
               {steps.map((step, index) => (
                 <li key={step.title} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong text-sm font-bold tabular-nums text-ink" aria-hidden="true">{index + 1}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold tabular-nums text-ink" aria-hidden="true">{index + 1}</span>
                   <div className="min-w-0">
                     <p className="text-base font-semibold text-ink">{t(step.title)}</p>
                     <p className="text-base leading-relaxed text-text-2">{t(step.text)}</p>
