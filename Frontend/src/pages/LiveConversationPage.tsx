@@ -199,12 +199,37 @@ export default function LiveConversationPage() {
       touch = null
     }
 
+    // A window resize changes the stage height, so the old scroll position can
+    // land between the halves. Settle back on the half that was in view (instant).
+    let half: 'stage' | 'conversation' = 'stage'
+    let resizingUntil = 0
+    const remember = () => {
+      const conversation = conversationRef.current
+      // Skipped mid-glide and while a resize is moving things around.
+      if (conversation && Date.now() >= busyUntil && Date.now() >= resizingUntil) half = conversation.getBoundingClientRect().top < window.innerHeight / 2 ? 'conversation' : 'stage'
+    }
+    let resizeFrame = 0
+    const onResize = () => {
+      resizingUntil = Date.now() + 300
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        if (!stageLayout()) return
+        const target = half === 'conversation' ? conversationRef.current : pageRef.current
+        target?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      })
+    }
+
+    main.addEventListener('scroll', remember, { passive: true })
+    window.addEventListener('resize', onResize)
     main.addEventListener('wheel', onWheel, { passive: false })
     document.addEventListener('keydown', onKey)
     main.addEventListener('touchstart', onTouchStart, { passive: true })
     main.addEventListener('touchmove', onTouchMove, { passive: false })
     main.addEventListener('touchend', onTouchEnd)
     return () => {
+      main.removeEventListener('scroll', remember)
+      window.removeEventListener('resize', onResize)
+      cancelAnimationFrame(resizeFrame)
       main.removeEventListener('wheel', onWheel)
       document.removeEventListener('keydown', onKey)
       main.removeEventListener('touchstart', onTouchStart)
@@ -350,8 +375,10 @@ export default function LiveConversationPage() {
           <Button size="sm" onClick={atConversation ? showRecognition : showConversation}
             aria-label={atConversation ? t("Back to sign recognition") : `${t("Conversation")} (${messages.length})`}
             title={atConversation ? t("Back to sign recognition") : t("Conversation")}
-            className="icon-btn pointer-events-auto shadow-lg">
+            className="pointer-events-auto h-11 min-w-11 justify-center px-0 shadow-lg xl:px-3">
             {atConversation ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+            {/* A word beside the arrow from 1280 px, so first-time staff know what is below. */}
+            <span className="hidden xl:inline" aria-hidden="true">{atConversation ? t("Sign recognition") : t("Conversation")}</span>
           </Button>
         </div>
       </div>
@@ -460,9 +487,12 @@ export default function LiveConversationPage() {
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
             <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
+              aria-label={feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}
               className="w-full justify-center">
               {feed.enabled ? <VideoOff size={16} aria-hidden="true" /> : <Video size={16} aria-hidden="true" />}
-              {feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}
+              {/* Full words from 1280 px; below that the short form keeps the button on one line. */}
+              <span className="hidden xl:inline">{feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}</span>
+              <span className="xl:hidden">{feed.enabled ? t("Stop camera") : t("Start camera")}</span>
             </Button>
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
