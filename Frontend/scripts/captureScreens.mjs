@@ -19,7 +19,7 @@ const profile = join(tmpdir(), `signsync-shots-${Date.now()}`)
 
 const pages = [
   // Live is left out: the owner keeps that page as it is until all phases are done.
-  ['dashboard', '/dashboard'], ['setup', '/setup'],
+  ['home', '/home'], ['dashboard', '/dashboard'], ['setup', '/setup'],
   ['summary', `/summary/${summaryId}`], ['history', '/history'], ['learn', '/learn'],
   ['faq', '/faq'], ['settings', '/settings'], ['privacy', '/privacy'],
 ]

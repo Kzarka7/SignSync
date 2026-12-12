@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-do
 import Sidebar from './components/layout/Sidebar'
 import { useStageFullscreen } from './hooks/useStageFullscreen'
 import DashboardPage from './pages/DashboardPage'
+import HomePage from './pages/HomePage'
 import SessionSetupPage from './pages/SessionSetupPage'
 import LiveConversationPage from './pages/LiveConversationPage'
 import SessionSummaryPage from './pages/SessionSummaryPage'
@@ -29,6 +30,7 @@ export default function App() {
   const highContrast = useAppSettings(s => s.highContrast)
   const largeText = useAppSettings(s => s.largeText)
   const language = useAppSettings(s => s.language)
+  const developerMode = useAppSettings(s => s.developerMode)
   // Set before children render; the routes below remount when it changes.
   setLanguage(language)
   useEffect(() => {
@@ -118,8 +120,10 @@ export default function App() {
       </div>
       <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${pathname === '/live' ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' : ''}${stageOnly ? 'min-w-0 p-0 overflow-x-hidden [--main-pad:0px]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : pathname === '/live' ? 'min-w-0 p-6 overflow-x-hidden [--main-pad:1.5rem]' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
         <Routes key={language}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/" element={<Navigate to="/home" replace />} />
+          <Route path="/home" element={<HomePage />} />
+          {/* Statistics: a Developer mode page. Without it, Home. */}
+          <Route path="/dashboard" element={developerMode ? <DashboardPage /> : <Navigate to="/home" replace />} />
           <Route path="/setup" element={<SessionSetupPage />} />
           <Route path="/session-setup" element={<Navigate to="/setup" replace />} />
           <Route path="/session-summary/:sessionId" element={<LegacySummaryRedirect />} />
