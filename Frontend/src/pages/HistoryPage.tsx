@@ -115,7 +115,7 @@ export default function HistoryPage() {
           description={t("Find a past conversation to read or export it.")}
         />
       </div>
-      <Card className="flex min-h-0 flex-1 flex-col border-border p-4 shadow-sm sm:p-5">
+      <Card className="tint-card flex min-h-0 flex-1 flex-col p-4 sm:p-5">
         <div className="shrink-0 border-b border-border pb-4">
           <FilterBar
             search={search}

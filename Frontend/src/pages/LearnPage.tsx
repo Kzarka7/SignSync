@@ -100,12 +100,12 @@ export default function LearnPage() {
         <div className="min-w-0 space-y-4">
           {groups.length === 0 && <Card><p className="text-text-2">{t("No signs match. Try another word.")}</p></Card>}
           {groups.map(group => (
-            <section key={group.title} aria-label={t(group.title)}>
-              <h2 className="mb-2.5 flex items-center gap-2 text-base font-bold text-ink">
+            <section key={group.title} aria-label={t(group.title)} className="tint-card overflow-hidden rounded-xl2">
+              <h2 className="tint-head flex items-center gap-2 px-4 py-2.5 text-base font-bold text-ink">
                 {t(group.title)}
-                <span className="rounded-md bg-trust/10 px-1.5 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.labels.length}</span>
+                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.labels.length}</span>
               </h2>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2 p-3">
                 {group.labels.map(label => (
                   <li key={label}>
                     <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
@@ -125,7 +125,7 @@ export default function LearnPage() {
         </div>
 
         <aside ref={detail} className="order-first scroll-mt-4 lg:order-none lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto custom-scrollbar" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
-          <Card className="space-y-4">
+          <Card className="tint-card space-y-4">
             {/* The same stage backdrop as Live, so the mannequin looks the same in both places. */}
             <div className="live-stage rounded-xl px-3 py-6">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} onDark />

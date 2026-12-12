@@ -39,7 +39,7 @@ export default function QuickPhraseRow({ conversationType, onSelectPhrase }: Qui
       {open && (
         <div className="mt-1 flex flex-wrap gap-1.5">
           {list.map((p) => (
-            <PhraseChip key={p.id} size="sm" text={p.text} onClick={() => onSelectPhrase(p.text)} />
+            <PhraseChip key={p.id} size="sm" text={t(p.text)} onClick={() => onSelectPhrase(p.text)} />
           ))}
           {more > 0 && (
             <button type="button" onClick={() => setAll(value => !value)} aria-expanded={all}

@@ -23,14 +23,17 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
         <div className="text-base font-semibold text-text-2">{t("Confidence")}</div>
       </div>
       {avgConfidence !== null ? (
-        <>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-ink">{avgConfidence}</span>
-            <span className="text-xl font-bold text-text-2 mr-2">%</span>
-            <Badge tone={CONFIDENCE_BAND_TONE[confidenceBand(avgConfidence)]}>{t(CONFIDENCE_BAND_WORD[confidenceBand(avgConfidence)])} · {t("Overall")}</Badge>
+        // Overall on the left, each recognition type beside it on the right (wraps under it when narrow).
+        <div className="mt-2 flex flex-wrap items-start gap-x-5 gap-y-3">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl font-bold tracking-tight text-ink tabular-nums">{avgConfidence}</span>
+              <span className="text-xl font-bold text-text-2">%</span>
+            </div>
+            <Badge tone={CONFIDENCE_BAND_TONE[confidenceBand(avgConfidence)]} className="w-fit">{t(CONFIDENCE_BAND_WORD[confidenceBand(avgConfidence)])} · {t("Overall")}</Badge>
           </div>
           {Object.keys(categoryAverages).length > 0 && (
-            <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+            <div className="flex min-w-[12rem] flex-1 flex-col gap-2">
               {(Object.entries(categoryAverages) as [ConfidenceCategory, number][]).map(
                 ([category, value]) => (
                   <div key={category} className="flex justify-between gap-3 rounded-lg bg-sky px-2.5 py-2 text-base text-text-2">
@@ -41,7 +44,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
               )}
             </div>
           )}
-        </>
+        </div>
       ) : (
         <div className="mt-2 text-base text-text-2">{t("No confidence score was recorded.")}</div>
       )}

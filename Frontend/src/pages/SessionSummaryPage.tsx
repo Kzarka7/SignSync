@@ -133,7 +133,9 @@ export default function SessionSummaryPage() {
           onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
         />
 
-        <section className="custom-scrollbar grid min-w-0 grid-cols-1 content-start gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1" aria-label={t("Session overview")}>
+        {/* The overview column holds still; only Phrases used scrolls (the column scrolls only
+            as a fallback, if the fixed cards alone are taller than the screen). */}
+        <section className="custom-scrollbar flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto [&>*:not(:last-child)]:shrink-0" aria-label={t("Session overview")}>
           <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-4">
             <DurationCard durationLabel={summary.durationLabel} />
             <MessageCountCard messageCount={summary.messages.length} />
@@ -144,7 +146,7 @@ export default function SessionSummaryPage() {
             categoryAverages={summary.categoryAverages}
           />
 
-          <PhrasesUsedCard phrases={summary.phrasesUsed} />
+          <PhrasesUsedCard phrases={summary.phrasesUsed} className="lg:min-h-[10rem] lg:flex-1" />
         </section>
       </div>
 

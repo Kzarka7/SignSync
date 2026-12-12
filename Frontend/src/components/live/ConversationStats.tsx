@@ -92,7 +92,7 @@ export default function ConversationStats({ messages, elapsedSeconds, onShowMess
             {topPhrases.map(([text, count]) => (
               <span key={text} title={t("Used {n} times", { n: count })}
                 className="inline-flex min-h-8 cursor-default items-center rounded-md border border-border bg-signal-light px-2.5 py-1 text-sm font-medium text-signal-ink transition-colors duration-150 hover:bg-signal-light-hover">
-                {text} · {count}×
+                {t(text)} · {count}×
               </span>
             ))}
           </div>

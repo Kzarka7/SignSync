@@ -27,7 +27,7 @@ export default function FrequentPhrases() {
       </p>
       <div className="flex flex-wrap gap-2" aria-label={anyUsed ? t("Frequently used phrases") : t("Quick phrases")}>
         {ranked.map((p) => (
-          <PhraseChip key={p.id} text={p.uses > 0 ? `${p.text} · ${p.uses}×` : p.text} />
+          <PhraseChip key={p.id} text={p.uses > 0 ? `${t(p.text)} · ${p.uses}×` : t(p.text)} />
         ))}
       </div>
     </Card>

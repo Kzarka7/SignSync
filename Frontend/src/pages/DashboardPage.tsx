@@ -5,6 +5,7 @@ import MetricGrid from '../components/dashboard/MetricGrid'
 import RecentSessions from '../components/dashboard/RecentSessions'
 import FrequentPhrases from '../components/dashboard/FrequentPhrases'
 import FirstRunGuide from '../components/dashboard/FirstRunGuide'
+import HeaderClock from '../components/dashboard/HeaderClock'
 import { useSessionHistory } from '../hooks/useSyncedList'
 import { t } from '../i18n'
 
@@ -24,6 +25,7 @@ export default function DashboardPage() {
       <PageHeader
         title={t(getGreeting(new Date().getHours()))}
         description={t("Start a conversation whenever you need it. Session setup checks your camera and microphone before you begin.")}
+        actions={<HeaderClock />}
       />
 
       <div className="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(390px,1fr)] xl:gap-4">

@@ -63,9 +63,9 @@ export default function FAQPage() {
       <PageHeader title={t("FAQ")} description={t("Short answers to common questions about using SignSync.")} />
       <div className="space-y-4">
         {groups.map(group => (
-          <section key={group.title} aria-labelledby={`faq-${group.title}`} className="overflow-hidden rounded-xl2 border border-border bg-white">
+          <section key={group.title} aria-labelledby={`faq-${group.title}`} className="tint-card overflow-hidden rounded-xl2">
             {/* A tinted header band with the group's icon, then the questions. */}
-            <div className="flex items-center gap-3 border-b border-border bg-gradient-to-r from-trust/10 to-signal-light/60 px-5 py-3.5 sm:px-6">
+            <div className="tint-head flex items-center gap-3 px-5 py-3.5 sm:px-6">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-trust text-white" aria-hidden="true"><group.icon size={20} /></span>
               <h2 id={`faq-${group.title}`} className="text-xl font-bold text-ink">{t(group.title)}</h2>
               <span className="ml-auto rounded-md bg-white/80 px-2 py-0.5 text-sm font-semibold text-trust tabular-nums">{group.questions.length}</span>
