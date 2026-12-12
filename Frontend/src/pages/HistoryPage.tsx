@@ -10,7 +10,7 @@ import FilterBar, {
   RangeFilter,
 } from "../components/history/FilterBar";
 import Button from "../components/shared/Button";
-import { Download, Trash2 } from "lucide-react";
+import { Download, ListChecks, Trash2 } from "lucide-react";
 import SessionHistoryCard from "../components/history/SessionHistoryCard";
 import Card from "../components/shared/Card";
 import { ConversationSession, SavedSession } from "../types/session";
@@ -97,10 +97,10 @@ export default function HistoryPage() {
   // Multi-select: ids of the ticked sessions (only those still shown count).
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false)
-  // Selecting is off until one of the two buttons starts it, for that action only.
-  const [selectMode, setSelectMode] = useState<'export' | 'delete' | null>(null)
+  // Selecting is off until the Select button turns it on; then Export and Delete act on the ticked sessions.
+  const [selectMode, setSelectMode] = useState(false)
   function stopSelecting() {
-    setSelectMode(null)
+    setSelectMode(false)
     setSelectedIds(new Set())
   }
   const selectedShown = filteredSessions.filter(s => selectedIds.has(s.id))
@@ -178,15 +178,14 @@ export default function HistoryPage() {
               {selectMode ? (
                 <>
                   <Button size="md" onClick={stopSelecting}>{t("Cancel")}</Button>
-                  {selectMode === 'export' ? (
-                    <Button size="md" variant="primary" disabled={selectedShown.length === 0} onClick={() => { downloadSelected(); stopSelecting() }}>
-                      <Download size={18} aria-hidden="true" />{t('Export ({n})', { n: selectedShown.length })}
-                    </Button>
-                  ) : (
-                    <Button size="md" variant="danger-solid" disabled={selectedShown.length === 0} onClick={() => setConfirmingBulkDelete(true)}>
-                      <Trash2 size={18} aria-hidden="true" />{t('Delete ({n})', { n: selectedShown.length })}
-                    </Button>
-                  )}
+                  <Button size="md" disabled={selectedShown.length === 0} onClick={() => { downloadSelected(); stopSelecting() }}
+                    className="min-h-11 justify-center !border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
+                    <Download size={18} aria-hidden="true" />{t('Export ({n})', { n: selectedShown.length })}
+                  </Button>
+                  <Button size="md" variant="danger" disabled={selectedShown.length === 0} onClick={() => setConfirmingBulkDelete(true)}
+                    className="min-h-11 justify-center enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
+                    <Trash2 size={18} aria-hidden="true" />{t('Delete ({n})', { n: selectedShown.length })}
+                  </Button>
                   {/* Select all: a bare checkbox in the same column as each card's checkbox. */}
                   <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center" title={t("Select all shown")}>
                     <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal"
@@ -197,16 +196,9 @@ export default function HistoryPage() {
                 <>
                   {filtersApplied && filteredSessions.length > 0 && <Button size="sm" onClick={clearFilters}>{t("Clear filters")}</Button>}
                   {filteredSessions.length > 0 && (
-                    <>
-                      <Button size="md" title={t("Select sessions to export")} onClick={() => setSelectMode('export')}
-                        className="min-h-11 justify-center !border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
-                        <Download size={18} aria-hidden="true" />{t("Select to export")}
-                      </Button>
-                      <Button size="md" variant="danger" title={t("Select sessions to delete")} onClick={() => setSelectMode('delete')}
-                        className="min-h-11 justify-center enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
-                        <Trash2 size={18} aria-hidden="true" />{t("Select to delete")}
-                      </Button>
-                    </>
+                    <Button size="md" title={t("Select sessions to export or delete")} onClick={() => setSelectMode(true)} className="min-h-11 justify-center">
+                      <ListChecks size={18} aria-hidden="true" />{t("Select")}
+                    </Button>
                   )}
                 </>
               )}
