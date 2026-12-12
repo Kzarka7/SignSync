@@ -20,7 +20,7 @@ const BAND_LOOK: Record<ConfidenceBand, { icon: typeof CheckCircle2; tile: strin
   low: { icon: XCircle, tile: 'border-danger-border bg-danger-light text-danger' },
 }
 
-const box = 'flex items-center gap-3 rounded-xl border border-border bg-surface p-3'
+const box = 'flex items-center gap-3 rounded-xl border border-border bg-surface p-2.5'
 const tile = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border'
 
 export default function ConfidenceCard({ avgConfidence, categoryAverages, className }: ConfidenceCardProps) {
@@ -35,10 +35,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
         <div className="flex min-w-0 flex-col gap-3">
           <div className={box}>
             <span className={`${tile} border-success/40 bg-success-light text-success-dark`} aria-hidden="true"><Target size={20} /></span>
-            <div className="min-w-0">
-              <div className="text-base font-semibold text-ink">{t("Confidence")}</div>
-              <div className="text-sm text-text-2">{t("Average for the whole session")}</div>
-            </div>
+            <div className="min-w-0 text-base font-semibold text-ink" title={t("Average for the whole session")}>{t("Confidence")}</div>
           </div>
           <div className={box}>
             {avgConfidence !== null && look && band ? (
