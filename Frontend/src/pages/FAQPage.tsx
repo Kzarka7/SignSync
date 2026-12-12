@@ -13,7 +13,7 @@ const groups: { title: string; icon: LucideIcon; questions: Question[] }[] = [
     icon: MessagesSquare,
     questions: [
       { q: 'How do I start a conversation?',
-        a: 'Press Start conversation on the Dashboard.',
+        a: 'Press Start conversation on Home.',
         more: 'Session setup checks the camera and microphone, then opens the conversation.',
         link: { to: '/setup', label: 'Go to Session setup' } },
       { q: 'Where should the signer stand?',

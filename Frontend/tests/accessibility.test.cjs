@@ -61,6 +61,7 @@ test('components use color tokens, not raw hex values', () => {
 })
 
 test('every page has its own tab title', () => {
+  assert.equal(pageTitle('/home'), 'Home · SignSync')
   assert.equal(pageTitle('/dashboard'), 'Dashboard · SignSync')
   assert.equal(pageTitle('/summary/abc'), 'Session summary · SignSync')
   assert.equal(pageTitle('/privacy'), 'Privacy and your data · SignSync')

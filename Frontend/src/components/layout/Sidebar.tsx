@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../../services/landmarks/liveRecognitionPolicy'
 import { useAppSettings } from '../../store/appSettingsStore'
 import {
+  House,
   LayoutDashboard,
   Video,
   History,
@@ -34,7 +35,7 @@ interface NavItem {
 
 // The user's pages, in the order of a visit: start, talk, look back, learn, help, set up.
 const userItems: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/home", label: "Home", icon: House },
   { to: "/live", label: "Live conversation", icon: Video, activePaths: ["/live", "/setup"] },
   { to: "/history", label: "History", icon: History, activePaths: ["/history", "/summary"] },
   { to: "/learn", label: "Learn signs", icon: GraduationCap },
@@ -42,9 +43,10 @@ const userItems: NavItem[] = [
   { to: "/settings", label: "Settings", icon: Settings, activePaths: ["/settings", "/privacy"] },
 ];
 
-// Developer tools: their own group under a divider, listed only when
+// Developer tools (the statistics Dashboard among them): their own group under a divider, listed only when
 // Settings → Developer mode is on (or while one of them is open).
 const developerItems: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/dataset-collector", label: "Dataset Collector", icon: Database },
   { to: "/recognition-lab", label: "Recognition lab", icon: FlaskConical },
   { to: "/live-test", label: "Live test run", icon: ClipboardCheck },
@@ -94,7 +96,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       >
         {!isCollapsed && (
           <NavLink
-            to="/dashboard"
+            to="/home"
             className="flex items-center gap-2 overflow-hidden"
           >
             <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-signal to-trust flex-shrink-0" />

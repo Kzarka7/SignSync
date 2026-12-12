@@ -2,6 +2,7 @@ import { t } from '../i18n'
 
 // Browser tab title per page, so screen readers and the tab list say where you are.
 const PAGE_TITLES: [prefix: string, label: string][] = [
+  ['/home', 'Home'],
   ['/dashboard', 'Dashboard'],
   ['/setup', 'Session setup'],
   ['/live', 'Live conversation'],
