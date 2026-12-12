@@ -44,9 +44,9 @@ export default function RecentSessions() {
       {sessions.length === 0 && (
         <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">{t("No sessions yet. Start a live conversation to see it here.")}</div>
       )}
-      {/* The same card as History, without buttons (open, export and delete live in History). */}
+      {/* The same card as History, without buttons; the whole card opens the summary. */}
       {sessions.map((s) => (
-        <SessionHistoryCard key={s.id} session={s} />
+        <SessionHistoryCard key={s.id} session={s} href={`/summary/${s.id}`} />
       ))}
     </Card>
   )
