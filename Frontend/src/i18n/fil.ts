@@ -875,4 +875,6 @@ export const FIL: Record<string, string> = {
   'Talk with a Deaf signer,': 'Makipag-usap sa isang Deaf na sumesenyas,',
   'without an interpreter.': 'kahit walang interpreter.',
   'Card language': 'Wika ng card',
+  'Play': 'I-play',
+  'Pause': 'I-pause',
 }
