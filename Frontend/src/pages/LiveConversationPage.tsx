@@ -457,7 +457,7 @@ export default function LiveConversationPage() {
         <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4rem)+1.5rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
-            <div className="rounded-lg border border-border bg-signal-light px-3 py-2.5">
+            <div className="tint-card rounded-lg px-3 py-2.5">
               {fingerspelling ? (
                 <form onSubmit={event => { event.preventDefault(); sendDraft() }}>
                   <label htmlFor="live-fingerspelling-draft" className="sr-only">{t("Fingerspelling draft")}</label>
