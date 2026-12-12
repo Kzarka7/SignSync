@@ -171,9 +171,11 @@ export default function LearnPage() {
                     <button type="button" onClick={() => setReplays(n => n + 1)} className={chip(false)} title={t("Play the sign again from the start")}>
                       <RotateCcw size={12} aria-hidden="true" />{t("Replay")}
                     </button>
-                    <button type="button" onClick={() => setPaused(p => !p)} className={chip(false)}
+                    {/* Icon only: same 30 px height as the text buttons, a square-ish 36 px wide, icon centred. */}
+                    <button type="button" onClick={() => setPaused(p => !p)} className={`${chip(false)} h-[30px] w-9 justify-center !px-0`}
                       aria-label={paused ? t('Play') : t('Pause')} title={paused ? t('Play') : t('Pause')}>
-                      {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+                      {/* Play nudged 1 px right: its triangle sits left of the 24 px box. */}
+                      {paused ? <Play size={14} aria-hidden="true" className="translate-x-px" /> : <Pause size={14} aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
