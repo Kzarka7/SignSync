@@ -55,7 +55,7 @@ function TodayPanel() {
         {today > 0 && <> · {t('{n} messages', { n: messagesToday })}</>}
       </p>
 
-      <div className="mt-4 border-t border-border pt-4">
+      <div className="mt-4 border-t border-border pt-4 [@media(max-height:860px)]:mt-3 [@media(max-height:860px)]:pt-3">
         <h3 className="text-base font-semibold text-text-2">{t('Last conversation')}</h3>
         {last ? (
           <>
@@ -66,7 +66,7 @@ function TodayPanel() {
             </p>
             <Link
               to={`/summary/${encodeURIComponent(last.id)}`}
-              className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-signal underline-offset-4 hover:text-signal-hover hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-signal underline-offset-4 hover:text-signal-hover hover:underline"
             >
               {t('Open its summary')}
               <ChevronRight size={18} aria-hidden="true" />
@@ -94,11 +94,6 @@ function TodayPanel() {
           </ul>
         </div>
       )}
-
-      <Link to="/history" className="mt-auto inline-flex min-h-11 items-center gap-1 self-start pt-3 text-base font-semibold text-signal underline-offset-4 hover:text-signal-hover hover:underline">
-        {t('See all in History')}
-        <ChevronRight size={18} aria-hidden="true" />
-      </Link>
     </section>
   )
 }
@@ -127,7 +122,7 @@ export default function HomePage() {
                 <li key={to}>
                   <Link
                     to={to}
-                    className="group flex w-full min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors duration-150 ease-out hover:border-signal/50 hover:bg-signal-light motion-reduce:transition-none"
+                    className="group flex w-full min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 [@media(max-height:860px)]:py-1.5 transition-colors duration-150 ease-out hover:border-signal/50 hover:bg-signal-light motion-reduce:transition-none"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-tint text-trust" aria-hidden="true">
                       <Icon size={20} />
