@@ -125,7 +125,7 @@ export default function DashboardPage() {
           description={stats.overTime.unit === 'week' ? t('Sessions per week.') : t('Sessions per day.')}
         >
           {empty ? <EmptyNote>{t('No sessions in this period.')}</EmptyNote> : (
-            <ColumnChart data={overTime} caption={t('Sessions over time')} valueLabel={t('sessions')} every={overTime.length > 16 ? Math.ceil(overTime.length / 10) : 1} />
+            <ColumnChart data={overTime} caption={t('Sessions over time')} valueLabel={t('sessions')} every={Math.max(1, Math.ceil(overTime.length / 8))} />
           )}
         </StatPanel>
         <StatPanel titleId="stats-who" title={t('Who said what')} description={t('Every message, by how it was sent.')}>
