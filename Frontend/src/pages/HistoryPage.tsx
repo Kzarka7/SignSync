@@ -164,13 +164,11 @@ export default function HistoryPage() {
           {/* One row above the list. Normally: the count, Clear filters, and two small
               buttons that start selecting (to export or to delete). While selecting:
               tick all, the count, Cancel and the one action. Checkboxes show only then. */}
-          <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
+          <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 pl-1 pr-[17px] sm:pr-[21px]">
             {selectMode ? (
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold text-ink">
-                <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal"
-                  aria-label={t("Select all shown")} />
-                {selectedShown.length > 0 ? t('{n} selected', { n: selectedShown.length }) : t("Select all shown")}
-              </label>
+              <p className="text-sm font-semibold text-text-2" aria-live="polite">
+                {t('{n} selected', { n: selectedShown.length })}
+              </p>
             ) : (
               <p className="text-sm font-semibold text-text-2" aria-live="polite">
                 {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
@@ -189,19 +187,24 @@ export default function HistoryPage() {
                       <Trash2 size={18} aria-hidden="true" />{t('Delete ({n})', { n: selectedShown.length })}
                     </Button>
                   )}
+                  {/* Select all: a bare checkbox in the same column as each card's checkbox. */}
+                  <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center" title={t("Select all shown")}>
+                    <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal"
+                      aria-label={t("Select all shown")} />
+                  </label>
                 </>
               ) : (
                 <>
                   {filtersApplied && filteredSessions.length > 0 && <Button size="sm" onClick={clearFilters}>{t("Clear filters")}</Button>}
                   {filteredSessions.length > 0 && (
                     <>
-                      <Button size="md" title={t("Select sessions to export")} aria-label={t("Select sessions to export")} onClick={() => setSelectMode('export')}
-                        className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
-                        <Download size={18} aria-hidden="true" />
+                      <Button size="md" title={t("Select sessions to export")} onClick={() => setSelectMode('export')}
+                        className="min-h-11 justify-center !border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
+                        <Download size={18} aria-hidden="true" />{t("Select to export")}
                       </Button>
-                      <Button size="md" variant="danger" title={t("Select sessions to delete")} aria-label={t("Select sessions to delete")} onClick={() => setSelectMode('delete')}
-                        className="h-11 w-11 justify-center !p-0 enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
-                        <Trash2 size={18} aria-hidden="true" />
+                      <Button size="md" variant="danger" title={t("Select sessions to delete")} onClick={() => setSelectMode('delete')}
+                        className="min-h-11 justify-center enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
+                        <Trash2 size={18} aria-hidden="true" />{t("Select to delete")}
                       </Button>
                     </>
                   )}

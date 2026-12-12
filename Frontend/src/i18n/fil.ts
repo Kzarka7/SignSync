@@ -805,4 +805,6 @@ export const FIL: Record<string, string> = {
   'Delete ({n})': 'Burahin ({n})',
   'Select sessions to export': 'Pumili ng mga session na ie-export',
   'Select sessions to delete': 'Pumili ng mga session na buburahin',
+  'Select to export': 'Pumili para i-export',
+  'Select to delete': 'Pumili para burahin',
 }

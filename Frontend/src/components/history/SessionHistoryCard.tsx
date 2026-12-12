@@ -45,12 +45,6 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
   return (
     <article className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal ring-1 ring-signal' : ''} lg:flex-row lg:items-center lg:gap-5`}>
       <div className="flex min-w-0 flex-1 items-center gap-4">
-        {onSelectChange && (
-          <label className="-m-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
-            <input type="checkbox" checked={selected} onChange={event => onSelectChange(session, event.target.checked)}
-              aria-label={t('Select {name}', { name: session.title })} className="h-5 w-5 cursor-pointer accent-signal" />
-          </label>
-        )}
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
         </div>
@@ -75,6 +69,14 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
         </div>
       </div>
       {/* One primary action (open the summary); export and delete are 44 x 44 icons, delete last. */}
+      {/* While selecting, a checkbox at the far right takes the place of the buttons
+          (same column as the select-all box above the list). */}
+      {onSelectChange ? (
+        <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center self-end lg:self-auto">
+          <input type="checkbox" checked={selected} onChange={event => onSelectChange(session, event.target.checked)}
+            aria-label={t('Select {name}', { name: session.title })} className="h-5 w-5 cursor-pointer accent-signal" />
+        </label>
+      ) : (
       <div className="flex items-center gap-2 lg:shrink-0">
         {onOpen && <Button size="md" variant="primary" className="min-h-11 justify-center text-base" onClick={() => onOpen?.(session)}>
           <FileText size={18} aria-hidden="true" />
@@ -87,6 +89,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
           <Trash2 size={18} aria-hidden="true" />
         </Button>}
       </div>
+      )}
     </article>
   );
 }
