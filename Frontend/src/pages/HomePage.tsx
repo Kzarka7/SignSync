@@ -58,7 +58,7 @@ export default function HomePage() {
 
             <ul className="mt-9 grid gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-trust-soft [@media(max-height:820px)]:mt-6">
               {features.map(({ icon: Icon, title, text }, index) => (
-                <li key={title} className={index === 0 ? 'md:pr-7' : index === 1 ? 'md:px-7' : 'md:pl-7'}>
+                <li key={title} className={index === 0 ? 'md:pr-5 2xl:pr-7' : index === 1 ? 'md:px-5 2xl:px-7' : 'md:pl-5 2xl:pl-7'}>
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-trust-light text-trust-mid ring-1 ring-inset ring-trust-soft" aria-hidden="true">
                     <Icon size={22} strokeWidth={2.25} />
                   </span>
