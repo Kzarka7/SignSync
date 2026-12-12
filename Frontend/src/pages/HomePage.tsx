@@ -32,11 +32,11 @@ function sameDay(a: Date, b: Date) {
 // back to its transcript). Facts only; the statistics live on the Dashboard.
 function TodayPanel() {
   const sessions = useSessionHistory()
-  const { today, messagesToday, last } = useMemo(() => {
+  const { today, messagesToday, last, earlier } = useMemo(() => {
     const now = new Date()
     const sorted = [...sessions].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
     const todays = sorted.filter(s => sameDay(new Date(s.startedAt), now))
-    return { today: todays.length, messagesToday: todays.reduce((n, s) => n + s.messages.length, 0), last: sorted[0] }
+    return { today: todays.length, messagesToday: todays.reduce((n, s) => n + s.messages.length, 0), last: sorted[0], earlier: todays.slice(1, 4) }
   }, [sessions])
 
   const lastWhen = last ? new Date(last.startedAt) : null
@@ -47,7 +47,7 @@ function TodayPanel() {
     : ''
 
   return (
-    <section aria-labelledby="home-today-title" className="tint-card rounded-xl2 p-5">
+    <section aria-labelledby="home-today-title" className="tint-card flex flex-1 flex-col rounded-xl2 p-5">
       <h2 id="home-today-title" className="text-xl font-bold text-ink">{t('Today')}</h2>
       <p className="mt-2 text-base text-text-2">
         <span className="font-display text-3xl font-bold tabular-nums text-ink">{today}</span>{' '}
@@ -62,7 +62,7 @@ function TodayPanel() {
             <p className="mt-1 truncate text-lg font-semibold text-ink" title={last.sessionName || t('Untitled session')}>{last.sessionName || t('Untitled session')}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-text-2">
               <span className="inline-flex items-center gap-1.5"><Clock3 size={16} aria-hidden="true" />{whenText} · {formatDuration(last.durationSeconds, t)}</span>
-              <span className="inline-flex items-center gap-1.5"><MessageSquare size={16} aria-hidden="true" />{t('{n} messages', { n: last.messages.length })}</span>
+              <span className="inline-flex items-center gap-1.5"><MessageSquare size={16} aria-hidden="true" />{last.messages.length === 1 ? t('1 message') : t('{n} messages', { n: last.messages.length })}</span>
             </p>
             <Link
               to={`/summary/${encodeURIComponent(last.id)}`}
@@ -76,6 +76,28 @@ function TodayPanel() {
           <p className="mt-1 text-base leading-relaxed text-text-2">{t('No conversations yet. Your first one will show here.')}</p>
         )}
       </div>
+
+      {/* Earlier today: plain facts, read-only (History has the rest). */}
+      {earlier.length > 0 && (
+        <div className="mt-4 border-t border-border pt-4">
+          <h3 className="text-base font-semibold text-text-2">{t('Earlier today')}</h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {earlier.map(s => (
+              <li key={s.id} className="flex items-baseline justify-between gap-3 text-base">
+                <span className="min-w-0 truncate text-ink">{s.sessionName || t('Untitled session')}</span>
+                <span className="shrink-0 tabular-nums text-text-2">
+                  {new Date(s.startedAt).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })} · {s.messages.length === 1 ? t('1 message') : t('{n} messages', { n: s.messages.length })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <Link to="/history" className="mt-auto inline-flex min-h-11 items-center gap-1 self-start pt-3 text-base font-semibold text-signal underline-offset-4 hover:text-signal-hover hover:underline">
+        {t('See all in History')}
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
     </section>
   )
 }
@@ -97,11 +119,11 @@ export default function HomePage() {
         <div className="flex min-w-0 flex-col gap-4">
           <TodayPanel />
 
-          <nav aria-labelledby="home-next-title" className="tint-card flex flex-1 flex-col rounded-xl2 p-5">
+          <nav aria-labelledby="home-next-title" className="tint-card rounded-xl2 p-5">
             <h2 id="home-next-title" className="mb-3 text-xl font-bold text-ink">{t("Also here")}</h2>
-            <ul className="flex flex-1 flex-col gap-2.5">
+            <ul className="flex flex-col gap-2.5">
               {helpLinks.map(({ to, label, text, icon: Icon }) => (
-                <li key={to} className="flex flex-1">
+                <li key={to}>
                   <Link
                     to={to}
                     className="group flex w-full min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors duration-150 ease-out hover:border-signal/50 hover:bg-signal-light motion-reduce:transition-none"
