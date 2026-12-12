@@ -1,5 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import type { ReactNode } from "react";
 import { CalendarDays, Clock3, Download, FileText, MessageSquareText, Trash2, Video } from "lucide-react";
 import { ConversationSession } from "../../types/session";
 import Button from "../shared/Button";
@@ -14,8 +13,6 @@ interface SessionHistoryCardProps {
   // Multi-select in History: a checkbox at the start of the card.
   selected?: boolean
   onSelectChange?: (session: ConversationSession, selected: boolean) => void
-  // The whole card opens the session (Dashboard Recent sessions, which has no buttons).
-  href?: string
 }
 
 function startedLabel(iso: string) {
@@ -41,17 +38,12 @@ function Meta({ icon: Icon, children }: { icon: typeof Clock3; children: ReactNo
   )
 }
 
-export default function SessionHistoryCard({ session, onOpen, onDownload, onDelete, selected = false, onSelectChange, href }: SessionHistoryCardProps) {
-  const navigate = useNavigate();
-  const open = href ? () => navigate(href) : undefined;
+export default function SessionHistoryCard({ session, onOpen, onDownload, onDelete, selected = false, onSelectChange }: SessionHistoryCardProps) {
   const hasConfidence = session.avgConfidence !== undefined;
   const lowConfidence = hasConfidence && (session.avgConfidence as number) < 90;
 
   return (
-    <article
-      {...(open ? { role: 'link', tabIndex: 0, 'aria-label': t('Open {name}', { name: session.title }), onClick: open,
-        onKeyDown: (event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } } } : {})}
-      className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal ring-1 ring-signal' : ''} ${open ? 'cursor-pointer hover:!border-signal hover:bg-signal-light/30' : ''} lg:flex-row lg:items-center lg:gap-5`}>
+    <article className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal ring-1 ring-signal' : ''} lg:flex-row lg:items-center lg:gap-5`}>
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
