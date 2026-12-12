@@ -36,6 +36,8 @@ export default function HomePage() {
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)]">
         <section aria-labelledby="home-about-title" className="flex min-h-0 flex-col rounded-xl2 border border-border bg-surface px-6 py-7 sm:px-10 sm:py-10">
+          {/* The intro sits centred in the space above the steps on tall screens. */}
+          <div className="my-auto">
           <h2 id="home-about-title" className="max-w-[18ch] text-balance font-display text-4xl font-bold leading-[1.1] tracking-[-0.02em] text-ink 2xl:text-5xl">
             {t('Talk with a Deaf signer, without an interpreter.')}
           </h2>
@@ -54,8 +56,9 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          </div>
 
-          <div className="mt-auto pt-8 [@media(max-height:820px)]:hidden">
+          <div className="pt-8 [@media(max-height:820px)]:hidden">
             <h3 className="text-base font-semibold text-text-2">{t('How a conversation works')}</h3>
             <ol className="mt-3 grid gap-4 border-t border-border pt-4 md:grid-cols-3 md:gap-8">
               {steps.map((step, index) => (
