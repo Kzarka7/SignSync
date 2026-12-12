@@ -40,7 +40,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
   const lowConfidence = hasConfidence && (session.avgConfidence as number) < 90;
 
   return (
-    <article className="mb-3 flex flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 lg:flex-row lg:items-center lg:gap-5">
+    <article className="mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 lg:flex-row lg:items-center lg:gap-5">
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
@@ -71,12 +71,12 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
           <FileText size={18} aria-hidden="true" />
           <span>{t("Open")}</span>
         </Button>
-        <Button size="md" title={t("Export session")} aria-label={t('Export {name}', { name: session.title })} className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white" onClick={() => onDownload?.(session)}>
+        {onDownload && <Button size="md" title={t("Export session")} aria-label={t('Export {name}', { name: session.title })} className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white" onClick={() => onDownload?.(session)}>
           <Download size={18} aria-hidden="true" />
-        </Button>
-        <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger" className="h-11 w-11 justify-center !p-0 enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white" onClick={() => onDelete?.(session)}>
+        </Button>}
+        {onDelete && <Button size="md" title={t("Delete session")} aria-label={t('Delete {name}', { name: session.title })} variant="danger" className="h-11 w-11 justify-center !p-0 enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white" onClick={() => onDelete?.(session)}>
           <Trash2 size={18} aria-hidden="true" />
-        </Button>
+        </Button>}
       </div>
     </article>
   );

@@ -790,4 +790,5 @@ export const FIL: Record<string, string> = {
   'Cancel check': 'Kanselahin ang pagsusuri',
   'Hide camera': 'Itago ang camera',
   'Show camera': 'Ipakita ang camera',
+  'e.g. Asking about enrollment': 'hal. Nagtatanong tungkol sa enrollment',
 }

@@ -26,7 +26,7 @@ export default function SessionDetails({ sessionName, onSessionNameChange, defau
         type="text"
         value={sessionName}
         onChange={(e) => onSessionNameChange(e.target.value)}
-        placeholder={t("e.g. Registrar's office, 2nd floor")}
+        placeholder={t("e.g. Asking about enrollment")}
         aria-describedby="session-name-hint"
         className="mt-3 min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-base font-medium text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
       />

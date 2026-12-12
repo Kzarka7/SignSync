@@ -10,8 +10,7 @@ import CameraCheckCard from '../components/session-setup/CameraCheckCard'
 import { useDeviceReadiness } from '../hooks/useDeviceReadiness'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
-import { CONVERSATION_TYPE_LABELS } from '../types/conversation'
-import { locale, t } from '../i18n'
+import { t } from '../i18n'
 
 // Sits between Dashboard and Live Conversation. Its job: confirm devices
 // actually work and capture conversation context BEFORE any camera
@@ -20,24 +19,21 @@ import { locale, t } from '../i18n'
 export default function SessionSetupPage() {
   const navigate = useNavigate()
   const readiness = useDeviceReadiness()
-  const { conversationType, sessionName, setSessionName, beginConversation, cameraCheck, setCameraCheck } =
+  const { sessionName, setSessionName, beginConversation, cameraCheck, setCameraCheck } =
     useSessionSetupStore()
   const startSession = useSessionStore((s) => s.startSession)
 
   const devicesBlocked = readiness.camera === 'error' || readiness.microphone === 'error'
   const devicesChecking = readiness.camera === 'checking' || readiness.microphone === 'checking'
 
-  // A name nobody typed still tells sessions apart in History: the setting
-  // and the time the conversation begins, e.g. "Medical · 9:48 PM" (S5).
-  const defaultName = (at: Date) =>
-    `${t(CONVERSATION_TYPE_LABELS[conversationType])} · ${at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`
+  // Left empty, the session is saved as "Untitled session" (Live does that
+  // when it saves); History still tells them apart by date and time.
 
   function handleBegin() {
     // Stamps a fresh session id + start time for this conversation, so
     // the elapsed timer and the eventual History record both start
     // counting from "Begin conversation", not from whenever the app
     // happened to load.
-    if (!sessionName.trim()) setSessionName(defaultName(new Date()))
     startSession()
     beginConversation()
     navigate('/live')
@@ -62,7 +58,7 @@ export default function SessionSetupPage() {
           <SessionDetails
             sessionName={sessionName}
             onSessionNameChange={setSessionName}
-            defaultName={defaultName(new Date())}
+            defaultName={t("Untitled session")}
           />
           <CameraCheckCard result={cameraCheck} onResult={setCameraCheck} cameraBlocked={readiness.camera === 'error'} />
         </section>
