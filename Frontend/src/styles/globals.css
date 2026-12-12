@@ -219,19 +219,17 @@ input:disabled {
   .live-page button:not(:disabled):active { transform: none; }
 }
 
-/* Floating panels on the Live stage (topbar, side panels). Paper that fades
-   to the faint blue tint, a little see-through (Settings → Live panel
-   opacity sets --panel-alpha on the stage) with the stage blurred behind
-   it, a light top edge and a soft teal-tinted shadow, so they read as
-   lit cards over the stage instead of flat white boxes. */
+/* Floating panels on the Live stage (topbar, side panels): solid (owner's
+   choice, no see-through), the same paper-to-blue fade as .tint-card on the
+   other pages, a light top edge and a soft shadow over the stage. The blue end
+   of the fade is mixed onto paper so nothing behind shows through. */
 .stage-panel {
-  --a: var(--panel-alpha, 1);
-  /* The same paper-to-blue fade as .tint-card on the other pages, see-through by the Live panel opacity setting. */
-  background: linear-gradient(180deg, rgb(var(--color-surface) / var(--a)) 0%, rgb(var(--color-surface-tint) / var(--a)) 45%, rgb(var(--color-signal-light) / calc(var(--a) * 0.5)) 100%);
+  --a: 1;
+  background:
+    linear-gradient(180deg, rgb(var(--color-surface)) 0%, rgb(var(--color-surface-tint)) 45%, rgb(var(--color-signal-light) / 0.5) 100%),
+    rgb(var(--color-surface));
   border: 1px solid rgb(var(--color-border));
   box-shadow: inset 0 1px 0 rgb(var(--color-surface) / 0.9), 0 18px 40px -18px rgb(var(--color-ink) / 0.55), 0 2px 6px rgb(var(--color-ink) / 0.12);
-  backdrop-filter: blur(14px) saturate(1.25);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
 }
 /* A Signal Wash strip behind each panel's title, so headers are easy to find. */
 .stage-panel-head {
