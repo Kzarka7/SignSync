@@ -64,12 +64,13 @@ export default function SessionSetupPage() {
             onSessionNameChange={setSessionName}
             defaultName={defaultName(new Date())}
           />
-          {readiness.camera !== 'error' && <CameraCheckCard result={cameraCheck} onResult={setCameraCheck} />}
+          <CameraCheckCard result={cameraCheck} onResult={setCameraCheck} cameraBlocked={readiness.camera === 'error'} />
         </section>
 
         <aside className="flex min-w-0 flex-col gap-4" aria-label={t("Devices and start")}>
-          <SessionReadyCard devicesBlocked={devicesBlocked} devicesChecking={devicesChecking} onBegin={handleBegin} />
+          {/* Order of the first version: 1 name, 2 camera check, 3 devices, 4 begin. */}
           <DeviceReadinessCard readiness={readiness} />
+          <SessionReadyCard devicesBlocked={devicesBlocked} devicesChecking={devicesChecking} onBegin={handleBegin} />
         </aside>
       </div>
     </Page>

@@ -783,4 +783,11 @@ export const FIL: Record<string, string> = {
   'Please come back tomorrow': 'Bumalik po kayo bukas',
   'Average for the whole session': 'Karaniwan sa buong session',
   'No breakdown for this session.': 'Walang hati-hati para sa session na ito.',
+  'Helps you find this conversation in History. Left empty, it is called {name}.': 'Para madali mong mahanap ang usapang ito sa History. Kapag walang laman, tatawagin itong {name}.',
+  'e.g. Registrar\'s office, 2nd floor': 'hal. Opisina ng registrar, 2nd floor',
+  'The camera and microphone need to work before you can begin. See Devices above.': 'Kailangang gumagana ang camera at mikropono bago magsimula. Tingnan ang Mga device sa itaas.',
+  'Fix the camera in Devices first, then run the check.': 'Ayusin muna ang camera sa Mga device, saka patakbuhin ang pagsusuri.',
+  'Cancel check': 'Kanselahin ang pagsusuri',
+  'Hide camera': 'Itago ang camera',
+  'Show camera': 'Ipakita ang camera',
 }

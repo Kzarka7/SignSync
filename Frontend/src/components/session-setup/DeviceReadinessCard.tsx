@@ -1,5 +1,6 @@
 import { Volume2, Video, Mic, RotateCcw, type LucideIcon } from 'lucide-react'
 import Card from '../shared/Card'
+import StepCircle from './StepCircle'
 import Button from '../shared/Button'
 import Badge from '../shared/Badge'
 import type { DeviceProblem, DeviceReadiness } from '../../hooks/useDeviceReadiness'
@@ -46,8 +47,13 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
   const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
     <Card className="p-4 shadow-sm sm:p-5">
-      <h2 className="text-xl font-bold text-ink">{t("Devices")}</h2>
-      <p className="mt-1 text-base text-text-2">{t("SignSync checks these when the page opens.")}</p>
+      <div className="flex items-start gap-3">
+        <StepCircle n={3} />
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold text-ink">{t("Devices")}</h2>
+          <p className="mt-1 text-base text-text-2">{t("SignSync checks these when the page opens.")}</p>
+        </div>
+      </div>
       <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3" aria-live="polite">
         <DeviceRow icon={Video} name="Camera" state={readiness.camera} />
         <DeviceRow icon={Mic} name="Microphone" state={readiness.microphone} />

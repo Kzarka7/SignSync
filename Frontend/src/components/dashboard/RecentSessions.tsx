@@ -39,7 +39,7 @@ export default function RecentSessions() {
     <Card className="border-border p-4 shadow-sm sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{t("Recent sessions")}</h2>
-        {sessions.length > 0 && <Link to="/history" className="text-base font-semibold text-signal underline underline-offset-4 hover:text-signal-hover">{t("See all in History")}</Link>}
+        {sessions.length > 0 && <Link to="/history" className="text-base font-semibold text-signal hover:text-signal-hover">{t("See all in History")}</Link>}
       </div>
       {sessions.length === 0 && (
         <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">{t("No sessions yet. Start a live conversation to see it here.")}</div>

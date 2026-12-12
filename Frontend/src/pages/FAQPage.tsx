@@ -59,7 +59,7 @@ const groups: { title: string; icon: LucideIcon; questions: Question[] }[] = [
 
 export default function FAQPage() {
   return (
-    <Page width="narrow">
+    <Page>
       <PageHeader title={t("FAQ")} description={t("Short answers to common questions about using SignSync.")} />
       <div className="space-y-4">
         {groups.map(group => (

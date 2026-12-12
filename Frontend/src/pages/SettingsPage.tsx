@@ -30,7 +30,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <Page width="narrow">
+    <Page>
       <PageHeader title={t("Settings")} description={t("Tune how SignSync looks, sounds, and responds to you.")} />
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <SettingsNav onSelect={id => {
