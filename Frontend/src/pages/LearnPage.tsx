@@ -13,6 +13,7 @@ import {
   ALPHABET_LABELS, AVATAR_SIGN_LABELS, SIGN_CATEGORIES, categoryOf, relatedSigns, signFilipino, signMeaning,
 } from '../services/signs/signCatalog'
 import { matchesProgress, readProgress, recordAttempt, type ProgressFilter } from '../services/signs/learnProgress'
+import { scrollBehavior } from '../utils/scrollBehavior'
 import { t } from '../i18n'
 
 type Tab = 'signs' | 'alphabet'
@@ -49,7 +50,7 @@ export default function LearnPage() {
     setSelected(label)
     setTrying(false)
     // Below xl the details sit above the list: bring them into view.
-    if (window.matchMedia('(max-width: 1279px)').matches) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (window.matchMedia('(max-width: 1279px)').matches) detail.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }
   function switchTab(next: Tab) {
     setTab(next)

@@ -13,6 +13,7 @@ import Toggle from '../components/settings/Toggle'
 import SpeechOutputSettings from '../components/settings/SpeechOutputSettings'
 import SignCorrectionsSettings from '../components/settings/SignCorrectionsSettings'
 import { DEFAULT_RECOGNITION_SETTINGS, getRecognitionSettings, RECOGNITION_SETTING_LIMITS, updateRecognitionSettings } from '../services/recognitionSettings'
+import { scrollBehavior } from '../utils/scrollBehavior'
 import { t } from '../i18n'
 
 export default function SettingsPage() {
@@ -34,7 +35,7 @@ export default function SettingsPage() {
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <SettingsNav onSelect={id => {
           const section = document.getElementById(id)
-          section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          section?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
           section?.focus({ preventScroll: true })
         }} />
         <div className="min-w-0 space-y-4">

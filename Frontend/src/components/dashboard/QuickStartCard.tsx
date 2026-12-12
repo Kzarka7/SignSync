@@ -26,7 +26,7 @@ export default function QuickStartCard() {
 
       <Button
         variant="primary"
-        className="min-h-12 !rounded-xl !border-none !bg-white !px-5 !text-base !text-trust transition-transform duration-150 ease-out hover:!bg-white/90 focus-visible:outline-white"
+        className="min-h-12 !rounded-xl !border-none !bg-white !px-5 !text-base !text-trust hover:!bg-white/90 focus-visible:outline-white"
         onClick={() => navigate('/setup')}
       >
         {t("Start Conversation")}
