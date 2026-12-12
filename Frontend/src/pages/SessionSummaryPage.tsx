@@ -123,7 +123,7 @@ export default function SessionSummaryPage() {
         })}`}
       />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
+      <div className="grid grid-cols-1 items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-stretch 2xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {/* What was said comes first (T6): the widest column, in view while
             the page scrolls, with its own scrolling list. */}
         <TranscriptCard

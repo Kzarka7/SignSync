@@ -29,8 +29,9 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
   const categories = Object.entries(categoryAverages) as [ConfidenceCategory, number][]
 
   return (
-    <Card className={`border-border p-4 shadow-sm ${className ?? ''}`}>
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]">
+    <Card className={`border-border p-4 shadow-sm [container-type:inline-size] ${className ?? ''}`}>
+      {/* Side by side once the card itself is wide enough (a container query, not the window width). */}
+      <div className="grid gap-4 [@container(min-width:28rem)]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <div className={box}>
             <span className={`${tile} border-success/40 bg-success-light text-success-dark`} aria-hidden="true"><Target size={20} /></span>
@@ -54,7 +55,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
           </div>
         </div>
 
-        <div className="hidden bg-border sm:block" aria-hidden="true" />
+        <div className="hidden bg-border [@container(min-width:28rem)]:block" aria-hidden="true" />
 
         <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-sky/60 p-3">
           {categories.length > 0 ? categories.map(([category, value]) => (
