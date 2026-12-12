@@ -50,7 +50,7 @@ export default function SpeechOutputSettings() {
 
   return (
     <section id="speech-output-settings" aria-labelledby="speech-output-heading" tabIndex={-1}>
-      <Card>
+      <Card className="tint-card">
         <div>
           <h2 id="speech-output-heading" className="text-lg font-semibold text-ink">{t("Speech output")}</h2>
           <p className="text-base text-text-2">{t("How SignSync reads signed messages aloud in Live Conversation.")}</p>

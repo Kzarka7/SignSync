@@ -37,7 +37,7 @@ export default function MetricGrid() {
 
   return (
     <section className="grid gap-4 sm:grid-cols-2" aria-label={t("Conversation insights")}>
-      <article className="relative overflow-hidden rounded-xl2 border border-border bg-white p-5 shadow-sm">
+      <article className="tint-card relative overflow-hidden rounded-xl2 p-5">
         <div className="absolute right-0 top-0 h-24 w-24 translate-x-8 -translate-y-8 rounded-full bg-signal-light" aria-hidden="true" />
         <div className="relative">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-signal-light text-signal" aria-hidden="true"><CalendarDays size={22} /></span>
@@ -49,7 +49,7 @@ export default function MetricGrid() {
           <p className="mt-3 flex items-center gap-1.5 text-base font-medium text-text-2"><Activity size={15} aria-hidden="true" />{" "}{t("Completed since Monday")}</p>
         </div>
       </article>
-      <article className="relative overflow-hidden rounded-xl2 border border-border bg-white p-5 shadow-sm">
+      <article className="tint-card relative overflow-hidden rounded-xl2 p-5">
         <div className="absolute right-0 top-0 h-24 w-24 translate-x-8 -translate-y-8 rounded-full bg-success-light" aria-hidden="true" />
         <div className="relative">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-light text-success-dark" aria-hidden="true"><Target size={22} /></span>

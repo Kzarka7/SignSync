@@ -18,7 +18,7 @@ export default function FrequentPhrases() {
   const anyUsed = ranked.some((p) => p.uses > 0)
 
   return (
-    <Card className="flex flex-col border-border p-4 shadow-sm sm:p-5">
+    <Card className="tint-card flex flex-col p-4 sm:p-5">
       <h2 className="mb-1 text-xl font-bold text-ink">{anyUsed ? t("Frequently used phrases") : t("Quick phrases")}</h2>
       <p className="mb-4 text-base leading-relaxed text-text-2">
         {anyUsed

@@ -36,7 +36,7 @@ export default function RecentSessions() {
   }, [storedSessions])
 
   return (
-    <Card className="border-border p-4 shadow-sm sm:p-5">
+    <Card className="tint-card p-4 sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{t("Recent sessions")}</h2>
         {sessions.length > 0 && <Link to="/history" className="text-base font-semibold text-signal hover:text-signal-hover">{t("See all in History")}</Link>}

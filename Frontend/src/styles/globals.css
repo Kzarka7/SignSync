@@ -270,10 +270,11 @@ input:disabled {
 /* Conversation and Statistics: the same lit paper as the stage panels
    (white fading to the faint blue tint, a light top edge, a soft shadow),
    but solid, since nothing sits behind them. */
+/* The same surface as .tint-card on the other pages (Setup, Summary, History…). */
 .live-page .live-card {
-  background: linear-gradient(180deg, rgb(var(--color-surface-tint)) 0%, rgb(var(--color-signal-light) / 0.55) 100%);
+  background: linear-gradient(180deg, rgb(var(--color-surface)) 0%, rgb(var(--color-surface-tint)) 45%, rgb(var(--color-signal-light) / 0.5) 100%);
   border: 1px solid rgb(var(--color-border));
-  box-shadow: inset 0 1px 0 rgb(var(--color-surface)), 0 12px 32px -18px rgb(var(--color-ink) / 0.35);
+  box-shadow: inset 0 1px 0 rgb(var(--color-surface)), 0 12px 30px -20px rgb(var(--color-ink) / 0.35);
 }
 /* Title strip, the same Signal Wash as the stage panels' headers; it bleeds to the card's edges. */
 .live-page .live-card-head {

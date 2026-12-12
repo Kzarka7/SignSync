@@ -32,7 +32,7 @@ export default function SignCorrectionsSettings() {
 
   return (
     <section id="sign-corrections-settings" aria-labelledby="sign-corrections-heading" tabIndex={-1}>
-      <Card>
+      <Card className="tint-card">
         <h2 id="sign-corrections-heading" className="text-lg font-semibold text-ink">{t("Sign corrections")}</h2>
         <p className="mt-1 text-base text-text-2">
           {t("When a sign is recognized wrongly in Live Conversation, use the pencil button on it to pick the right sign. Corrections are saved on this device and copied to the SignSync server when it is running.")}

@@ -12,7 +12,7 @@ const steps = [
 
 export default function FirstRunGuide() {
   return (
-    <section className="rounded-xl2 border border-border bg-white p-5 shadow-sm" aria-labelledby="first-run-title">
+    <section className="tint-card rounded-xl2 p-5" aria-labelledby="first-run-title">
       <h2 id="first-run-title" className="text-xl font-bold text-ink">{t("How a conversation works")}</h2>
       <ol className="mt-4 space-y-4">
         {steps.map((step, index) => (

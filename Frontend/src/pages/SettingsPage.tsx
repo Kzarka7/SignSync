@@ -40,7 +40,7 @@ export default function SettingsPage() {
         }} />
         <div className="min-w-0 space-y-4">
           <section id="display-settings" aria-labelledby="display-settings-heading" tabIndex={-1}>
-            <Card>
+            <Card className="tint-card">
               <h2 id="display-settings-heading" className="text-lg font-semibold text-ink">{t("Display")}</h2>
               <SettingRow
                 label={t("Interface language")}
@@ -79,7 +79,7 @@ export default function SettingsPage() {
           </section>
           <SpeechOutputSettings />
           <section id="recognition-settings" aria-labelledby="recognition-settings-heading" tabIndex={-1}>
-            <Card className="space-y-4">
+            <Card className="tint-card space-y-4">
               <div>
                 <h2 id="recognition-settings-heading" className="text-lg font-semibold text-ink">{t("Recognition")}</h2>
                 <p className="text-base text-text-2">{t("Applies to Recognition Lab and Live Conversation when you start a new run.")}</p>
@@ -133,7 +133,7 @@ export default function SettingsPage() {
           </section>
           <SignCorrectionsSettings />
           <section id="privacy-settings" aria-labelledby="privacy-settings-heading" tabIndex={-1}>
-            <Card>
+            <Card className="tint-card">
               <h2 id="privacy-settings-heading" className="text-lg font-semibold text-ink">{t("Privacy and your data")}</h2>
               <p className="mt-1 text-base text-text-2">{t("See what SignSync keeps, download a copy, or delete your history, corrections and settings.")}</p>
               <Link to="/privacy" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-signal bg-signal-light px-3 py-2 text-base font-semibold text-signal">
@@ -142,7 +142,7 @@ export default function SettingsPage() {
             </Card>
           </section>
           <section id="developer-settings" aria-labelledby="developer-settings-heading" tabIndex={-1}>
-            <Card>
+            <Card className="tint-card">
               <h2 id="developer-settings-heading" className="text-lg font-semibold text-ink">{t("Developer")}</h2>
               <SettingRow
                 label={t("Developer mode")}
