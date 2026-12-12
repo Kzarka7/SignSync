@@ -74,11 +74,11 @@ export default function CameraCheckCard({ result, onResult, cameraBlocked = fals
   const checking = phase === 'starting' || phase === 'checking'
   return (
     <Card className="tint-card border-border p-4 sm:p-5" aria-label={t("Camera check")}>
-      <div className="mb-3 flex items-start gap-3">
+      <div className="mb-3 flex items-center gap-3">
         <StepCircle n={2} />
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-ink">{t("Camera check")}{" "}<span className="text-base font-normal text-text-2">{t("(optional)")}</span></h2>
-          <p className="mt-1 text-base text-text-2">
+          <p className="text-base text-text-2">
             {t("Five seconds: sit as you will when signing and raise both hands to chest height.")}
           </p>
         </div>

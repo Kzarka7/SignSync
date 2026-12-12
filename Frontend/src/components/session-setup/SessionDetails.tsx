@@ -12,13 +12,13 @@ interface SessionDetailsProps {
 export default function SessionDetails({ sessionName, onSessionNameChange, defaultName }: SessionDetailsProps) {
   return (
     <Card className="tint-card p-4 sm:p-5">
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <StepCircle n={1} />
         <div className="min-w-0">
           <label htmlFor="session-name" className="block text-xl font-bold text-ink">
             {t("Session name")}{" "}<span className="text-base font-normal text-text-2">{t("(optional)")}</span>
           </label>
-          <p id="session-name-hint" className="mt-1 text-base text-text-2">{t("Helps you find this conversation in History. Left empty, it is called {name}.", { name: defaultName })}</p>
+          <p id="session-name-hint" className="text-base text-text-2">{t("Helps you find this conversation in History. Left empty, it is called {name}.", { name: defaultName })}</p>
         </div>
       </div>
       <input

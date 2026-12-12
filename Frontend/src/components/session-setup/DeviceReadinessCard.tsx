@@ -47,11 +47,11 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
   const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
     <Card className="tint-card p-4 sm:p-5">
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <StepCircle n={3} />
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-ink">{t("Devices")}</h2>
-          <p className="mt-1 text-base text-text-2">{t("SignSync checks these when the page opens.")}</p>
+          <p className="text-base text-text-2">{t("SignSync checks these when the page opens.")}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3" aria-live="polite">
