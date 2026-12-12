@@ -303,19 +303,40 @@ input:disabled {
 }
 
 /*
-  Home (owner: "doesn't look flat"). One elevation per panel, no border under
-  it (craft floor: no ghost cards): an ink-tinted shadow with a real offset,
-  and a light-to-tint surface so the panel reads as lifted paper.
+  Home: Harbor Mist palette (Deep Harbor Teal family on Morning Sky).
+  One elevation per surface (craft floor: no border under a wide shadow).
 */
+/* Light falling across the page: a teal mist from the top left, a faint
+   Signal Wash from the bottom right, over Morning Sky. Sits behind the
+   page, filling the whole main area. */
+.home-backdrop {
+  position: absolute;
+  inset: calc(-1 * var(--main-pad));
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(var(--color-trust-soft) / 0.9), transparent 70%),
+    radial-gradient(60% 55% at 100% 100%, rgb(var(--color-signal-light)), transparent 70%),
+    rgb(var(--color-sky));
+}
+.home-surface {
+  background-color: rgb(var(--color-surface));
+  box-shadow: 0 1px 2px rgb(var(--color-ink) / 0.05), 0 16px 36px -20px rgb(var(--color-trust-deep) / 0.35);
+}
+/* The left panel: paper with a Harbor Mist corner where the light comes in. */
 .home-panel {
-  background-image: linear-gradient(160deg, rgb(var(--color-surface)) 0%, rgb(var(--color-surface)) 40%, rgb(var(--color-sky)) 100%);
-  box-shadow: 0 1px 2px rgb(var(--color-ink) / 0.06), 0 18px 40px -18px rgb(var(--color-ink) / 0.22);
+  background-image: linear-gradient(150deg, rgb(var(--color-trust-light)) 0%, rgb(var(--color-surface)) 42%);
 }
+/* The start card: Deep Harbor Teal into night, lit from the top left. */
 .home-start {
-  box-shadow: 0 1px 2px rgb(var(--color-ink) / 0.12), 0 22px 44px -18px rgb(var(--color-trust-deep) / 0.55);
+  background:
+    radial-gradient(90% 60% at 0% 0%, rgb(255 255 255 / 0.10), transparent 60%),
+    linear-gradient(160deg, rgb(var(--color-trust)) 0%, rgb(var(--color-trust-deep)) 55%, rgb(var(--color-trust-night)) 100%);
+  box-shadow: 0 1px 2px rgb(var(--color-ink) / 0.12), 0 24px 48px -20px rgb(var(--color-trust-night) / 0.6);
 }
-/* A lit top edge on the translucent check tiles. */
 .home-check {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10);
 }
-html.high-contrast .home-panel { background-image: none; box-shadow: none; border: 1px solid rgb(var(--color-border)); }
+html.high-contrast .home-backdrop { background: rgb(var(--color-sky)); }
+html.high-contrast .home-surface { box-shadow: none; border: 1px solid rgb(var(--color-border)); }
+html.high-contrast .home-panel { background-image: none; }

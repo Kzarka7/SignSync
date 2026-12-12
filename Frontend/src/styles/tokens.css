@@ -25,6 +25,10 @@
 
   --teal-800: 27 75 102; /* #1B4B66 */
   --teal-900: 21 58 80; /* #153A50 */
+  --teal-50: 238 245 247; /* #EEF5F7 */
+  --teal-100: 221 235 240; /* #DDEBF0 */
+  --teal-600: 36 97 127; /* #24617F */
+  --navy-950: 14 26 48; /* #0E1A30 */
 
   --blue-25: 247 251 255; /* #F7FBFF */
   --blue-50: 234 243 251; /* #EAF3FB */
@@ -91,6 +95,10 @@
 
   --color-trust: var(--teal-800); /* sidebar, logo */
   --color-trust-deep: var(--teal-900);
+  --color-trust-night: var(--navy-950); /* deepest end of the Home start card */
+  --color-trust-mid: var(--teal-600); /* teal text and icons on light surfaces (6.6:1 on white) */
+  --color-trust-light: var(--teal-50); /* Harbor Mist: quiet teal wash on light surfaces */
+  --color-trust-soft: var(--teal-100); /* a step stronger than Harbor Mist */
 
   --color-signal: var(--blue-600); /* actions, selection, focus (the One Blue Rule) */
   --color-signal-hover: var(--blue-700);
