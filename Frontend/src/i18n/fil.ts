@@ -858,4 +858,8 @@ export const FIL: Record<string, string> = {
   'Last conversation': 'Huling usapan',
   'Open its summary': 'Buksan ang buod nito',
   'No conversations yet. Your first one will show here.': 'Wala pang usapan. Dito lalabas ang una mo.',
+  'Earlier today': 'Kanina',
+  'Recognition reads the hands, face and shoulders.': 'Binabasa ng pagkilala ang mga kamay, mukha at balikat.',
+  'Signs at the edge of the picture are missed.': 'Hindi nakikilala ang mga senyas sa gilid ng larawan.',
+  'In dim light, hands are harder to track.': 'Sa madilim na ilaw, mas mahirap sundan ang mga kamay.',
 }

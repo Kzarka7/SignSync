@@ -6,9 +6,9 @@ import { t } from '../../i18n'
 // SignSync runs at a school, so there is no setting to choose. In its place:
 // the three things that make recognition work, checked before starting.
 const checks = [
-  { icon: Camera, text: 'The camera faces the signer' },
-  { icon: PersonStanding, text: 'Both shoulders and hands are in view' },
-  { icon: Sun, text: 'The room is well lit' },
+  { icon: Camera, text: 'The camera faces the signer', why: 'Recognition reads the hands, face and shoulders.' },
+  { icon: PersonStanding, text: 'Both shoulders and hands are in view', why: 'Signs at the edge of the picture are missed.' },
+  { icon: Sun, text: 'The room is well lit', why: 'In dim light, hands are harder to track.' },
 ]
 
 // What happens in a conversation, in order: a quiet footer of the card.
@@ -36,10 +36,13 @@ export default function QuickStartCard() {
 
         <h3 className="mb-3 mt-7 text-base font-semibold text-white">{t("Before you start")}</h3>
         <ul className="grid gap-2.5 2xl:grid-cols-3">
-          {checks.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-3 text-base text-white">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={20} /></span>
-              <span className="min-w-0">{t(text)}</span>
+          {checks.map(({ icon: Icon, text, why }) => (
+            <li key={text} className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3.5 text-base text-white 2xl:flex-col 2xl:gap-4 2xl:px-5 2xl:py-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><Icon size={20} /></span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{t(text)}</span>
+                <span className="block leading-relaxed text-on-trust-soft">{t(why)}</span>
+              </span>
             </li>
           ))}
         </ul>
