@@ -39,6 +39,9 @@ export function ColumnChart({ data, caption, valueLabel, every = 1, height = 160
   const [active, setActive] = useState<string | null>(null)
   const max = Math.max(1, ...data.map(d => d.value))
   const activeDatum = data.find(d => d.key === active)
+  // Keep the tooltip inside the chart: near an edge it hangs inward.
+  const activeAt = activeDatum ? (data.indexOf(activeDatum) + 0.5) / data.length : 0.5
+  const tipShift = activeAt < 0.2 ? '-translate-x-4' : activeAt > 0.8 ? '-translate-x-[calc(100%-1rem)]' : '-translate-x-1/2'
   return (
     <figure className="m-0">
       <div className="relative">
@@ -67,7 +70,7 @@ export function ColumnChart({ data, caption, valueLabel, every = 1, height = 160
         </div>
         {activeDatum && (
           <div
-            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-sm shadow-lg"
+            className={`pointer-events-none absolute top-0 z-10 whitespace-nowrap ${tipShift} rounded-lg border border-border bg-surface px-3 py-2 text-sm shadow-lg`}
             style={{ left: `${((data.indexOf(activeDatum) + 0.5) / data.length) * 100}%` }}
             aria-hidden="true"
           >
