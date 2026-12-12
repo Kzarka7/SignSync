@@ -75,10 +75,15 @@ export function ColumnChart({ data, caption, valueLabel, every = 1, height = 160
             <span className="block tabular-nums text-text-2">{activeDatum.value} {valueLabel}{activeDatum.detail ? ` · ${activeDatum.detail}` : ''}</span>
           </div>
         )}
-        <div className="mt-1.5 flex gap-[2px]" aria-hidden="true">
-          {data.map((d, i) => (
-            <span key={d.key} className="min-w-0 flex-1 truncate text-center text-sm tabular-nums text-text-2">
-              {i % every === 0 ? d.short : ''}
+        {/* Labels centred under their column, never cut: only every n-th is shown. */}
+        <div className="relative mt-1.5 h-5" aria-hidden="true">
+          {data.map((d, i) => i % every === 0 && (
+            <span
+              key={d.key}
+              className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-sm tabular-nums text-text-2"
+              style={{ left: `${((i + 0.5) / data.length) * 100}%` }}
+            >
+              {d.short}
             </span>
           ))}
         </div>
@@ -95,16 +100,17 @@ export function ColumnChart({ data, caption, valueLabel, every = 1, height = 160
   )
 }
 
-export interface RowDatum { key: string; label: ReactNode; value: number; text: string; barClass?: string; aside?: ReactNode }
+export interface RowDatum { key: string; label: ReactNode; title?: string; value: number; text: string; barClass?: string; aside?: ReactNode }
 
 // Horizontal bars with the value written at the end: ranked lists.
 export function BarRows({ data, max: maxIn, wideLabels = false }: { data: RowDatum[]; max?: number; wideLabels?: boolean }) {
   const max = Math.max(1, maxIn ?? Math.max(0, ...data.map(d => d.value)))
   return (
-    <ul className="flex flex-col gap-3">
+    // One grid for every row, so bars and values line up down the list.
+    <ul className={`grid items-center gap-x-3 gap-y-3 ${wideLabels ? 'grid-cols-[minmax(0,1.4fr)_minmax(4rem,1fr)_auto]' : 'grid-cols-[minmax(6rem,9rem)_minmax(0,1fr)_auto]'}`}>
       {data.map(d => (
-        <li key={d.key} className={`grid items-center gap-3 ${wideLabels ? "grid-cols-[minmax(0,1.4fr)_minmax(4rem,1fr)_auto]" : "grid-cols-[minmax(6rem,9rem)_minmax(0,1fr)_auto]"}`}>
-          <span className="min-w-0 truncate text-base font-semibold text-ink">{d.label}</span>
+        <li key={d.key} className="contents">
+          <span className="min-w-0 truncate text-base font-semibold text-ink" title={d.title}>{d.label}</span>
           <span className="h-3 min-w-0 rounded-full bg-muted" aria-hidden="true">
             <span
               className={`block h-full rounded-full ${d.barClass ?? 'bg-trust'}`}
@@ -136,7 +142,7 @@ export function StackedBar({ segments, caption }: { segments: Segment[]; caption
         ))}
       </div>
       <figcaption className="sr-only">{caption}</figcaption>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-2.5">
         {segments.map(s => (
           <li key={s.key} className="flex items-center gap-2.5 text-base">
             <span className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: s.color }} aria-hidden="true" />

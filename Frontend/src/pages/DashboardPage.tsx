@@ -181,6 +181,7 @@ export default function DashboardPage() {
               data={stats.topSigns.map(sign => ({
                 key: sign.sign,
                 label: sign.sign,
+                title: sign.sign,
                 value: sign.uses,
                 text: sign.averageConfidence === null ? `${sign.uses}×` : `${sign.uses}× · ${sign.averageConfidence}%`,
                 aside: <Trend sign={sign} range={range} />,
@@ -190,7 +191,7 @@ export default function DashboardPage() {
         </StatPanel>
         <StatPanel titleId="stats-phrases" title={t('Quick phrases used')} description={t('The phrases staff picked most often.')}>
           {stats.topPhrases.length === 0 ? <EmptyNote>{t('No quick phrases used in this period.')}</EmptyNote> : (
-            <BarRows wideLabels data={stats.topPhrases.map(p => ({ key: p.text, label: <span title={t(p.text)}>{t(p.text)}</span>, value: p.uses, text: `${p.uses}×` }))} />
+            <BarRows wideLabels data={stats.topPhrases.map(p => ({ key: p.text, label: t(p.text), title: t(p.text), value: p.uses, text: `${p.uses}×` }))} />
           )}
         </StatPanel>
       </div>
