@@ -105,7 +105,7 @@ export default function App() {
   }
 
   return (
-    <div className={`grid ${stageOnly ? 'grid-cols-[minmax(0,1fr)]' : captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-all duration-300'}`}>
+    <div className={`grid ${stageOnly ? 'grid-cols-[minmax(0,1fr)]' : captureWorkspace && narrow || sidebarCollapsed ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[256px_minmax(0,1fr)]'} min-h-screen ${captureWorkspace ? 'min-h-[100dvh]' : 'h-screen transition-[grid-template-columns] duration-200 ease-out motion-reduce:transition-none'}`}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-ink focus:shadow-lg"
         onClick={event => { event.preventDefault(); mainRef.current?.focus() }}>
         {t("Skip to main content")}

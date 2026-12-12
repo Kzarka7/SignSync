@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Download, RotateCcw, Trash2 } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import Page from '../components/layout/Page'
 import Card from '../components/shared/Card'
 import Button from '../components/shared/Button'
 import ConfirmDialog from '../components/shared/ConfirmDialog'
@@ -81,7 +82,7 @@ export default function PrivacyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1100px] space-y-4">
+    <Page width="narrow" className="space-y-4">
       <PageHeader title={t("Privacy and your data")}
         description={t("What SignSync keeps, where it is kept, and how to delete it.")} />
 
@@ -159,6 +160,6 @@ export default function PrivacyPage() {
           {t("Every setting goes back to its default and your Learn page progress is cleared. Conversation history is kept. The page will reload.")}
         </ConfirmDialog>
       )}
-    </div>
+    </Page>
   )
 }

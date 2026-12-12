@@ -4,6 +4,7 @@ import ConfirmDialog from '../components/shared/ConfirmDialog'
 import { deleteSessionSynced } from "../services/historySync";
 import { useSessionHistory } from "../hooks/useSyncedList";
 import PageHeader from "../components/layout/PageHeader";
+import Page from '../components/layout/Page'
 import FilterBar, {
   LocationFilter,
   RangeFilter,
@@ -108,7 +109,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="mx-auto flex h-full max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <Page className="flex h-full flex-col">
       <div className="shrink-0">
         <PageHeader
           title={t("History")}
@@ -159,6 +160,6 @@ export default function HistoryPage() {
           <span className="font-semibold text-ink">{sessionPendingDeletion.title}</span>{" "}{t("and its transcript will be permanently removed from this device and the SignSync server.")}
         </ConfirmDialog>
       )}
-    </div>
+    </Page>
   );
 }

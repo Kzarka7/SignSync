@@ -91,6 +91,16 @@ aside :focus-visible {
   outline-color: rgb(var(--white));
 }
 
+/* Sidebar links and buttons: colour eases on hover, a small press on click. */
+.shell-item {
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.shell-item:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .shell-item { transition: background-color 150ms ease, color 150ms ease; }
+  .shell-item:active { transform: none; }
+}
+
 /* Browser surfaces carry the palette too. */
 ::selection {
   background-color: rgb(var(--color-signal-light-strong));

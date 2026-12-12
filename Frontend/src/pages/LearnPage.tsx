@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, FlipHorizontal2, RotateCcw, Search } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import Page from '../components/layout/Page'
 import Card from '../components/shared/Card'
 import Button from '../components/shared/Button'
 import AvatarView from '../components/avatar/AvatarView'
@@ -68,7 +69,7 @@ export default function LearnPage() {
   const chip = (on: boolean) => `flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold ${on ? 'border-signal bg-signal text-white' : 'border-border bg-white text-text-2 hover:bg-sky'}`
 
   return (
-    <div className="mx-auto max-w-[1600px]">
+    <Page>
       <PageHeader title={t("Learn signs")} description={t("Look up a sign, see what it means, and practise it with your camera.")} />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -175,6 +176,6 @@ export default function LearnPage() {
           </Card>
         </aside>
       </div>
-    </div>
+    </Page>
   )
 }

@@ -403,6 +403,7 @@ export const FIL: Record<string, string> = {
   'Sign corrections': 'Mga pagtatama ng senyas',
   'Display': 'Display',
   'Developer': 'Developer',
+  'Developer tools': 'Developer tools',
   'Applies to Recognition Lab and Live Conversation when you start a new run.':
     'Para sa Recognition Lab at Live na usapan kapag nagsimula ka ng bagong run.',
   'Minimum confidence': 'Pinakamababang kumpiyansa',

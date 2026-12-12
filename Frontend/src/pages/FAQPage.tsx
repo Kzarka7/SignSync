@@ -1,5 +1,6 @@
 import { Info, HandMetal, PlayCircle, AlertTriangle, BookOpen, ShieldCheck } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import Page from '../components/layout/Page'
 import FAQCard from '../components/faq/FAQCard'
 import { t } from '../i18n'
 
@@ -14,7 +15,7 @@ const resources = [
 
 export default function FAQPage() {
   return (
-    <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <Page>
       <PageHeader title={t("FAQ")} description={t("Learn the system, browse common phrases, and find help when you need it.")} />
       <section aria-labelledby="help-topics-title" className="rounded-xl2 border border-border bg-white p-4 shadow-sm sm:p-4">
         <div className="mb-4 flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-baseline sm:justify-between">
@@ -30,6 +31,6 @@ export default function FAQPage() {
           ))}
         </div>
       </section>
-    </div>
+    </Page>
   )
 }

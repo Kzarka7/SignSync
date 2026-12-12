@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import PageHeader from "../components/layout/PageHeader";
+import Page from '../components/layout/Page'
 import SessionNotFoundCard from "../components/session-summary/SessionNotFoundCard";
 import DurationCard from "../components/session-summary/DurationCard";
 import MessageCountCard from "../components/session-summary/MessageCountCard";
@@ -104,13 +105,13 @@ export default function SessionSummaryPage() {
 
   if (!summary) {
     return (
-      <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+      <Page>
         <PageHeader
           title={t("Session summary")}
           description={t("We couldn't find this session.")}
         />
         <SessionNotFoundCard onBackToHistory={() => navigate("/history")} />
-      </div>
+      </Page>
     );
   }
 
@@ -131,7 +132,7 @@ export default function SessionSummaryPage() {
       column min-w-0, so a long phrase or session name wraps inside its card
       instead of widening the grid past the page (H1).
     */}
-    <div data-print-hide className="mx-auto flex max-w-[1440px] flex-col px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <Page data-print-hide className="flex flex-col">
       <PageHeader
         title={summary.sessionName}
         description={`${summary.conversationTypeLabel} · ${new Date(
@@ -174,7 +175,7 @@ export default function SessionSummaryPage() {
           showConfidence={showConfidence}
           onShowConfidenceChange={setShowConfidence}
         />
-    </div>
+    </Page>
     </>
   );
 }

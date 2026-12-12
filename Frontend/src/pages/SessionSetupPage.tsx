@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import Card from '../components/shared/Card'
 import PageHeader from '../components/layout/PageHeader'
+import Page from '../components/layout/Page'
 import ConversationTypeSelector from '../components/session-setup/ConversationTypeSelector'
 import DeviceReadinessCard from '../components/session-setup/DeviceReadinessCard'
 import SessionDetails from '../components/session-setup/SessionDetails'
@@ -44,7 +45,7 @@ export default function SessionSetupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
+    <Page>
       <PageHeader
         title={t("Session setup")}
         description={t("Choose the setting, check your devices, then begin.")}
@@ -77,6 +78,6 @@ export default function SessionSetupPage() {
           <DeviceReadinessCard readiness={readiness} />
         </aside>
       </div>
-    </div>
+    </Page>
   )
 }

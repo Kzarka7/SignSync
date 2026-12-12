@@ -5,6 +5,7 @@ import { useAppSettings } from '../store/appSettingsStore'
 import { AVATAR_SPEED_OPTIONS, LIVE_PANEL_OPACITY_OPTIONS } from '../services/appPreferences'
 import Dropdown from '../components/shared/Dropdown'
 import PageHeader from '../components/layout/PageHeader'
+import Page from '../components/layout/Page'
 import Card from '../components/shared/Card'
 import SettingsNav from '../components/settings/SettingsNav'
 import SettingRow from '../components/settings/SettingRow'
@@ -28,7 +29,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <Page width="narrow">
       <PageHeader title={t("Settings")} description={t("Tune how SignSync looks, sounds, and responds to you.")} />
       <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <SettingsNav onSelect={id => {
@@ -152,6 +153,6 @@ export default function SettingsPage() {
           </section>
         </div>
       </div>
-    </div>
+    </Page>
   )
 }
