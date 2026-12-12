@@ -10,6 +10,16 @@ const isLetter = (label: string) => /^[A-Z]$/.test(label)
 // J and Z are drawn in the air: their motion is the letter.
 const MOVING_LETTERS: ReadonlySet<string> = new Set(['J', 'Z'])
 
+export type LetterHoldSettings = { steadyMs: number; steadyTravel: number; minFrames: number; pairMinScore: number;
+  exempt: readonly string[] }
+// Tuned 2026-12-12 on the owner's 12-10 joint v2 All-mode camera runs (replayed offline). The steady-number values
+// (300 ms, travel .07) dropped 8 of 126 correctly held letters: fingerspelling holds move a little more and settle
+// sooner than a number hold. Held letters' end travel had median .037; letters wrongly on top while signing
+// (LEFT->L, MONDAY->M...) had median .29, 10th percentile .107. Travel .12 over 200 ms drops 1 of 126 letters and
+// still removes 5 of the 8 letters emitted during the sign runs.
+export const LETTER_HOLD_SETTINGS: LetterHoldSettings = { steadyMs: 200, steadyTravel: .12, minFrames: 5,
+  pairMinScore: SIGN_MOTION_SETTINGS.pairMinScore, exempt: [...MOVING_LETTERS] }
+
 export type LetterHoldDecision =
   | 'letter_hold_ready'       // a held letter: accepted as the letter
   | 'letter_moving_use_sign'  // the hand travels at the end: letters masked, best sign taken
@@ -27,8 +37,9 @@ export type LetterHoldEvidence = {
 
 /**
  * All mode's letter hold gate: a letter is its handshape held still, so a letter label is accepted only when
- * the hand is steady at the end of the window. It uses the steady-number rule unchanged (holdMotion over
- * SIGN_MOTION_SETTINGS.steadyMs, displacement at most steadyTravel: the same check as `awaiting_steady_number`).
+ * the hand is steady at the end of the window. It uses the steady-number measure (holdMotion, as
+ * `awaiting_steady_number`) with the letter settings in LETTER_HOLD_SETTINGS: displacement at most steadyTravel over
+ * the last steadyMs.
  *  - Letter on top, steady: the letter. J and Z are exempt.
  *  - Letter on top, measurable travel at the end: letters are masked and the backend's best sign is taken with
  *    its own score (not renormalised), so a sign the model barely supports stays below the threshold.
@@ -37,18 +48,19 @@ export type LetterHoldEvidence = {
  *    own hold rule and are never replaced.
  * Needs `familyBest` from the backend (All mode only); other predictions pass through with null evidence.
  */
-export function applyLetterHoldGate(frames: FeatureFrame[], prediction: SignPrediction):
-  { prediction: SignPrediction; letterHold: LetterHoldEvidence | null } {
+export function applyLetterHoldGate(frames: FeatureFrame[], prediction: SignPrediction,
+  settings: LetterHoldSettings = LETTER_HOLD_SETTINGS): { prediction: SignPrediction; letterHold: LetterHoldEvidence | null } {
+  const exempt = new Set(settings.exempt)
   const best = prediction.familyBest
   if (!best || prediction.rejectionReason) return { prediction, letterHold: null }
   const modelLabel = prediction.label
   const letterOnTop = isLetter(modelLabel)
-  if (!letterOnTop && (STATIC_NUMBERS.has(modelLabel) || best.letter.score < SIGN_MOTION_SETTINGS.pairMinScore
-    || MOVING_LETTERS.has(best.letter.label))) return { prediction, letterHold: null }
-  if (letterOnTop && MOVING_LETTERS.has(modelLabel))
+  if (!letterOnTop && (STATIC_NUMBERS.has(modelLabel) || best.letter.score < settings.pairMinScore
+    || exempt.has(best.letter.label))) return { prediction, letterHold: null }
+  if (letterOnTop && exempt.has(modelLabel))
     return { prediction, letterHold: { decision: 'letter_motion_exempt', modelLabel, displacement: null, steady: false } }
-  const { displacement } = holdMotion(frames, SIGN_MOTION_SETTINGS.steadyMs, 5)
-  const steady = displacement !== null && displacement <= SIGN_MOTION_SETTINGS.steadyTravel
+  const { displacement } = holdMotion(frames, settings.steadyMs, settings.minFrames)
+  const steady = displacement !== null && displacement <= settings.steadyTravel
   const evidence = { modelLabel, displacement, steady }
   const swap = (choice: { label: string; score: number; accepted: boolean }) => ({
     ...prediction, label: choice.label, score: choice.score, accepted: choice.accepted })
@@ -100,5 +112,3 @@ export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boole
     ...(mode === JOINT_V2_MODES.all ? { letterHoldGate: true } : {}) }
 }
 
-export const LETTER_HOLD_SETTINGS = { steadyMs: SIGN_MOTION_SETTINGS.steadyMs, steadyTravel: SIGN_MOTION_SETTINGS.steadyTravel,
-  minFrames: 5, pairMinScore: SIGN_MOTION_SETTINGS.pairMinScore, exempt: [...MOVING_LETTERS] } as const

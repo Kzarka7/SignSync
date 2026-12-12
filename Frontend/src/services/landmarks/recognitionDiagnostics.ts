@@ -4,7 +4,8 @@ import { FEATURE_ORDER, toFeatureVector } from './normalize'
 import { assessNumberHold, holdMotion, NUMBER_HOLD_SETTINGS, type NumberHoldEvidence } from './numberHold'
 import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN_MOTION_SETTINGS, type MotionProfile,
   type SignMotionEvidence } from './signMotionEvidence'
-import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence } from './jointV2Gates'
+import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence,
+  type LetterHoldSettings } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
 import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLetterFrames } from './fingerspelling'
@@ -98,6 +99,8 @@ export function createDiagnosticSession(options: {
   motionProfile?: MotionProfile
   // Joint v2 All mode: a letter label needs a steady end hold (jointV2Gates.ts applyLetterHoldGate).
   letterHoldGate?: boolean
+  // Overrides for the letter hold gate's settings (default LETTER_HOLD_SETTINGS); used by offline tuning replays.
+  letterHoldSettings?: Partial<LetterHoldSettings>
   // Joint v2 modes: no further sign from the same segment while the hand withdraws (jointV2Gates.ts).
   noReemitWhileWithdrawing?: boolean
   // Letter-by-letter alphabet recognition (see fingerspelling.ts); segmented confirmation only.
@@ -122,6 +125,7 @@ export function createDiagnosticSession(options: {
   const segmentAcceptance = options.segmentAcceptance ?? 'completion'
   const stage2 = options.modelMode === 'lab-stage2'
   const motionProfile: MotionProfile = options.motionProfile ?? 'v1'
+  const letterHoldSettings: LetterHoldSettings = { ...LETTER_HOLD_SETTINGS, ...options.letterHoldSettings }
   const composeSigns = COMPOSING_MODELS.has(options.modelMode ?? '')
   const preview = recognitionMode === 'segmented' && segmentAcceptance === 'preview'
   const shortPreview = preview && options.shortPreview === true
@@ -250,7 +254,7 @@ export function createDiagnosticSession(options: {
     if (window.segmentId !== undefined && discarded.has(window.segmentId)) blocked = 'gesture_discarded'
     const numberHold = options.numberHoldExperiment ? assessNumberHold(window.frames, prediction) : null
     // Joint v2 All mode: letters only on a steady end hold; a moving window takes the best sign (jointV2Gates.ts).
-    const gated = options.letterHoldGate && prediction ? applyLetterHoldGate(window.frames,prediction) : null
+    const gated = options.letterHoldGate && prediction ? applyLetterHoldGate(window.frames,prediction,letterHoldSettings) : null
     if (gated) prediction = gated.prediction
     const letterHold = gated?.letterHold ?? null
     // Motion picks between a static number and its paired moving word, and may relabel the prediction.
@@ -558,7 +562,7 @@ export function createDiagnosticSession(options: {
         signMotionSettings:!options.staticMotionCheck ? null : motionProfile === 'v1' ? SIGN_MOTION_SETTINGS
           : { ...SIGN_MOTION_SETTINGS, profile:motionProfile, ...MOTION_E_SETTINGS, tenDeparture:TEN_DEPARTURE,
             wordSettle:{ ...WORD_SETTLE, words:[...SETTLING_WORDS_E] } },
-        letterHoldSettings: options.letterHoldGate ? LETTER_HOLD_SETTINGS : null,
+        letterHoldSettings: options.letterHoldGate ? letterHoldSettings : null,
         withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,
         policyVersion: CONTINUOUS_POLICY_VERSION,

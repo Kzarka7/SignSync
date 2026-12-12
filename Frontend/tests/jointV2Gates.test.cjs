@@ -23,9 +23,10 @@ const best = (sign, signScore, letter, letterScore) => ({
   sign: { label: sign, score: signScore, accepted: signScore >= .69 },
   letter: { label: letter, score: letterScore, accepted: letterScore >= .69 } })
 
-test('letter hold gate reuses the steady-number settings', () => {
-  assert.equal(LETTER_HOLD_SETTINGS.steadyMs, SIGN_MOTION_SETTINGS.steadyMs)
-  assert.equal(LETTER_HOLD_SETTINGS.steadyTravel, SIGN_MOTION_SETTINGS.steadyTravel)
+test('letter hold gate: its own tuned hold (200 ms, travel .12), looser than a number hold', () => {
+  assert.equal(LETTER_HOLD_SETTINGS.steadyMs, 200)
+  assert.equal(LETTER_HOLD_SETTINGS.steadyTravel, .12)
+  assert.ok(LETTER_HOLD_SETTINGS.steadyTravel > SIGN_MOTION_SETTINGS.steadyTravel)
   assert.deepEqual([...LETTER_HOLD_SETTINGS.exempt], ['J', 'Z'])
 })
 
@@ -44,7 +45,7 @@ test('a moving window whose top label is L gives the best sign (LEFT) with its o
   assert.equal(out.accepted, true)
   assert.equal(letterHold.decision, 'letter_moving_use_sign')
   assert.equal(letterHold.modelLabel, 'L')
-  assert.ok(letterHold.displacement > SIGN_MOTION_SETTINGS.steadyTravel)
+  assert.ok(letterHold.displacement > LETTER_HOLD_SETTINGS.steadyTravel)
   // Not renormalised: a sign the model barely supports is not accepted.
   const weak = applyLetterHoldGate(moving, prediction('L', .99, best('LEFT', .01, 'L', .99))).prediction
   assert.equal(weak.label, 'LEFT')
@@ -186,4 +187,12 @@ test('no second sign from the same segment while the hand withdraws (joint modes
   const other = await run('lab-signs100-motion-e-v1', 'down')
   assert.deepEqual(other.transcript.map(e => e.label), ['IX-3', 'IX-3pl'])
   assert.equal(other.withdrawalSettings, null)
+})
+
+test('letter hold settings can be overridden per call (offline tuning replays)', () => {
+  const p = prediction('L', .99, best('LEFT', .01, 'L', .99))
+  assert.equal(applyLetterHoldGate(held, p).letterHold.decision, 'letter_hold_ready')
+  const strict = applyLetterHoldGate(moving, p, { ...LETTER_HOLD_SETTINGS, steadyTravel: 10 }).letterHold
+  assert.equal(strict.decision, 'letter_hold_ready')
+  assert.equal(applyLetterHoldGate(moving, p).letterHold.decision, 'letter_moving_use_sign')
 })
