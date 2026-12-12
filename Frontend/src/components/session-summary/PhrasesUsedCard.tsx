@@ -18,14 +18,16 @@ export default function PhrasesUsedCard({ phrases, className }: PhrasesUsedCardP
   )
 
   return (
-    <Card className={`flex flex-col border-border p-5 shadow-sm ${className ?? ''}`}>
+    <Card className={`flex min-h-0 flex-col border-border p-5 shadow-sm ${className ?? ''}`}>
       <h2 className="text-xl font-bold text-ink">{t("Phrases used")}</h2>
       <p className="mt-1 text-base text-text-2">{t("Quick phrases used during this session.")}</p>
       {uniquePhrases.length === 0 ? (
-        <p className="mt-4 rounded-lg bg-sky px-3 py-3 text-base text-text-2">{t("No quick phrases were used in this session.")}</p>
+        <div className="custom-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto">
+          <p className="rounded-lg bg-sky px-3 py-3 text-base text-text-2">{t("No quick phrases were used in this session.")}</p>
+        </div>
       ) : (
         // Only this list scrolls when many phrases were used; the rest of the column stays put.
-        <div className="custom-scrollbar mt-4 flex min-h-0 min-w-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto pr-1">
+        <div className="custom-scrollbar mt-3 flex min-h-0 min-w-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto pr-1">
           {uniquePhrases.map((phrase) => (
             <span
               key={phrase}

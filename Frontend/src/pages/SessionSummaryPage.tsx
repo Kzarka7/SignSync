@@ -146,7 +146,7 @@ export default function SessionSummaryPage() {
             categoryAverages={summary.categoryAverages}
           />
 
-          <PhrasesUsedCard phrases={summary.phrasesUsed} className="lg:min-h-[8rem] lg:flex-1" />
+          <PhrasesUsedCard phrases={summary.phrasesUsed} className="lg:min-h-[7rem] lg:flex-1" />
         </section>
       </div>
 
