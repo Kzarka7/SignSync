@@ -24,6 +24,7 @@ import { createDiagnosticPredictor, type DiagnosticBackendInfo } from '../servic
 import Button from '../components/shared/Button'
 import type { LabRecognitionMode } from '../types/message'
 import type { DetectionInputWidth } from '../services/detectionInput'
+import { jointV2SessionOptions } from '../services/landmarks/jointV2Gates'
 
 type Session = ReturnType<typeof createDiagnosticSession>
 type Predictor = ReturnType<typeof createDiagnosticPredictor>
@@ -261,7 +262,7 @@ export default function RecognitionLabPage() {
   const supportsMotionEvidence = modelMode === 'lab-signs43-shape-motion' || modelMode === LIVE_SIGNS_MODEL
     || modelMode === V2_MODEL || modelMode === EXPANDED_MODEL || modelMode === COMBINED_MODEL || modelMode === COMBINED_E_MODEL
     || modelMode === COMBINED_E_V2_MODEL || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL
-    || modelMode === SIGNS100_V1_MODEL || modelMode === JOINT_V2_SIGNS_MODEL || modelMode === JOINT_V2_ALL_MODEL
+    || modelMode === SIGNS100_V1_MODEL
   const [videoQueue, setVideoQueue] = useState<QueuedVideo[]>([])
   const [videoId, setVideoId] = useState<number | null>(null)
   const file = videoQueue.find(item => item.id === videoId)?.file ?? null
@@ -461,10 +462,12 @@ export default function RecognitionLabPage() {
         // The combined motion E candidate contains all 43 Motion E signs, so it uses the same profile.
         ...(modelMode === MOTION_E_MODEL || modelMode === COMBINED_E_MODEL || modelMode === COMBINED_E_V2_MODEL
           || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL || modelMode === SIGNS100_V1_MODEL
-          || modelMode === JOINT_V2_SIGNS_MODEL || modelMode === JOINT_V2_ALL_MODEL
           || isFingerspellingMode(modelMode) ? { motionProfile: LIVE_MOTION_PROFILE } : {}),
         // Letter holds without re-arming on wrist motion; J/Z only with their end handshape (fingerspelling.ts).
         ...(isFingerspellingMode(modelMode) ? { fingerspelling: true } : {}),
+        // Joint v2 (jointV2Gates.ts): Signs and All get the 100-sign path's motion checks and no re-emit while
+        // the hand withdraws; All also gets the letter hold gate. Overrides the lines above for those modes.
+        ...jointV2SessionOptions(modelMode),
         predict: request => client.predict(request),
         onWordBoundary: isAlphabetMode(modelMode) ? () => {
           if (!isCurrent() || !spelling.draft && !spelling.recognized) return
@@ -768,7 +771,8 @@ export default function RecognitionLabPage() {
             letters without the handshape rules. Switch between its Signs, Fingerspelling and All modes above; Live
             does not use it.
             {modelMode === JOINT_V2_ALL_MODEL && <> All is unmasked: signs and letters compete. On held-out people,
-              7.8% of letters were read as signs and 170 of 7,841 signs as letters.</>}
+              7.8% of letters were read as signs and 170 of 7,841 signs as letters. Hold each letter still: a letter
+              counts only once the hand is steady (J and Z excepted).</>}
           </p>}
           {isAlphabetMode(modelMode) && <p className="text-sm text-text-2">
             Hold letters steady. Use the complete movement for J and Z.

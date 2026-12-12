@@ -30,6 +30,7 @@ test('Lab keeps the pinned v1 run and caption rules alongside the v2 experiment'
   const harness = hookHarness('src/pages/RecognitionLabPage.tsx', 'default', name => {
     if (name.endsWith('/continuousRecognition')) return { CONTINUOUS_SETTINGS: {}, displayActivity: label => label }
     if (name.endsWith('/queueReview')) return load('src/services/landmarks/queueReview.ts')
+    if (name.endsWith('/jointV2Gates')) return load('src/services/landmarks/jointV2Gates.ts')
     if (name.endsWith('/collectorShortcuts')) return load('src/services/dataset/collectorShortcuts.ts')
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: Symbol() }
     if (name.endsWith('/useCameraFeed')) return { LIVE_RECOGNITION_CAMERA_OPTIONS: { landmarkMode: 'both', showPoseLandmarks: true, detectionInputWidth: 640, lowLightAssist: true, handDelegate: 'GPU', captureProfile: '720p', deferPose: true, adaptiveHandCapacity: true }, useCameraFeed: () => ({
@@ -193,6 +194,7 @@ test('Lab replays multiple videos in order, keeps each result, and stops before 
   const harness = hookHarness('src/pages/RecognitionLabPage.tsx', 'default', name => {
     if (name.endsWith('/continuousRecognition')) return { CONTINUOUS_SETTINGS: {}, displayActivity: label => label }
     if (name.endsWith('/queueReview')) return load('src/services/landmarks/queueReview.ts')
+    if (name.endsWith('/jointV2Gates')) return load('src/services/landmarks/jointV2Gates.ts')
     if (name.endsWith('/collectorShortcuts')) return load('src/services/dataset/collectorShortcuts.ts')
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: Symbol() }
     if (name.endsWith('/useCameraFeed')) return { LIVE_RECOGNITION_CAMERA_OPTIONS: { landmarkMode: 'both', showPoseLandmarks: true, detectionInputWidth: 640, lowLightAssist: true, handDelegate: 'GPU', captureProfile: '720p', deferPose: true, adaptiveHandCapacity: true }, useCameraFeed: () => ({ stopPerformanceProfile: noop }) }

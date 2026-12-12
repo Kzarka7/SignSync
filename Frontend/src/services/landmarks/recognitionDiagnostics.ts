@@ -4,6 +4,7 @@ import { FEATURE_ORDER, toFeatureVector } from './normalize'
 import { assessNumberHold, holdMotion, NUMBER_HOLD_SETTINGS, type NumberHoldEvidence } from './numberHold'
 import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN_MOTION_SETTINGS, type MotionProfile,
   type SignMotionEvidence } from './signMotionEvidence'
+import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
 import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLetterFrames } from './fingerspelling'
@@ -23,6 +24,10 @@ export type DiagnosticRow = Omit<RecognitionWindow, 'frames'> & ActivityDecision
   tracking: ObservationTracking
   numberHold?: NumberHoldEvidence | null
   signMotion?: SignMotionEvidence | null
+  // Joint v2 Lab modes only (jointV2Gates.ts): the letter hold gate's decision, and the wrist drop of a further
+  // sign from the same segment.
+  letterHold?: LetterHoldEvidence | null
+  withdrawalDrop?: number | null
   completionValidation?: SignPrediction | null; segmentId?: number; complete?: boolean; decisionMs?: number
   evidence?: GestureWindow['evidence']; earlyPreview?: true
   // Exact frames sent to the model for this prediction (segmented mode only; see MODEL_INPUT_EXPORT).
@@ -91,6 +96,10 @@ export function createDiagnosticSession(options: {
   staticMotionCheck?: boolean
   // Which number/word pairs and sign-transition rules the motion check uses (default 'v1').
   motionProfile?: MotionProfile
+  // Joint v2 All mode: a letter label needs a steady end hold (jointV2Gates.ts applyLetterHoldGate).
+  letterHoldGate?: boolean
+  // Joint v2 modes: no further sign from the same segment while the hand withdraws (jointV2Gates.ts).
+  noReemitWhileWithdrawing?: boolean
   // Letter-by-letter alphabet recognition (see fingerspelling.ts); segmented confirmation only.
   fingerspelling?: boolean
   wallClockWindows?: boolean
@@ -240,6 +249,10 @@ export function createDiagnosticSession(options: {
     if (!blocked && (bodyRevision !== expectedBodyRevision || !window.complete && tracking?.revision !== windowTracking.revision)) blocked = 'tracking_changed_during_inference'
     if (window.segmentId !== undefined && discarded.has(window.segmentId)) blocked = 'gesture_discarded'
     const numberHold = options.numberHoldExperiment ? assessNumberHold(window.frames, prediction) : null
+    // Joint v2 All mode: letters only on a steady end hold; a moving window takes the best sign (jointV2Gates.ts).
+    const gated = options.letterHoldGate && prediction ? applyLetterHoldGate(window.frames,prediction) : null
+    if (gated) prediction = gated.prediction
+    const letterHold = gated?.letterHold ?? null
     // Motion picks between a static number and its paired moving word, and may relabel the prediction.
     const byMotion = options.staticMotionCheck && prediction ? resolveSignByMotion(window.frames,prediction,motionProfile) : null
     // motion-e: after an accepted moving word, the same word with none of its motion on a steady hold is its number.
@@ -248,6 +261,7 @@ export function createDiagnosticSession(options: {
     const signMotion = resolved?.signMotion ?? null
     const motionBlocked = signMotion?.reason ?? undefined
     if (!blocked && numberHold?.blocked) blocked = numberHold.reason
+    if (!blocked && letterHold?.decision === 'awaiting_steady_letter') blocked = 'awaiting_steady_letter'
     if (!blocked && !signMotion && preview && window.evidence === 'hold' && prediction && PREVIEW_MOTION_REQUIRED.has(prediction.label))
       blocked = 'sign_requires_motion'
     if (!blocked && fingerspelling && prediction && !isNonSign(prediction.label)) blocked = fingerspellingBlock(window.frames,prediction.label)
@@ -259,6 +273,7 @@ export function createDiagnosticSession(options: {
       && !isNonSign(prediction.label) && prediction.score < minimumConfidence
     if (!blocked && !preview && belowMinimumConfidence && !prediction?.rejectionReason) blocked = 'below_minimum_confidence'
     let decision: ActivityDecision
+    let rowWithdrawalDrop: number | null = null
     if (window.segmentId !== undefined) {
       const sid = window.segmentId
       let currentPolicy = segmentPolicies.get(sid)
@@ -336,14 +351,18 @@ export function createDiagnosticSession(options: {
         // A confirmed label can repeat after a physical segment boundary. Within
         // the same capture, fresh landmarks must support a different sign.
         const duplicate = followingSign && prediction?.label === lastSegmentLabel && !(fingerspelling && transitionStart !== null)
+        // Joint v2: a further sign from the same segment while the signing hand drops back is the withdrawal, not a sign.
+        rowWithdrawalDrop = options.noReemitWhileWithdrawing && followingSign ? withdrawalDrop(window.frames) : null
+        const withdrawing = rowWithdrawalDrop !== null && rowWithdrawalDrop >= WITHDRAWAL_SETTINGS.drop
         if (duplicate && motionProfile === 'motion-e' && SETTLING_WORDS_E.has(lastSegmentLabel ?? '')) reanchorToSettle = true
-        const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate
+        const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate && !withdrawing
         const waitingForChange = blocked === 'waiting_for_new_sign' || blocked === 'collecting_new_sign'
         decision = { ...decision, emit,
           activity: waitingForChange && lastSegmentLabel
             ? displayActivity(lastSegmentLabel) : decision.activity,
           reason: blocked ?? (emit ? 'gesture_accepted_on_confirmation'
             : duplicate ? 'duplicate_sign_suppressed'
+            : withdrawing && decision.emit ? 'withdrawal_reemit_suppressed'
             : motionBlocked ?? (window.complete ? 'gesture_completion_diagnostic_only' : decision.reason)) }
         if (emit && prediction) {
           if (newGesture && lastSegmentLabel === prediction.label && !repeatArmed) {
@@ -385,7 +404,9 @@ export function createDiagnosticSession(options: {
     const row = { ...details, ...decision, requestId, prediction,
       roundTripMs: requestId ? now() - started : null, resultAgeMs, frameCount: windowFrames.length,
       ...(wallClockWindows && { modelInputFrameCount: requestId ? modelFrames.length : null }),
-      tracking: { ...tracking! }, completionValidation, numberHold, signMotion }
+      tracking: { ...tracking! }, completionValidation, numberHold, signMotion,
+      ...(options.letterHoldGate ? { letterHold } : {}),
+      ...(options.noReemitWhileWithdrawing ? { withdrawalDrop: rowWithdrawalDrop } : {}) }
     if (storeModelInput && requestId && prediction) {
       if (storedModelInputs < MODEL_INPUT_EXPORT.maxRows) {
         (row as DiagnosticRow).modelInputFrames = compactModelInput(modelFrames); storedModelInputs++
@@ -537,6 +558,8 @@ export function createDiagnosticSession(options: {
         signMotionSettings:!options.staticMotionCheck ? null : motionProfile === 'v1' ? SIGN_MOTION_SETTINGS
           : { ...SIGN_MOTION_SETTINGS, profile:motionProfile, ...MOTION_E_SETTINGS, tenDeparture:TEN_DEPARTURE,
             wordSettle:{ ...WORD_SETTLE, words:[...SETTLING_WORDS_E] } },
+        letterHoldSettings: options.letterHoldGate ? LETTER_HOLD_SETTINGS : null,
+        withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,
         policyVersion: CONTINUOUS_POLICY_VERSION,
         recognitionMode, segmentAcceptance, singleConfirmationPerSegment:preview,

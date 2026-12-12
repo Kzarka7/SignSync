@@ -75,6 +75,8 @@ export interface SignPrediction {
   frameCount: number
   top3: { label: string; score: number }[]
   model: string
+  // Joint v2 All mode: each label family's best label with its own (unrenormalised) score.
+  familyBest?: { sign: { label: string; score: number; accepted: boolean }; letter: { label: string; score: number; accepted: boolean } }
 }
 
 export type TranslationSocketEvent =

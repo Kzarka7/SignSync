@@ -99,6 +99,11 @@ class JointV2ModeTests(unittest.TestCase):
         self.assertFalse(result['accepted'])  # .5 < .69: same threshold, unmasked score
         self.assertNotIn('handshapeRule', result)  # rules only when the top label is a letter
         self.assertEqual(letters['top3'][0]['label'], 'B')
+        # For the Lab's letter hold gate: each family's best with its own (unrenormalised) score.
+        self.assertEqual(result['familyBest']['sign'], {'label': 'CAN', 'score': .5, 'accepted': False})
+        self.assertEqual(result['familyBest']['letter']['label'], 'B')
+        self.assertAlmostEqual(result['familyBest']['letter']['score'], .3)
+        self.assertNotIn('familyBest', letters)
 
     def test_missing_dominant_hand_gives_a_zero_ix_poss_block(self):
         def untracked(frames, order):

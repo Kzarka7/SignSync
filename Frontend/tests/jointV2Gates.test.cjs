@@ -1,0 +1,189 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const load = require('../scripts/loadTypeScript.cjs')
+const { applyLetterHoldGate, isWithdrawing, withdrawalDrop, jointV2SessionOptions, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS } =
+  load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+const { SIGN_MOTION_SETTINGS } = load(path.resolve('src/services/landmarks/signMotionEvidence.ts'))
+const { createDiagnosticSession } = load(path.resolve('src/services/landmarks/recognitionDiagnostics.ts'))
+
+// Right hand (slot 100) with every joint at (x, y); shoulders visible.
+function frame(t, x = 0, y = 0) {
+  const features = Array(164).fill(0); features[7] = features[11] = 1; features[100] = 1
+  for (let j = 0; j < 21; j++) { features[101 + j * 3] = x; features[102 + j * 3] = y + j * .01 }
+  return { timestamp: t, valid: true, features }
+}
+const window = position => Array.from({ length: 30 }, (_, i) => frame(i * 30, ...position(i * 30)))
+const held = window(() => [0, 0])
+// Moves left through the end of the window (LEFT: the L handshape travelling sideways).
+const moving = window(t => [-t / 600, 0])
+const prediction = (label, score, familyBest) => ({ requestId: 'r', label, score, accepted: score >= .69,
+  top3: [{ label, score }], model: 'lab-joint-v2-all-seed42-graph-diagnostics', inferenceMs: 1, frameCount: 40, familyBest })
+const best = (sign, signScore, letter, letterScore) => ({
+  sign: { label: sign, score: signScore, accepted: signScore >= .69 },
+  letter: { label: letter, score: letterScore, accepted: letterScore >= .69 } })
+
+test('letter hold gate reuses the steady-number settings', () => {
+  assert.equal(LETTER_HOLD_SETTINGS.steadyMs, SIGN_MOTION_SETTINGS.steadyMs)
+  assert.equal(LETTER_HOLD_SETTINGS.steadyTravel, SIGN_MOTION_SETTINGS.steadyTravel)
+  assert.deepEqual([...LETTER_HOLD_SETTINGS.exempt], ['J', 'Z'])
+})
+
+test('a held L is accepted as L', () => {
+  const { prediction: out, letterHold } = applyLetterHoldGate(held, prediction('L', .99, best('LEFT', .01, 'L', .99)))
+  assert.equal(out.label, 'L')
+  assert.equal(out.accepted, true)
+  assert.equal(letterHold.decision, 'letter_hold_ready')
+  assert.equal(letterHold.steady, true)
+})
+
+test('a moving window whose top label is L gives the best sign (LEFT) with its own score', () => {
+  const { prediction: out, letterHold } = applyLetterHoldGate(moving, prediction('L', .2, best('LEFT', .75, 'L', .2)))
+  assert.equal(out.label, 'LEFT')
+  assert.equal(out.score, .75)
+  assert.equal(out.accepted, true)
+  assert.equal(letterHold.decision, 'letter_moving_use_sign')
+  assert.equal(letterHold.modelLabel, 'L')
+  assert.ok(letterHold.displacement > SIGN_MOTION_SETTINGS.steadyTravel)
+  // Not renormalised: a sign the model barely supports is not accepted.
+  const weak = applyLetterHoldGate(moving, prediction('L', .99, best('LEFT', .01, 'L', .99))).prediction
+  assert.equal(weak.label, 'LEFT')
+  assert.equal(weak.accepted, false)
+})
+
+test('J and Z are exempt from the hold', () => {
+  for (const letter of ['J', 'Z']) {
+    const { prediction: out, letterHold } = applyLetterHoldGate(moving, prediction(letter, .95, best('WHAT', .02, letter, .95)))
+    assert.equal(out.label, letter)
+    assert.equal(out.accepted, true)
+    assert.equal(letterHold.decision, 'letter_motion_exempt')
+  }
+})
+
+test('a letter whose end hold cannot be measured waits', () => {
+  const short = held.slice(0, 3)
+  assert.equal(applyLetterHoldGate(short, prediction('M', .98, best('MONDAY', .01, 'M', .98))).letterHold.decision,
+    'awaiting_steady_letter')
+})
+
+test('held still, a moving sign on top gives way to a supported letter; numbers keep their own rule', () => {
+  const up = applyLetterHoldGate(held, prediction('UP', .7, best('UP', .7, 'R', .25)))
+  assert.equal(up.prediction.label, 'R')
+  assert.equal(up.prediction.accepted, false)
+  assert.equal(up.letterHold.decision, 'held_letter_over_sign')
+  // Letter below pairMinScore, a moving hand, or a number: unchanged.
+  assert.equal(applyLetterHoldGate(held, prediction('UP', .99, best('UP', .99, 'U', .009))).letterHold, null)
+  assert.equal(applyLetterHoldGate(moving, prediction('UP', .7, best('UP', .7, 'R', .25))).letterHold, null)
+  assert.equal(applyLetterHoldGate(held, prediction('FOUR', .6, best('FOUR', .6, 'B', .35))).prediction.label, 'FOUR')
+  // Without familyBest (Signs / Fingerspelling modes, other models) nothing changes.
+  assert.equal(applyLetterHoldGate(moving, prediction('L', .99)).letterHold, null)
+})
+
+test('withdrawal: the wrist ending .15 below its highest point', () => {
+  assert.equal(WITHDRAWAL_SETTINGS.drop, .15)
+  const dropping = window(t => [0, t / 1000 * .3])
+  assert.ok(withdrawalDrop(dropping) >= .15)
+  assert.equal(isWithdrawing(dropping), true)
+  assert.equal(isWithdrawing(held), false)
+  // Rising (raising the hand into a sign) is not a withdrawal.
+  assert.equal(isWithdrawing(window(t => [0, -t / 1000 * .3])), false)
+  assert.equal(withdrawalDrop([frame(0)]), null)
+})
+
+test('joint v2 modes get the 100-sign motion checks; only All gets the letter gate', () => {
+  const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
+  assert.deepEqual(options('lab-joint-v2-signs'),
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true })
+  assert.deepEqual(options('lab-joint-v2-all'),
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, letterHoldGate: true })
+  assert.deepEqual(options('lab-joint-v2-letters'), { motionProfile: 'motion-e' })
+  assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
+})
+
+// Open hand (FIVE / WAVE_GREETING) as in motionProfileE.test.cjs; `sway` tilts the fingertips sideways.
+function openHand(t, sway = 0) {
+  const f = frame(t)
+  const joint = (i, x, y) => { f.features[101 + i * 3] = x; f.features[102 + i * 3] = y }
+  for (let j = 0; j < 21; j++) joint(j, 0, 0)
+  joint(9, 0, -.2)
+  for (const [tip, x] of [[4, -.15], [8, -.08], [12, 0], [16, .08], [20, .15]]) joint(tip, x + sway, -.4)
+  return f
+}
+
+async function runSession(modelMode, frames, predict) {
+  const session = createDiagnosticSession({ source: 'video', name: 'joint', modelMode, recognitionMode: 'segmented',
+    segmentAcceptance: 'confirmation', ...jointV2SessionOptions(modelMode), predict, onChange() {}, now: () => 0,
+    id: (() => { let n = 0; return () => `r${n++}` })() })
+  for (const f of frames) await session.observeFeatures(f)
+  await session.finish()
+  return JSON.parse(JSON.stringify(session.report()))
+}
+
+test('ported check: a waving open hand read as FIVE carries signMotion in joint Signs mode', async () => {
+  // Rest, then a raised open hand waving for 2 s, then rest.
+  const frames = []
+  for (let t = 0; t <= 3000; t += 33) {
+    if (t < 400 || t > 2600) { const f = frame(t, 0, 1); f.features[100] = 0; frames.push(f); continue }
+    frames.push(openHand(t, .25 * Math.sin(t / 100)))
+  }
+  const report = await runSession('lab-joint-v2-signs', frames, async request => ({ requestId: request.requestId,
+    label: 'FIVE', score: .95, accepted: true, top3: [{ label: 'FIVE', score: .95 }, { label: 'WAVE_GREETING', score: .04 }],
+    model: 'lab-joint-v2-signs-seed42-graph-diagnostics', inferenceMs: 1, frameCount: 40 }))
+  assert.equal(report.signMotionSettings.profile, 'motion-e')
+  assert.equal(report.withdrawalSettings.drop, .15)
+  assert.equal(report.letterHoldSettings, null)
+  const checked = report.rows.filter(row => row.signMotion)
+  assert.ok(checked.length > 0, 'FIVE rows are checked for motion')
+  assert.ok(checked.every(row => row.signMotion.cue === 'lateral_palm_turn'))
+  assert.ok(!report.transcript.some(entry => entry.label === 'FIVE'), 'a waving hand is never emitted as FIVE')
+})
+
+test('All mode session records the letter gate on its rows', async () => {
+  const frames = []
+  for (let t = 0; t <= 3000; t += 33) {
+    if (t < 400 || t > 2600) { const f = frame(t, 0, 1); f.features[100] = 0; frames.push(f); continue }
+    frames.push(frame(t, t < 900 ? (t - 400) / 1000 : .5, 0))
+  }
+  const report = await runSession('lab-joint-v2-all', frames, async request => ({ requestId: request.requestId,
+    label: 'L', score: .99, accepted: true, top3: [{ label: 'L', score: .99 }], familyBest: best('LEFT', .01, 'L', .99),
+    model: 'lab-joint-v2-all-seed42-graph-diagnostics', inferenceMs: 1, frameCount: 40 }))
+  assert.deepEqual(report.letterHoldSettings, JSON.parse(JSON.stringify(LETTER_HOLD_SETTINGS)))
+  const gated = report.rows.filter(row => row.letterHold)
+  assert.ok(gated.length > 0)
+  assert.ok(gated.every(row => ['letter_hold_ready', 'letter_moving_use_sign', 'awaiting_steady_letter'].includes(row.letterHold.decision)))
+  // Whatever was emitted as L was emitted on a steady hold.
+  for (const entry of report.transcript.filter(e => e.label === 'L'))
+    assert.equal(report.rows.find(row => row.requestId === entry.requestId).letterHold.decision, 'letter_hold_ready')
+})
+
+test('no second sign from the same segment while the hand withdraws (joint modes only)', async () => {
+  const run = async (modelMode, direction) => {
+    const session = createDiagnosticSession({ source: 'video', name: direction, modelMode, recognitionMode: 'segmented',
+      segmentAcceptance: 'confirmation', ...jointV2SessionOptions(modelMode),
+      settings: { strideMs: 150, confirmationWindows: 3, confirmationHistory: 4, confirmationMs: 400 },
+      onChange() {}, now: () => 0, id: (() => { let n = 0; return () => `${direction}${n++}` })(),
+      predict: async ({ requestId, frames }) => {
+        const first = frames[0], last = frames.at(-1)
+        const moved = Math.hypot(last.features[101] - first.features[101], last.features[102] - first.features[102]) >= .15
+        const label = moved ? 'IX-3pl' : 'IX-3'
+        return { requestId, label, score: .95, accepted: true, top3: [{ label, score: .95 }], model: modelMode,
+          inferenceMs: 1, frameCount: 40 }
+      } })
+    for (let t = 0; t <= 2375; t += 25) {
+      const progress = Math.max(0, Math.min(1, (t - 1050) / 200)), entry = .12 * Math.min(1, t / 150)
+      // Sideways: the next sign. Down: the hand dropping back after the sign.
+      const f = direction === 'sideways' ? frame(t, entry + .48 * progress, 0) : frame(t, entry, .48 * progress)
+      await session.observeFeatures(f)
+    }
+    return JSON.parse(JSON.stringify(session.report()))
+  }
+  const sideways = await run('lab-joint-v2-signs', 'sideways')
+  assert.deepEqual(sideways.transcript.map(e => e.label), ['IX-3', 'IX-3pl'])
+  const down = await run('lab-joint-v2-signs', 'down')
+  assert.deepEqual(down.transcript.map(e => e.label), ['IX-3'])
+  assert.ok(down.rows.some(row => row.reason === 'withdrawal_reemit_suppressed' && row.withdrawalDrop >= .15))
+  // Other models are unchanged: the 100-sign Lab mode still emits the second label on the same motion.
+  const other = await run('lab-signs100-motion-e-v1', 'down')
+  assert.deepEqual(other.transcript.map(e => e.label), ['IX-3', 'IX-3pl'])
+  assert.equal(other.withdrawalSettings, null)
+})

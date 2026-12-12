@@ -1,0 +1,104 @@
+import type { SignPrediction } from '../../types/message'
+import type { FeatureFrame } from './continuousRecognition'
+import { holdMotion } from './numberHold'
+import { SIGN_MOTION_SETTINGS, STATIC_NUMBERS, type MotionProfile } from './signMotionEvidence'
+
+// Recognition Lab only: rules for the EXPERIMENTAL joint v2 model (100 signs + 12 IX/POSS + A–Z, backend
+// app/joint_v2_recognition.py). Live never uses them.
+
+const isLetter = (label: string) => /^[A-Z]$/.test(label)
+// J and Z are drawn in the air: their motion is the letter.
+const MOVING_LETTERS: ReadonlySet<string> = new Set(['J', 'Z'])
+
+export type LetterHoldDecision =
+  | 'letter_hold_ready'       // a held letter: accepted as the letter
+  | 'letter_moving_use_sign'  // the hand travels at the end: letters masked, best sign taken
+  | 'held_letter_over_sign'   // held still, a moving sign on top: the letter is taken
+  | 'awaiting_steady_letter'  // a letter on top but the end hold cannot be measured yet
+  | 'letter_motion_exempt'    // J or Z
+
+export type LetterHoldEvidence = {
+  decision: LetterHoldDecision
+  modelLabel: string
+  displacement: number | null
+  steady: boolean
+  resolvedTo?: string
+}
+
+/**
+ * All mode's letter hold gate: a letter is its handshape held still, so a letter label is accepted only when
+ * the hand is steady at the end of the window. It uses the steady-number rule unchanged (holdMotion over
+ * SIGN_MOTION_SETTINGS.steadyMs, displacement at most steadyTravel: the same check as `awaiting_steady_number`).
+ *  - Letter on top, steady: the letter. J and Z are exempt.
+ *  - Letter on top, measurable travel at the end: letters are masked and the backend's best sign is taken with
+ *    its own score (not renormalised), so a sign the model barely supports stays below the threshold.
+ *  - Letter on top, end hold not measurable: blocked until it is ('awaiting_steady_letter').
+ *  - Sign on top, steady, a letter with at least pairMinScore: the letter, with its own score. Numbers keep their
+ *    own hold rule and are never replaced.
+ * Needs `familyBest` from the backend (All mode only); other predictions pass through with null evidence.
+ */
+export function applyLetterHoldGate(frames: FeatureFrame[], prediction: SignPrediction):
+  { prediction: SignPrediction; letterHold: LetterHoldEvidence | null } {
+  const best = prediction.familyBest
+  if (!best || prediction.rejectionReason) return { prediction, letterHold: null }
+  const modelLabel = prediction.label
+  const letterOnTop = isLetter(modelLabel)
+  if (!letterOnTop && (STATIC_NUMBERS.has(modelLabel) || best.letter.score < SIGN_MOTION_SETTINGS.pairMinScore
+    || MOVING_LETTERS.has(best.letter.label))) return { prediction, letterHold: null }
+  if (letterOnTop && MOVING_LETTERS.has(modelLabel))
+    return { prediction, letterHold: { decision: 'letter_motion_exempt', modelLabel, displacement: null, steady: false } }
+  const { displacement } = holdMotion(frames, SIGN_MOTION_SETTINGS.steadyMs, 5)
+  const steady = displacement !== null && displacement <= SIGN_MOTION_SETTINGS.steadyTravel
+  const evidence = { modelLabel, displacement, steady }
+  const swap = (choice: { label: string; score: number; accepted: boolean }) => ({
+    ...prediction, label: choice.label, score: choice.score, accepted: choice.accepted })
+  if (letterOnTop) {
+    if (steady) return { prediction, letterHold: { ...evidence, decision: 'letter_hold_ready' } }
+    if (displacement === null) return { prediction, letterHold: { ...evidence, decision: 'awaiting_steady_letter' } }
+    return { prediction: swap(best.sign),
+      letterHold: { ...evidence, decision: 'letter_moving_use_sign', resolvedTo: best.sign.label } }
+  }
+  if (!steady) return { prediction, letterHold: null }
+  return { prediction: swap(best.letter),
+    letterHold: { ...evidence, decision: 'held_letter_over_sign', resolvedTo: best.letter.label } }
+}
+
+// The segmenter's withdrawal evidence (gestureSegmentation.ts: the wrist drops at least .15 in shoulder units).
+export const WITHDRAWAL_SETTINGS = { drop: .15 } as const
+
+/**
+ * Joint v2 modes: a further sign from the same segment is not emitted while the signing hand withdraws, i.e. its
+ * wrist ends at least WITHDRAWAL_SETTINGS.drop below its highest point in the new sign's frames (image y grows
+ * downward). Returns the largest such drop over the tracked hands, or null when no hand is tracked twice.
+ */
+export function withdrawalDrop(frames: FeatureFrame[]): number | null {
+  let drop: number | null = null
+  for (const offset of [36, 100]) {
+    const ys = frames.filter(frame => frame.valid && frame.features[offset] === 1).map(frame => frame.features[offset + 2])
+    if (ys.length < 2) continue
+    drop = Math.max(drop ?? 0, ys[ys.length - 1] - Math.min(...ys))
+  }
+  return drop
+}
+
+export const isWithdrawing = (frames: FeatureFrame[]) => (withdrawalDrop(frames) ?? 0) >= WITHDRAWAL_SETTINGS.drop
+
+export const JOINT_V2_MODES = { signs: 'lab-joint-v2-signs', letters: 'lab-joint-v2-letters', all: 'lab-joint-v2-all' } as const
+
+/**
+ * Session options for a joint v2 mode, the single place the Lab sets them. Signs and All get the 100 Signs v1
+ * path's live checks: staticMotionCheck with the 'motion-e' profile (FIVE held still vs WAVE_GREETING's wave
+ * reversal: `awaiting_steady_number`, `awaiting_settled_number`, `awaiting_wave_reversal`, the TEN departure and
+ * word-settle transitions) plus the no-re-emit-on-withdrawal rule; All also gets the letter hold gate.
+ * Fingerspelling keeps Alphabet v3's path (motion profile, fingerspelling holds) and chains letters in one segment.
+ */
+export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
+  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean } {
+  if (mode === JOINT_V2_MODES.letters) return { motionProfile: 'motion-e' }
+  if (mode !== JOINT_V2_MODES.signs && mode !== JOINT_V2_MODES.all) return {}
+  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true,
+    ...(mode === JOINT_V2_MODES.all ? { letterHoldGate: true } : {}) }
+}
+
+export const LETTER_HOLD_SETTINGS = { steadyMs: SIGN_MOTION_SETTINGS.steadyMs, steadyTravel: SIGN_MOTION_SETTINGS.steadyTravel,
+  minFrames: 5, pairMinScore: SIGN_MOTION_SETTINGS.pairMinScore, exempt: [...MOVING_LETTERS] } as const

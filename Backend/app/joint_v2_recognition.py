@@ -12,7 +12,9 @@ are set to 0, not renormalised, as in the offline evaluation (summarize.py `mask
 the raw probability. 'lab-joint-v2-all' (owner 2026-12-10) is UNMASKED: top label over all 138 outputs, same 0.69
 threshold; held out, 7.8% of letters (122/1560) were read as signs and 170/7841 signs as letters. A top letter (in
 Letters or All mode) then gets the handshape tiebreaks (app/fingerspelling_handshape.py) like Alphabet v3; the offline
-'letters (rules)' gate measured that on masked letters.
+'letters (rules)' gate measured that on masked letters. All mode also returns `familyBest` (the best sign and the best
+letter, each with its own unrenormalised score) for the Lab's letter hold gate, which runs in the frontend
+(Frontend/src/services/landmarks/jointV2Gates.ts) because it needs the raw window frames.
 
 It passed 4 of 7 offline gates and failed 3 (signs26 0.879, IX/POSS 0.794 with POSS-3 mostly read as POSS-3pl,
 letters by the model alone 0.931); the owner asked for the all-signers model in the Lab for the 2026-12-09+ demos. Live keeps the
@@ -183,6 +185,14 @@ class JointV2Recognizer:
         if visible < .5:
             result['accepted'] = False
             result['rejectionReason'] = 'insufficient_hand_visibility'
+        if self.family == 'all':
+            # For the Lab's letter hold gate (Frontend jointV2Gates.ts): each family's best label with its own
+            # score, as the masked modes would report it, so the gate can swap families without renormalising.
+            result['familyBest'] = {
+                family: {'label': LABELS[best], 'score': float(probabilities[best]),
+                         'accepted': float(probabilities[best]) >= self.confidence_threshold and visible >= .5}
+                for family in ('sign', 'letter')
+                for best in [FAMILY_SLICES[family].start + int(np.argmax(probabilities[FAMILY_SLICES[family]]))]}
         if self.family == 'letter' or (self.family == 'all' and ranked[0] >= SIGN_COUNT):
             self._handshape_rules(result, request)
         return result
