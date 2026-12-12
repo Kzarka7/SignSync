@@ -7,6 +7,7 @@ import {
   History,
   BookOpen,
   Settings,
+  PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
   Database,
@@ -16,7 +17,6 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { t } from '../../i18n'
-import LogoMark from './LogoMark'
 
 const APP_VERSION = __APP_VERSION__
 
@@ -84,35 +84,45 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     );
   }
 
-  const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
-  const toggle = (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="shell-item flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-on-trust-nav hover:bg-white/10 hover:text-white"
-      aria-label={isCollapsed ? t("Open sidebar") : t("Close sidebar")}
-      title={isCollapsed ? t("Open sidebar") : t("Close sidebar")}
-    >
-      <ToggleIcon size={20} aria-hidden="true" />
-    </button>
-  );
-
   return (
     <aside className="flex flex-col gap-1.5 bg-trust px-2 py-4 text-on-trust">
-      {/* Logo and toggle: both always visible, in the rail stacked. */}
-      <div className={`mb-5 flex gap-2 ${isCollapsed ? "flex-col items-center" : "items-center justify-between pl-1.5"}`}>
-        <NavLink
-          to="/dashboard"
-          aria-label={isCollapsed ? t("SignSync") : undefined}
-          title={isCollapsed ? t("SignSync") : undefined}
-          className={`shell-item flex min-h-11 items-center gap-2.5 overflow-hidden rounded-[10px] ${isCollapsed ? "w-11 justify-center" : "pr-2"}`}
+      {/* Logo & Toggle Button */}
+      <div
+        className={`flex items-center ${
+          isCollapsed ? "justify-start" : "justify-between pl-1.5"
+        } gap-2.5 mb-6`}
+      >
+        {!isCollapsed && (
+          <NavLink
+            to="/dashboard"
+            className="flex items-center gap-2 overflow-hidden"
+          >
+            <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-signal to-trust flex-shrink-0" />
+            <div className="font-display font-bold text-lg leading-none whitespace-nowrap">
+              {t("SignSync")}
+            </div>
+          </NavLink>
+        )}
+
+        <button
+          onClick={onToggle}
+          className="group rounded-[10px] hover:bg-white/10 text-on-trust-nav hover:text-white transition-colors"
+          aria-label={isCollapsed ? t("Open sidebar") : t("Close sidebar")}
         >
-          <LogoMark />
-          {!isCollapsed && (
-            <span className="whitespace-nowrap font-display text-lg font-bold leading-none">{t("SignSync")}</span>
+          {isCollapsed ? (
+            <div className="m-1.5">
+              <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-signal to-trust flex-shrink-0 group-hover:hidden" />
+              <div className="hidden group-hover:flex items-center justify-center p-1.5">
+                <PanelLeftOpen size={20} />
+              </div>
+            </div>
+          ) : (
+            <div className="p-3">
+              <PanelLeft size={20} className="group-hover:hidden" />
+              <PanelLeftClose size={20} className="hidden group-hover:block" />
+            </div>
           )}
-        </NavLink>
-        {toggle}
+        </button>
       </div>
 
       <nav aria-label={t("Main")} className="flex flex-col gap-1">
