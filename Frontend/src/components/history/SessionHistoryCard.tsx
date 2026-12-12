@@ -67,10 +67,10 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
       </div>
       {/* One primary action (open the summary); export and delete are 44 x 44 icons, delete last. */}
       <div className="flex items-center gap-2 lg:shrink-0">
-        <Button size="md" variant="primary" className="min-h-11 justify-center text-base" onClick={() => onOpen?.(session)}>
+        {onOpen && <Button size="md" variant="primary" className="min-h-11 justify-center text-base" onClick={() => onOpen?.(session)}>
           <FileText size={18} aria-hidden="true" />
           <span>{t("Open")}</span>
-        </Button>
+        </Button>}
         {onDownload && <Button size="md" title={t("Export session")} aria-label={t('Export {name}', { name: session.title })} className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white" onClick={() => onDownload?.(session)}>
           <Download size={18} aria-hidden="true" />
         </Button>}

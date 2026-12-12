@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSessionHistory } from '../../hooks/useSyncedList'
 import { ConversationSession, SavedSession } from '../../types/session'
 import { CONVERSATION_TYPE_LABELS } from '../../types/conversation'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import SessionHistoryCard from '../history/SessionHistoryCard'
 import Card from '../shared/Card'
 import { t } from '../../i18n'
@@ -27,7 +27,6 @@ export default function RecentSessions() {
   // navigated to, so it always reflects the latest session saved from a
   // live conversation. Real recorded sessions only - no seeded demo data.
   const storedSessions = useSessionHistory()
-  const navigate = useNavigate()
 
   const sessions = useMemo(() => {
     return storedSessions
@@ -45,9 +44,9 @@ export default function RecentSessions() {
       {sessions.length === 0 && (
         <div className="rounded-lg bg-sky px-4 py-5 text-base leading-relaxed text-text-2">{t("No sessions yet. Start a live conversation to see it here.")}</div>
       )}
-      {/* The same card as History (Open only here; export and delete live in History). */}
+      {/* The same card as History, without buttons (open, export and delete live in History). */}
       {sessions.map((s) => (
-        <SessionHistoryCard key={s.id} session={s} onOpen={session => navigate(`/summary/${session.id}`)} />
+        <SessionHistoryCard key={s.id} session={s} />
       ))}
     </Card>
   )
