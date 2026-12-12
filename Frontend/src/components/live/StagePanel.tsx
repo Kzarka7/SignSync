@@ -14,13 +14,15 @@ function readOpen(id: string) {
 // A floating panel on the Live stage whose header folds it away, so on a
 // small window staff can keep only the panels they use. Open or folded is
 // remembered per panel on this computer.
-export default function StagePanel({ id, title, subtitle, actions, children, className = '', bodyClassName = '' }: {
+export default function StagePanel({ id, title, subtitle, actions, children, footer, className = '', bodyClassName = '' }: {
   id: string
   title: string
   subtitle?: ReactNode
   // Controls kept in the header, visible even when the panel is folded.
   actions?: ReactNode
   children: ReactNode
+  // Kept in view under the scrolling body (e.g. the reply box), hidden with it when folded.
+  footer?: ReactNode
   className?: string
   bodyClassName?: string
 }) {
@@ -51,6 +53,9 @@ export default function StagePanel({ id, title, subtitle, actions, children, cla
           {children}
         </div>
       </div>
+      {footer && open && (
+        <div className="shrink-0 px-3 pb-3 lg:px-4 lg:pb-4 [@media(max-height:760px)]:pb-2.5">{footer}</div>
+      )}
     </section>
   )
 }

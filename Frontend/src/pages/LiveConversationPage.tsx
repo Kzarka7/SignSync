@@ -91,6 +91,11 @@ export default function LiveConversationPage() {
   const liveError = capture.error ? friendlyRecognitionError(capture.error) : null
   const canStart = feed.cameraReady && feed.poseDetected
   const captureActive = capture.running || capture.loading || capture.countdown !== null
+  // Why Start recognition is greyed out, said under it (not only in a tooltip).
+  const startBlockedReason = captureActive || canStart ? null
+    : !feed.enabled ? t("Turn on the camera to start.")
+    : !feed.cameraReady ? t("Waiting for the camera…")
+    : t("Keep both shoulders in view.")
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
   const developerMode = useAppSettings(state => state.developerMode)
@@ -415,9 +420,9 @@ export default function LiveConversationPage() {
               ))}
             </div>
           )}
-          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}>
+          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
+            footer={<ReplyComposer speech={speech} onSubmit={submitSpeech} />}>
             <QuickPhraseRow conversationType={conversationType} onSelectPhrase={submitPhrase} />
-            <ReplyComposer speech={speech} onSubmit={submitSpeech} />
           </AvatarPanel>
         </div>
 
@@ -462,11 +467,12 @@ export default function LiveConversationPage() {
             <Button data-sign-capture-control aria-keyshortcuts="Space Escape"
               variant={captureActive ? 'danger-solid' : 'primary'}
               disabled={!captureActive && !canStart}
-              title={!captureActive && feed.cameraReady && !feed.poseDetected ? t("Keep both shoulders in view.") : undefined}
+              aria-describedby={startBlockedReason ? 'start-blocked-reason' : undefined}
               onClick={captureActive ? capture.stop : capture.start}
-              className="w-full justify-center">
+              className="w-full justify-center disabled:border-border disabled:bg-muted disabled:text-text-2 disabled:opacity-100">
               {capture.loading || capture.countdown !== null ? t("Cancel") : capture.running ? t("Stop recognition") : t("Start recognition")}
             </Button>
+            {startBlockedReason && <p id="start-blocked-reason" className="-mt-1 text-sm text-text-2">{startBlockedReason}</p>}
             {liveError && (
               <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-light px-3 py-2">
                 <p className="text-base text-danger-ink" title={liveError.detail}>{liveError.message}</p>

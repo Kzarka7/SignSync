@@ -59,7 +59,9 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
   const card = isSign ? 'border-border bg-signal-light/50' : isPhrase ? 'border-border bg-success-light/50' : 'border-border bg-surface-tint'
   const iconBg = isSign ? 'bg-signal-light text-signal' : isPhrase ? 'bg-success-light text-success-dark' : 'bg-muted text-trust'
   const icon = isSign ? <HandMetal size={16} /> : isPhrase ? <MessageSquareText size={16} /> : message.typed ? <Keyboard size={16} /> : <Mic size={16} />
-  const label = isSign ? t('Signed') : isPhrase ? t('Phrase') : message.typed ? t('Typed') : t('Spoken')
+  // Who said it first (as the Live caption does), then how: Signer · Signed, Staff · Quick phrase / Typed / Spoken.
+  const who = isSign ? t('Signer') : t('Staff')
+  const how = isSign ? t('Signed') : isPhrase ? t('Quick phrase') : message.typed ? t('Typed') : t('Spoken')
   const band = hasConfidence ? confidenceBand(message.confidence as number) : null
   const iconButton = 'icon-btn flex h-11 w-11 items-center justify-center rounded-lg text-text-2 transition-colors duration-150 hover:bg-muted hover:text-ink'
 
@@ -70,7 +72,9 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
           <span className={`w-8 h-8 rounded-md flex items-center justify-center ${iconBg}`} aria-hidden="true">
             {icon}
           </span>
-          {label}
+          <span className="font-bold text-ink">{who}</span>
+          <span aria-hidden="true">·</span>
+          <span>{how}</span>
         </span>
         <span className="font-mono font-medium text-sm text-text-2 ml-auto">{time}</span>
       </div>

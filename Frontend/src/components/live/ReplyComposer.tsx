@@ -57,7 +57,17 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
       <label htmlFor="live-reply" className="mb-1.5 block text-base font-semibold text-ink">{t("Reply to the signer")}</label>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The text box gets the full width; its controls sit on one row under it,
+          Send at the right, so Send never ends up alone on a wrapped line. */}
+      <input
+        id="live-reply"
+        value={text}
+        onChange={event => setText(event.target.value)}
+        placeholder={t("Type a reply")}
+        autoComplete="off"
+        className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
+      />
+      <div className="mt-2 flex items-center gap-2">
         <button
           type="button"
           onClick={() => setInputLanguage(otherLanguage.value)}
@@ -79,15 +89,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         >
           {isListening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
         </Button>
-        <input
-          id="live-reply"
-          value={text}
-          onChange={event => setText(event.target.value)}
-          placeholder={t("Type a reply")}
-          autoComplete="off"
-          className="min-h-11 min-w-[7rem] flex-1 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
-        />
-        <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn shrink-0"
+        <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn ml-auto shrink-0"
           aria-label={t("Send")} title={t("Send")}>
           <Send aria-hidden="true" />
         </Button>

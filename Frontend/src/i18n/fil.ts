@@ -752,4 +752,6 @@ export const FIL: Record<string, string> = {
   'When you end the conversation, its transcript is saved in History.': 'Kapag tinapos mo ang usapan, mase-save ang transcript nito sa History.',
   'New to the signs?': 'Bago sa mga sign?',
   'See all in History': 'Tingnan lahat sa History',
+  'Turn on the camera to start.': 'I-on ang camera para magsimula.',
+  'Waiting for the camera…': 'Hinihintay ang camera…',
 }
