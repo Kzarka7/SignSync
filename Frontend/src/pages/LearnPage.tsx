@@ -148,30 +148,34 @@ export default function LearnPage() {
             {/* The same stage backdrop as Live, so the mannequin looks the same in both places. */}
             <div className="live-stage rounded-xl px-3 py-6">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} onDark />
+              {/* Three groups that never split: speed, angle, and actions (Mirror, Replay, Play/Pause). */}
               {engine && !isLetter && (
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label={t("Avatar controls")}>
-                  {([0.5, 1] as const).map(s => (
-                    <button key={s} type="button" aria-pressed={learnSpeed === s} onClick={() => setLearnSpeed(s)} className={chip(learnSpeed === s)}>{s}x</button>
-                  ))}
-                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
-                  {(['front', 'side'] as const).map(a => (
-                    <button key={a} type="button" aria-pressed={angle === a} onClick={() => setAngle(a)} className={chip(angle === a)}>
-                      {a === 'front' ? t("Front") : t("Side")}
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-label={t("Avatar controls")}>
+                  <div role="group" aria-label={t('Speed')} className="flex flex-nowrap items-center gap-1 rounded-lg border border-white/15 bg-white/5 p-1">
+                    {([0.5, 1] as const).map(s => (
+                      <button key={s} type="button" aria-pressed={learnSpeed === s} onClick={() => setLearnSpeed(s)} className={chip(learnSpeed === s)}>{s}x</button>
+                    ))}
+                  </div>
+                  <div role="group" aria-label={t('View')} className="flex flex-nowrap items-center gap-1 rounded-lg border border-white/15 bg-white/5 p-1">
+                    {(['front', 'side'] as const).map(a => (
+                      <button key={a} type="button" aria-pressed={angle === a} onClick={() => setAngle(a)} className={chip(angle === a)}>
+                        {a === 'front' ? t("Front") : t("Side")}
+                      </button>
+                    ))}
+                  </div>
+                  <div role="group" aria-label={t('Playback')} className="flex flex-nowrap items-center gap-1 rounded-lg border border-white/15 bg-white/5 p-1">
+                    <button type="button" aria-pressed={mirror} onClick={() => setMirror(m => !m)} className={chip(mirror)}
+                      title={t("Mirror the avatar for left-handed signing")}>
+                      <FlipHorizontal2 size={12} aria-hidden="true" />{t("Mirror")}
                     </button>
-                  ))}
-                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
-                  <button type="button" aria-pressed={mirror} onClick={() => setMirror(m => !m)} className={chip(mirror)}
-                    title={t("Mirror the avatar for left-handed signing")}>
-                    <FlipHorizontal2 size={12} aria-hidden="true" />{t("Mirror")}
-                  </button>
-                  <button type="button" onClick={() => setReplays(n => n + 1)} className={chip(false)} title={t("Play the sign again from the start")}>
-                    <RotateCcw size={12} aria-hidden="true" />{t("Replay")}
-                  </button>
-                  <span className="mx-1 h-4 w-px bg-white/25" aria-hidden="true" />
-                  <button type="button" aria-pressed={paused} onClick={() => setPaused(p => !p)} className={chip(paused)}
-                    aria-label={paused ? t('Play') : t('Pause')} title={paused ? t('Play') : t('Pause')}>
-                    {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-                  </button>
+                    <button type="button" onClick={() => setReplays(n => n + 1)} className={chip(false)} title={t("Play the sign again from the start")}>
+                      <RotateCcw size={12} aria-hidden="true" />{t("Replay")}
+                    </button>
+                    <button type="button" onClick={() => setPaused(p => !p)} className={chip(false)}
+                      aria-label={paused ? t('Play') : t('Pause')} title={paused ? t('Play') : t('Pause')}>
+                      {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
