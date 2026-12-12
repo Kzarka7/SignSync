@@ -43,7 +43,7 @@ function Trend({ sign, range }: { sign: SignTrend; range: StatsRange }) {
 // this PC. A Developer mode page (Settings → Developer mode).
 export default function DashboardPage() {
   const sessions = useSessionHistory()
-  const [range, setRange] = useState<StatsRange>('30d')
+  const [range, setRange] = useState<StatsRange>('7d')
   const stats = useMemo(() => computeUsageStats(sessions, range), [sessions, range])
   const empty = stats.sessionCount === 0
 

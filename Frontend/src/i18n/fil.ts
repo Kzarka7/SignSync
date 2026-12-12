@@ -863,7 +863,6 @@ export const FIL: Record<string, string> = {
   'Signs at the edge of the picture are missed.': 'Hindi nakikilala ang mga senyas sa gilid ng larawan.',
   'In dim light, hands are harder to track.': 'Sa madilim na ilaw, mas mahirap sundan ang mga kamay.',
   'One session, both directions. SignSync listens and watches at the same time.': 'Isang session, dalawang direksyon. Sabay na nakikinig at nanonood ang SignSync.',
-  'Talk with a Deaf signer, without an interpreter.': 'Makipag-usap sa isang Deaf na sumesenyas, kahit walang interpreter.',
   'SignSync turns Filipino Sign Language into text and speech, and turns spoken or typed replies into text and an avatar that signs. Both people share one screen.': 'Ginagawang teksto at boses ng SignSync ang Filipino Sign Language, at ginagawang teksto at senyas ng avatar ang sinabi o tinype na sagot. Iisang screen ang gamit ng dalawa.',
   'Signs to words': 'Senyas tungo sa salita',
   'The camera reads Filipino Sign Language and shows each sign as text, read aloud if you like.': 'Binabasa ng camera ang Filipino Sign Language at ipinapakita ang bawat senyas bilang teksto, at binabasa nang malakas kung gusto mo.',
@@ -873,4 +872,7 @@ export const FIL: Record<string, string> = {
   'Camera video and microphone audio are not recorded or saved.': 'Hindi nire-record o sine-save ang video ng camera at audio ng mikropono.',
   'Sign, speak or type. Both people read the same screen.': 'Sumenyas, magsalita o mag-type. Iisang screen ang binabasa ng dalawa.',
   'The transcript is saved in History.': 'Naka-save ang transcript sa Kasaysayan.',
+  'Talk with a Deaf signer,': 'Makipag-usap sa isang Deaf na sumesenyas,',
+  'without an interpreter.': 'kahit walang interpreter.',
+  'Card language': 'Wika ng card',
 }
