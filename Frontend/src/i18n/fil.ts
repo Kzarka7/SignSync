@@ -801,4 +801,8 @@ export const FIL: Record<string, string> = {
   'Keep sessions': 'Panatilihin ang mga session',
   '1 session and its transcript will be permanently removed from this device and the SignSync server. This cannot be undone.': 'Permanenteng mabubura ang 1 session at ang transcript nito sa device na ito at sa SignSync server. Hindi na ito maibabalik.',
   '{n} sessions and their transcripts will be permanently removed from this device and the SignSync server. This cannot be undone.': 'Permanenteng mabubura ang {n} session at ang mga transcript nito sa device na ito at sa SignSync server. Hindi na ito maibabalik.',
+  'Export ({n})': 'I-export ({n})',
+  'Delete ({n})': 'Burahin ({n})',
+  'Select sessions to export': 'Pumili ng mga session na ie-export',
+  'Select sessions to delete': 'Pumili ng mga session na buburahin',
 }

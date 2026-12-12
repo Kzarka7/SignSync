@@ -97,6 +97,12 @@ export default function HistoryPage() {
   // Multi-select: ids of the ticked sessions (only those still shown count).
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false)
+  // Selecting is off until one of the two buttons starts it, for that action only.
+  const [selectMode, setSelectMode] = useState<'export' | 'delete' | null>(null)
+  function stopSelecting() {
+    setSelectMode(null)
+    setSelectedIds(new Set())
+  }
   const selectedShown = filteredSessions.filter(s => selectedIds.has(s.id))
   const allShownSelected = filteredSessions.length > 0 && selectedShown.length === filteredSessions.length
   function toggleSelected(session: ConversationSession, on: boolean) {
@@ -117,8 +123,8 @@ export default function HistoryPage() {
   }
   function deleteSelected() {
     selectedShown.forEach(s => deleteSessionSynced(s.id))
-    setSelectedIds(new Set())
     setConfirmingBulkDelete(false)
+    stopSelecting()
   }
 
   function handleDownload(session: ConversationSession) {
@@ -155,28 +161,54 @@ export default function HistoryPage() {
           />
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-3 pr-1 custom-scrollbar">
-          <div className="mb-2 flex items-center justify-between gap-3 px-1">
-            <p className="text-sm font-semibold text-text-2" aria-live="polite">
-              {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
-            </p>
-            {filtersApplied && filteredSessions.length > 0 && <Button size="sm" onClick={clearFilters}>{t("Clear filters")}</Button>}
-          </div>
-          {filteredSessions.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-white/80 px-3 py-2">
-              <label className="mr-auto flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold text-ink">
-                <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal" />
+          {/* One row above the list. Normally: the count, Clear filters, and two small
+              buttons that start selecting (to export or to delete). While selecting:
+              tick all, the count, Cancel and the one action. Checkboxes show only then. */}
+          <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
+            {selectMode ? (
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-semibold text-ink">
+                <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} className="h-5 w-5 cursor-pointer accent-signal"
+                  aria-label={t("Select all shown")} />
                 {selectedShown.length > 0 ? t('{n} selected', { n: selectedShown.length }) : t("Select all shown")}
               </label>
-              <Button size="md" disabled={selectedShown.length === 0} onClick={downloadSelected}
-                className="!border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
-                <Download size={18} aria-hidden="true" />{t("Export selected")}
-              </Button>
-              <Button size="md" variant="danger" disabled={selectedShown.length === 0} onClick={() => setConfirmingBulkDelete(true)}
-                className="enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
-                <Trash2 size={18} aria-hidden="true" />{t("Delete selected")}
-              </Button>
+            ) : (
+              <p className="text-sm font-semibold text-text-2" aria-live="polite">
+                {filteredSessions.length === 1 ? t('1 session shown') : t('{n} sessions shown', { n: filteredSessions.length })}
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              {selectMode ? (
+                <>
+                  <Button size="md" onClick={stopSelecting}>{t("Cancel")}</Button>
+                  {selectMode === 'export' ? (
+                    <Button size="md" variant="primary" disabled={selectedShown.length === 0} onClick={() => { downloadSelected(); stopSelecting() }}>
+                      <Download size={18} aria-hidden="true" />{t('Export ({n})', { n: selectedShown.length })}
+                    </Button>
+                  ) : (
+                    <Button size="md" variant="danger-solid" disabled={selectedShown.length === 0} onClick={() => setConfirmingBulkDelete(true)}>
+                      <Trash2 size={18} aria-hidden="true" />{t('Delete ({n})', { n: selectedShown.length })}
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <>
+                  {filtersApplied && filteredSessions.length > 0 && <Button size="sm" onClick={clearFilters}>{t("Clear filters")}</Button>}
+                  {filteredSessions.length > 0 && (
+                    <>
+                      <Button size="md" title={t("Select sessions to export")} aria-label={t("Select sessions to export")} onClick={() => setSelectMode('export')}
+                        className="h-11 w-11 justify-center !border-signal/30 !bg-signal-light !p-0 !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
+                        <Download size={18} aria-hidden="true" />
+                      </Button>
+                      <Button size="md" variant="danger" title={t("Select sessions to delete")} aria-label={t("Select sessions to delete")} onClick={() => setSelectMode('delete')}
+                        className="h-11 w-11 justify-center !p-0 enabled:hover:!border-danger enabled:hover:!bg-danger enabled:hover:!text-white">
+                        <Trash2 size={18} aria-hidden="true" />
+                      </Button>
+                    </>
+                  )}
+                </>
+              )}
             </div>
-          )}
+          </div>
           {filteredSessions.length === 0 && (
             <div className="flex flex-col items-center gap-4 rounded-xl2 bg-sky px-5 py-10 text-center text-base leading-relaxed text-text-2">
               {storedSessions.length === 0 ? (
@@ -200,7 +232,7 @@ export default function HistoryPage() {
               onDownload={handleDownload}
               onDelete={setSessionPendingDeletion}
               selected={selectedIds.has(s.id)}
-              onSelectChange={toggleSelected}
+              onSelectChange={selectMode ? toggleSelected : undefined}
             />
           ))}
         </div>
