@@ -29,6 +29,11 @@ export default function LearnPage() {
   // Card language: English sign names by default, Filipino on request.
   const [cardLanguage, setCardLanguage] = useState<'en' | 'fil'>('en')
   const cardWord = (label: string) => (cardLanguage === 'fil' && !LETTERS.has(label) && signFilipino(label)) || pretty(label)
+  // The other language, small and faint under the main word (none for letters, or when there is no Filipino word).
+  const cardOther = (label: string) => {
+    if (LETTERS.has(label) || !signFilipino(label)) return null
+    return cardLanguage === 'fil' ? pretty(label) : signFilipino(label)
+  }
   const [filter, setFilter] = useState<ProgressFilter>('all')
   const [selected, setSelected] = useState<string>('HELLO')
   const [trying, setTrying] = useState(false)
@@ -122,9 +127,10 @@ export default function LearnPage() {
                 {group.labels.map(label => (
                   <li key={label}>
                     <button type="button" onClick={() => choose(label)} aria-pressed={selected === label}
-                      className={`relative flex h-full min-h-[6.5rem] w-full items-center justify-center rounded-xl border px-4 py-3.5 text-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
-                      {/* One word per card, in the chosen language, all caps. */}
+                      className={`relative flex h-full min-h-[6.5rem] w-full flex-col items-center justify-center gap-1 rounded-xl border px-4 py-3.5 text-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none ${selected === label ? 'border-signal bg-signal-light' : progress[label]?.passedAt ? 'border-success/40 bg-success-light/60 hover:border-success' : 'border-border bg-white hover:border-trust/40 hover:bg-trust/5'}`}>
+                      {/* The word in the chosen language, all caps; its counterpart small and faint below. */}
                       <span className="font-display text-xl font-bold uppercase tracking-[-0.01em] text-ink [overflow-wrap:anywhere]">{cardWord(label)}</span>
+                      {cardOther(label) && <span className="text-sm uppercase tracking-wide text-text-2/60 [overflow-wrap:anywhere]">{cardOther(label)}</span>}
                       {progress[label]?.passedAt && <CheckCircle2 size={20} className="absolute right-3 top-3 text-success" aria-label={t("Passed")} />}
                     </button>
                   </li>
