@@ -47,7 +47,7 @@ export default function SessionHistoryCard({ session, onOpen, onDownload, onDele
     // itself handles its own clicks, and stays the keyboard way in).
     <article
       onClick={onSelectChange ? event => { if (!(event.target as HTMLElement).closest('label')) onSelectChange(session, !selected) } : undefined}
-      className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal ring-1 ring-signal' : ''} ${onSelectChange ? 'cursor-pointer select-none' : ''} lg:flex-row lg:items-center lg:gap-5`}>
+      className={`mb-3 flex last:mb-0 flex-col gap-4 rounded-xl2 border border-border bg-white p-4 transition-colors duration-150 hover:border-trust/40 sm:p-5 ${selected ? '!border-signal shadow-[inset_0_0_0_1px_rgb(var(--color-signal))]' : ''} ${onSelectChange ? 'cursor-pointer select-none' : ''} lg:flex-row lg:items-center lg:gap-5`}>
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-signal bg-signal-light text-signal" aria-hidden="true">
           <Video size={22} />
