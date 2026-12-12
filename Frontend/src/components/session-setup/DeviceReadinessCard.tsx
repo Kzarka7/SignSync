@@ -34,7 +34,7 @@ function DeviceRow({ icon: Icon, name, state }: { icon: LucideIcon; name: string
     <div className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-trust" aria-hidden="true"><Icon size={20} /></span>
       <span className="min-w-0 text-base font-bold text-ink">{t(name)}</span>
-      <Badge tone={look.tone} className="ml-auto">
+      <Badge tone={look.tone} className="ml-auto shrink-0 whitespace-nowrap">
         <span className={`inline-block h-2 w-2 rounded-full ${look.dot}`} aria-hidden="true" />
         {t(look.label)}
       </Badge>

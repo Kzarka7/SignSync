@@ -49,8 +49,8 @@ export default function LearnPage() {
   function choose(label: string) {
     setSelected(label)
     setTrying(false)
-    // Below xl the details sit above the list: bring them into view.
-    if (window.matchMedia('(max-width: 1279px)').matches) detail.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    // Below lg the details sit above the list: bring them into view.
+    if (window.matchMedia('(max-width: 1023px)').matches) detail.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }
   function switchTab(next: Tab) {
     setTab(next)
@@ -98,7 +98,7 @@ export default function LearnPage() {
         <span className="text-sm font-semibold text-text-2" role="status">{t('{n} of {total} passed', { n: passedCount, total: labels.length })}</span>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,520px)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] xl:grid-cols-[minmax(0,1fr)_minmax(380px,520px)]">
         <div className="min-w-0 space-y-4">
           {groups.length === 0 && <Card><p className="text-text-2">{t("No signs match. Try another word.")}</p></Card>}
           {groups.map(group => (
@@ -123,7 +123,7 @@ export default function LearnPage() {
           ))}
         </div>
 
-        <aside ref={detail} className="order-first scroll-mt-4 xl:order-none xl:sticky xl:top-4 xl:self-start" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
+        <aside ref={detail} className="order-first scroll-mt-4 lg:order-none lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto custom-scrollbar" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
           <Card className="space-y-4">
             <div className="rounded-xl bg-gradient-to-b from-surface-tint to-signal-light py-6">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} />

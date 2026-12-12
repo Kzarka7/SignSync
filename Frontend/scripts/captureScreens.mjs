@@ -18,7 +18,8 @@ const PORT = 9337
 const profile = join(tmpdir(), `signsync-shots-${Date.now()}`)
 
 const pages = [
-  ['dashboard', '/dashboard'], ['setup', '/setup'], ['live', '/live'],
+  // Live is left out: the owner keeps that page as it is until all phases are done.
+  ['dashboard', '/dashboard'], ['setup', '/setup'],
   ['summary', `/summary/${summaryId}`], ['history', '/history'], ['learn', '/learn'],
   ['faq', '/faq'], ['settings', '/settings'], ['privacy', '/privacy'],
 ]
@@ -27,7 +28,10 @@ const modes = [
   ['default', { highContrast: false, largeText: false, developerMode: false, language: 'en' }, sizes],
   ['large-text', { highContrast: false, largeText: true, developerMode: false, language: 'en' }, [[1366, 768]]],
   ['high-contrast', { highContrast: true, largeText: false, developerMode: false, language: 'en' }, [[1366, 768]]],
-  ['filipino', { highContrast: false, largeText: false, developerMode: false, language: 'fil' }, [[1366, 768]]],
+  ['filipino', { highContrast: false, largeText: false, developerMode: false, language: 'fil' }, [[1366, 768], [1024, 768]]],
+  // Windows display scaling: 1920x1080 at 125 % and 150 %, 1366x768 at 125 % (CSS pixels).
+  ['scaled', { highContrast: false, largeText: false, developerMode: false, language: 'en' }, [[1536, 864], [1280, 720], [1093, 614]]],
+  ['large-text-small', { highContrast: false, largeText: true, developerMode: false, language: 'en' }, [[1024, 768]]],
 ]
 
 const edge = spawn(EDGE, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
@@ -87,7 +91,17 @@ try {
       for (const [name, path] of pages) {
         await go(path)
         const { result } = await send('Runtime.evaluate', { returnByValue: true, expression:
-          `(() => { const m = document.querySelector('main'); return { docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight, mainH: m ? m.scrollHeight : 0, lang: document.documentElement.lang, cls: document.documentElement.className } })()` })
+          `(() => { const m = document.querySelector('main');
+            // Clipped content: a box that hides overflow while its content is wider or taller,
+            // unless it is meant to (ellipsis, line clamp, a scroll area, sr-only, icons).
+            const clipped = [...document.querySelectorAll('main *')].filter(el => {
+              const cs = getComputedStyle(el); const r = el.getBoundingClientRect()
+              if (r.width === 0 || r.height === 0 || el.closest('.sr-only, svg, canvas, video')) return false
+              if (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none') return false
+              const hideX = cs.overflowX === 'hidden' || cs.overflowX === 'clip', hideY = cs.overflowY === 'hidden' || cs.overflowY === 'clip'
+              return (hideX && el.scrollWidth > el.clientWidth + 2) || (hideY && el.scrollHeight > el.clientHeight + 2)
+            }).slice(0, 8).map(el => el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 4).join('.') + ' "' + (el.textContent || '').trim().slice(0, 40) + '"')
+            return { docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight, mainH: m ? m.scrollHeight : 0, lang: document.documentElement.lang, cls: document.documentElement.className, clipped } })()` })
         const v = result.value
         const shot = await send('Page.captureScreenshot', { format: 'png' })
         writeFileSync(join(dir, `${name}.png`), Buffer.from(shot.data, 'base64'))
@@ -100,7 +114,7 @@ try {
           writeFileSync(join(dir, `${name}-full.png`), Buffer.from(full.data, 'base64'))
           await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false })
         }
-        report.push({ mode, size: `${w}x${h}`, page: name, horizontalScroll: v.docW > w, contentHeight: Math.max(v.docH, v.mainH), lang: v.lang, htmlClass: v.cls })
+        report.push({ mode, size: `${w}x${h}`, page: name, horizontalScroll: v.docW > w, clipped: v.clipped, contentHeight: Math.max(v.docH, v.mainH), lang: v.lang, htmlClass: v.cls })
         process.stdout.write('.')
       }
     }
@@ -113,3 +127,4 @@ try {
 }
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 1))
 console.log(`\n${report.length} captures; horizontal scroll on: ${report.filter(r => r.horizontalScroll).map(r => `${r.mode}/${r.size}/${r.page}`).join(', ') || 'none'}`)
+console.log(`clipped content on: ${report.filter(r => r.clipped.length).map(r => `${r.mode}/${r.size}/${r.page} (${r.clipped.length})`).join(', ') || 'none'}`)
