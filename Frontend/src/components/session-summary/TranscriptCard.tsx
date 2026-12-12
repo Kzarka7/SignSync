@@ -16,7 +16,7 @@ interface TranscriptCardProps {
 // figure the History list already shows.
 export default function TranscriptCard({ messages, sessionStartedAt, className, onReplay }: TranscriptCardProps) {
   return (
-    <Card className={`border-border p-4 shadow-sm sm:p-5 ${className ?? ''}`}>
+    <Card className={`tint-card border-border p-4 sm:p-5 ${className ?? ''}`}>
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{t("Transcript")}</h2>
         <span className="text-sm font-semibold text-text-2">{messages.length === 1 ? t("1 message") : t("{n} messages", { n: messages.length })}</span>

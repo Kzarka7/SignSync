@@ -11,7 +11,7 @@ interface SessionDetailsProps {
 
 export default function SessionDetails({ sessionName, onSessionNameChange, defaultName }: SessionDetailsProps) {
   return (
-    <Card className="p-4 shadow-sm sm:p-5">
+    <Card className="tint-card p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <StepCircle n={1} />
         <div className="min-w-0">

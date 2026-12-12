@@ -18,7 +18,7 @@ export default function PhrasesUsedCard({ phrases, className }: PhrasesUsedCardP
   )
 
   return (
-    <Card className={`flex min-h-0 flex-col border-border p-5 shadow-sm ${className ?? ''}`}>
+    <Card className={`tint-card flex min-h-0 flex-col border-border p-5 ${className ?? ''}`}>
       <h2 className="text-xl font-bold text-ink">{t("Phrases used")}</h2>
       <p className="mt-1 text-base text-text-2">{t("Quick phrases used during this session.")}</p>
       {uniquePhrases.length === 0 ? (

@@ -20,7 +20,7 @@ export default function ConfidenceCard({ avgConfidence, categoryAverages, classN
   const band = avgConfidence !== null ? confidenceBand(avgConfidence) : null
 
   return (
-    <Card className={`border-border p-5 shadow-sm [container-type:inline-size] ${className ?? ''}`}>
+    <Card className={`tint-card border-border p-5 [container-type:inline-size] ${className ?? ''}`}>
       <div className="grid gap-4 [@container(min-width:26rem)]:grid-cols-[auto_1px_minmax(0,1fr)] [@container(min-width:26rem)]:gap-5">
         <div className="min-w-0">
           <div className="flex items-center gap-3">

@@ -73,7 +73,7 @@ export default function CameraCheckCard({ result, onResult, cameraBlocked = fals
   const showCamera = phase !== 'idle'
   const checking = phase === 'starting' || phase === 'checking'
   return (
-    <Card className="border-border p-4 shadow-sm sm:p-5" aria-label={t("Camera check")}>
+    <Card className="tint-card border-border p-4 sm:p-5" aria-label={t("Camera check")}>
       <div className="mb-3 flex items-start gap-3">
         <StepCircle n={2} />
         <div className="min-w-0">

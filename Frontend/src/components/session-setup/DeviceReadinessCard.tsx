@@ -46,7 +46,7 @@ function DeviceRow({ icon: Icon, name, state }: { icon: LucideIcon; name: string
 export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardProps) {
   const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
-    <Card className="p-4 shadow-sm sm:p-5">
+    <Card className="tint-card p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <StepCircle n={3} />
         <div className="min-w-0">

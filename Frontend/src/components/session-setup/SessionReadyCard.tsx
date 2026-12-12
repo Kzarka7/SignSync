@@ -13,7 +13,7 @@ interface SessionReadyCardProps {
 // The page's one main action, last in the order (as in the first version of the app).
 export default function SessionReadyCard({ devicesBlocked, devicesChecking, onBegin }: SessionReadyCardProps) {
   return (
-    <Card className="p-4 shadow-sm sm:p-5">
+    <Card className="tint-card p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <StepCircle n={4} />
         <div className="min-w-0">
