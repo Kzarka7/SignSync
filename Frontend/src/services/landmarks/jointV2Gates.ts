@@ -102,6 +102,53 @@ export function withdrawalDrop(frames: FeatureFrame[]): number | null {
 
 export const isWithdrawing = (frames: FeatureFrame[]) => (withdrawalDrop(frames) ?? 0) >= WITHDRAWAL_SETTINGS.drop
 
+// POSS-1 (flat hand placed on the chest) vs PLEASE (flat hand circling on the chest): the joint models read the owner's
+// POSS-1 as PLEASE at ~1.00. Measured 2026-12-14 (SignSync Dataset/experiments/poss_motion_check): the dominant wrist's
+// path in the last 300 ms, divided by shoulder width, at most .158 = POSS-1, above = PLEASE. Training live crops
+// 135/140 (folds 100 / 88 / 100%), owner camera windows 12-10 10/10 and 12-13 10/10.
+export const POSS1_SETTINGS = { tailMs: 300, maxTailPath: .158 } as const
+const SHOULDER_X = [4, 8] as const
+
+/** Path of the dominant hand's wrist (the hand slot tracked most) over the last `ms`, in shoulder widths. */
+export function tailWristPath(frames: FeatureFrame[], ms: number): number | null {
+  const valid = frames.filter(frame => frame.valid)
+  let track: FeatureFrame[] = []
+  let offset = 36
+  for (const slot of [36, 100]) {
+    const present = valid.filter(frame => frame.features[slot] === 1)
+    if (present.length > 2 && present.length > track.length) { track = present; offset = slot }
+  }
+  if (!track.length) return null
+  const spans = valid.map(frame => Math.abs(frame.features[SHOULDER_X[0]] - frame.features[SHOULDER_X[1]])).sort((a, b) => a - b)
+  const span = (spans.length % 2 ? spans[(spans.length - 1) / 2] : (spans[spans.length / 2 - 1] + spans[spans.length / 2]) / 2) || 1
+  const end = track[track.length - 1].timestamp
+  let path = 0
+  for (let i = 1; i < track.length; i++) {
+    if (track[i].timestamp < end - ms) continue
+    path += Math.hypot(track[i].features[offset + 1] - track[i - 1].features[offset + 1],
+      track[i].features[offset + 2] - track[i - 1].features[offset + 2]) / span
+  }
+  return path
+}
+
+export type Poss1Evidence = { modelLabel: string; tailPath: number | null; resolvedTo?: string }
+
+/**
+ * Joint Signs and All modes: PLEASE with a still hand at the end becomes POSS-1, POSS-1 with a moving hand becomes
+ * PLEASE (POSS1_SETTINGS). The label changes, the score and acceptance stay (the model is sure of the pair, the
+ * movement decides which one). Other labels pass through with null evidence.
+ */
+export function applyPoss1Check(frames: FeatureFrame[], prediction: SignPrediction):
+  { prediction: SignPrediction; poss1: Poss1Evidence | null } {
+  if (prediction.rejectionReason || (prediction.label !== 'PLEASE' && prediction.label !== 'POSS-1')) return { prediction, poss1: null }
+  const tailPath = tailWristPath(frames, POSS1_SETTINGS.tailMs)
+  const evidence: Poss1Evidence = { modelLabel: prediction.label, tailPath }
+  if (tailPath === null) return { prediction, poss1: evidence }
+  const label = tailPath <= POSS1_SETTINGS.maxTailPath ? 'POSS-1' : 'PLEASE'
+  if (label === prediction.label) return { prediction, poss1: evidence }
+  return { prediction: { ...prediction, label }, poss1: { ...evidence, resolvedTo: label } }
+}
+
 export const JOINT_V2_MODES = { signs: 'lab-joint-v2-signs', letters: 'lab-joint-v2-letters', all: 'lab-joint-v2-all' } as const
 export const JOINT_V3_MODES = { signs: 'lab-joint-v3-signs', letters: 'lab-joint-v3-letters', all: 'lab-joint-v3-all' } as const
 const JOINT_SIGNS: ReadonlySet<string> = new Set([JOINT_V2_MODES.signs, JOINT_V3_MODES.signs])
@@ -119,10 +166,10 @@ export const isJointAllMode = (mode: string) => JOINT_ALL.has(mode)
  * Fingerspelling keeps Alphabet v3's path (motion profile, fingerspelling holds) and chains letters in one segment.
  */
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
-  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean } {
+  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
-  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true,
+  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true,
     ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
     // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
     // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
