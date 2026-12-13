@@ -51,7 +51,7 @@ export const SETTLING_WORDS_E: ReadonlySet<string> = new Set(['WAVE_GREETING', '
 export const WORD_SETTLE = { stillMs: 400, stillTravel: .035 } as const
 const median = (values: number[]) => { const s = [...values].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
 
-function handshapeTravel(a: FeatureFrame, b: FeatureFrame, side: number) {
+export function handshapeTravel(a: FeatureFrame, b: FeatureFrame, side: number) {
   const start = side ? 101 : 37
   const dx = b.features[start] - a.features[start], dy = b.features[start + 1] - a.features[start + 1]
   let total = 0
