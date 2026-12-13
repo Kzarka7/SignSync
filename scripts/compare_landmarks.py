@@ -4,8 +4,9 @@ r"""Compare participant recordings or archived sign batches side by side.
 SignSync Dataset/raw/processed-samples/<category>/<SIGN>/. Participants are named for the 32
 batch-expansion signs (inferred from batch sources) and for the 26 signs added in the 100-sign
 expansion (owner-confirmed, looked up by take id in experiments/samples_26_signs_new_v1/intake.json:
-P1 owner, P2 Joem, P3 Almari, P4 reference MOV). Other signs are labelled by source (Live capture,
-WEBM, MOV, WIN MP4, Named MP4). The IX/POSS signs open with --processed-samples.
+P1 owner, P2 Joem, P3 Almari, P4 reference MOV). Archives whose file name carries the person
+(-p1-, -p2-, -p3-, e.g. the ALPHABETS letters) are named from it. Other signs are labelled by source
+(Live capture, WEBM, MOV, WIN MP4, Named MP4). The IX/POSS signs open with --processed-samples.
 
 Examples (run from the SignSync project folder):
 
@@ -30,6 +31,12 @@ Examples (run from the SignSync project folder):
     python scripts/compare_landmarks.py --batches --label DONT_KNOW --raw-frames
     python scripts/compare_landmarks.py --batches --label HARD_OF_HEARING --samples 1 2 3 4
     python scripts/compare_landmarks.py --batches --label KNOW --save-gif know-comparison.gif
+
+Alphabet letters (SignSync Dataset/raw/processed-samples/ALPHABETS/<LETTER>, one archive per person):
+    python scripts/compare_landmarks.py --batches --label A
+    python scripts/compare_landmarks.py --batches --label R --samples 3 --raw-frames
+    python scripts/compare_landmarks.py --list ALPHABETS
+    python scripts/compare_landmarks.py --processed-samples --labels R U V --recording 1
 
 Review the INDEXING / POSSESSIVES samples (SignSync Dataset/raw/processed-samples):
     python scripts/compare_landmarks.py --list INDEXING
@@ -455,6 +462,15 @@ def batch_participant(archive, sources):
     return "Unassigned"
 
 
+ARCHIVE_PERSON = re.compile(r"-p(?P<number>[1-4])(?:-[a-z]+)?-samples\.zip$", re.IGNORECASE)
+
+
+def filename_participant(archive):
+    """Person named in the archive file name (e.g. ...-p2-live-samples.zip, the ALPHABETS letters), or None."""
+    match = ARCHIVE_PERSON.search(archive.name)
+    return NEW26_PARTICIPANTS[f"P{match['number']}"] if match else None
+
+
 def batch_panels(dataset_root, label, samples):
     label = label.strip().upper().replace(" ", "_")
     all_folders = batch_folders(dataset_root)
@@ -479,7 +495,10 @@ def batch_panels(dataset_root, label, samples):
         except (KeyError, BadZipFile, OSError, ValueError) as error:
             raise ValueError(f"{archive.name}: {error}") from error
         sources = {take_source(take) for take in sequences}
-        if infer_participants:
+        if filename_participant(archive):
+            source = filename_participant(archive)
+            slot = slots[source.split()[0]]
+        elif infer_participants:
             source = batch_participant(archive, sources)
             slot = slots.get(source.split()[0], 5)
         elif any(take.get("id") in persons for take in sequences):
@@ -512,7 +531,8 @@ def batch_panels(dataset_root, label, samples):
 PROCESSED_SAMPLES_PARTS = ("raw", "processed-samples")
 MAX_REVIEW_PANELS = 4
 ARCHIVE_NAME = re.compile(
-    r"signsync-dataset-(?P<label>.+)-\d+x-(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{2}-\d{2}-\d{2})-samples\.zip",
+    r"signsync-dataset-(?P<label>.+)-\d+x-(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{2}-\d{2}-\d{2})"
+    r"(?:-p(?P<person>[1-4])(?:-[a-z]+)?)?-samples\.zip",
     re.IGNORECASE,
 )
 
@@ -598,7 +618,8 @@ def processed_sample_panels(dataset_root, labels, samples, recording):
             raise ValueError(f"{archive.name}: {error}") from error
         match = ARCHIVE_NAME.fullmatch(archive.name)
         when = f" {match['date']} {match['time'][:5].replace('-', ':')}" if match else ""
-        heading = f"{takes[0]['label']} | Recording {recording_number}/{total}{when} | sample {number}/{len(takes)}"
+        person = f" | P{match['person']}" if match and match['person'] else ""
+        heading = f"{takes[0]['label']} | Recording {recording_number}/{total}{when}{person} | sample {number}/{len(takes)}"
         panels.append((heading, archive.name, sequence))
     return panels
 
