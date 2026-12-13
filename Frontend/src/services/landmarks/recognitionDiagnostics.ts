@@ -5,14 +5,14 @@ import { assessNumberHold, holdMotion, NUMBER_HOLD_SETTINGS, type NumberHoldEvid
 import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN_MOTION_SETTINGS, type MotionProfile,
   type SignMotionEvidence } from './signMotionEvidence'
 import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence,
-  type LetterHoldSettings } from './jointV2Gates'
+  type LetterHoldSettings, isHeldSign, HELD_REPEAT_DEPARTURE } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
 import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLetterFrames } from './fingerspelling'
 import { LIVE_WINDOW_GRID, SIGN_WINDOW_GRID, resampleLiveWindow, resampleSignWindow } from './windowResampling'
 import { createGestureSegmentation, findVisibleSignTransition, FAST_PREVIEW_BOUNDARIES, GESTURE_SETTINGS,
   PREVIEW_GESTURE_SETTINGS, SETTLING_WORDS_E, SIGN_TRANSITION_SETTINGS, TEN_DEPARTURE, WORD_SETTLE,
-  type GestureEvent, type GestureWindow, RAISED_HAND_RESTART } from './gestureSegmentation'
+  type GestureEvent, type GestureWindow, RAISED_HAND_RESTART, handshapeTravel } from './gestureSegmentation'
 import {
   CONTINUOUS_SETTINGS, CONTINUOUS_POLICY_VERSION, STAGE2_FAST_CONFIRMATION, createActivityPolicy, createRecognitionWindows, createObservationTracking,
   type FeatureFrame, type RecognitionWindow, type ActivityDecision, type ObservationTracking, type ContinuousSettings, isNonSign, displayActivity,
@@ -106,6 +106,9 @@ export function createDiagnosticSession(options: {
   // Joint v3 All: a hand kept in view after a segment ends starts the next one on steady signing motion
   // (gestureSegmentation.ts RAISED_HAND_RESTART), not only on a fast burst.
   raisedHandRestart?: boolean
+  // Joint v3 All: a held sign (letter or static number) signed again while the hand stays in view is a repeat once
+  // the hand visibly left it (the visible sign transition was found), not a duplicate.
+  heldSignRepeat?: boolean
   // Letter-by-letter alphabet recognition (see fingerspelling.ts); segmented confirmation only.
   fingerspelling?: boolean
   wallClockWindows?: boolean
@@ -192,6 +195,17 @@ export function createDiagnosticSession(options: {
   let status = 'Observing', failure: string | null = null
   const startedAt = new Date().toISOString()
 
+  // The hand clearly left the accepted held sign (HELD_REPEAT_DEPARTURE) between its acceptance and endMs.
+  function departedFromHeld(confirmed: FeatureFrame, endMs: number) {
+    const sides = [0, 1].filter(s => confirmed.features[s ? 100 : 36] === 1)
+    return frames.some(f => f.timestamp > confirmed.timestamp && f.timestamp <= endMs && f.valid && sides.some(s => {
+      if (f.features[s ? 100 : 36] !== 1) return false
+      const w = s ? 101 : 37
+      return handshapeTravel(confirmed, f, s) >= HELD_REPEAT_DEPARTURE.shapeTravel
+        || Math.hypot(f.features[w]-confirmed.features[w], f.features[w+1]-confirmed.features[w+1]) >= HELD_REPEAT_DEPARTURE.wristTravel
+    }))
+  }
+
   async function classify(window: WorkWindow, observedAt: number, windowTracking: ObservationTracking) {
     const followingSign = continuousSignTransitions && confirmedFrame && window.segmentId === lastAcceptedSegment
     if (fingerspelling && window.segmentId !== undefined && !window.quality) {
@@ -214,6 +228,8 @@ export function createDiagnosticSession(options: {
         if (found !== null && (transitionStart === null || found > transitionStart)) {
           transitionStart = found
           segmenter.collectNextSign(lastAcceptedSegment!,transitionStart)
+          // A held sign's repeat needs fresh confirmation: the segment's policy latched the accepted label.
+          if (options.heldSignRepeat && isHeldSign(lastSegmentLabel ?? '')) segmentPolicies.delete(lastAcceptedSegment!)
         }
       }
       if (transitionStart === null) window = {...window,quality:'waiting_for_new_sign'}
@@ -359,7 +375,10 @@ export function createDiagnosticSession(options: {
           && window.startMs >= boundary.timestampMs
         // A confirmed label can repeat after a physical segment boundary. Within
         // the same capture, fresh landmarks must support a different sign.
+        const heldRepeat = options.heldSignRepeat === true && transitionStart !== null && confirmedFrame !== null
+          && isHeldSign(prediction?.label ?? '') && departedFromHeld(confirmedFrame, window.endMs)
         const duplicate = followingSign && prediction?.label === lastSegmentLabel && !(fingerspelling && transitionStart !== null)
+          && !heldRepeat
         // Joint v2: a further sign from the same segment while the signing hand drops back is the withdrawal, not a sign.
         rowWithdrawalDrop = options.noReemitWhileWithdrawing && followingSign ? withdrawalDrop(window.frames) : null
         const withdrawing = rowWithdrawalDrop !== null && rowWithdrawalDrop >= WITHDRAWAL_SETTINGS.drop
@@ -474,8 +493,6 @@ export function createDiagnosticSession(options: {
       latestMs = featureFrame.timestamp
       if (lastFrameMs !== null && latestMs - lastFrameMs > settings.maxGapMs) frameGaps++
       lastFrameMs = latestMs
-      // A bounded development session avoids retaining unlimited landmark data.
-      if (latestMs > 300000 || frames.length >= 12000) { this.stop('Five-minute / frame limit reached'); return }
       frames.push(featureFrame)
       const nextTracking = tracker.push(featureFrame)
       if (options.onWordBoundary && nextTracking.state === 'no-hands'
@@ -570,6 +587,7 @@ export function createDiagnosticSession(options: {
         letterHoldSettings: options.letterHoldGate ? letterHoldSettings : null,
         withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
         raisedHandRestartSettings: options.raisedHandRestart ? RAISED_HAND_RESTART : null,
+        heldSignRepeat: options.heldSignRepeat === true,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,
         policyVersion: CONTINUOUS_POLICY_VERSION,
         recognitionMode, segmentAcceptance, singleConfirmationPerSegment:preview,

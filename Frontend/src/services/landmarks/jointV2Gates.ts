@@ -76,6 +76,12 @@ export function applyLetterHoldGate(frames: FeatureFrame[], prediction: SignPred
     letterHold: { ...evidence, decision: 'held_letter_over_sign', resolvedTo: best.letter.label } }
 }
 
+/** A sign that is a handshape held still: a letter other than J/Z, or a static number (not TEN, which tilts). */
+// A held sign's repeat counts once the hand clearly left it since it was accepted: the handshape (wrist-relative
+// joint travel) or the wrist moved at least this far from the accepted pose. Tuned on replays of the 12-10 runs.
+export const HELD_REPEAT_DEPARTURE = { shapeTravel: .15, wristTravel: .15 }
+export const isHeldSign = (label: string) => isLetter(label) ? !MOVING_LETTERS.has(label) : STATIC_NUMBERS.has(label)
+
 // The segmenter's withdrawal evidence (gestureSegmentation.ts: the wrist drops at least .15 in shoulder units).
 export const WITHDRAWAL_SETTINGS = { drop: .15 } as const
 
