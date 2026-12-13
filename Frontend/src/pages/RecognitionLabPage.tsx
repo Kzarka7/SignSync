@@ -24,7 +24,7 @@ import { createDiagnosticPredictor, type DiagnosticBackendInfo } from '../servic
 import Button from '../components/shared/Button'
 import type { LabRecognitionMode } from '../types/message'
 import type { DetectionInputWidth } from '../services/detectionInput'
-import { jointV2SessionOptions } from '../services/landmarks/jointV2Gates'
+import { isJointAllMode, isJointLettersMode, isJointMode, jointV2SessionOptions, JOINT_V3_MODES } from '../services/landmarks/jointV2Gates'
 
 type Session = ReturnType<typeof createDiagnosticSession>
 type Predictor = ReturnType<typeof createDiagnosticPredictor>
@@ -63,7 +63,8 @@ const JOINT_V2_LETTERS_MODEL = 'lab-joint-v2-letters'
 const JOINT_V2_ALL_MODEL = 'lab-joint-v2-all'
 const isJointV2Mode = (mode: string) => mode === JOINT_V2_SIGNS_MODEL || mode === JOINT_V2_LETTERS_MODEL
   || mode === JOINT_V2_ALL_MODEL
-const isFingerspellingMode = (mode: string) => mode === ALPHABET_E_V3_MODEL || mode === JOINT_V2_LETTERS_MODEL
+const isJointV3Mode = (mode: string) => isJointMode(mode) && !isJointV2Mode(mode)
+const isFingerspellingMode = (mode: string) => mode === ALPHABET_E_V3_MODEL || isJointLettersMode(mode)
 const isAlphabetMode = (mode: string) => mode === 'lab-alphabet' || isFingerspellingMode(mode)
 // Motion E (sign-motion-cues-v1 features, bidirectional GRU) is the live model since 2026-11-25;
 // it replaced the 43 Similar Signs v1 baseline ('lab-signs43-similarity') here and in Live Conversation.
@@ -84,6 +85,9 @@ const LAB_MODES = [
   { value: JOINT_V2_SIGNS_MODEL, label: 'Joint v2 · Signs (experimental, failed gates)' },
   { value: JOINT_V2_LETTERS_MODEL, label: 'Joint v2 · Fingerspelling (experimental, failed gates)' },
   { value: JOINT_V2_ALL_MODEL, label: 'Joint v2 · All, unmasked (experimental, failed gates)' },
+  { value: JOINT_V3_MODES.signs, label: 'Joint v3 · Signs (experimental, not gated)' },
+  { value: JOINT_V3_MODES.letters, label: 'Joint v3 · Fingerspelling (experimental, not gated)' },
+  { value: JOINT_V3_MODES.all, label: 'Joint v3 · All, unmasked (experimental, not gated)' },
 ] as const satisfies readonly { value: LabRecognitionMode | 'p4-candidate'; label: string }[]
 // Wider than LAB_MODES so the branches for archived models still typecheck if they are restored.
 type VisibleLabMode = LabRecognitionMode | 'p4-candidate'
@@ -773,6 +777,14 @@ export default function RecognitionLabPage() {
             {modelMode === JOINT_V2_ALL_MODEL && <> All is unmasked: signs and letters compete. On held-out people,
               7.8% of letters were read as signs and 170 of 7,841 signs as letters. Hold each letter still: a letter
               counts only once the hand is steady (J and Z excepted).</>}
+          </p>}
+          {isJointV3Mode(modelMode) && <p role="note" className="rounded-lg border border-border bg-sky px-3 py-2 text-sm text-ink">
+            Experimental joint model v3: joint v2 trained like the 100-sign and A–Z models, with an idle output that
+            ignores in-between movement. On held-out people it reads letters better (96% vs 93%) and accepts far less
+            idle movement, but signs and indexing/possessives slightly worse (82% vs 84%, 76% vs 79%). Not gated; Live
+            does not use it.
+            {isJointAllMode(modelMode) && <> All is unmasked: signs and letters compete. Hold each letter still: a
+              letter counts only once the hand is steady (J and Z excepted).</>}
           </p>}
           {isAlphabetMode(modelMode) && <p className="text-sm text-text-2">
             Hold letters steady. Use the complete movement for J and Z.

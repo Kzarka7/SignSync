@@ -13,6 +13,7 @@ export type LabRecognitionMode =
   | 'lab-alphabet-motion-e-v3'
   | 'lab-ix-poss-pilot' | 'lab-ix-poss-motion'
   | 'lab-joint-v2-signs' | 'lab-joint-v2-letters' | 'lab-joint-v2-all'
+  | 'lab-joint-v3-signs' | 'lab-joint-v3-letters' | 'lab-joint-v3-all'
 
 // One score per recognition/translation pipeline stage. Which keys show
 // up depends on the message's source - a 'sign' message never carries
