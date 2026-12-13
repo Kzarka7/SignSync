@@ -113,10 +113,13 @@ export const isJointAllMode = (mode: string) => JOINT_ALL.has(mode)
  * Fingerspelling keeps Alphabet v3's path (motion profile, fingerspelling holds) and chains letters in one segment.
  */
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
-  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean } {
+  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
   return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true,
-    ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}) }
+    ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
+    // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
+    // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
+    ...(mode === JOINT_V3_MODES.all ? { raisedHandRestart: true } : {}) }
 }
 

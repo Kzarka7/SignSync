@@ -12,7 +12,7 @@ import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLet
 import { LIVE_WINDOW_GRID, SIGN_WINDOW_GRID, resampleLiveWindow, resampleSignWindow } from './windowResampling'
 import { createGestureSegmentation, findVisibleSignTransition, FAST_PREVIEW_BOUNDARIES, GESTURE_SETTINGS,
   PREVIEW_GESTURE_SETTINGS, SETTLING_WORDS_E, SIGN_TRANSITION_SETTINGS, TEN_DEPARTURE, WORD_SETTLE,
-  type GestureEvent, type GestureWindow } from './gestureSegmentation'
+  type GestureEvent, type GestureWindow, RAISED_HAND_RESTART } from './gestureSegmentation'
 import {
   CONTINUOUS_SETTINGS, CONTINUOUS_POLICY_VERSION, STAGE2_FAST_CONFIRMATION, createActivityPolicy, createRecognitionWindows, createObservationTracking,
   type FeatureFrame, type RecognitionWindow, type ActivityDecision, type ObservationTracking, type ContinuousSettings, isNonSign, displayActivity,
@@ -103,6 +103,9 @@ export function createDiagnosticSession(options: {
   letterHoldSettings?: Partial<LetterHoldSettings>
   // Joint v2 modes: no further sign from the same segment while the hand withdraws (jointV2Gates.ts).
   noReemitWhileWithdrawing?: boolean
+  // Joint v3 All: a hand kept in view after a segment ends starts the next one on steady signing motion
+  // (gestureSegmentation.ts RAISED_HAND_RESTART), not only on a fast burst.
+  raisedHandRestart?: boolean
   // Letter-by-letter alphabet recognition (see fingerspelling.ts); segmented confirmation only.
   fingerspelling?: boolean
   wallClockWindows?: boolean
@@ -157,7 +160,7 @@ export function createDiagnosticSession(options: {
   const segmenter = createGestureSegmentation(settings.strideMs, stage2 || preview || continuousSignTransitions,
     { preview, shortPreview, fasterBoundaries: adaptivePreview, continuousSigns: continuousSignTransitions,
       waitForConfirmation, confirmationQuietMs, settleConfirmedHold: options.settleConfirmedHold,
-      holdSegments: fingerspelling }), segmentationEvents: GestureEvent[] = []
+      holdSegments: fingerspelling, raisedHandRestart: options.raisedHandRestart === true }), segmentationEvents: GestureEvent[] = []
   const discarded = new Set<number>(), segmentPolicies = new Map<number, ReturnType<typeof createActivityPolicy>>()
   const proposals = new Map<number, { label: string; timestampMs: number }>()
   const previews = new Map<number, PreviewVote[]>()
@@ -566,6 +569,7 @@ export function createDiagnosticSession(options: {
             wordSettle:{ ...WORD_SETTLE, words:[...SETTLING_WORDS_E] } },
         letterHoldSettings: options.letterHoldGate ? letterHoldSettings : null,
         withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
+        raisedHandRestartSettings: options.raisedHandRestart ? RAISED_HAND_RESTART : null,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,
         policyVersion: CONTINUOUS_POLICY_VERSION,
         recognitionMode, segmentAcceptance, singleConfirmationPerSegment:preview,

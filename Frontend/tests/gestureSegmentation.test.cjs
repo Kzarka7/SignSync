@@ -536,3 +536,26 @@ test('low-rate frames can verify an observed withdrawal but still reject a track
     if(!observedDescent) assert.ok(events.some(e=>e.reason==='unverified_hand_loss'))
   }
 })
+test('raisedHandRestart: a hand kept up after a segment restarts on steady signing speed, not only on a fast burst',()=>{
+  // Wrist x path: fast sign (speed 1.5) to 400 ms, still until 1400 ms (the segment settles), then a steady
+  // .35/s sweep, below GESTURE_SETTINGS.startSpeed on every frame, then still again.
+  const x=t=>t<400?t/1000*1.5:t<1400?.6:t<2400?.6+(t-1400)/1000*.35:.95
+  const run=raisedHandRestart=>{
+    const detector=createGestureSegmentation(150,true,{raisedHandRestart}),events=[]
+    for(let t=0;t<=3000;t+=33){
+      const f=frame(t);for(let j=0;j<21;j++)f.features[37+j*3]=.4+j*.001+x(t)
+      events.push(...detector.push(f).events)
+    }
+    return events
+  }
+  const before=run(false),after=run(true)
+  assert.ok(before.some(e=>e.type==='complete'))
+  assert.equal(before.filter(e=>e.type==='start').length,1)
+  const starts=after.filter(e=>e.type==='start')
+  assert.equal(starts.length,2)
+  assert.ok(starts[1].timestampMs>1400&&starts[1].timestampMs<1900)
+  // A still raised hand never restarts.
+  const still=createGestureSegmentation(150,true,{raisedHandRestart:true}),events=[]
+  for(let t=0;t<=3000;t+=33){const f=frame(t);for(let j=0;j<21;j++)f.features[37+j*3]=.4+j*.001+(t<400?t/1000*1.5:.6);events.push(...still.push(f).events)}
+  assert.equal(events.filter(e=>e.type==='start').length,1)
+})
