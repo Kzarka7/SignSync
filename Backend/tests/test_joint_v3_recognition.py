@@ -64,11 +64,14 @@ class JointV3ModeTests(unittest.TestCase):
         for mode in joint.MODES:
             result = predict(mode, p)
             self.assertEqual(result['label'], 'IDLE_MOVEMENT')
-            self.assertFalse(result['accepted'])
+            self.assertIs(result['accepted'], False)
+            json.dumps(result)
 
     def test_all_mode_ranks_across_families_with_family_best(self):
         p = np.full(139, .1 / 136); p[3], p[114], p[110] = .6, .3, .0  # CAN (sign), C (letter, no handshape rule)
         result = predict('lab-joint-v3-all', p)
+        json.dumps(result)  # the websocket sends it with send_json: no numpy types
+        self.assertIs(result['accepted'], True)
         self.assertEqual(result['label'], 'CAN')
         self.assertTrue(result['accepted'])  # .6 >= .56
         self.assertEqual(result['familyBest']['sign']['label'], 'CAN')

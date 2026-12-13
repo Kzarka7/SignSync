@@ -146,7 +146,7 @@ class JointV3Recognizer:
         ranked = candidates[np.argsort(probabilities[candidates])[::-1]]
         score = float(probabilities[ranked[0]])
         result = {**self._base(request), 'label': LABELS[ranked[0]], 'score': score,
-                  'accepted': score >= self.confidence_threshold and ranked[0] != IDLE_INDEX,
+                  'accepted': bool(score >= self.confidence_threshold and ranked[0] != IDLE_INDEX),  # plain bool for JSON
                   'inferenceMs': round((perf_counter() - started) * 1000),
                   'top3': [{'label': LABELS[i], 'score': float(probabilities[i])} for i in ranked[:3]],
                   'family': self.family}
