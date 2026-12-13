@@ -101,6 +101,12 @@ test('joint v2 modes get the 100-sign motion checks; only All gets the letter ga
   assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
 })
 
+test('joint v3 modes get the same options as joint v2', () => {
+  const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
+  for (const family of ['signs', 'letters', 'all'])
+    assert.deepEqual(options(`lab-joint-v3-${family}`), options(`lab-joint-v2-${family}`))
+})
+
 // Open hand (FIVE / WAVE_GREETING) as in motionProfileE.test.cjs; `sway` tilts the fingertips sideways.
 function openHand(t, sway = 0) {
   const f = frame(t)

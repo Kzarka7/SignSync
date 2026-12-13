@@ -3,8 +3,9 @@ import type { FeatureFrame } from './continuousRecognition'
 import { holdMotion } from './numberHold'
 import { SIGN_MOTION_SETTINGS, STATIC_NUMBERS, type MotionProfile } from './signMotionEvidence'
 
-// Recognition Lab only: rules for the EXPERIMENTAL joint v2 model (100 signs + 12 IX/POSS + A–Z, backend
-// app/joint_v2_recognition.py). Live never uses them.
+// Recognition Lab only: rules for the EXPERIMENTAL joint models (100 signs + 12 IX/POSS + A–Z): joint v2 (backend
+// app/joint_v2_recognition.py) and joint v3 "matched" (app/joint_v3_recognition.py), which share these rules.
+// Live never uses them.
 
 const isLetter = (label: string) => /^[A-Z]$/.test(label)
 // J and Z are drawn in the air: their motion is the letter.
@@ -96,6 +97,13 @@ export function withdrawalDrop(frames: FeatureFrame[]): number | null {
 export const isWithdrawing = (frames: FeatureFrame[]) => (withdrawalDrop(frames) ?? 0) >= WITHDRAWAL_SETTINGS.drop
 
 export const JOINT_V2_MODES = { signs: 'lab-joint-v2-signs', letters: 'lab-joint-v2-letters', all: 'lab-joint-v2-all' } as const
+export const JOINT_V3_MODES = { signs: 'lab-joint-v3-signs', letters: 'lab-joint-v3-letters', all: 'lab-joint-v3-all' } as const
+const JOINT_SIGNS: ReadonlySet<string> = new Set([JOINT_V2_MODES.signs, JOINT_V3_MODES.signs])
+const JOINT_LETTERS: ReadonlySet<string> = new Set([JOINT_V2_MODES.letters, JOINT_V3_MODES.letters])
+const JOINT_ALL: ReadonlySet<string> = new Set([JOINT_V2_MODES.all, JOINT_V3_MODES.all])
+export const isJointMode = (mode: string) => JOINT_SIGNS.has(mode) || JOINT_LETTERS.has(mode) || JOINT_ALL.has(mode)
+export const isJointLettersMode = (mode: string) => JOINT_LETTERS.has(mode)
+export const isJointAllMode = (mode: string) => JOINT_ALL.has(mode)
 
 /**
  * Session options for a joint v2 mode, the single place the Lab sets them. Signs and All get the 100 Signs v1
@@ -106,9 +114,9 @@ export const JOINT_V2_MODES = { signs: 'lab-joint-v2-signs', letters: 'lab-joint
  */
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
   letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean } {
-  if (mode === JOINT_V2_MODES.letters) return { motionProfile: 'motion-e' }
-  if (mode !== JOINT_V2_MODES.signs && mode !== JOINT_V2_MODES.all) return {}
+  if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
+  if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
   return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true,
-    ...(mode === JOINT_V2_MODES.all ? { letterHoldGate: true } : {}) }
+    ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}) }
 }
 

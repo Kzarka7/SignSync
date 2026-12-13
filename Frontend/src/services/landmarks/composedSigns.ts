@@ -8,7 +8,7 @@
 type ComposedSign = { label: string; parts: readonly string[]; models?: readonly string[] }
 export const COMPOSED_SIGNS: readonly ComposedSign[] = [
   { label: 'PARENTS', parts: ['FATHER', 'MOTHER'] },
-  { label: 'GRANDPARENTS', parts: ['GRANDFATHER', 'GRANDMOTHER'], models: ['lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-joint-v2-signs', 'lab-joint-v2-all'] },
+  { label: 'GRANDPARENTS', parts: ['GRANDFATHER', 'GRANDMOTHER'], models: ['lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-joint-v2-signs', 'lab-joint-v2-all', 'lab-joint-v3-signs', 'lab-joint-v3-all'] },
 ]
 
 // Longest time between the two confirmations. The second part's confirmation

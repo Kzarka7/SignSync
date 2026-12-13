@@ -235,6 +235,11 @@ LAB_EXPERIMENTS = {
     'lab-joint-v2-signs': 'signs112_alphabet26_motion_e_v2',
     'lab-joint-v2-letters': 'signs112_alphabet26_motion_e_v2',
     'lab-joint-v2-all': 'signs112_alphabet26_motion_e_v2',
+    # EXPERIMENTAL joint v3 "matched": joint v2 trained like 100 Signs v1 / Alphabet v3 (205 channels, BiGRU 64,
+    # non-emitting IDLE_MOVEMENT); 139 outputs, same three modes (app/joint_v3_recognition.py).
+    'lab-joint-v3-signs': 'signs112_alphabet26_motion_e_v3m',
+    'lab-joint-v3-letters': 'signs112_alphabet26_motion_e_v3m',
+    'lab-joint-v3-all': 'signs112_alphabet26_motion_e_v3m',
     'lab-signs32-similarity': 'samples_32_signs_similarity_v1',
     # Indexing + possessives pilot (IX-1..IX-3pl, POSS-1..POSS-3pl); no REST/IDLE.
     'lab-ix-poss-pilot': 'samples_12_signs_ix_poss_batch_holdout_v1',
@@ -444,6 +449,9 @@ def get_diagnostic_recognizer(mode: str = 'p4-candidate'):
                 elif mode in ('lab-joint-v2-signs', 'lab-joint-v2-letters', 'lab-joint-v2-all'):
                     from app.joint_v2_recognition import joint_v2_recognizer
                     _lab_recognizers[mode] = joint_v2_recognizer(root, mode)
+                elif mode in ('lab-joint-v3-signs', 'lab-joint-v3-letters', 'lab-joint-v3-all'):
+                    from app.joint_v3_recognition import joint_v3_recognizer
+                    _lab_recognizers[mode] = joint_v3_recognizer(root, mode)
                 elif mode == 'lab-signs74-motion-e-v2-fusion':
                     from app.sign_motion_e74_fusion_recognition import SignMotionE74FusionRecognizer
                     _lab_recognizers[mode] = SignMotionE74FusionRecognizer(root)

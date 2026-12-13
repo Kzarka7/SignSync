@@ -52,7 +52,7 @@ class DiagnosticRecognitionTests(unittest.TestCase):
                      'lab-signs74-motion-e', 'lab-signs74-motion-e-v2', 'lab-signs74-motion-e-v2-fusion', 'lab-signs74-motion-e-v4', 'lab-signs100-motion-e-v1', 'lab-alphabet-motion-e-v3', 'lab-signs32-similarity',
                      'lab-signs32-standalone-v4', 'lab-signs32-standalone-v5', 'lab-signs32-standalone-v5-motion',
                      'lab-ix-poss-pilot', 'lab-ix-poss-motion', 'lab-joint-v2-signs', 'lab-joint-v2-letters',
-                     'lab-joint-v2-all'):
+                     'lab-joint-v2-all', 'lab-joint-v3-signs', 'lab-joint-v3-letters', 'lab-joint-v3-all'):
             recognizer_id = {'lab-alphabet': AlphabetDiagnosticRecognizer.model_id,
                              'lab-stage2': Stage2DiagnosticRecognizer.model_id}.get(mode, mode + '-seed42-graph-diagnostics')
             members = [(f'seed{s}',) for s in (42, 43, 44)] if mode == 'lab-stage2' else [('seed42',)]
@@ -62,7 +62,7 @@ class DiagnosticRecognitionTests(unittest.TestCase):
                                               'lab-signs32-standalone-v4', 'lab-signs32-standalone-v5',
                                               'lab-signs32-standalone-v5-motion',
                                               'lab-ix-poss-pilot', 'lab-ix-poss-motion',
-                                              'lab-joint-v2-signs', 'lab-joint-v2-letters', 'lab-joint-v2-all')
+                                              'lab-joint-v2-signs', 'lab-joint-v2-letters', 'lab-joint-v2-all', 'lab-joint-v3-signs', 'lab-joint-v3-letters', 'lab-joint-v3-all')
             recognizer = SimpleNamespace(members=members, model_id=recognizer_id, supports_short_preview=supports_short_preview)
             with patch('app.ws.translate.get_diagnostic_recognizer', return_value=recognizer) as load, TestClient(app) as client:
                 with client.websocket_connect('/ws/translate?model=' + mode + '&diagnostics=1') as socket:
