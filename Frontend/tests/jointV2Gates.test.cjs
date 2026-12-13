@@ -94,9 +94,9 @@ test('withdrawal: the wrist ending .15 below its highest point', () => {
 test('joint v2 modes get the 100-sign motion checks; only All gets the letter gate', () => {
   const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
   assert.deepEqual(options('lab-joint-v2-signs'),
-    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true })
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true })
   assert.deepEqual(options('lab-joint-v2-all'),
-    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, letterHoldGate: true })
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, letterHoldGate: true })
   assert.deepEqual(options('lab-joint-v2-letters'), { motionProfile: 'motion-e' })
   assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
 })
@@ -203,4 +203,30 @@ test('letter hold settings can be overridden per call (offline tuning replays)',
   const strict = applyLetterHoldGate(moving, p, { ...LETTER_HOLD_SETTINGS, steadyTravel: 10 }).letterHold
   assert.equal(strict.decision, 'letter_hold_ready')
   assert.equal(applyLetterHoldGate(moving, p).letterHold.decision, 'letter_moving_use_sign')
+})
+
+test('POSS-1 check: a still hand on the chest is POSS-1, a circling hand is PLEASE', () => {
+  const { applyPoss1Check, POSS1_SETTINGS } = load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+  const withShoulders = frames => frames.map(f => { const features = [...f.features]; features[4] = .6; features[8] = .4; return { ...f, features } })
+  const still = withShoulders(window(t => [0, -t / 3000 > -.1 ? -t / 3000 : -.1]))  // rises, then rests
+  const circling = withShoulders(window(t => [.03 * Math.cos(t / 60), .03 * Math.sin(t / 60)]))
+  const please = { requestId: 'r', label: 'PLEASE', score: .99, accepted: true, top3: [] }
+  const poss1 = { ...please, label: 'POSS-1' }
+  const a = applyPoss1Check(still, please)
+  assert.equal(a.prediction.label, 'POSS-1'); assert.equal(a.prediction.score, .99); assert.equal(a.poss1.resolvedTo, 'POSS-1')
+  assert.ok(a.poss1.tailPath <= POSS1_SETTINGS.maxTailPath)
+  const b = applyPoss1Check(circling, please)
+  assert.equal(b.prediction.label, 'PLEASE'); assert.equal(b.poss1.resolvedTo, undefined)
+  assert.equal(applyPoss1Check(circling, poss1).prediction.label, 'PLEASE')
+  assert.equal(applyPoss1Check(still, { ...please, label: 'GOOD' }).poss1, null)
+  assert.equal(applyPoss1Check(still, { ...please, rejectionReason: 'insufficient_hand_visibility' }).poss1, null)
+})
+
+test('POSS-1 check runs in the joint Signs and All modes, not Fingerspelling', () => {
+  for (const v of ['v2', 'v3']) {
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-signs`).poss1Check, true)
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-all`).poss1Check, true)
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-letters`).poss1Check, undefined)
+  }
+  assert.equal(jointV2SessionOptions('lab-signs100-motion-e-v1').poss1Check, undefined)
 })
