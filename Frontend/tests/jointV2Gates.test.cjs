@@ -103,8 +103,10 @@ test('joint v2 modes get the 100-sign motion checks; only All gets the letter ga
 
 test('joint v3 modes get the same options as joint v2', () => {
   const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
-  for (const family of ['signs', 'letters', 'all'])
+  for (const family of ['signs', 'letters'])
     assert.deepEqual(options(`lab-joint-v3-${family}`), options(`lab-joint-v2-${family}`))
+  // v3 All adds the raised-hand restart (gestureSegmentation.ts RAISED_HAND_RESTART); v2 All does not.
+  assert.deepEqual(options('lab-joint-v3-all'), { ...options('lab-joint-v2-all'), raisedHandRestart: true })
 })
 
 // Open hand (FIVE / WAVE_GREETING) as in motionProfileE.test.cjs; `sway` tilts the fingertips sideways.

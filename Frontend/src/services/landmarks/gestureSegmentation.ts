@@ -127,9 +127,28 @@ export function findVisibleSignTransition(frames: FeatureFrame[], confirmed: Fea
   return latestSettleMs
 }
 
+// Opt-in (joint v3, whose non-emitting IDLE_MOVEMENT output rejects a hand that is only moving between signs). After a
+// segment ends with a hand still in view, the next segment starts on the hand's mean whole-hand speed over windowMs
+// instead of startSpeed held for startMs: in the owner's 12-10 joint All camera runs, normal signing speed keeps
+// dipping below startSpeed between frames, so 42 times the hand stayed up 1.2–5.7 s with no segment until it was
+// shaken. The mean over 300 ms of hand-visible frames is .09–.15 at the 5th–20th percentile (still hands) and .31 at
+// the median; .25 starts 38 of those 42 runs, most within 0.35 s. Reset once no hand is in view.
+export const RAISED_HAND_RESTART = { windowMs: 300, meanSpeed: .25 } as const
+
+function handMotion(a: FeatureFrame, b: FeatureFrame) {
+  let motion = 0
+  for (const s of [0, 1]) if (present(a, s) && present(b, s)) {
+    const offset = s ? 101 : 37
+    let mean = 0
+    for (let j = 0; j < 21; j++) mean += Math.hypot(b.features[offset+j*3]-a.features[offset+j*3], b.features[offset+j*3+1]-a.features[offset+j*3+1]) / 21
+    motion = Math.max(motion, mean)
+  }
+  return motion
+}
+
 export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.updateMs, trackHandshape = false,
   { preview = false, shortPreview = false, fasterBoundaries = false, continuousSigns = false, waitForConfirmation = false,
-    settleConfirmedHold = false, holdSegments = false,
+    settleConfirmedHold = false, holdSegments = false, raisedHandRestart = false,
     confirmationQuietMs = SIGN_TRANSITION_SETTINGS.confirmationQuietMs as number } = {}) {
   // holdSegments (fingerspelling): a segment lasts while the hands stay in view. It starts on visible hands, never
   // completes on a settled hold (letters are holds), and keeps only the latest maxDurationMs instead of discarding.
@@ -145,6 +164,8 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
   let earlyPreviewSent = false
   let confirmationPending = false
   let confirmedHold = false
+  // raisedHandRestart: a segment ended (completed or discarded) and a hand has stayed in view since.
+  let raisedSinceEnd = false
   const reset = () => { phase = 'observing'; capture = []; startSince = quietSince = missingSince = null; travel = 0; trustedReturn = false }
   const usable = (f: FeatureFrame) => f.valid && f.features[7] >= .5 && f.features[11] >= .5
   function stableHoldFrames(t: number, holdMs: number) {
@@ -176,6 +197,7 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
       const old = previous; previous = frame
       const discard = (reason: string) => {
         if (phase === 'recording') events.push({ segmentId: id, type: 'discard', reason, timestampMs: t })
+        if (phase === 'recording' && [0,1].some(s => present(frame,s))) raisedSinceEnd = true
         reset(); history = []; lastSeen = [null, null]
         return { window: null, events }
       }
@@ -183,7 +205,7 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
       if (old && t - old.timestamp > CONTINUOUS_SETTINGS.maxGapMs) return discard('camera_frame_gap')
       history.push(frame); history = history.filter(f => t - f.timestamp <= (preview ? 550 : 450))
       const hands = [0, 1].filter(s => present(frame, s))
-      if (!hands.length) holdArmed = true
+      if (!hands.length) { holdArmed = true; raisedSinceEnd = false }
       let speed = 0
       if (old) for (const s of hands) if (present(old, s)) {
         // Whole-hand motion includes finger movement as well as wrist motion.
@@ -196,7 +218,13 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
         if (preview && !hands.length) { startSince = null; return { window:null,events } }
         const entering = hands.length > 0 && old !== null && ![0,1].some(s => present(old,s))
         const anchor = trackHandshape ? history.find(f => t - f.timestamp <= 200 && t - f.timestamp >= GESTURE_SETTINGS.startMs) : undefined
-        if (anchor && hands.some(s => present(anchor, s) && handshapeTravel(anchor, frame, s) >= STAGE2_SHAPE_TRAVEL))
+        const raised = raisedHandRestart && raisedSinceEnd && hands.length > 0
+          ? history.filter(f => t - f.timestamp <= RAISED_HAND_RESTART.windowMs) : []
+        const raisedSpanMs = raised.length > 1 ? t - raised[0].timestamp : 0
+        const raisedMoving = raisedSpanMs >= RAISED_HAND_RESTART.windowMs * .8
+          && raised.reduce((sum, f, i) => i ? sum + handMotion(raised[i-1], f) : 0, 0) / (raisedSpanMs / 1000) >= RAISED_HAND_RESTART.meanSpeed
+        if (raisedMoving) startSince ??= raised[0].timestamp
+        else if (anchor && hands.some(s => present(anchor, s) && handshapeTravel(anchor, frame, s) >= STAGE2_SHAPE_TRAVEL))
           startSince ??= anchor.timestamp
         else if (preview && holdArmed) startSince ??= t
         else if (holdSegments && hands.length) startSince ??= t
@@ -334,6 +362,7 @@ export function createGestureSegmentation(updateMs: number = GESTURE_SETTINGS.up
       if (window.validFraction < .8) window.quality = 'pose_tracking_unusable'
       if (complete) {
         events.push({segmentId:id,type:'complete',reason:holdReleased?'held_pose_released':withdrawal?'observed_withdrawal':'motion_settled',timestampMs:t})
+        if (hands.length) raisedSinceEnd = true
         if (holdReleased) holdArmed = false
         reset(); history = []
       }
