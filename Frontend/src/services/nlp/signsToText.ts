@@ -10,8 +10,9 @@ import { isSpelled, spelledWord } from './signWords'
 //      predicate, starts a new clause
 //   2. parse each clause into roles: time, WH, negation, subject, verb,
 //      second verb (WANT GO), describing words, object, WITH-phrase
-//   3. fill gaps: no subject in a question -> "you"; in a statement ->
-//      "I", or a command for action verbs ("STOP" -> "Stop.")
+//   3. no subject is added: a statement without one is said without one
+//      ("TIRED" -> "Tired."), action verbs alone are commands ("STOP" ->
+//      "Stop."), a question word alone is itself ("HOW" -> "How?")
 //   4. generate: English agreement, tense from the time sign, do-support
 //      and inversion in questions, articles; Filipino aspect, ang/ng/sa
 //      markers, pronoun placement and ligatures
@@ -46,6 +47,7 @@ interface Clause {
   extra?: { prep: string; np: NounPhrase }
   adverbs: string[]
   imperative: boolean
+  addressed?: boolean // a command with the signed IX-2 ("IX-2 HELP IX-1 PLEASE")
 }
 
 type Info<P extends SignInfo['pos']> = Extract<SignInfo, { pos: P }>
@@ -115,11 +117,21 @@ function parseClause(raw: readonly string[]): Clause | null {
     np = null
   }
 
+  let previous: string | undefined
   for (const original of raw) {
     let label = original
     if (NEGATIVE_SIGNS[label]) { clause.neg = true; label = NEGATIVE_SIGNS[label] }
     const entry = info(label)
     if (!entry) return null
+    const prior = previous
+    previous = label
+    // A pointing sign right before NAME owns it: "IX-2 NAME WHAT" -> "What is your name?".
+    if (label === 'NAME' && prior && pos(prior) === 'pron' && !np && !pendingPrep
+      && phrases.length && phrases[phrases.length - 1].np.pron === prior) {
+      phrases.pop()
+      np = { poss: prior.replace('IX-', 'POSS-'), noun: 'NAME' }
+      continue
+    }
     switch (entry.pos) {
       case 'time': if (clause.time) return null; clause.time = label; break
       case 'wh': if (clause.wh) return null; clause.wh = label; break
@@ -206,18 +218,23 @@ function parseClause(raw: readonly string[]): Clause | null {
     if (clause.predicate && !naming && (!clause.predicate.noun || !PERSON_NOUNS.has(clause.predicate.noun))) return null
   }
 
+  // No subject is ever added: the sentence says only what was signed (owner rule, 2026-12-14).
   if (!clause.subject) {
     if (clause.wh) {
-      // WHO with no subject asks about the subject: "Who wants water?"
-      if (clause.wh !== 'WHO' || !(hasVerb || clause.adjs.length)) clause.subject = { pron: 'IX-2' }
+      // A question word alone reads as itself ("HOW" -> "How?"). WHO with a predicate asks about the
+      // subject ("Who wants water?"); any other question with a predicate but no signed subject
+      // ("WANT WHAT") is said word for word.
+      if ((hasVerb || clause.adjs.length) && clause.wh !== 'WHO') return null
     } else if (hasVerb || clause.adjs.length) {
+      // Action verbs alone are commands ("STOP" -> "Stop."); the rest read without a subject ("TIRED" -> "Tired.").
       const action = clause.verb && COMMAND_VERBS.has(clause.verb) && !clause.modal
       if (clause.please || (action && !clause.time)) clause.imperative = true
-      else clause.subject = { pron: 'IX-1' }
     }
   } else if (clause.please && clause.subject.pron === 'IX-2' && !clause.wh && (hasVerb || clause.adjs.length)) {
-    // "YOU HELP ME PLEASE" is a polite request: "Please help me."
+    // "YOU HELP ME PLEASE" is a polite request: "Please help me." The signer pointed at the other person,
+    // so Filipino may say it to them ("tulungan mo ako").
     clause.imperative = true
+    clause.addressed = true
     clause.subject = undefined
   }
   if (clause.wh === 'WHICH' && (hasVerb || clause.adjs.length || !clause.subject?.noun)) return null
@@ -260,10 +277,11 @@ const EN_OBJECT: Record<string, string> = {
 const EN_POSS: Record<string, string> = {
   'POSS-1': 'my', 'POSS-2': 'your', 'POSS-3': 'his/her', 'POSS-1pl': 'our', 'POSS-2pl': 'your', 'POSS-3pl': 'their' }
 
-type NpRole = 'subject' | 'object' | 'predicate' | 'place'
+// 'bare': a noun said on its own ("BOY" -> "Boy."), with no article.
+type NpRole = 'subject' | 'object' | 'predicate' | 'place' | 'bare'
 
 function englishNp(np: NounPhrase, role: NpRole): string {
-  if (np.pron) return role === 'subject' ? EN_SUBJECT[np.pron] : EN_OBJECT[np.pron]
+  if (np.pron) return role === 'subject' || role === 'bare' ? EN_SUBJECT[np.pron] : EN_OBJECT[np.pron]
   if (np.noun === 'HELP_NOUN') return 'help'
   const words: string[] = []
   const noun = np.noun ? as(np.noun, 'noun') : undefined
@@ -273,7 +291,7 @@ function englishNp(np: NounPhrase, role: NpRole): string {
   if (count !== undefined) words.push(as(numberLabel(count), 'number').en)
   if (noun) {
     const plural = noun.pluralOnly || (count ?? 1) > 1
-    if (!np.poss && count === undefined && !noun.mass && !noun.family && !noun.proper && !(role === 'place' && noun.place)) {
+    if (role !== 'bare' && !np.poss && count === undefined && !noun.mass && !noun.family && !noun.proper && !(role === 'place' && noun.place)) {
       words.push(plural || role === 'subject' || role === 'place' ? 'the' : /^[aeiou]/.test(noun.en) ? 'an' : 'a')
     }
     words.push(plural ? noun.plural : noun.en)
@@ -362,9 +380,29 @@ function englishQuestionAux(clause: Clause, agr: Agreement, tense: Tense, group:
   return { aux: [tense === 'past' ? 'did' : third ? 'does' : 'do'], rest }
 }
 
+// A clause that is nothing but a time sign ("MONDAY") is said as the word: "Monday." / "Lunes."
+function onlyTime(clause: Clause) {
+  return !!clause.time && !clause.subject && !clause.predicate && !clause.object && !clause.extra && !clause.wh
+    && !clause.verb && !clause.modal && !clause.adjs.length && !clause.adverbs.length && !clause.neg && !clause.maybe && !clause.please
+}
+const bareTime = (text: string) => text.replace(/^(on|sa) /, '')
+
+// A predicate with no signed subject, said as signed: "Tired.", "Want water.", "Don't know.", "Can come."
+function englishBare(clause: Clause): string[] {
+  const neg = clause.neg
+  const tail = englishTail(clause, clause.verb2 ?? clause.verb)
+  const second = clause.verb2 ? as(clause.verb2, 'verb').en.base : undefined
+  if (clause.modal) return [neg ? "can't" : 'can', second, ...tail].filter((word): word is string => !!word)
+  if (clause.verb) {
+    return [...(neg ? ["don't"] : []), as(clause.verb, 'verb').en.base, ...(second ? ['to', second] : []), ...tail]
+  }
+  return [...(neg ? ['not'] : []), clause.adjs.map(a => as(a, 'adj').en).join(' and '), ...tail]
+}
+
 function englishClause(clause: Clause): string {
   const tense = tenseOf(clause)
   const maybe = clause.maybe ? 'maybe' : undefined
+  if (onlyTime(clause)) return finish([bareTime(as(clause.time!, 'time').en)], false)
 
   if (clause.imperative) {
     const tail = englishTail(clause, clause.verb2 ?? clause.verb)
@@ -383,6 +421,8 @@ function englishClause(clause: Clause): string {
   if (clause.wh) {
     const wh = as(clause.wh, 'wh').en
     if (clause.wh === 'WHICH') return finish(['which', englishNp({ ...clause.subject!, poss: undefined, count: undefined }, 'object').replace(/^(a|an|the) /, '')], true)
+    // A question word with nothing else signed: "How?", "Where tomorrow?"
+    if (!clause.subject && !hasPredicate) return finish([maybe, wh, ...englishTail(clause, undefined)], true)
     // WHO as the subject: no inversion.
     if (!clause.subject) {
       const group = englishVerbGroup(clause, { person: 3, plural: false }, tense)
@@ -405,8 +445,9 @@ function englishClause(clause: Clause): string {
 
   if (!hasPredicate) {
     if (!clause.subject) return finish([...englishTail(clause, undefined)], false)
-    return finish([maybe, englishNp(clause.subject, 'subject'), ...englishTail(clause, undefined)], false)
+    return finish([maybe, englishNp(clause.subject, 'bare'), ...englishTail(clause, undefined)], false)
   }
+  if (!clause.subject) return finish([maybe, ...englishBare(clause)], false)
   const group = englishVerbGroup(clause, agr, tense)
   const subject = englishNp(clause.subject!, 'subject')
   const politeEnd = clause.please ? [','] : []
@@ -482,20 +523,23 @@ function filipinoClause(clause: Clause): string | null {
   const tense = tenseOf(clause)
   const question = !!clause.wh
   const maybe = clause.maybe ? 'siguro' : undefined
+  if (onlyTime(clause)) return finish([bareTime(as(clause.time!, 'time').fil)], false)
 
   if (clause.imperative) {
     if (clause.modal || !clause.verb) {
       if (!clause.adjs.length) return null
-      return finish([clause.please && 'pakiusap,', clause.neg ? 'huwag kang' : '', clause.adjs.map(a => as(a, 'adj').fil).join(' at '), ...filipinoTail(clause, null)], false)
+      return finish([clause.please && 'pakiusap,', clause.neg ? (clause.addressed ? 'huwag kang' : 'huwag') : '', clause.adjs.map(a => as(a, 'adj').fil).join(' at '), ...filipinoTail(clause, null)], false)
     }
     const v = as(clause.verb, 'verb')
     if (v.fil.kind !== 'actor') return null
     const objectPron = clause.object?.pron
     let core: string[]
-    if (clause.neg) core = ['huwag kang', clause.verb2 ? '' : v.fil.inf]
-    else if (clause.verb === 'HELP' && objectPron) core = ['tulungan mo', FIL_ANG[objectPron].replace(/^ka$/, 'ikaw')]
-    else core = [v.fil.imp]
-    const tail = clause.verb === 'HELP' && objectPron && !clause.neg ? filipinoTail({ ...clause, object: undefined }, null) : filipinoTail(clause, v.fil.marker)
+    // Without a signed IX-2 a command adds no "ka" ("GO" -> "Pumunta.").
+    const addressed = !!clause.addressed
+    if (clause.neg) core = [addressed ? 'huwag kang' : 'huwag', clause.verb2 ? '' : v.fil.inf]
+    else if (clause.verb === 'HELP' && objectPron && addressed) core = ['tulungan mo', FIL_ANG[objectPron].replace(/^ka$/, 'ikaw')]
+    else core = [addressed ? v.fil.imp : v.fil.inf]
+    const tail = clause.verb === 'HELP' && objectPron && addressed && !clause.neg ? filipinoTail({ ...clause, object: undefined }, null) : filipinoTail(clause, v.fil.marker)
     return finish([clause.please && 'pakiusap,', ...core, ...tail], false)
   }
 
@@ -550,8 +594,8 @@ function filipinoClause(clause: Clause): string | null {
   // Describing words: "Pagod ako", "Mahina ang pandinig ko".
   if (!clause.verb && !clause.modal) {
     if (clause.adjs.length === 1 && as(clause.adjs[0], 'adj').filTemplate) {
-      const owner = subject ? (subject.pron ? FIL_NG[subject.pron] : 'ng ' + filipinoCore(subject)) : 'ko'
-      return finish([...heads, as(clause.adjs[0], 'adj').filTemplate!.replace('{ng}', owner), ...filipinoTail(clause, null)], question)
+      const owner = subject ? (subject.pron ? FIL_NG[subject.pron] : 'ng ' + filipinoCore(subject)) : ''
+      return finish([...heads, as(clause.adjs[0], 'adj').filTemplate!.replace('{ng}', owner).trim(), ...filipinoTail(clause, null)], question)
     }
     const predicate = clause.adjs.length ? [clause.adjs.map(a => as(a, 'adj').fil).join(' at ')]
       : clause.predicate ? [filipinoCore(clause.predicate)] : null

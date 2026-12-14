@@ -124,3 +124,11 @@ test('replay fixes: one sign confirmed twice is said once; only an opening greet
   assert.equal(decoderContextFrom(misread).signerGreeted, false)
   assert.equal(decoderContextFrom([{ source: 'sign', text: 'Hello.', glosses: [{ label: 'HELLO' }] }]).signerGreeted, true)
 })
+
+test('owner camera test: the sentences now say only what was signed', () => {
+  assert.equal(sentence('HOW@.99999'), 'How?')
+  assert.equal(sentence('HOW@.99999', 'fil'), 'Paano?')
+  assert.equal(sentence('HOW@.99999 IX-2@.99998'), 'How are you?')
+  assert.equal(sentence('IX-2@.9787 NAME@.9932 WHAT@.9994'), 'What is your name?')
+  assert.equal(sentence('IX-1@.9614 NO@.9983 GOOD@.9999'), 'I am not good.')
+})

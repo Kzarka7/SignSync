@@ -33,7 +33,7 @@ export const FILIPINO: Readonly<Record<string, string>> = {
   TEN: 'sampu', THANK_YOU: 'salamat', THREE: 'tatlo', THURSDAY: 'Huwebes', TIRED: 'pagod',
   TODAY: 'ngayon', TOMORROW: 'bukas', TUESDAY: 'Martes', TWO: 'dalawa', UNDERSTAND: 'naiintindihan',
   UP: 'taas', WAIT: 'hintay', WANT: 'gusto', WATER: 'tubig', WAVE_GREETING: 'kumusta', GOODBYE: 'paalam',
-  WEDNESDAY: 'Miyerkules', WEEK: 'linggo', WELCOME: 'maligayang pagdating', WHAT: 'ano', WHEN: 'kailan',
+  WEDNESDAY: 'Miyerkules', WEEK: 'linggo', WELCOME: 'walang anuman', WHAT: 'ano', WHEN: 'kailan',
   WHERE: 'saan', WHICH: 'alin', WHO: 'sino', WHY: 'bakit', WITH: 'kasama', WITHOUT: 'wala',
   WRONG: 'mali', YES: 'oo', YESTERDAY: 'kahapon',
   'IX-1': 'ako', 'IX-2': 'ikaw', 'IX-3': 'siya', 'IX-1pl': 'tayo', 'IX-2pl': 'kayo', 'IX-3pl': 'sila',
