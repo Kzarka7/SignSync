@@ -25,6 +25,7 @@ import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
+import { replayStates, type ActiveReplay } from '../components/live/LiveControls'
 import LiveSettingsDialog from '../components/live/LiveSettingsDialog'
 import type { SpeechLanguage } from '../services/speech/speechOutputSettings'
 import { useAppSettings } from '../store/appSettingsStore'
@@ -315,9 +316,27 @@ export default function LiveConversationPage() {
     speech.setInputLanguage(language)
   }
   function replayAvatar() {
+    setActiveReplay('avatar')
     avatar.replay()
     if (lastSpokenOrPhraseMessage) replayMessage(lastSpokenOrPhraseMessage)
   }
+  // The two replays take turns (replayStates): the playing one can be stopped, the other waits.
+  const [activeReplay, setActiveReplay] = useState<ActiveReplay>(null)
+  const replayStarted = useRef(false)
+  const replayBusy = avatar.isPlaying || synthesis.isSpeaking
+  useEffect(() => {
+    if (!activeReplay) { replayStarted.current = false; return }
+    if (replayBusy) { replayStarted.current = true; return }
+    // Ended (or never started, e.g. no voice): free both buttons.
+    const timer = window.setTimeout(() => setActiveReplay(null), replayStarted.current ? 0 : 1500)
+    return () => window.clearTimeout(timer)
+  }, [activeReplay, replayBusy])
+  function stopReplay() {
+    avatar.stop()
+    synthesis.cancel()
+    setActiveReplay(null)
+  }
+  const replay = replayStates(activeReplay)
 
   // Echo guard: an open mic must not transcribe SignSync's own voice. The
   // mic is muted while speaking and for a short tail after, since the
@@ -578,7 +597,7 @@ export default function LiveConversationPage() {
               ))}
             </div>
           )}
-          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage} onReplay={replayAvatar}
+          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage} onReplay={replayAvatar} replayPlaying={replay.avatar.playing} replayLocked={replay.avatar.locked} onStopReplay={stopReplay}
             footer={<ReplyComposer speech={speech} onSubmit={submitSpeech} />}>
             <QuickPhraseRow conversationType={conversationType} language={speech.inputLanguage} onSelectPhrase={submitPhrase} />
           </AvatarPanel>
@@ -601,7 +620,8 @@ export default function LiveConversationPage() {
             ) : <SignerCard phase={reading} lastSign={lastSign} pendingGlosses={pendingGlosses} />}
             {/* Sign -> speech output belongs with the signer's side. */}
             {/* Replays the signer's last sentence; Avatar and reply's replay is staff's side. */}
-            <SpeakAloudControl synthesis={synthesis} canReplay={!!lastSign} onReplay={() => { if (lastSign) replayMessage(lastSign) }} />
+            <SpeakAloudControl synthesis={synthesis} canReplay={!!lastSign} playing={replay.signer.playing} locked={replay.signer.locked}
+              onStop={stopReplay} onReplay={() => { if (lastSign) { setActiveReplay('signer'); replayMessage(lastSign) } }} />
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
             <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
               aria-label={feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}

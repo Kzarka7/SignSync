@@ -18,12 +18,16 @@ interface AvatarPanelProps {
   className?: string
   // Replay: plays the signs again; the page also prints the message on the subtitle and says it.
   onReplay?: () => void
+  // Replay turn-taking with Sign recognition's replay (LiveControls.replayStates).
+  replayPlaying?: boolean
+  replayLocked?: boolean
+  onStopReplay?: () => void
 }
 
 // The speech -> sign side of the Live stage, in one panel: how the avatar
 // plays (speed, replay, the signs for the last message) and staff's reply
 // (quick phrases and the reply box) right under it.
-export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '', onReplay }: AvatarPanelProps) {
+export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '', onReplay, replayPlaying = false, replayLocked = false, onStopReplay }: AvatarPanelProps) {
   const { isPlaying, render, replay: replaySigns, tokens, current, letter } = avatar
   const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
 
@@ -77,7 +81,9 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
 
       {/* Replay sits under the signs it plays again. */}
       <div>
-        <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} text={t("Replay")} />
+        <ReplayButton playing={replayPlaying} onClick={replayPlaying && onStopReplay ? onStopReplay : (onReplay ?? replaySigns)}
+          disabled={replayLocked || (!replayPlaying && (!playable || isPlaying))}
+          label={t("Play the signs again")} stopLabel={t("Stop")} text={replayPlaying ? t("Stop") : t("Replay")} />
       </div>
 
       {children}
