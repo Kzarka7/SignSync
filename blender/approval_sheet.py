@@ -7,9 +7,11 @@ Run inside Blender after the signs are baked (actions 'sign_<LABEL>'):
     ns['approval_sheet'](['ONE', 'TWO', ...], r'...\\renders\\retarget\\approval\\numbers.png')
 
 Per sign, at its middle frame (the hold of a static sign): a front upper-body view with the
-sign's name in the corner, and a front close-up centred on the active hand (the hand that moves
-most during the action). Tiles are laid out two per sign, row-major (sign 1 body, sign 1 hand,
-sign 2 body, ...), `cols` tiles per row. Uses render_retarget's camera / render settings and
+sign's name in the corner, the same view from the avatar's right side (side=True, the default:
+the owner checks every sign from the front and the side), and a front close-up centred on the
+active hand (the hand that moves most during the action). Tiles are laid out per sign,
+row-major (sign 1 body, sign 1 side, sign 1 hand, sign 2 body, ...), `cols` tiles per row
+(default: two signs per row). Uses render_retarget's camera / render settings and
 contact_sheet; temporary objects are removed and the scene is left as it was.
 """
 import bpy
@@ -17,6 +19,7 @@ import os
 
 HERE = r'C:\Users\johng\Documents\Softwares\SignSync\blender'
 HAND_SCALE = 0.5     # ortho scale (m) of the hand close-up
+SIDE_VIEW = (-90, 0.0, 1.75, 1.47)   # upper body from the avatar's right, same scale as 'solo'
 
 
 def _rr():
@@ -60,7 +63,8 @@ def _remove_text(ob):
     bpy.data.curves.remove(data)
 
 
-def approval_sheet(labels, out_file, pct=40, cols=4):
+def approval_sheet(labels, out_file, pct=40, cols=None, side=True):
+    cols = cols or (6 if side else 4)
     rr = _rr()
     sc = bpy.context.scene
     arm = bpy.data.objects['Bones']
@@ -92,6 +96,13 @@ def approval_sheet(labels, out_file, pct=40, cols=4):
                 bpy.ops.render.render(write_still=True)
                 _remove_text(txt)
                 tiles.append(path)
+                if side:
+                    rr['VIEWS']['_side'] = SIDE_VIEW
+                    rr['_setup']('_side')
+                    path = os.path.join(tmp, '%s_side.png' % lab)
+                    sc.render.filepath = path
+                    bpy.ops.render.render(write_still=True)
+                    tiles.append(path)
                 # hand close-up
                 rr['VIEWS']['_hand'] = (0, p.x, HAND_SCALE, p.z)
                 rr['_setup']('_hand')
@@ -102,6 +113,7 @@ def approval_sheet(labels, out_file, pct=40, cols=4):
                 info.append({'label': lab, 'frame': mid, 'frames': f1 - f0 + 1, 'hand': hand})
     finally:
         rr['VIEWS'].pop('_hand', None)
+        rr['VIEWS'].pop('_side', None)
         ad.action = old_action
         sc.frame_set(old_frame)
         m = bpy.data.materials.get('_sheet_label_mat')

@@ -1,0 +1,187 @@
+{
+ "rule": "2026-12-14: per letter, all 60 takes (P1-P3) in SignSync Dataset/raw/processed-samples/ALPHABETS/<L>/*.zip; same rule as batch_picks.json (majority hand count = 1 for every letter; most pose frames with the active hand detected; signer right hand preferred). Copied byte-for-byte here; nothing written to samples/.",
+ "picks": {
+  "A": {
+   "file": "A-92197eea-4900-4b19-bbc1-18753ff1aa07.json",
+   "zip": "signsync-dataset-a-20x-2026-12-06_12-57-59-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "B": {
+   "file": "B-773d4101-ea6f-48a6-ab6e-ddd180831fb9.json",
+   "zip": "signsync-dataset-b-20x-2026-11-11_02-37-19-p2-samples.zip",
+   "participant": "p2",
+   "hand": "R",
+   "pose_frames": 116
+  },
+  "C": {
+   "file": "C-5fe58e8f-9055-47d2-84a3-00310dde00a3.json",
+   "zip": "signsync-dataset-c-20x-2026-12-06_13-03-30-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "D": {
+   "file": "D-d9d6a06f-f255-4366-8a3f-43be3b74c713.json",
+   "zip": "signsync-dataset-d-20x-2026-12-06_13-11-37-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 47
+  },
+  "E": {
+   "file": "E-0264daea-0e4c-4f3a-8465-6aecdb33ab72.json",
+   "zip": "signsync-dataset-e-20x-2026-12-06_15-01-32-p2-samples.zip",
+   "participant": "p2",
+   "hand": "R",
+   "pose_frames": 88
+  },
+  "F": {
+   "file": "F-1fe7a7e1-d7a1-471b-a785-c6e0ad13a79e.json",
+   "zip": "signsync-dataset-f-20x-2026-11-11_02-37-23-p2-samples.zip",
+   "participant": "p2",
+   "hand": "R",
+   "pose_frames": 88
+  },
+  "G": {
+   "file": "G-2ee257fb-125a-4887-9cdb-25b2b73d6fe3.json",
+   "zip": "signsync-dataset-g-20x-2026-12-06_13-13-10-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "H": {
+   "file": "H-84df78d6-6919-4900-a08e-8a7972196cdf.json",
+   "zip": "signsync-dataset-h-20x-2026-12-06_18-18-51-p3-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 52
+  },
+  "I": {
+   "file": "I-16429aa4-81f7-4685-b1f2-90009bab1b00.json",
+   "zip": "signsync-dataset-i-20x-2026-12-06_13-17-59-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "J": {
+   "file": "J-20f5b01c-7772-48af-99d7-ac426a7f1cfb.json",
+   "zip": "signsync-dataset-j-20x-2026-12-06_15-07-43-p3-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 59
+  },
+  "K": {
+   "file": "K-59306697-c095-4a21-bf21-c822cf9ed2a6.json",
+   "zip": "signsync-dataset-k-20x-2026-12-06_13-19-33-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "L": {
+   "file": "L-311c4bcb-5ac8-41d9-9077-1073d9ad74e9.json",
+   "zip": "signsync-dataset-l-20x-2026-11-11_02-37-45-p2-samples.zip",
+   "participant": "p2",
+   "hand": "R",
+   "pose_frames": 102
+  },
+  "M": {
+   "file": "M-d86d4f21-d46e-4be9-842b-4dec46ddb951.json",
+   "zip": "signsync-dataset-m-20x-2026-12-06_15-01-32-p1-webm-samples.zip",
+   "participant": "p1",
+   "hand": "R",
+   "pose_frames": 57
+  },
+  "N": {
+   "file": "N-44b7d41e-19c5-4d2d-94f8-0da0fcb2f6ff.json",
+   "zip": "signsync-dataset-n-20x-2026-12-06_13-25-56-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "O": {
+   "file": "O-45bdb4d8-8aa0-4291-aa39-2410c7c5a908.json",
+   "zip": "signsync-dataset-o-20x-2026-12-06_13-27-32-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "P": {
+   "file": "P-38700212-a54f-44c1-b23d-dccb1524e9fa.json",
+   "zip": "signsync-dataset-p-20x-2026-12-06_13-29-12-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 47
+  },
+  "Q": {
+   "file": "Q-9bccfa60-64c8-4804-bd74-29575688dfd9.json",
+   "zip": "signsync-dataset-q-20x-2026-12-06_13-30-52-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "R": {
+   "file": "R-b558a225-9da4-4fae-8da2-711bdc851dda.json",
+   "zip": "signsync-dataset-r-20x-2026-12-06_13-32-15-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 47
+  },
+  "S": {
+   "file": "S-e6bed70d-2b73-46c8-87e5-4b43fecdd78b.json",
+   "zip": "signsync-dataset-s-20x-2026-12-06_13-33-43-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "T": {
+   "file": "T-f23788d6-3e9a-4d91-b22b-82e3b741aa7a.json",
+   "zip": "signsync-dataset-t-20x-2026-12-06_13-35-09-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "U": {
+   "file": "U-ededdbbe-467a-4ca7-a4b1-1c083fcf5f96.json",
+   "zip": "signsync-dataset-u-20x-2026-11-11_02-37-48-p2-samples.zip",
+   "participant": "p2",
+   "hand": "R",
+   "pose_frames": 79
+  },
+  "V": {
+   "file": "V-f1947f2b-e12a-45d9-9619-cb2943b4245c.json",
+   "zip": "signsync-dataset-v-20x-2026-11-11_02-37-50-p3-win-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 77
+  },
+  "W": {
+   "file": "W-506bad5d-0c30-476d-88e3-75c86cec76b4.json",
+   "zip": "signsync-dataset-w-20x-2026-11-11_02-37-51-p3-win-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 73
+  },
+  "X": {
+   "file": "X-55381178-9d90-48a7-adcf-d70c3fc94751.json",
+   "zip": "signsync-dataset-x-20x-2026-12-06_15-01-32-p3-win-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 79
+  },
+  "Y": {
+   "file": "Y-a058547e-4993-42d3-9208-a6fbebdc14c8.json",
+   "zip": "signsync-dataset-y-20x-2026-12-06_13-38-14-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  },
+  "Z": {
+   "file": "Z-f6975472-8c85-4856-8e23-64f57695642f.json",
+   "zip": "signsync-dataset-z-20x-2026-12-06_13-39-52-p3-live-samples.zip",
+   "participant": "p3",
+   "hand": "R",
+   "pose_frames": 46
+  }
+ }
+}

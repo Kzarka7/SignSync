@@ -1,0 +1,347 @@
+{
+ "total": 2,
+ "queue": [],
+ "running": "finished",
+ "done": {
+  "B": {
+   "label": "B",
+   "frames": 116,
+   "frame_end": 165,
+   "action": "sign_B",
+   "scale_m_per_px": 0.00045778196635009146,
+   "arm_scale": 0.00044393579633772277,
+   "ghost": null,
+   "contact_frames": 0,
+   "contact_gap_m": {
+    "max": null,
+    "mean": null
+   },
+   "face_contact_frames": 0,
+   "face_surface_gap_m": {
+    "max": null,
+    "mean": null
+   },
+   "penetration_m": {
+    "max": 0.0,
+    "frames_over_2mm": []
+   },
+   "body_penetration_m": {
+    "max": 0.0,
+    "frames_over_4mm": []
+   },
+   "other_arm_overlap_m": {
+    "max": 0.0,
+    "frames_over_1cm": []
+   },
+   "shoulder_joint_overlap_m": {
+    "max": 0.0301,
+    "frames_over_1cm": [
+     1,
+     2,
+     3,
+     4,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99,
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118,
+     119,
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     126,
+     127,
+     128,
+     129,
+     130,
+     131,
+     132,
+     133,
+     134,
+     135,
+     136,
+     137,
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144,
+     162,
+     163,
+     164,
+     165
+    ],
+    "max_verts_over_1cm": 6
+   },
+   "max_protraction_deg": 0.0,
+   "impossible_twist_frames": {
+    "R": 0
+   },
+   "finger_clamp": {
+    "R": {
+     "thumb": [
+      "open",
+      0.556,
+      15.0,
+      10.9
+     ],
+     "index": [
+      "lift",
+      0.211,
+      4.2,
+      0.0
+     ],
+     "ring": [
+      "open",
+      1.0,
+      13.5,
+      0.9
+     ],
+     "pinky": [
+      "spread+",
+      0.234,
+      3.3,
+      0.0
+     ]
+    }
+   },
+   "spot_touches": [],
+   "spot_settle_m": null,
+   "hand_touches": [],
+   "no_pass": [],
+   "elbow_smooth": [],
+   "time_edits": [],
+   "placements": [],
+   "touch_lift_m": [],
+   "landing_max_shift_m": 0.0,
+   "settle_max_shift_m": 0.0,
+   "metrics": [
+    "sign_B       R acc (1.34, 6.14) jerk (0.33, 2.08) bf 1/5/1 angacc (0.41, 2.76) tw [-67, 0] twv (0.99, 5.98) bend 29 elb (1.37, 10.3) swv (1.38, 7.87) fing (0.14, 4.51)"
+   ],
+   "sec": 23,
+   "file": "B-773d4101-ea6f-48a6-ab6e-ddd180831fb9.json"
+  },
+  "J": {
+   "label": "J",
+   "frames": 58,
+   "frame_end": 111,
+   "action": "sign_J",
+   "scale_m_per_px": 0.0005285997133171625,
+   "arm_scale": 0.00048591595074999974,
+   "ghost": null,
+   "contact_frames": 0,
+   "contact_gap_m": {
+    "max": null,
+    "mean": null
+   },
+   "face_contact_frames": 0,
+   "face_surface_gap_m": {
+    "max": null,
+    "mean": null
+   },
+   "penetration_m": {
+    "max": 0.0,
+    "frames_over_2mm": []
+   },
+   "body_penetration_m": {
+    "max": 0.0,
+    "frames_over_4mm": []
+   },
+   "other_arm_overlap_m": {
+    "max": 0.0,
+    "frames_over_1cm": []
+   },
+   "shoulder_joint_overlap_m": {
+    "max": 0.0313,
+    "frames_over_1cm": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     108,
+     109,
+     110,
+     111
+    ],
+    "max_verts_over_1cm": 10
+   },
+   "max_protraction_deg": 0.0,
+   "impossible_twist_frames": {
+    "R": 0
+   },
+   "finger_clamp": {
+    "R": {
+     "thumb": [
+      "open",
+      0.82,
+      15.0,
+      7.6
+     ],
+     "index": [
+      "open",
+      0.242,
+      15.0,
+      8.6
+     ],
+     "middle": [
+      "open",
+      0.086,
+      9.5,
+      0.0
+     ],
+     "ring": [
+      "tips",
+      1.0,
+      14.8,
+      0.6
+     ]
+    }
+   },
+   "spot_touches": [],
+   "spot_settle_m": null,
+   "hand_touches": [],
+   "no_pass": [],
+   "elbow_smooth": [],
+   "time_edits": [],
+   "placements": [],
+   "touch_lift_m": [],
+   "landing_max_shift_m": 0.0,
+   "settle_max_shift_m": 0.0,
+   "metrics": [
+    "sign_J       R acc (2.33, 8.75) jerk (0.78, 4.64) bf 3/3/1 angacc (1.27, 4.22) tw [-42, 82] twv (2.24, 15.11) bend 48 elb (2.7, 9.83) swv (2.17, 9.31) fing (1.17, 48.76)"
+   ],
+   "sec": 18,
+   "file": "J-20f5b01c-7772-48af-99d7-ac426a7f1cfb.json"
+  }
+ },
+ "errors": {},
+ "started": "15:52:13",
+ "finished": "15:52:55"
+}

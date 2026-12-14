@@ -1,0 +1,2915 @@
+{
+ "version": 1,
+ "about": "Per-sign corrections applied by retarget_landmarks.bake_sample via sign_edit.py. A sign not listed under signs bakes exactly from its take (plus the global finger clamp). Plan: SIGN_FIX_PLAN.md; owner notes: SIGN_FIXES.md. Shapes: handshapes.json.",
+ "signs": {
+  "CAN": {
+   "note": "Stage 2: fingers always tucked, not opening/closing.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "CANT": {
+   "note": "Stage 2: other fingers tucked cleanly. Stage 4/5: base (right) index still; the left index hits it; the base wobbles a little after the hit.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid"
+    },
+    {
+     "op": "contact",
+     "side": "L",
+     "point": "index_tip",
+     "other_point": "index_tip",
+     "when": "near",
+     "near": 0.02
+    },
+    {
+     "op": "wobble",
+     "side": "R",
+     "points": [
+      "index_tip",
+      "index_tip"
+     ],
+     "amp": 0.008,
+     "cycles": 2,
+     "frames": 9
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "COME": {
+   "note": "Stage 2: fingers tucked except the index, index always straight.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    }
+   ]
+  },
+  "DOWN": {
+   "note": "Stage 2: thumb and the other fingers touch, index stays pointing up.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "D_UP",
+     "side": "both"
+    }
+   ]
+  },
+  "EIGHT": {
+   "note": "Stage 2: thumb and middle finger touch.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "TOUCH_8",
+     "side": "both"
+    }
+   ]
+  },
+  "SEVEN": {
+   "note": "Stage 2: thumb and ring finger touch.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "TOUCH_7",
+     "side": "both"
+    }
+   ]
+  },
+  "SIX": {
+   "note": "Stage 2: thumb and pinky touch without passing through.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "TOUCH_6",
+     "side": "both"
+    }
+   ]
+  },
+  "NINE": {
+   "note": "Stage 2: index and thumb touch, three fingers together.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "F",
+     "side": "both"
+    }
+   ]
+  },
+  "ONE": {
+   "note": "Stage 2: tucked fingers improved.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    }
+   ]
+  },
+  "NEED": {
+   "note": "Stage 2: fingers tucked except the index.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    }
+   ]
+  },
+  "SIGN": {
+   "note": "Stage 2: all fingers tucked except the index.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    }
+   ]
+  },
+  "WHAT": {
+   "note": "Stage 2: fingers tucked and compressed except the index, thumb over the tucked fingers.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    }
+   ]
+  },
+  "GO": {
+   "note": "Stage 2: fingers tucked except the index. Stage 5: the right hand turns as the left one, mirrored.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    },
+    {
+     "op": "mirror_orient",
+     "from": "L",
+     "to": "R"
+    }
+   ]
+  },
+  "NO": {
+   "note": "Stage 2: clean open (index+middle, thumb out) and closed (tips on the thumb) shapes, with the take's timing.",
+   "ops": [
+    {
+     "op": "handshape_blend",
+     "side": "both",
+     "open": "NO_OPEN",
+     "closed": "NO_CLOSED",
+     "tips": [
+      "index",
+      "thumb"
+     ],
+     "range_mm": [
+      40,
+      100
+     ]
+    }
+   ]
+  },
+  "HOW": {
+   "note": "Stage 2: four fingers tucked on both hands (the take's thumbs wandered into the palm, so the fist preset is used whole).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "RIGHT": {
+   "note": "Stage 2: index and middle straight and crossed, ring/pinky tucked, thumb over them.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "R_CROSS",
+     "side": "both"
+    }
+   ]
+  },
+  "SATURDAY": {
+   "note": "Stage 2: closed fist, thumb over the four tucked fingers, no fingers through each other.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "SORRY": {
+   "note": "Stage 2: fingers tucked more, closed fist.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "TODAY": {
+   "note": "Stage 2: all fingers tucked, the same on both hands.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "TWO": {
+   "note": "Stage 2: thumb in front of the pinky and ring.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "V",
+     "side": "both"
+    }
+   ]
+  },
+  "UP": {
+   "note": "Stage 2: index and middle compressed together, others tucked.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "U",
+     "side": "both"
+    }
+   ]
+  },
+  "YES": {
+   "note": "Stage 2: fist compressed more.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "both"
+    }
+   ]
+  },
+  "WATER": {
+   "note": "Stage 2: the THREE handshape (copied from the approved THREE).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THREE",
+     "side": "both"
+    }
+   ]
+  },
+  "TEACHER": {
+   "note": "Stage 2: second gesture straight flat fingers; first gesture fingertips together, with the take's timing.",
+   "ops": [
+    {
+     "op": "handshape_blend",
+     "side": "both",
+     "open": "FLAT_B",
+     "closed": "O_FLAT",
+     "tips": [
+      "index",
+      "thumb"
+     ],
+     "range_mm": [
+      30,
+      70
+     ]
+    }
+   ]
+  },
+  "NUMBER": {
+   "note": "Stage 2: fingertips together before the hands touch. Stage 4: the fingertip groups touch, no pass-through.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "O_FLAT",
+     "side": "both"
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "fingertips",
+     "other_point": "fingertips",
+     "when": "near",
+     "near": 0.03
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "SICK": {
+   "note": "Stage 2: middle finger bent more, other fingers straight and alike. Stage 3: middle fingertips touch the forehead (left hand) and the chest (right hand).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "MID_BENT",
+     "side": "both"
+    },
+    {
+     "op": "to_spot",
+     "side": "L",
+     "point": "middle_tip",
+     "spot": "forehead",
+     "when": "near"
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "middle_tip",
+     "spot": "@front",
+     "when": "near"
+    }
+   ]
+  },
+  "HAVE": {
+   "note": "Stage 2: four fingers straight, bent 90 deg at the knuckles, alike; thumb as in the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "BENT_B_90",
+     "side": "both",
+     "keep": [
+      "thumb"
+     ]
+    }
+   ]
+  },
+  "PARENTS": {
+   "note": "Stage 2: hand form like FATHER/MOTHER (open, fingers slightly apart, thumb further out).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "OPEN_5_SOFT",
+     "side": "both"
+    }
+   ]
+  },
+  "BOY": {
+   "note": "Stage 3: the sign lowered to the eye line (height only; no eye added), motion kept.",
+   "ops": [
+    {
+     "op": "place",
+     "side": "R",
+     "point": "palm",
+     "spot": "eye_line",
+     "axes": "z"
+    }
+   ]
+  },
+  "DEAF": {
+   "note": "Stage 3: index only (others tucked); index tip touches the chin (pointing in from the front), then the ear; never through the head.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      1,
+      0.4
+     ],
+     "amount": 0.7,
+     "phase": [
+      0.28,
+      0.52
+     ]
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "index_tip",
+     "spot": "chin",
+     "when": "near",
+     "phase": [
+      0.0,
+      0.5
+     ]
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "index_tip",
+     "spot": "ear",
+     "when": "near",
+     "phase": [
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  "DONT_KNOW": {
+   "note": "Stage 3: the four fingertips right at the temple (45 deg side of the forehead); motion kept (whole sign shifted). 2026-12-14: fingers together: R FLAT_B.",
+   "ops": [
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "fingertips",
+     "spot": "temple",
+     "mode": "shift",
+     "gap": 0.0,
+     "touch": true
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "DONT_UNDERSTAND": {
+   "note": "Stage 3: fingers tucked except the index (its curl kept); index tip touches the temple, not the front of the forehead.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R",
+     "keep": [
+      "index"
+     ]
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "index_tip",
+     "spot": "temple",
+     "when": "near",
+     "phase": [
+      0.0,
+      0.65
+     ]
+    }
+   ]
+  },
+  "FRIEND": {
+   "note": "Stage 3: fingers tucked except the index; the sign placed in front of the chest centre. 2026-12-09: hands held still at the end; lead-out: elbows eased out, the bake's armpit shift faded (arms were flung wide), no-pass both ways (also after the settle), elbows smoothed.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    },
+    {
+     "op": "hold",
+     "side": "both",
+     "phase": [
+      0.86,
+      1.0
+     ],
+     "ref": "first",
+     "ease": 5
+    },
+    {
+     "op": "lead_bulge",
+     "side": "both",
+     "which": "out",
+     "d": 0.04,
+     "elbow_out": 0.08
+    },
+    {
+     "op": "place",
+     "side": "both",
+     "both_mid": true,
+     "point": "knuckles",
+     "spot": "chest",
+     "axes": "xz"
+    },
+    {
+     "op": "lead_relax",
+     "side": "both",
+     "which": "out",
+     "ramp": 0.3
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 5,
+     "clear": -0.0008
+    },
+    {
+     "op": "elbow_smooth",
+     "side": "both",
+     "hang": 0.5
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 2,
+     "clear": -0.0008,
+     "after_settle": true
+    }
+   ]
+  },
+  "GIRL": {
+   "note": "Stage 3: no extra roll after the head (hand orientation held from the touch on).",
+   "ops": [
+    {
+     "op": "hold_orient",
+     "side": "R",
+     "from": 0.48,
+     "blend": 6
+    }
+   ]
+  },
+  "GOOD_AFTERNOON": {
+   "note": "Stage 3: first gesture LIKE (thumbs-up), pointing to the front instead of up; transition and second gesture kept. 2026-12-14: fingers together: R BENT_B_SLIGHT (2nd gesture).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "R",
+     "phase": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "phase": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "BENT_B_SLIGHT",
+     "side": "R",
+     "phase": [
+      0.55,
+      1.0
+     ],
+     "blend": 6
+    }
+   ]
+  },
+  "GOOD_MORNING": {
+   "note": "Stage 3: first gesture as GOOD_AFTERNOON's (LIKE, pointing front); second gesture kept. 2026-12-14: fingers together: R BENT_B_SLIGHT (2nd gesture).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "R",
+     "phase": [
+      0.0,
+      0.4
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "phase": [
+      0.0,
+      0.4
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "BENT_B_SLIGHT",
+     "side": "R",
+     "phase": [
+      0.5,
+      1.0
+     ],
+     "blend": 6
+    }
+   ]
+  },
+  "GOOD_EVENING": {
+   "note": "Stage 3: first gesture as GOOD_AFTERNOON's; second gesture an oval O (thumb and fingers touching) seen through from the front.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "R",
+     "phase": [
+      0.0,
+      0.23
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "phase": [
+      0.0,
+      0.23
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "O_OVAL",
+     "side": "R",
+     "phase": [
+      0.24,
+      1.0
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "face": "thumb",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "phase": [
+      0.24,
+      1.0
+     ]
+    }
+   ]
+  },
+  "HEARING": {
+   "note": "Stage 3: hand placed next to and level with the ear (~1.5 cm off); shape and motion kept.",
+   "ops": [
+    {
+     "op": "place",
+     "side": "R",
+     "point": "index_tip",
+     "spot": "ear",
+     "gap": 0.015
+    }
+   ]
+  },
+  "HELLO": {
+   "note": "Stage 3: flat hand with the thumb in; palm turned ~25 deg so less of it shows. Stage 5: after reaching the forehead the salute goes out quicker.",
+   "ops": [
+    {
+     "op": "timewarp",
+     "phase": [
+      0.45,
+      1.0
+     ],
+     "k": 0.65
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "max_deg": 25
+    }
+   ]
+  },
+  "KNOW": {
+   "note": "Stage 3: the fingertips touch the forehead (hand tilted so it doesn't cover the face) and tap it twice; motion kept otherwise. 2026-12-14: fingers together: R FLAT_B.",
+   "ops": [
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      1,
+      0.8
+     ],
+     "amount": 0.5,
+     "phase": [
+      0.55,
+      1.0
+     ]
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "middle_tip",
+     "spot": "forehead",
+     "n": 2,
+     "when": "near",
+     "near": 0.03
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "PLEASE": {
+   "note": "Stage 3: palm closer to the chest (3 mm), never inside; the circling kept. 2026-12-14: fingers together: R FLAT_B.",
+   "ops": [
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "palm",
+     "spot": "@front",
+     "mode": "shift",
+     "axes": "y",
+     "gap": 0.003,
+     "touch": true
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "STOP": {
+   "note": "Stage 3: base (right) hand flat and straight, palm facing up. 2026-12-14: fingers together: L FLAT_B.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "level": true
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "L"
+    }
+   ]
+  },
+  "TEN": {
+   "note": "Stage 3: thumbs-up fist facing the front, not up; motion kept.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "R"
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "max_deg": 60
+    }
+   ]
+  },
+  "THURSDAY": {
+   "note": "Stage 3: index and thumb out (thumb along the index), others tucked; palm sideways; second gesture turned to read straight up.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "INDEX_THUMB",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "amount": 0.5,
+     "phase": [
+      0.25,
+      1.0
+     ]
+    }
+   ]
+  },
+  "TUESDAY": {
+   "note": "Stage 3: index and thumb out, others closed; palm sideways (barely visible).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "INDEX_THUMB",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "TIRED": {
+   "note": "Stage 3: hand turned so the backs of all four fingers show from the front (palm toward the chest). 2026-12-14: fingers together: R BENT_B_90.",
+   "ops": [
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "BENT_B_90",
+     "side": "R"
+    }
+   ]
+  },
+  "TOMORROW": {
+   "note": "Stage 3: fingers tucked, thumb out for the whole sign (index no longer opens at the end); thumb tip touches the lower cheek.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "R"
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "cheek",
+     "when": "near",
+     "phase": [
+      0.0,
+      0.67
+     ]
+    }
+   ]
+  },
+  "UNDERSTAND": {
+   "note": "Stage 3: hand turned so the back of the hand faces the front; motion kept.",
+   "ops": [
+    {
+     "op": "palm",
+     "side": "R",
+     "face": "back",
+     "dir": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  "WHY": {
+   "note": "Stage 3: first gesture flat hand, palm toward the face, beside the chin (placed before the collision solve, so not through the head); back of the hand to the front.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R",
+     "phase": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "face": "back",
+     "dir": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "op": "place",
+     "side": "R",
+     "point": "palm",
+     "spot": "jaw",
+     "gap": 0.008,
+     "phase": [
+      0.0,
+      0.45
+     ]
+    }
+   ]
+  },
+  "WITH": {
+   "note": "Stage 3: both fists with the thumb along the side (slightly tucked LIKE), palms facing each other sideways. (Hands touching: stage 4.)",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_A",
+     "side": "both"
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "WITHOUT": {
+   "note": "Stage 3: first gesture as WITH; second gesture turned a little downward. Stage 5: second gesture held a little longer.",
+   "ops": [
+    {
+     "op": "timewarp",
+     "phase": [
+      0.4,
+      1.0
+     ],
+     "k": 1.25
+    },
+    {
+     "op": "handshape",
+     "shape": "FIST_A",
+     "side": "both",
+     "phase": [
+      0.0,
+      0.33
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "phase": [
+      0.0,
+      0.33
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "amount": 0.3,
+     "phase": [
+      0.35,
+      1.0
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "DRINK": {
+   "note": "Stage 3: fingers curled as if holding a cup; hand turned so the mouth area shows; wobble smoothed.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "CUP_C",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "amount": 0.5
+    },
+    {
+     "op": "smooth",
+     "side": "R",
+     "sigma": 3.0
+    }
+   ]
+  },
+  "WAIT": {
+   "note": "Stage 3: four fingers alike, bent 90 deg; hand at the shoulder, the thumb taps the front of the shoulder (2 taps).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "BENT_B_90",
+     "side": "R"
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "shoulder_front",
+     "n": 2,
+     "phase": [
+      0.1,
+      0.9
+     ]
+    }
+   ]
+  },
+  "YESTERDAY": {
+   "note": "Stage 3: after the head touch the hand turns further down; then the thumb taps the shoulder twice.",
+   "ops": [
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "amount": 0.4,
+     "max_deg": 30,
+     "phase": [
+      0.5,
+      1.0
+     ]
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "shoulder_front",
+     "n": 2,
+     "phase": [
+      0.55,
+      0.95
+     ]
+    }
+   ]
+  },
+  "AGAIN": {
+   "note": "Stage 4: left (base) hand flat, held still, palm turned up so the camera barely sees it; the right hand's fingertips land on the left palm (not the wrist).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "L"
+    },
+    {
+     "op": "palm",
+     "side": "L",
+     "dir": [
+      0,
+      -0.3,
+      1
+     ]
+    },
+    {
+     "op": "hold",
+     "side": "L",
+     "ref": "mid"
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "fingertips",
+     "other_point": "palm",
+     "when": "near",
+     "near": 0.03
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "BAD": {
+   "note": "Stage 4: the moving (left) hand never passes through the standby right hand. (Quicker flip: open.) 2026-12-14: fingers together: both FLAT_B. no_pass two_way + 3 rounds (the flat/together base hand's fingers went into the moving hand).",
+   "ops": [
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "GOOD": {
+   "note": "Stage 4: the moving hand never passes through the stationary hand; motion kept. 2026-12-14: fingers together: both FLAT_B. no_pass two_way + 3 rounds (the flat/together base hand's fingers went into the moving hand).",
+   "ops": [
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "HELP": {
+   "note": "Stage 4: base (right) hand flat, palm up, still, a little further forward; moving (left) hand LIKE pointing front, bumps down onto the base palm once and stays.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid"
+    },
+    {
+     "op": "offset",
+     "side": "both",
+     "d": [
+      0,
+      -0.11,
+      0
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "L"
+    },
+    {
+     "op": "aim",
+     "side": "L",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "max_deg": 60
+    },
+    {
+     "op": "contact",
+     "side": "L",
+     "point": "pinky_side",
+     "other_point": "palm",
+     "when": "near",
+     "near": 0.03,
+     "stay": true
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "MONEY": {
+   "note": "Stage 4: base (left) hand held at its first form, a little forward; right fingertips together (EAT form) bump the base palm twice. 2026-12-14: fingers together: L FLAT_B.",
+   "ops": [
+    {
+     "op": "hold",
+     "side": "L",
+     "ref": "first"
+    },
+    {
+     "op": "offset",
+     "side": "both",
+     "d": [
+      0,
+      -0.09,
+      0
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "O_FLAT",
+     "side": "R"
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "fingertips",
+     "other_point": "palm",
+     "gap": 0.004,
+     "n": 2,
+     "release": 0.03,
+     "phase": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "L"
+    }
+   ]
+  },
+  "NAME": {
+   "note": "Stage 4: both hands index + middle together, others tucked; base (right) still; the left fingers come down onto the base fingers and stay (no pass). no_pass two_way + 3 rounds, pushing up (left fingers rest on top) (the flat/together base hand's fingers went into the moving hand). Contact eased over 20 frames (the landing on the closer U fingers jolted the left wrist).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "U",
+     "side": "both"
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid"
+    },
+    {
+     "op": "contact",
+     "side": "L",
+     "point": "finger_pads",
+     "other_point": "knuckles",
+     "when": "near",
+     "near": 0.03,
+     "stay": true,
+     "ease": 20
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "ROOM": {
+   "note": "Stage 4: right hand kept in front of the left, no pass-through; the opening made the same on both hands (right mirrored onto left). 2026-12-14: fingers together: both FLAT_B. no_pass two_way + 3 rounds (the flat/together base hand's fingers went into the moving hand).",
+   "ops": [
+    {
+     "op": "mirror_arm",
+     "from": "R",
+     "to": "L",
+     "phase": [
+      0.0,
+      0.4
+     ],
+     "ease": 8
+    },
+    {
+     "op": "above",
+     "side": "R",
+     "point": "palm",
+     "other_point": "palm",
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "clear": 0.02
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "SCHOOL": {
+   "note": "Stage 4: both hands flat; base (right) palm up and still, a little forward; the left palm claps onto it twice, surfaces touching, never through. no_pass two_way + 3 rounds (the flat/together base hand's fingers went into the moving hand).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid"
+    },
+    {
+     "op": "offset",
+     "side": "both",
+     "d": [
+      0,
+      -0.07,
+      0
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "L",
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "op": "contact",
+     "side": "L",
+     "point": "palm",
+     "other_point": "palm",
+     "n": 2,
+     "release": 0.04,
+     "phase": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3
+    }
+   ]
+  },
+  "SLOW": {
+   "note": "Stage 4: base (left) hand flat, palm down, still; the right flat hand slides from the base fingertips to the wrist along its back, never through. 2026-12-09: landing on the base fingertips eased over 12 frames, no-pass both ways (pushed up), elbows hanging in the leads and smoothed.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    },
+    {
+     "op": "palm",
+     "side": "L",
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "op": "hold",
+     "side": "L",
+     "ref": "first"
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "palm",
+     "other_point": "fingertips",
+     "other_to": "wrist",
+     "other_normal": "back",
+     "phase": [
+      0.15,
+      0.85
+     ],
+     "ease": 12
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 3,
+     "clear": -0.0008,
+     "contacts": true,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "elbow_smooth",
+     "side": "both",
+     "hang": 0.5
+    }
+   ]
+  },
+  "WEEK": {
+   "note": "Stage 4: base (right) hand flat, palm up, still; moving (left) index hand palm down, always above the base; its arm smoothed (no extra twist/bend).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid"
+    },
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "L"
+    },
+    {
+     "op": "palm",
+     "side": "L",
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "op": "smooth",
+     "side": "L",
+     "sigma": 3.0
+    },
+    {
+     "op": "above",
+     "side": "L",
+     "point": "palm",
+     "other_point": "palm",
+     "clear": 0.01
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "FAMILY": {
+   "note": "Stage 4: thumb and index touching, three fingers together, held start to end; at the end both hands touch (pinky sides).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "F",
+     "side": "both"
+    },
+    {
+     "op": "contact",
+     "side": "L",
+     "point": "pinky_side",
+     "other_point": "pinky_side",
+     "phase": [
+      0.85,
+      1.0
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "COMMUNICATION": {
+   "note": "Stage 5: shape kept; the hands go back and forth alternately (one near the chin while the other is in front), ~13 cm. 2026-12-14: fingers together: both CUP_C.",
+   "ops": [
+    {
+     "op": "alternate",
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "amp": 0.065,
+     "n": 2,
+     "mode": "alternate"
+    },
+    {
+     "op": "handshape",
+     "shape": "CUP_C",
+     "side": "both"
+    }
+   ]
+  },
+  "EAT": {
+   "note": "Stage 5: all fingertips together (EAT form); the hand moves a little back and forth at the mouth, 3 times.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "O_FLAT",
+     "side": "R"
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "fingertips",
+     "spot": "mouth",
+     "gap": 0.01,
+     "n": 3,
+     "release": 0.03,
+     "phase": [
+      0.1,
+      0.9
+     ]
+    }
+   ]
+  },
+  "FATHER": {
+   "note": "Stage 5: fingers straight, slightly apart, thumb out (no broken thumb); the thumb tip taps the forehead centre twice (touch and release forward).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "OPEN_5_SOFT",
+     "side": "R"
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "forehead",
+     "n": 2,
+     "release": 0.03,
+     "when": "near",
+     "near": 0.04
+    }
+   ]
+  },
+  "FINE": {
+   "note": "Stage 5: as FATHER, at the chest: hand straight, the thumb tip taps the chest twice.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "OPEN_5_SOFT",
+     "side": "R"
+    },
+    {
+     "op": "tap",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "chest",
+     "n": 2,
+     "release": 0.03,
+     "when": "near",
+     "near": 0.04
+    }
+   ]
+  },
+  "MOTHER": {
+   "note": "Stage 5: fingers 5-10 mm apart, thumb further out; the thumb taps the chin twice (left hand signs in this take).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "OPEN_5_SOFT",
+     "side": "L"
+    },
+    {
+     "op": "tap",
+     "side": "L",
+     "point": "thumb_tip",
+     "spot": "chin",
+     "n": 2,
+     "release": 0.03,
+     "when": "near",
+     "near": 0.04
+    }
+   ]
+  },
+  "NOT_FINE": {
+   "note": "Stage 5: first gesture the thumb touches under the chin; transition kept; second gesture fingers spread, thumb out (as FINE).",
+   "ops": [
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "thumb_tip",
+     "spot": "under_chin",
+     "when": "near",
+     "phase": [
+      0.0,
+      0.6
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "OPEN_5_SOFT",
+     "side": "R",
+     "phase": [
+      0.62,
+      1.0
+     ]
+    }
+   ]
+  },
+  "FRIDAY": {
+   "note": "Stage 5: thumb and index touching (F); 3 circles.",
+   "ops": [
+    {
+     "op": "cycles",
+     "side": "R",
+     "n": 3,
+     "phase": [
+      0.05,
+      0.95
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "F",
+     "side": "R"
+    }
+   ]
+  },
+  "WEDNESDAY": {
+   "note": "Stage 5: thumb and pinky touching, no pass-through; 3 circles.",
+   "ops": [
+    {
+     "op": "cycles",
+     "side": "R",
+     "n": 3,
+     "phase": [
+      0.05,
+      0.95
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "TOUCH_6",
+     "side": "R"
+    }
+   ]
+  },
+  "MONDAY": {
+   "note": "Stage 5: fist with the thumb tip between ring and pinky (no pass-through); the circle 1.7x bigger.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "M_THUMB",
+     "side": "R"
+    },
+    {
+     "op": "scale",
+     "side": "R",
+     "k": 1.7,
+     "phase": [
+      0.33,
+      1.0
+     ]
+    }
+   ]
+  },
+  "SUNDAY": {
+   "note": "Stage 5: circling smooth and even (constant speed, mean radius). 2026-12-14: fingers together: both FLAT_B.",
+   "ops": [
+    {
+     "op": "regular_circle",
+     "side": "both",
+     "phase": [
+      0.05,
+      0.95
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "GRANDFATHER": {
+   "note": "Stage 5: the take cut where the hand goes back up to the head before rest; the lead-out goes straight to rest.",
+   "ops": [
+    {
+     "op": "trim",
+     "end": 0.68
+    }
+   ]
+  },
+  "GRANDMOTHER": {
+   "note": "Stage 5: the take cut before the dip-and-rise at the end; the lead-out goes straight to rest.",
+   "ops": [
+    {
+     "op": "trim",
+     "end": 0.83
+    }
+   ]
+  },
+  "HAPPY": {
+   "note": "Stage 5: right arm = the left arm's motion mirrored (no bent arm); right hand 4 cm further out; palms turned a little up (fresh air). 2026-12-14: fingers together: both FLAT_B.",
+   "ops": [
+    {
+     "op": "mirror_arm",
+     "from": "L",
+     "to": "R"
+    },
+    {
+     "op": "offset",
+     "side": "R",
+     "out": 0.04
+    },
+    {
+     "op": "roll",
+     "side": "both",
+     "axis": "supinate",
+     "deg": 10
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "HARD_OF_HEARING": {
+   "note": "Stage 5: no rise at the start (one swift move in); sign 1 cm lower; index + middle open and cut closed: point left, cut, point right, cut.",
+   "ops": [
+    {
+     "op": "offset",
+     "side": "R",
+     "d": [
+      0,
+      0,
+      -0.03
+     ],
+     "phase": [
+      0.0,
+      0.25
+     ],
+     "ease": 10
+    },
+    {
+     "op": "offset",
+     "side": "R",
+     "d": [
+      0,
+      0,
+      -0.01
+     ]
+    },
+    {
+     "op": "shape_seq",
+     "side": "R",
+     "shapes": [
+      "V",
+      "U",
+      "V",
+      "U"
+     ],
+     "at": [
+      0.3,
+      0.5,
+      0.8
+     ],
+     "blend": 3
+    }
+   ]
+  },
+  "LEARN": {
+   "note": "Stage 5: the hand starts open, then closes quickly as if grabbing (EAT form); the fingertips touch the forehead. 2026-12-14: fingers together: L FLAT_B.",
+   "ops": [
+    {
+     "op": "shape_seq",
+     "side": "R",
+     "shapes": [
+      "OPEN_5_SOFT",
+      "O_FLAT"
+     ],
+     "at": [
+      0.35
+     ],
+     "blend": 3
+    },
+    {
+     "op": "to_spot",
+     "side": "R",
+     "point": "fingertips",
+     "spot": "forehead",
+     "when": "near",
+     "phase": [
+      0.45,
+      1.0
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "L"
+    }
+   ]
+  },
+  "MAYBE": {
+   "note": "Stage 5: both hands flat, palms up, fingers pointing forward and up; they move up and down alternately.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    },
+    {
+     "op": "aim",
+     "side": "both",
+     "dir": [
+      0,
+      -1,
+      0.5
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "alternate",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "amp": 0.04,
+     "n": 2,
+     "mode": "alternate"
+    }
+   ]
+  },
+  "WHICH": {
+   "note": "Stage 5: fingers closed, thumbs up; the hands move up and down alternately.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "THUMBS_UP",
+     "side": "both"
+    },
+    {
+     "op": "alternate",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "amp": 0.04,
+     "n": 2,
+     "mode": "alternate"
+    }
+   ]
+  },
+  "WHERE": {
+   "note": "Stage 5: both hands flat, palms up, in front of the stomach-chest midpoint; side to side, mirrored.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "op": "place",
+     "side": "both",
+     "both_mid": true,
+     "point": "palm",
+     "spot": "stomach_chest",
+     "axes": "xz"
+    },
+    {
+     "op": "alternate",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "amp": 0.035,
+     "n": 2,
+     "mode": "mirror"
+    }
+   ]
+  },
+  "WRONG": {
+   "note": "Stage 5: fist with the thumb on the side, under the chin, facing down; it only turns side to side (twist), no travel.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_A",
+     "side": "R"
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid",
+     "orient": false
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "amount": 0.7
+    },
+    {
+     "op": "roll",
+     "side": "R",
+     "axis": "supinate",
+     "deg": 20,
+     "osc": 2
+    },
+    {
+     "op": "place",
+     "side": "R",
+     "point": "knuckles",
+     "spot": "under_chin",
+     "gap": 0.02
+    }
+   ]
+  },
+  "WELCOME": {
+   "note": "Stage 5: seen from the side, a half circle from the chin out and down to the stomach-chest midpoint. 2026-12-14: fingers together: R FLAT_B.",
+   "ops": [
+    {
+     "op": "arc",
+     "side": "R",
+     "point": "palm",
+     "from": "chin",
+     "to": "stomach_chest",
+     "gap": 0.05,
+     "bulge": 0.12,
+     "phase": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "SAD": {
+   "note": "Stage 5: GOOD_AFTERNOON's second form (flat, together, knuckles slightly bent), palms to the face; hands start at mouth height and turn ~10 deg outward (mirrored) as they go down. 2026-12-09: no take hand-to-hand contact pull (it crossed the forearms in front of the face), no-pass both ways, elbows hanging in the leads and smoothed.",
+   "ops": [
+    {
+     "op": "no_hand_contact"
+    },
+    {
+     "op": "handshape",
+     "shape": "BENT_B_SLIGHT",
+     "side": "both"
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "op": "roll",
+     "side": "both",
+     "axis": "radial",
+     "deg": -10,
+     "phase": [
+      0.35,
+      1.0
+     ],
+     "ease": 10
+    },
+    {
+     "op": "place",
+     "side": "both",
+     "both_mid": true,
+     "point": "fingertips",
+     "spot": "mouth",
+     "axes": "z",
+     "phase": [
+      0.0,
+      0.3
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 3,
+     "clear": -0.0008
+    },
+    {
+     "op": "elbow_smooth",
+     "side": "both",
+     "hang": 0.5
+    }
+   ]
+  },
+  "WANT": {
+   "note": "Stage 5: both hands start flat and open, palms up, then close toward a claw keeping the palms up.",
+   "ops": [
+    {
+     "op": "shape_seq",
+     "side": "both",
+     "shapes": [
+      "FLAT_B",
+      "CLAW_UP"
+     ],
+     "at": [
+      0.45
+     ],
+     "blend": 6
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "WHO": {
+   "note": "Stage 5: first gesture kept; transition smoothed; second gesture EAT form (fingertips together).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "O_FLAT",
+     "side": "R",
+     "phase": [
+      0.7,
+      1.0
+     ]
+    },
+    {
+     "op": "smooth",
+     "side": "R",
+     "sigma": 3.0,
+     "phase": [
+      0.55,
+      0.8
+     ]
+    }
+   ]
+  },
+  "PERSON": {
+   "note": "Stage 5: right arm = the left arm's motion mirrored (no extra bend), so both hands sign in front, symmetric. 2026-12-14: fingers together: both FLAT_B.",
+   "ops": [
+    {
+     "op": "mirror_arm",
+     "from": "L",
+     "to": "R"
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    }
+   ]
+  },
+  "LEFT": {
+   "note": "Stage 5: the take's wind-up from behind cut; the lead-in goes straight from rest to the sign.",
+   "ops": [
+    {
+     "op": "trim",
+     "start": 0.35
+    }
+   ]
+  },
+  "CORRECT": {
+   "note": "Stage 6 (from the notes; the take only gives timing): both index hands, other fingers tucked, palms down; base (left) points to the avatar's right in front of the chest and stays; dominant (right) points to the avatar's left, comes down onto the top of the base hand and stays there. 2026-12-09: the fist rests on the base hand (palm 2.5 cm up: the curled fingers touch), no-pass both ways; elbows: hanging in the leads, smoothed (left elbow jumped 265 mm/f^2 at the lead joins).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "both"
+    },
+    {
+     "op": "hold",
+     "side": "both",
+     "ref": "mid"
+    },
+    {
+     "op": "offset",
+     "side": "R",
+     "d": [
+      0,
+      0,
+      0.08
+     ],
+     "phase": [
+      0.0,
+      0.5
+     ],
+     "ease": 10
+    },
+    {
+     "op": "aim",
+     "side": "both",
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "op": "place",
+     "side": "L",
+     "point": "knuckles",
+     "spot": "chest",
+     "gap": 0.2
+    },
+    {
+     "op": "place",
+     "side": "R",
+     "point": "knuckles",
+     "spot": "chest",
+     "gap": 0.2,
+     "axes": "xy"
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "palm",
+     "other_point": "back",
+     "phase": [
+      0.55,
+      1.0
+     ],
+     "ease": 10,
+     "gap": 0.025
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 6,
+     "clear": -0.0008,
+     "contacts": true
+    },
+    {
+     "op": "elbow_smooth",
+     "side": "both",
+     "hang": 0.5
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "two_way": true,
+     "rounds": 2,
+     "clear": -0.0008,
+     "contacts": true
+    }
+   ]
+  },
+  "DAY": {
+   "note": "Stage 6 (from the notes): base (left) forearm across the chest, hand closed but a little open, still; dominant (right) index first points up above the base hand, then swings down to point to the avatar's left, resting along the base hand. no_pass two_way + 3 rounds (the flat/together base hand's fingers went into the moving hand).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "CLAW_UP",
+     "side": "L"
+    },
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    },
+    {
+     "op": "hold",
+     "side": "both",
+     "ref": "last",
+     "orient": false
+    },
+    {
+     "op": "offset",
+     "side": "R",
+     "d": [
+      -0.04,
+      0,
+      0.16
+     ],
+     "phase": [
+      0.0,
+      0.4
+     ],
+     "ease": 12
+    },
+    {
+     "op": "aim",
+     "side": "L",
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "L",
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "phase": [
+      0.0,
+      0.4
+     ],
+     "ease": 10
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "phase": [
+      0.65,
+      1.0
+     ],
+     "ease": 10
+    },
+    {
+     "op": "palm",
+     "side": "R",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "phase": [
+      0.65,
+      1.0
+     ],
+     "ease": 10
+    },
+    {
+     "op": "place",
+     "side": "L",
+     "point": "knuckles",
+     "spot": "chest",
+     "gap": 0.15
+    },
+    {
+     "op": "contact",
+     "side": "R",
+     "point": "palm",
+     "other_point": "back",
+     "gap": 0.01,
+     "phase": [
+      0.7,
+      1.0
+     ],
+     "ease": 12
+    },
+    {
+     "op": "no_pass",
+     "side": "R",
+     "clear": -0.0015,
+     "contacts": true,
+     "two_way": true,
+     "rounds": 3
+    }
+   ]
+  },
+  "FAST": {
+   "note": "Stage 6 (other variant, from the notes): index curled (hook), others tucked, in front of the chest; the wrist rocks forward and back 3 times.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT_HOOK",
+     "side": "R"
+    },
+    {
+     "op": "hold",
+     "side": "R",
+     "ref": "mid",
+     "orient": false
+    },
+    {
+     "op": "aim",
+     "side": "R",
+     "dir": [
+      0.3,
+      -1,
+      0.3
+     ]
+    },
+    {
+     "op": "roll",
+     "side": "R",
+     "axis": "flex",
+     "deg": 20,
+     "osc": 3
+    },
+    {
+     "op": "place",
+     "side": "R",
+     "point": "knuckles",
+     "spot": "chest",
+     "gap": 0.25
+    }
+   ]
+  },
+  "THANK_YOU": {
+   "note": "Stage 6 (two-hand variant, from the notes): the right hand's motion mirrored onto the left, hands a little apart; both flat, fingertips near the mouth, palms to the face, then out and down to palms up in front of the chest.",
+   "ops": [
+    {
+     "op": "mirror_take",
+     "from": "R",
+     "to": "L"
+    },
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "both"
+    },
+    {
+     "op": "offset",
+     "side": "both",
+     "out": 0.035
+    },
+    {
+     "op": "offset",
+     "side": "both",
+     "d": [
+      0,
+      -0.1,
+      -0.14
+     ],
+     "phase": [
+      0.55,
+      1.0
+     ],
+     "ease": 14
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "phase": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "op": "palm",
+     "side": "both",
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "phase": [
+      0.7,
+      1.0
+     ],
+     "ease": 12
+    },
+    {
+     "op": "place",
+     "side": "both",
+     "both_mid": true,
+     "point": "fingertips",
+     "spot": "mouth",
+     "axes": "z",
+     "phase": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "op": "no_pass",
+     "side": "L",
+     "clear": -0.0015,
+     "contacts": true
+    }
+   ]
+  },
+  "WHEN": {
+   "note": "Stage 6 (other variant): first gesture from the take; second gesture in the EAT form (fingertips together).",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "O_FLAT",
+     "side": "R",
+     "phase": [
+      0.55,
+      1.0
+     ]
+    }
+   ]
+  },
+  "A": {
+   "note": "2026-12-14 A-Z fingerspelling: FIST_A handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_A",
+     "side": "R"
+    }
+   ]
+  },
+  "B": {
+   "note": "2026-12-14 A-Z fingerspelling: FLAT_B handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "C": {
+   "note": "2026-12-14 A-Z fingerspelling: CUP_C handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "CUP_C",
+     "side": "R"
+    }
+   ]
+  },
+  "D": {
+   "note": "2026-12-14 A-Z fingerspelling: D_UP handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "D_UP",
+     "side": "R"
+    }
+   ]
+  },
+  "E": {
+   "note": "2026-12-14 A-Z fingerspelling: E handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "E",
+     "side": "R"
+    }
+   ]
+  },
+  "F": {
+   "note": "2026-12-14 A-Z fingerspelling: F handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "F",
+     "side": "R"
+    }
+   ]
+  },
+  "G": {
+   "note": "2026-12-14 A-Z fingerspelling: INDEX_THUMB handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "INDEX_THUMB",
+     "side": "R"
+    }
+   ]
+  },
+  "H": {
+   "note": "2026-12-14 A-Z fingerspelling: U handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "U",
+     "side": "R"
+    }
+   ]
+  },
+  "I": {
+   "note": "2026-12-14 A-Z fingerspelling: PINKY_I handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "PINKY_I",
+     "side": "R"
+    }
+   ]
+  },
+  "J": {
+   "note": "2026-12-14 A-Z fingerspelling: PINKY_I handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "PINKY_I",
+     "side": "R"
+    }
+   ]
+  },
+  "K": {
+   "note": "2026-12-14 A-Z fingerspelling: K handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "K",
+     "side": "R"
+    }
+   ]
+  },
+  "L": {
+   "note": "2026-12-14 A-Z fingerspelling: L handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "L",
+     "side": "R"
+    }
+   ]
+  },
+  "M": {
+   "note": "2026-12-14 A-Z fingerspelling: M_THUMB handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "M_THUMB",
+     "side": "R"
+    }
+   ]
+  },
+  "N": {
+   "note": "2026-12-14 A-Z fingerspelling: N_THUMB handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "N_THUMB",
+     "side": "R"
+    }
+   ]
+  },
+  "O": {
+   "note": "2026-12-14 A-Z fingerspelling: O_OVAL handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "O_OVAL",
+     "side": "R"
+    }
+   ]
+  },
+  "P": {
+   "note": "2026-12-14 A-Z fingerspelling: K handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "K",
+     "side": "R"
+    }
+   ]
+  },
+  "Q": {
+   "note": "2026-12-14 A-Z fingerspelling: INDEX_THUMB handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "INDEX_THUMB",
+     "side": "R"
+    }
+   ]
+  },
+  "R": {
+   "note": "2026-12-14 A-Z fingerspelling: R_CROSS handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "R_CROSS",
+     "side": "R"
+    }
+   ]
+  },
+  "S": {
+   "note": "2026-12-14 A-Z fingerspelling: FIST_S handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FIST_S",
+     "side": "R"
+    }
+   ]
+  },
+  "T": {
+   "note": "2026-12-14 A-Z fingerspelling: T_THUMB handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "T_THUMB",
+     "side": "R"
+    }
+   ]
+  },
+  "U": {
+   "note": "2026-12-14 A-Z fingerspelling: U handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "U",
+     "side": "R"
+    }
+   ]
+  },
+  "V": {
+   "note": "2026-12-14 A-Z fingerspelling: V handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "V",
+     "side": "R"
+    }
+   ]
+  },
+  "W": {
+   "note": "2026-12-14 A-Z fingerspelling: TOUCH_6 handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "TOUCH_6",
+     "side": "R"
+    }
+   ]
+  },
+  "X": {
+   "note": "2026-12-14 A-Z fingerspelling: POINT_HOOK handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT_HOOK",
+     "side": "R"
+    }
+   ]
+  },
+  "Y": {
+   "note": "2026-12-14 A-Z fingerspelling: Y handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "Y",
+     "side": "R"
+    }
+   ]
+  },
+  "Z": {
+   "note": "2026-12-14 A-Z fingerspelling: POINT handshape for the whole letter; arm motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-1": {
+   "note": "2026-12-14: POINT_IN handshape (POINT with the index bent ~80 deg at the knuckle) so the index points into the chest; the loose curl went 6 mm into the palm, and plain POINT pointed sideways. Motion from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT_IN",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-1pl": {
+   "note": "2026-12-14: POINT handshape (index straight, three tucked); the loose curl went 6-19 mm into the palm. Motion and pointing direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-2": {
+   "note": "2026-12-14: POINT handshape (index straight, three tucked); the loose curl went 6-19 mm into the palm. Motion and pointing direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-2pl": {
+   "note": "2026-12-14: POINT handshape (index straight, three tucked); the loose curl went 6-19 mm into the palm. Motion and pointing direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-3": {
+   "note": "2026-12-14: POINT handshape (index straight, three tucked); the loose curl went 6-19 mm into the palm. Motion and pointing direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "IX-3pl": {
+   "note": "2026-12-14: POINT handshape (index straight, three tucked); the loose curl went 6-19 mm into the palm. Motion and pointing direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "POINT",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-1": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-1pl": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-2": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-2pl": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-3": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  },
+  "POSS-3pl": {
+   "note": "2026-12-14: FLAT_B handshape (four straight together, thumb at the side); fingers were spread and 1-8 mm into the palm. Motion and palm direction from the take.",
+   "ops": [
+    {
+     "op": "handshape",
+     "shape": "FLAT_B",
+     "side": "R"
+    }
+   ]
+  }
+ }
+}

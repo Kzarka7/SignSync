@@ -174,9 +174,10 @@
    "pose_frames": 63
   },
   "IX-1pl": {
-   "file": "IX-1pl-ad1eec85-e31f-46ba-943c-67b3e7a216d5.json",
+   "file": "IX-1pl-8ee1c424-89ee-469e-acb9-64a231b84e7d.json",
    "two_handed": false,
-   "pose_frames": 84
+   "pose_frames": 61,
+   "note": "2026-12-08 stage 7: re-picked (same rule) from the re-recorded plural takes; the old take IX-1pl-ad1eec85-e31f-46ba-943c-67b3e7a216d5.json was retired by the dataset lane"
   },
   "IX-2": {
    "file": "IX-2-83aaa28e-efe5-4d48-a41f-c33074dc7e18.json",
@@ -184,9 +185,10 @@
    "pose_frames": 86
   },
   "IX-2pl": {
-   "file": "IX-2pl-5b9c5f41-732a-4219-9461-d7ada9089edf.json",
+   "file": "IX-2pl-5602d284-69b6-43c2-a9d4-f3788d95d388.json",
    "two_handed": false,
-   "pose_frames": 80
+   "pose_frames": 61,
+   "note": "2026-12-08 stage 7: re-picked (same rule) from the re-recorded plural takes; the old take IX-2pl-5b9c5f41-732a-4219-9461-d7ada9089edf.json was retired by the dataset lane"
   },
   "IX-3": {
    "file": "IX-3-f6d73d47-f1e5-4d58-a745-b0034eef8dac.json",
@@ -194,9 +196,10 @@
    "pose_frames": 79
   },
   "IX-3pl": {
-   "file": "IX-3pl-42941fe2-5ebf-477b-8d07-fbc955236a06.json",
+   "file": "IX-3pl-e48c2dee-cefc-4c89-9e8f-4c14d7c3151a.json",
    "two_handed": false,
-   "pose_frames": 78
+   "pose_frames": 60,
+   "note": "2026-12-08 stage 7: re-picked (same rule) from the re-recorded plural takes; the old take IX-3pl-42941fe2-5ebf-477b-8d07-fbc955236a06.json was retired by the dataset lane"
   },
   "KNOW": {
    "file": "KNOW-959f13dd-a168-4da5-946c-21fe8b6836a8.json",
@@ -274,9 +277,10 @@
    "pose_frames": 74
   },
   "POSS-1pl": {
-   "file": "POSS-1pl-5584f8cb-64bb-47e5-82c8-e51c71d5ef02.json",
+   "file": "POSS-1pl-2fecaa55-3020-4050-aa05-c86c30e2307c.json",
    "two_handed": false,
-   "pose_frames": 67
+   "pose_frames": 45,
+   "note": "2026-12-14: re-picked from the 2026-12-08 re-recorded takes: the previous take POSS-1pl-6c804b6a-95b4-4cf5-8b0d-933c61926b4b.json needed an impossible wrist twist on 41 of 60 frames; screened all 60 (30 right-hand), baked 5 with no impossible frames, this one has the lowest peak twist (11.5 deg/frame)."
   },
   "POSS-2": {
    "file": "POSS-2-a5af3d6c-faa6-486a-bba0-5cd78d6e2e8b.json",
@@ -295,9 +299,10 @@
    "pose_frames": 79
   },
   "POSS-3pl": {
-   "file": "POSS-3pl-17fc095a-ba17-4753-8168-7f39a4c2fb69.json",
+   "file": "POSS-3pl-4419fe07-d0bf-4583-8d52-8e7855cb4bd8.json",
    "two_handed": false,
-   "pose_frames": 80
+   "pose_frames": 46,
+   "note": "2026-12-08 stage 7: re-picked (same rule) from the re-recorded plural takes; the old take POSS-3pl-17fc095a-ba17-4753-8168-7f39a4c2fb69.json was retired by the dataset lane"
   },
   "RIGHT": {
    "file": "RIGHT-1aedde80-2e63-47d9-95e9-d7c124208261.json",
@@ -455,9 +460,10 @@
    "pose_frames": 46
   },
   "WHERE": {
-   "file": "WHERE-3b4afaa5-7360-484b-8bcd-dc3ac86a329c.json",
+   "file": "WHERE-364df4ef-c3c8-49b5-afd3-522019808129.json",
    "two_handed": true,
-   "pose_frames": 54
+   "pose_frames": 15,
+   "note": "2026-12-07: replaces 3b4afaa5, whose left hand ended ~9 cm inside the body (a 23 cm collision fix in the lead-out: L wrist accel 16, twist 14); screened 25 of 80 takes for body depth, baked 4, this one has no flags"
   },
   "WHICH": {
    "file": "WHICH-5bc472a3-edf5-4b76-a7a6-e90427152308.json",

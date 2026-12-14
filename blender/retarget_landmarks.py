@@ -11,6 +11,10 @@ Run inside Blender (the rig must use the cleaned bone names: upper_arm.L, hand.R
     exec(compile(open(PATH).read(), PATH, 'exec'), ns)
     ns['bake_sample'](r'...\\samples\\AGAIN\\AGAIN-<id>.json')
 
+Per-sign corrections: if `sign_overrides.json` (next to this file) has an entry for the sign,
+sign_edit.py is loaded and its operators run at fixed hook points of the bake (see
+sign_edit.py and SIGN_FIX_PLAN.md). A sign without an entry bakes exactly as before.
+
 Mapping (camera-facing signer, video not mirrored):
     image x (right)  -> avatar +X (signer's left)
     image y (down)   -> avatar -Z
@@ -21,8 +25,10 @@ landmark z only for its sign, because single-camera pose z is noisy.
 import bpy
 import json
 import math
+import os
 from mathutils import Vector, Matrix, Quaternion
 
+HERE = r'C:\Users\johng\Documents\Softwares\SignSync\blender'
 ARMATURE = 'Bones'
 MESH = 'UE_Mannequin'
 COARSE_MESH = 'UE_Mannequin_coarse'   # backup kept by smooth_hands.round_fingers
@@ -102,6 +108,8 @@ RELAX_FOREARM_X = 0.30   # relaxed forearm slant (negative = inward); 0.30 = nea
                          # (8.6 deg bend with RELAX_ABDUCT_DEG 24); -0.15 was a visibly bent elbow
 RELAX_HAND_X = 0.35      # relaxed hand outward slant (about in line with the forearm)
 IDLE_HAND_FRAC = 0.2    # hand detected in fewer frames than this -> that arm hangs relaxed
+FINGER_CLAMP = True     # move fingers that pass into the palm / another finger toward rest just
+                        # enough (handshapes.clamp_sequence, time-smoothed); SIGN_FIX_PLAN.md rule 2
 
 
 # ---------------------------------------------------------------- data loading
@@ -2060,8 +2068,58 @@ def relink_lead_hands(allf, corrs, info, n_in, n_out):
                 f['_hl' + s] = ends['out'][s].slerp(rel[s]['hl'], w)
 
 
-def bake_sample(path, ghost=True, contact=True, collide=True):
-    label, frames = load_sample(path)
+def _handshapes():
+    p = os.path.join(HERE, 'handshapes.py')
+    ns = {}
+    exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), ns)
+    return ns
+
+
+def clamp_fingers(allf, idle=()):
+    """Finger collision (global rule 2): per active hand, over all frames (leads included),
+    fingers inside the palm or another finger are moved toward rest just enough, with the
+    amounts smoothed over time. Returns {side: largest amount per finger}."""
+    hs = _handshapes()
+    stats = {}
+    for s in SIDES:
+        if s in idle:
+            continue
+        idx = [i for i, f in enumerate(allf) if f.get('_fq' + s)]
+        if not idx:
+            continue
+        new, st = hs['clamp_sequence'](hs['Hand'](s), [allf[i]['_fq' + s] for i in idx])
+        for i, sh in zip(idx, new):
+            allf[i]['_fq' + s] = sh
+        stats[s] = st
+    return stats
+
+
+def _sign_edit():
+    p = os.path.join(HERE, 'sign_edit.py')
+    ns = {}
+    exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), ns)
+    return ns
+
+
+def load_override(label, overrides=None):
+    """(entry, sign_edit namespace) for a sign with an entry in sign_overrides.json, else
+    (None, None). overrides: a dict {label: entry} to use instead of the file (tests)."""
+    if overrides is None:
+        p = os.path.join(HERE, 'sign_overrides.json')
+        if not os.path.exists(p):
+            return None, None
+        with open(p, encoding='utf-8') as fh:
+            overrides = json.load(fh).get('signs', {})
+    entry = overrides.get(label)
+    if entry is None:
+        return None, None
+    edit = _sign_edit()
+    edit['check'](label, entry)
+    return entry, edit
+
+
+def _trim_take(frames, path):
+    """Idle arm detection + trim to the frames where every active hand is detected."""
     # A side whose hand is detected in under IDLE_HAND_FRAC of the frames is an idle arm
     # (one-handed sign): drop its stray detections so they are not held over the whole clip.
     idle = {s for s in SIDES if sum(1 for f in frames if f['hand' + s]) < IDLE_HAND_FRAC * len(frames)}
@@ -2078,10 +2136,58 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
     seen = [i for i, f in enumerate(frames) if all(f['hand' + s] for s in active)]
     if seen and seen[-1] - seen[0] >= 8:
         frames = frames[seen[0]:seen[-1] + 1]
+    return frames, idle
+
+
+def lead_counts(path):
+    """(lead-in, lead-out) frame counts bake_sample generates for a sample, without solving or
+    keying (cheap; for actions baked before bake_sample stored act['lead']). Leaves the pose
+    as it was found (rest pose is reset at the start of every bake anyway)."""
+    label, frames = load_sample(path)
+    frames, idle = _trim_take(frames, path)
     frames = fill_and_smooth(frames)
     info = _scale_info(frames)
     info['idle'] = idle
-    track = contact_track(frames) if contact else [(0.0, None)] * len(frames)
+    arm = _arm()
+    old = arm.animation_data.action if arm.animation_data else None
+    meshobj = bpy.data.objects.get(MESH)
+    armmods = [m for m in (meshobj.modifiers if meshobj else []) if m.type == 'ARMATURE']
+    for m in armmods:
+        m.show_viewport = False
+    try:
+        if arm.animation_data:
+            arm.animation_data.action = None
+        for pb in arm.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+        _RELAXED.clear()
+        relaxed_targets()
+        smooth_targets(frames, info)
+        precompute_hands(frames, info)
+        lead_in, lead_out = lead_frames(frames, info)
+    finally:
+        for m in armmods:
+            m.show_viewport = True
+        if arm.animation_data:
+            arm.animation_data.action = old
+    return len(lead_in), len(lead_out)
+
+
+def bake_sample(path, ghost=True, contact=True, collide=True, overrides=None, action_name=None):
+    """Bake one sample into 'sign_<LABEL>' (or action_name). overrides: see load_override."""
+    label, frames = load_sample(path)
+    entry, edit = load_override(label, overrides)
+
+    def hook(name, **ctx):
+        if entry is not None:
+            ctx.setdefault('label', label)
+            edit['run_hook'](name, entry, ctx)
+    frames, idle = _trim_take(frames, path)
+    frames = fill_and_smooth(frames)
+    info = _scale_info(frames)
+    info['idle'] = idle
+    hook('take', frames=frames, info=info)
+    # (a sign can turn off the take's 2D hand-to-hand contact: sign_edit 'no_hand_contact')
+    track = contact_track(frames) if (contact and not info.get('no_hand_contact')) else [(0.0, None)] * len(frames)
     collider = BodyCollider() if collide else None
     if collider:
         collider.skip = set(idle)
@@ -2100,8 +2206,10 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
         relaxed_targets()
         # Smooth the wrist targets / elbow swivel (speed-dependent; depth smoothed more).
         smooth_targets(frames, info)
+        hook('targets', frames=frames, info=info)
         # Hand orientation and handshape per frame: outliers repaired, speed-dependent smoothing.
         precompute_hands(frames, info)
+        hook('hands', frames=frames, info=info, pose=lambda f: pose_frame(f, info))
         # Hand-to-face contact track (needs the head/neck surface from the collider).
         face = face_track(frames, info, collider, track) if (collider and contact) else None
         # Generated lead-in / lead-out frames around the sign; they go through the same solve
@@ -2111,7 +2219,9 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
         for i, f in enumerate(allf):
             f['_frame'] = 1 + i
         n_in, n_out = len(lead_in), len(lead_out)
-        track_all = [(0.0, None)] * n_in + list(track) + [(0.0, None)] * n_out
+        hook('leads', allf=allf, n_in=n_in, n_out=n_out, info=info)
+        clamp_stats = clamp_fingers(allf, idle) if FINGER_CLAMP else {}
+        track_all =[(0.0, None)] * n_in + list(track) + [(0.0, None)] * n_out
         face_all = ([{}] * n_in + face + [{}] * n_out) if face else None
         for f, fw in zip(allf, face_all or []):
             f['_faceW'] = fw            # read by BodyCollider.push (no forward exits in face contact)
@@ -2140,6 +2250,8 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
                 settle = max(settle, shift)
                 if shift < 1e-4:
                     break
+        hook('corrections', allf=allf, corrs=corrs, n_in=n_in, n_out=n_out, info=info, collider=collider,
+             pose=lambda f, c: pose_frame(f, info, c))
         # Fade corrections out toward the first and last (relaxed) frames, so every sign starts
         # and ends in exactly the same rest pose and signs chain without a jump.
         fade = LEAD // 3
@@ -2170,17 +2282,24 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
                     other_pen.append((frame_of(f), round(collider.last_other, 4)))
                 joint.append((frame_of(f), round(collider.last_joint, 4), round(math.degrees(max(c['pL'].x, c['pR'].x)), 1),
                               collider.last_joint_verts))
+            hook('pose', f=f, i=i, frame=frame_of(f), corr=c, n_in=n_in, n_out=n_out, info=info)
             _key_all(frame_of(f), prev)
             if w >= 0.5:
                 gaps.append((frame_of(f), round(contact_gap(pair), 4)))
         end = len(allf)
         act = arm.animation_data.action
-        stale = bpy.data.actions.get('sign_' + label)
+        name = action_name or ('sign_' + label)
+        stale = bpy.data.actions.get(name)
         if stale and stale != act:
             bpy.data.actions.remove(stale)
-        act.name = 'sign_' + label
+        act.name = name
         act.use_fake_user = True
         act['source_sample'] = path
+        act['lead'] = [n_in, n_out]          # lead-in / lead-out frame counts (sign_edit.action_phases)
+        if entry is not None:
+            act['override'] = json.dumps(entry, sort_keys=True)
+        elif 'override' in act:
+            del act['override']
         sc = bpy.context.scene
         sc.render.fps = FPS
         sc.frame_start, sc.frame_end = 1, end
@@ -2210,6 +2329,15 @@ def bake_sample(path, ghost=True, contact=True, collide=True):
                                          'max_verts_over_1cm': max((j[3] for j in joint), default=0)},
             'max_protraction_deg': max((j[2] for j in joint), default=0),
             'impossible_twist_frames': info.get('impossible_twist_frames', {}),
+            'finger_clamp': clamp_stats,
+            'spot_touches': info.get('spot_touches', []),
+            'spot_settle_m': info.get('spot_settle_m'),
+            'hand_touches': info.get('hand_touches', []),
+            'no_pass': info.get('no_pass', []),
+            'elbow_smooth': info.get('elbow_smooth', []),
+            'time_edits': info.get('time_edits', []),
+            'placements': info.get('placements', []),
+            'touch_lift_m': info.get('touch_lift_m', []),
             'landing_max_shift_m': round(land, 4),
             'settle_max_shift_m': round(settle, 4)}
 

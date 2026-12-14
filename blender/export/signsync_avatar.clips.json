@@ -1,0 +1,979 @@
+{
+  "fps": 30,
+  "exportedAt": "2026-12-14T11:16:10+00:00",
+  "clips": {
+    "sign_A": {
+      "lead": [
+        29,
+        32
+      ],
+      "frames": 106
+    },
+    "sign_AGAIN": {
+      "lead": [
+        20,
+        27
+      ],
+      "frames": 117
+    },
+    "sign_B": {
+      "lead": [
+        25,
+        24
+      ],
+      "frames": 165
+    },
+    "sign_BAD": {
+      "lead": [
+        24,
+        21
+      ],
+      "frames": 97
+    },
+    "sign_BOY": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 129
+    },
+    "sign_C": {
+      "lead": [
+        35,
+        25
+      ],
+      "frames": 105
+    },
+    "sign_CAN": {
+      "lead": [
+        19,
+        19
+      ],
+      "frames": 96
+    },
+    "sign_CANT": {
+      "lead": [
+        20,
+        18
+      ],
+      "frames": 92
+    },
+    "sign_COME": {
+      "lead": [
+        25,
+        22
+      ],
+      "frames": 92
+    },
+    "sign_COMMUNICATION": {
+      "lead": [
+        35,
+        36
+      ],
+      "frames": 132
+    },
+    "sign_CORRECT": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 156
+    },
+    "sign_D": {
+      "lead": [
+        21,
+        20
+      ],
+      "frames": 86
+    },
+    "sign_DAY": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 132
+    },
+    "sign_DEAF": {
+      "lead": [
+        19,
+        25
+      ],
+      "frames": 134
+    },
+    "sign_DONT_KNOW": {
+      "lead": [
+        36,
+        31
+      ],
+      "frames": 115
+    },
+    "sign_DONT_UNDERSTAND": {
+      "lead": [
+        29,
+        23
+      ],
+      "frames": 134
+    },
+    "sign_DOWN": {
+      "lead": [
+        27,
+        21
+      ],
+      "frames": 91
+    },
+    "sign_DRINK": {
+      "lead": [
+        23,
+        26
+      ],
+      "frames": 107
+    },
+    "sign_E": {
+      "lead": [
+        26,
+        25
+      ],
+      "frames": 138
+    },
+    "sign_EAT": {
+      "lead": [
+        22,
+        24
+      ],
+      "frames": 104
+    },
+    "sign_EIGHT": {
+      "lead": [
+        22,
+        24
+      ],
+      "frames": 188
+    },
+    "sign_F": {
+      "lead": [
+        20,
+        21
+      ],
+      "frames": 128
+    },
+    "sign_FAMILY": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 121
+    },
+    "sign_FAST": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 144
+    },
+    "sign_FATHER": {
+      "lead": [
+        30,
+        36
+      ],
+      "frames": 140
+    },
+    "sign_FINE": {
+      "lead": [
+        24,
+        19
+      ],
+      "frames": 100
+    },
+    "sign_FIVE": {
+      "lead": [
+        23,
+        21
+      ],
+      "frames": 174
+    },
+    "sign_FOUR": {
+      "lead": [
+        20,
+        20
+      ],
+      "frames": 147
+    },
+    "sign_FRIDAY": {
+      "lead": [
+        22,
+        19
+      ],
+      "frames": 148
+    },
+    "sign_FRIEND": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 140
+    },
+    "sign_G": {
+      "lead": [
+        22,
+        24
+      ],
+      "frames": 91
+    },
+    "sign_GIRL": {
+      "lead": [
+        24,
+        23
+      ],
+      "frames": 102
+    },
+    "sign_GO": {
+      "lead": [
+        23,
+        23
+      ],
+      "frames": 80
+    },
+    "sign_GOOD": {
+      "lead": [
+        23,
+        22
+      ],
+      "frames": 102
+    },
+    "sign_GOOD_AFTERNOON": {
+      "lead": [
+        21,
+        21
+      ],
+      "frames": 129
+    },
+    "sign_GOOD_EVENING": {
+      "lead": [
+        20,
+        21
+      ],
+      "frames": 120
+    },
+    "sign_GOOD_MORNING": {
+      "lead": [
+        22,
+        23
+      ],
+      "frames": 132
+    },
+    "sign_GRANDFATHER": {
+      "lead": [
+        31,
+        30
+      ],
+      "frames": 110
+    },
+    "sign_GRANDMOTHER": {
+      "lead": [
+        36,
+        27
+      ],
+      "frames": 127
+    },
+    "sign_H": {
+      "lead": [
+        25,
+        26
+      ],
+      "frames": 102
+    },
+    "sign_HAPPY": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 119
+    },
+    "sign_HARD_OF_HEARING": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 123
+    },
+    "sign_HAVE": {
+      "lead": [
+        19,
+        19
+      ],
+      "frames": 95
+    },
+    "sign_HEARING": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 133
+    },
+    "sign_HELLO": {
+      "lead": [
+        31,
+        28
+      ],
+      "frames": 100
+    },
+    "sign_HELP": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 139
+    },
+    "sign_HOW": {
+      "lead": [
+        23,
+        24
+      ],
+      "frames": 118
+    },
+    "sign_I": {
+      "lead": [
+        21,
+        22
+      ],
+      "frames": 88
+    },
+    "sign_IX-1": {
+      "lead": [
+        20,
+        19
+      ],
+      "frames": 101
+    },
+    "sign_IX-1pl": {
+      "lead": [
+        22,
+        26
+      ],
+      "frames": 108
+    },
+    "sign_IX-2": {
+      "lead": [
+        21,
+        20
+      ],
+      "frames": 126
+    },
+    "sign_IX-2pl": {
+      "lead": [
+        20,
+        25
+      ],
+      "frames": 105
+    },
+    "sign_IX-3": {
+      "lead": [
+        32,
+        25
+      ],
+      "frames": 136
+    },
+    "sign_IX-3pl": {
+      "lead": [
+        20,
+        25
+      ],
+      "frames": 105
+    },
+    "sign_J": {
+      "lead": [
+        31,
+        22
+      ],
+      "frames": 111
+    },
+    "sign_K": {
+      "lead": [
+        21,
+        24
+      ],
+      "frames": 89
+    },
+    "sign_KNOW": {
+      "lead": [
+        30,
+        30
+      ],
+      "frames": 108
+    },
+    "sign_L": {
+      "lead": [
+        25,
+        36
+      ],
+      "frames": 171
+    },
+    "sign_LEARN": {
+      "lead": [
+        23,
+        30
+      ],
+      "frames": 91
+    },
+    "sign_LEFT": {
+      "lead": [
+        25,
+        25
+      ],
+      "frames": 80
+    },
+    "sign_M": {
+      "lead": [
+        34,
+        24
+      ],
+      "frames": 116
+    },
+    "sign_MAYBE": {
+      "lead": [
+        36,
+        22
+      ],
+      "frames": 138
+    },
+    "sign_MONDAY": {
+      "lead": [
+        23,
+        36
+      ],
+      "frames": 132
+    },
+    "sign_MONEY": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 135
+    },
+    "sign_MOTHER": {
+      "lead": [
+        24,
+        36
+      ],
+      "frames": 132
+    },
+    "sign_N": {
+      "lead": [
+        25,
+        25
+      ],
+      "frames": 95
+    },
+    "sign_NAME": {
+      "lead": [
+        22,
+        21
+      ],
+      "frames": 86
+    },
+    "sign_NEED": {
+      "lead": [
+        20,
+        20
+      ],
+      "frames": 98
+    },
+    "sign_NINE": {
+      "lead": [
+        27,
+        23
+      ],
+      "frames": 200
+    },
+    "sign_NO": {
+      "lead": [
+        24,
+        27
+      ],
+      "frames": 121
+    },
+    "sign_NOT_FINE": {
+      "lead": [
+        25,
+        20
+      ],
+      "frames": 121
+    },
+    "sign_NUMBER": {
+      "lead": [
+        20,
+        19
+      ],
+      "frames": 93
+    },
+    "sign_O": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 93
+    },
+    "sign_ONE": {
+      "lead": [
+        22,
+        21
+      ],
+      "frames": 138
+    },
+    "sign_P": {
+      "lead": [
+        29,
+        36
+      ],
+      "frames": 110
+    },
+    "sign_PARENTS": {
+      "lead": [
+        31,
+        24
+      ],
+      "frames": 134
+    },
+    "sign_PERSON": {
+      "lead": [
+        19,
+        18
+      ],
+      "frames": 95
+    },
+    "sign_PLEASE": {
+      "lead": [
+        23,
+        23
+      ],
+      "frames": 144
+    },
+    "sign_POSS-1": {
+      "lead": [
+        21,
+        21
+      ],
+      "frames": 115
+    },
+    "sign_POSS-1pl": {
+      "lead": [
+        18,
+        24
+      ],
+      "frames": 87
+    },
+    "sign_POSS-2": {
+      "lead": [
+        19,
+        18
+      ],
+      "frames": 78
+    },
+    "sign_POSS-2pl": {
+      "lead": [
+        24,
+        30
+      ],
+      "frames": 119
+    },
+    "sign_POSS-3": {
+      "lead": [
+        25,
+        26
+      ],
+      "frames": 130
+    },
+    "sign_POSS-3pl": {
+      "lead": [
+        28,
+        30
+      ],
+      "frames": 103
+    },
+    "sign_Q": {
+      "lead": [
+        31,
+        26
+      ],
+      "frames": 102
+    },
+    "sign_R": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 93
+    },
+    "sign_RIGHT": {
+      "lead": [
+        24,
+        28
+      ],
+      "frames": 100
+    },
+    "sign_ROOM": {
+      "lead": [
+        19,
+        19
+      ],
+      "frames": 96
+    },
+    "sign_S": {
+      "lead": [
+        25,
+        24
+      ],
+      "frames": 94
+    },
+    "sign_SAD": {
+      "lead": [
+        36,
+        26
+      ],
+      "frames": 129
+    },
+    "sign_SATURDAY": {
+      "lead": [
+        21,
+        23
+      ],
+      "frames": 145
+    },
+    "sign_SCHOOL": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 136
+    },
+    "sign_SEVEN": {
+      "lead": [
+        23,
+        24
+      ],
+      "frames": 105
+    },
+    "sign_SICK": {
+      "lead": [
+        36,
+        30
+      ],
+      "frames": 144
+    },
+    "sign_SIGN": {
+      "lead": [
+        24,
+        21
+      ],
+      "frames": 103
+    },
+    "sign_SIX": {
+      "lead": [
+        35,
+        26
+      ],
+      "frames": 119
+    },
+    "sign_SLOW": {
+      "lead": [
+        25,
+        31
+      ],
+      "frames": 114
+    },
+    "sign_SORRY": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 140
+    },
+    "sign_STAY": {
+      "lead": [
+        23,
+        22
+      ],
+      "frames": 111
+    },
+    "sign_STOP": {
+      "lead": [
+        27,
+        20
+      ],
+      "frames": 93
+    },
+    "sign_STUDENT": {
+      "lead": [
+        25,
+        20
+      ],
+      "frames": 118
+    },
+    "sign_SUNDAY": {
+      "lead": [
+        21,
+        22
+      ],
+      "frames": 174
+    },
+    "sign_T": {
+      "lead": [
+        21,
+        20
+      ],
+      "frames": 86
+    },
+    "sign_TEACHER": {
+      "lead": [
+        36,
+        22
+      ],
+      "frames": 112
+    },
+    "sign_TEN": {
+      "lead": [
+        20,
+        20
+      ],
+      "frames": 160
+    },
+    "sign_THANK_YOU": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 133
+    },
+    "sign_THREE": {
+      "lead": [
+        24,
+        25
+      ],
+      "frames": 158
+    },
+    "sign_THURSDAY": {
+      "lead": [
+        34,
+        26
+      ],
+      "frames": 142
+    },
+    "sign_TIRED": {
+      "lead": [
+        30,
+        27
+      ],
+      "frames": 126
+    },
+    "sign_TODAY": {
+      "lead": [
+        19,
+        20
+      ],
+      "frames": 93
+    },
+    "sign_TOMORROW": {
+      "lead": [
+        26,
+        22
+      ],
+      "frames": 119
+    },
+    "sign_TUESDAY": {
+      "lead": [
+        24,
+        25
+      ],
+      "frames": 164
+    },
+    "sign_TWO": {
+      "lead": [
+        22,
+        20
+      ],
+      "frames": 165
+    },
+    "sign_U": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 127
+    },
+    "sign_UNDERSTAND": {
+      "lead": [
+        29,
+        26
+      ],
+      "frames": 143
+    },
+    "sign_UP": {
+      "lead": [
+        22,
+        33
+      ],
+      "frames": 98
+    },
+    "sign_V": {
+      "lead": [
+        24,
+        23
+      ],
+      "frames": 123
+    },
+    "sign_W": {
+      "lead": [
+        22,
+        22
+      ],
+      "frames": 117
+    },
+    "sign_WAIT": {
+      "lead": [
+        26,
+        24
+      ],
+      "frames": 130
+    },
+    "sign_WANT": {
+      "lead": [
+        20,
+        20
+      ],
+      "frames": 97
+    },
+    "sign_WATER": {
+      "lead": [
+        24,
+        22
+      ],
+      "frames": 114
+    },
+    "sign_WAVE_GREETING": {
+      "lead": [
+        23,
+        22
+      ],
+      "frames": 135
+    },
+    "sign_WEDNESDAY": {
+      "lead": [
+        22,
+        24
+      ],
+      "frames": 133
+    },
+    "sign_WEEK": {
+      "lead": [
+        25,
+        19
+      ],
+      "frames": 101
+    },
+    "sign_WELCOME": {
+      "lead": [
+        25,
+        20
+      ],
+      "frames": 104
+    },
+    "sign_WHAT": {
+      "lead": [
+        23,
+        21
+      ],
+      "frames": 133
+    },
+    "sign_WHEN": {
+      "lead": [
+        27,
+        21
+      ],
+      "frames": 121
+    },
+    "sign_WHERE": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 164
+    },
+    "sign_WHICH": {
+      "lead": [
+        21,
+        21
+      ],
+      "frames": 139
+    },
+    "sign_WHO": {
+      "lead": [
+        23,
+        28
+      ],
+      "frames": 122
+    },
+    "sign_WHY": {
+      "lead": [
+        36,
+        23
+      ],
+      "frames": 131
+    },
+    "sign_WITH": {
+      "lead": [
+        22,
+        26
+      ],
+      "frames": 105
+    },
+    "sign_WITHOUT": {
+      "lead": [
+        26,
+        36
+      ],
+      "frames": 117
+    },
+    "sign_WRONG": {
+      "lead": [
+        36,
+        36
+      ],
+      "frames": 150
+    },
+    "sign_X": {
+      "lead": [
+        24,
+        24
+      ],
+      "frames": 127
+    },
+    "sign_Y": {
+      "lead": [
+        22,
+        22
+      ],
+      "frames": 89
+    },
+    "sign_YES": {
+      "lead": [
+        30,
+        34
+      ],
+      "frames": 137
+    },
+    "sign_YESTERDAY": {
+      "lead": [
+        36,
+        24
+      ],
+      "frames": 147
+    },
+    "sign_Z": {
+      "lead": [
+        36,
+        21
+      ],
+      "frames": 102
+    }
+  }
+}
