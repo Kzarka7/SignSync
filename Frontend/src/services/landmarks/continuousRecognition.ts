@@ -109,6 +109,8 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
   let evidenceThrough = 0
   let tracking: ObservationTracking | null = null
   let acceptedAt = -Infinity, repeatStart: number | null = null
+  // The latch as it was before the last acceptance, so a caller that does not print the sign can undo it.
+  let beforeAcceptance: { latched: boolean; lastAcceptedLabel: string | null; acceptedAt: number; repeatStart: number | null } | null = null
   const events: AcceptanceEvent[] = []
   const event = (type: string, reason: string) => events.push({ timestampMs: timeMs, type, reason,
     source: evidenceSource, evidenceMs: evidenceSince === null ? 0 : evidenceThrough - evidenceSince, label: lastAcceptedLabel })
@@ -144,6 +146,15 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
       if (latched && startedMs > acceptedAt && startedMs > completedMs) repeatStart = startedMs
     },
     discardGestureBoundary() { repeatStart = null },
+    // The caller vetoed the acceptance update() just returned (e.g. the hand was withdrawing), so nothing was
+    // printed. Undo the latch: otherwise every later window of the same sign reads as a duplicate and the sign
+    // is lost. Its votes stay consumed, so printing it later needs fresh confirmation.
+    vetoAcceptance(reason: string) {
+      if (!beforeAcceptance) return
+      ;({ latched, lastAcceptedLabel, acceptedAt, repeatStart } = beforeAcceptance)
+      beforeAcceptance = null
+      event('acceptance_vetoed', reason)
+    },
     observeTracking(observation: ObservationTracking) {
       const was = tracking?.state
       tracking = observation; timeMs = observation.timestampMs
@@ -180,6 +191,7 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
         return decision(displayActivity(prediction.label), latched ? 'non_sign_rearming' : 'non_sign')
       }
       interruptEvidence('sign_prediction')
+      beforeAcceptance = null
       if (!prediction.accepted || prediction.rejectionReason) {
         vote(null, endMs)
       return decision('UNCERTAIN', reason ?? 'model_rejected')
@@ -203,6 +215,7 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
       }
       // Consume evidence: each new entry needs fresh supporting predictions.
       clearCandidate()
+      beforeAcceptance = { latched, lastAcceptedLabel, acceptedAt, repeatStart }
       latched = true; lastAcceptedLabel = prediction.label; acceptedAt = endMs; repeatStart = null; event('accepted', 'confirmed_sign')
       return decision(displayActivity(prediction.label), 'accepted_once', true)
     },

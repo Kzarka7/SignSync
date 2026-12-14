@@ -71,9 +71,13 @@ test('a composed sign replaces its part inside the utterance; auto-speak off sta
 
 test('the greeting context comes from the conversation so far', () => {
   const { decoderContextFrom } = load('src/services/nlp/contextDecoder.ts')
-  assert.deepEqual(plain(decoderContextFrom([])), { signerGreeted: false, staffFarewell: false })
+  assert.deepEqual(plain(decoderContextFrom([])), { signerThanked: false, staffFarewell: false })
   const greeted = [{ source: 'sign', text: 'Hello. I am deaf.', glosses: [{ label: 'HELLO' }, { label: 'IX-1' }, { label: 'DEAF' }] },
     { source: 'speech', text: 'Thank you for coming.' }]
-  assert.deepEqual(plain(decoderContextFrom(greeted)), { signerGreeted: true, staffFarewell: true })
-  assert.equal(decoderContextFrom([{ source: 'sign', text: 'Hello' }]).signerGreeted, true, 'older one-sign messages count too')
+  assert.deepEqual(plain(decoderContextFrom(greeted)), { signerThanked: false, staffFarewell: true })
+  const thanked = [{ source: 'sign', text: 'Thank you.', glosses: [{ label: 'THANK_YOU' }] }]
+  assert.equal(decoderContextFrom(thanked).signerThanked, true)
+  assert.equal(decoderContextFrom([{ source: 'sign', text: 'Thank you' }]).signerThanked, true, 'older messages without glosses count too')
+  assert.equal(decoderContextFrom([...thanked, { source: 'sign', text: 'I am deaf.', glosses: [{ label: 'IX-1' }, { label: 'DEAF' }] }]).signerThanked,
+    false, 'only the previous signed sentence counts')
 })

@@ -46,9 +46,11 @@ test('WAVE_GREETING reads as HELLO or GOODBYE from the context', () => {
   assert.equal(sentence('WAVE_GREETING'), 'Hello.')
   assert.equal(sentence('THANK_YOU WAVE_GREETING'), 'Thank you. Goodbye.')
   assert.equal(sentence('THANK_YOU WAVE_GREETING', 'fil'), 'Salamat. Paalam.')
-  assert.equal(sentence('WAVE_GREETING', 'en', { signerGreeted: true }), 'Goodbye.', 'already greeted: a later wave is goodbye')
-  assert.equal(sentence('WAVE_GREETING', 'en', { staffFarewell: true }), 'Hello.', 'first wave, even after staff thanks')
-  assert.equal(readings('WAVE_GREETING IX-1 GO', { signerGreeted: true }), 'GOODBYE IX-1 GO')
+  // Owner 2026-12-15 (Q1): position in the sentence, plus whether the conversation is closing.
+  assert.equal(sentence('WAVE_GREETING', 'en', { staffFarewell: true }), 'Goodbye.', 'alone, after staff says thanks or bye')
+  assert.equal(sentence('WAVE_GREETING', 'en', { signerThanked: true }), 'Goodbye.', 'alone, after the signer thanked')
+  assert.equal(readings('WAVE_GREETING IX-1 GO', { staffFarewell: true, signerThanked: true }), 'HELLO IX-1 GO', 'it opens the sentence')
+  assert.equal(readings('IX-1 GO WAVE_GREETING'), 'IX-1 GO GOODBYE', 'it ends the sentence')
   assert.equal(decode('THANK_YOU WAVE_GREETING').signs[1].decodedBy, 'class')
 })
 
@@ -120,9 +122,11 @@ test('replay fixes: one sign confirmed twice is said once; only an opening greet
   assert.equal(readings('V V', {}, 2500), 'V V', 'repeated letters stay letters')
   assert.equal(readings('BAD BAD'), 'BAD BAD', 'both signs keep their readings for the log')
   const { decoderContextFrom } = load('src/services/nlp/contextDecoder.ts')
-  const misread = [{ source: 'sign', text: 'Tired.', glosses: [{ label: 'TIRED' }, { label: 'GOOD_EVENING' }] }]
-  assert.equal(decoderContextFrom(misread).signerGreeted, false)
-  assert.equal(decoderContextFrom([{ source: 'sign', text: 'Hello.', glosses: [{ label: 'HELLO' }] }]).signerGreeted, true)
+  // Greeting earlier no longer makes later waves GOODBYE (owner 2026-12-15): the exported conversation
+  // "Hello." then WAVE POSS-1 NAME J O H N read "Goodbye. My ..."; it opens the sentence, so it is "Hello".
+  const greeted = [{ source: 'sign', text: 'Hello.', glosses: [{ label: 'HELLO' }] }]
+  assert.equal(sentence('WAVE_GREETING POSS-1 NAME J O H N', 'en', decoderContextFrom(greeted)).startsWith('Hello.'), true)
+  assert.equal(sentence('WAVE_GREETING', 'en', decoderContextFrom(greeted)), 'Hello.', 'alone, conversation not closing')
 })
 
 test('owner camera test: the sentences now say only what was signed', () => {
