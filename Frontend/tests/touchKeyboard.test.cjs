@@ -73,7 +73,8 @@ test('the keyboard setting is saved and bad values fall back to automatic', () =
   assert.equal(prefs.readAppPreferences(storage).touchKeyboard, 'auto')
 })
 
-test('Live keeps its own input: the keyboard is off on /live', () => {
+test('the keyboard is on every page, Live included', () => {
   const app = fs.readFileSync('src/App.tsx', 'utf8')
-  assert.match(app, /<TouchKeyboard[^>]*disabled=\{pathname === '\/live'\}/)
+  assert.match(app, /<TouchKeyboard mode=\{touchKeyboard\}/)
+  assert.doesNotMatch(app, /<TouchKeyboard[^>]*disabled=/)
 })

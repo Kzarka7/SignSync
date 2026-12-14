@@ -901,7 +901,7 @@ export const FIL: Record<string, string> = {
 
   // --- On-screen keyboard ---
   'On-screen keyboard': 'Keyboard sa screen',
-  'A phone-style keyboard for touch screens. Automatic opens it when a text box is tapped with a finger. Live Conversation keeps its own input.': 'Keyboard na parang sa cellphone, para sa touch screen. Sa Awtomatiko, lumalabas ito kapag pinindot ng daliri ang isang text box. May sariling input ang Live na usapan.',
+  'A phone-style keyboard for touch screens, on every page. Automatic opens it when a text box is tapped with a finger.': 'Keyboard na parang sa cellphone, para sa touch screen, sa bawat pahina. Sa Awtomatiko, lumalabas ito kapag pinindot ng daliri ang isang text box.',
   'Automatic': 'Awtomatiko',
   'Always': 'Palagi',
   'Decimal point': 'Tuldok ng decimal',

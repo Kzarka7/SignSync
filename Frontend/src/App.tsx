@@ -145,8 +145,8 @@ export default function App() {
         </Routes>
         {keyboardInset > 0 && <div aria-hidden="true" style={{ height: keyboardInset }} />}
       </main>
-      {/* Live keeps its own input for now (owner's hold on Live changes). */}
-      <TouchKeyboard mode={touchKeyboard} disabled={pathname === '/live'} onInsetChange={setKeyboardInset} />
+      {/* Every page, Live included; Settings → Display turns it off. */}
+      <TouchKeyboard mode={touchKeyboard} onInsetChange={setKeyboardInset} />
     </div>
   )
 }
