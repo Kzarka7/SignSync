@@ -75,3 +75,16 @@ test('unrelated signs keep the model reading, and idle outputs are dropped', () 
   assert.equal(decode('IX-1 WANT WATER').signs.every(sign => sign.decodedBy === 'model'), true)
   assert.deepEqual(JSON.parse(JSON.stringify(candidatesFor({ requestId: 'x', label: 'TIRED', score: .9, decisionMs: 0 }).map(c => c.reading))), ['TIRED'])
 })
+
+test('replay fixes: one sign confirmed twice is said once; only an opening greeting counts', () => {
+  assert.deepEqual([...decode('BAD BAD').labels], ['BAD'])
+  assert.equal(sentence('IX-1 TIRED TIRED'), 'I am tired.')
+  assert.deepEqual([...decode('A N N A').labels], ['FS:ANNA'], 'letters may double')
+  assert.equal(sentence('ROOM TWO TWO'), 'Room 22.', 'numbers may repeat')
+  assert.equal(readings('V V', {}, 2500), 'V V', 'repeated letters stay letters')
+  assert.equal(readings('BAD BAD'), 'BAD BAD', 'both signs keep their readings for the log')
+  const { decoderContextFrom } = load('src/services/nlp/contextDecoder.ts')
+  const misread = [{ source: 'sign', text: 'Tired.', glosses: [{ label: 'TIRED' }, { label: 'GOOD_EVENING' }] }]
+  assert.equal(decoderContextFrom(misread).signerGreeted, false)
+  assert.equal(decoderContextFrom([{ source: 'sign', text: 'Hello.', glosses: [{ label: 'HELLO' }] }]).signerGreeted, true)
+})

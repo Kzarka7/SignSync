@@ -101,6 +101,9 @@ export function joinLetters(readings: readonly string[], times: readonly number[
   let word = '', lastMs = -Infinity
   const close = () => { if (word) labels.push(SPELLED_PREFIX + word); word = '' }
   readings.forEach((reading, index) => {
+    // The same sign twice in a row is said once ("BAD BAD" -> "bad"): on camera runs it is
+    // mostly one sign confirmed twice. Letters (ANNA) and numbers (ROOM TWO TWO = room 22) may repeat.
+    if (!isLetter(reading) && !isNumber(reading) && !word && labels[labels.length - 1] === reading) return
     if (!isLetter(reading)) { close(); labels.push(reading); return }
     if (word && times[index] - lastMs > DECODER_SETTINGS.letterWordGapMs) close()
     word += reading
@@ -184,9 +187,11 @@ export function decodeSigns(input: readonly DecoderSign[], context: DecoderConte
 const FAREWELL = /\b(thank|thanks|goodbye|bye|see you|salamat|paalam|ingat)\b/i
 
 // What the conversation so far says about greetings, for WAVE_GREETING.
+// Only a greeting that opens an utterance counts: on a camera run one misread GOOD_EVENING
+// mid-utterance turned every later wave into "Goodbye".
 export function decoderContextFrom(messages: readonly ConversationMessage[]): DecoderContext {
   const signerGreeted = messages.some(message => message.source === 'sign'
-    && (message.glosses ? message.glosses.some(gloss => GREETING_SIGNS.has(gloss.label)) : /^(hello|good (morning|afternoon|evening))\b/i.test(message.text)))
+    && (message.glosses ? GREETING_SIGNS.has(message.glosses[0]?.label ?? '') : /^(hello|good (morning|afternoon|evening))\b/i.test(message.text)))
   const lastStaff = [...messages].reverse().find(message => message.source !== 'sign')
   return { signerGreeted, staffFarewell: !!lastStaff && FAREWELL.test(lastStaff.text) }
 }
