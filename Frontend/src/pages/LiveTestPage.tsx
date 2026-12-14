@@ -5,7 +5,7 @@ import Card from '../components/shared/Card'
 import Button from '../components/shared/Button'
 import CameraPanel from '../components/live/CameraPanel'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
-import { LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_MODEL } from '../services/landmarks/liveRecognitionPolicy'
+import { liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
 import { getRecognitionSettings } from '../services/recognitionSettings'
 import { LIVE_TEST_SCRIPTS, orderItems, scriptById, type LiveTestItem, type LiveTestMode } from '../services/liveTest/liveTestScripts'
 import { compareRuns, LIVE_TEST_SCHEMA, runToCsv, scoreItem, summarizeRun, type Caption, type ItemResult, type LiveTestRun } from '../services/liveTest/liveTestScoring'
@@ -188,7 +188,7 @@ export default function LiveTestPage() {
     run.current = {
       schema: LIVE_TEST_SCHEMA, id: crypto.randomUUID(), scriptId: script.id, scriptTitle: script.title, mode: script.mode, seed,
       signer: signer.trim(), notes: notes.trim(), startedAt: new Date().toISOString(), finishedAt: null, appVersion: __APP_VERSION__,
-      model: script.mode === 'fingerspelling' ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL,
+      model: liveModelFor(script.mode),
       settings: { minimumConfidence: settings.minimumConfidence, acceptanceMs: settings.acceptanceMs },
       items: [],
     }
@@ -271,7 +271,7 @@ export default function LiveTestPage() {
                 Move on automatically when the captions are exactly right
               </label>
               <p className="text-sm text-text-2">
-                Model: <span className="font-mono">{selectedScript.mode === 'fingerspelling' ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL}</span>
+                Model: <span className="font-mono">{liveModelFor(selectedScript.mode)}</span>
                 {' · '}minimum confidence {getRecognitionSettings().minimumConfidence}% · acceptance {getRecognitionSettings().acceptanceMs} ms (Settings → Recognition)
               </p>
               <Button type="button" variant="primary" disabled={!feed.cameraReady} onClick={startRun}>

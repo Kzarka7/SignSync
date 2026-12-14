@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
-import { LIVE_CONVERSATION_LABEL, LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_LABEL, LIVE_FINGERSPELLING_MODEL } from '../services/landmarks/liveRecognitionPolicy'
+import { LIVE_SINGLE_MODEL, liveLabelFor, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
 import Button from '../components/shared/Button'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useAvatarRenderer } from '../hooks/useAvatarRenderer'
@@ -272,7 +272,7 @@ export default function LiveConversationPage() {
       predictedLabel,
       correctedLabel,
       confidence: typeof message.confidence === 'number' ? message.confidence : null,
-      model: recognitionMode === 'fingerspelling' ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL,
+      model: liveModelFor(recognitionMode),
       recognizedAt: message.timestamp,
       correctedAt: new Date().toISOString(),
     })
@@ -315,7 +315,7 @@ export default function LiveConversationPage() {
 
   if (!isReadyToBegin) return null
 
-  const recognitionLabel = fingerspelling ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL
+  const recognitionLabel = liveLabelFor(recognitionMode)
 
   const lastSign = [...messages].reverse().find((m) => m.source === 'sign')
   const caption = pickCaption({
@@ -395,7 +395,8 @@ export default function LiveConversationPage() {
         <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
           starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
         >
-          <div className="flex" role="group" aria-label={t("Recognition mode")}>
+          {/* Joint v3 profile: one model, so no Signs / Fingerspelling choice (liveRecognitionPolicy.ts). */}
+          {!LIVE_SINGLE_MODEL && <div className="flex" role="group" aria-label={t("Recognition mode")}>
             {(['signs', 'fingerspelling'] as const).map((mode, index) => <Button key={mode} size="sm"
               aria-pressed={recognitionMode === mode}
               variant={recognitionMode === mode ? 'primary-ghost' : 'default'}
@@ -407,7 +408,7 @@ export default function LiveConversationPage() {
               }}>
               {mode === 'signs' ? t("Signs") : t("Fingerspelling")}
             </Button>)}
-          </div>
+          </div>}
         </LiveTopbar>
         </div>
         {/* The avatar's box spans the whole stage, so the 3D camera centres the

@@ -19,6 +19,8 @@ export const FIL: Record<string, string> = {
   'Navigation': 'Nabigasyon',
   'Live models': 'Mga live na modelo',
   'Live models: {signs}, {letters}': 'Mga live na modelo: {signs}, {letters}',
+  'Live model': 'Live na modelo',
+  'Live model: {model}': 'Live na modelo: {model}',
   'App v{version}': 'App v{version}',
 
   // --- Dashboard ---

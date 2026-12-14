@@ -5,7 +5,8 @@ import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
 const STATUS_INTERVAL_MS = 125
 import { createDiagnosticSession, type LabTranscriptEntry } from '../services/landmarks/recognitionDiagnostics'
 import { createDiagnosticPredictor } from '../services/ws/diagnosticPredictor'
-import { getRecognitionConfirmation, LIVE_CONVERSATION_MODEL, LIVE_FINGERSPELLING_MODEL, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY } from '../services/landmarks/liveRecognitionPolicy'
+import { getRecognitionConfirmation, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SINGLE_MODEL, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
+import { jointV2SessionOptions } from '../services/landmarks/jointV2Gates'
 import type { LandmarkFrameSample } from '../types/landmarks'
 import { nextTranscriptEvents, startCursor } from '../services/landmarks/transcriptDelivery'
 
@@ -63,8 +64,9 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   }, [clearStatusTimer])
   const start = async () => {
     if (predictor.current || !feed.cameraReady || !feed.poseDetected) return
-    const alphabet = mode === 'fingerspelling'
-    const modelMode = alphabet ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL
+    // Joint v3 profile: one model for signs, pronouns and letters, so there is no fingerspelling path.
+    const alphabet = !LIVE_SINGLE_MODEL && mode === 'fingerspelling'
+    const modelMode = liveModelFor(mode)
     const confirmation = getRecognitionConfirmation()
     const token=++generation.current, transport=createDiagnosticPredictor(modelMode)
     predictor.current=transport; setLoading(true); setError(null); setStatus('Loading model…')
@@ -91,6 +93,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
         motionProfile: LIVE_MOTION_PROFILE,
         // Letter holds stay one segment; J/Z only with their end handshape (fingerspelling.ts), as in the Lab.
         ...(alphabet ? { fingerspelling: true } : {}),
+        // Joint v3: the Lab's joint options (motion checks, letter hold gate, POSS checks, raised-hand restart).
+        ...(LIVE_SINGLE_MODEL ? jointV2SessionOptions(modelMode) : {}),
         onWordBoundary: alphabet ? () => {
           if (token === generation.current && session.current === current) wordBoundary.current?.()
         } : undefined,

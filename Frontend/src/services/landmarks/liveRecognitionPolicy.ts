@@ -4,7 +4,19 @@ import { getRecognitionSettings } from '../recognitionSettings'
 export const LIVE_SIGNS_MODEL = 'lab-signs43-motion-e'
 export const LIVE_MOTION_PROFILE = 'motion-e' as const
 
-// Live Conversation only (owner 2026-12-03): 100 Signs v1 (recipe E, 100 outputs, no REST/IDLE; idle = no hands).
+// Live Conversation model (owner 2026-12-14): joint v3 All is Live's only model. Signs, IX/POSS pronouns and A–Z come
+// from one model in one stream (no Signs / Fingerspelling buttons), with the Lab's joint session options (motion checks,
+// letter hold gate, POSS-1 / POSS-3 checks; jointV2Gates.ts). Owner's camera test 12-13: letters 121/125, signs 450/495.
+//
+// ROLLBACK: set LIVE_MODEL_PROFILE to 'legacy' to bring back 100 Signs v1 + Alphabet A–Z v3 with the Signs /
+// Fingerspelling buttons, exactly as before 2026-12-14. Nothing else needs to change.
+export type LiveModelProfile = 'joint-v3' | 'legacy'
+export const LIVE_MODEL_PROFILE = 'joint-v3' as LiveModelProfile
+export const LIVE_SINGLE_MODEL = LIVE_MODEL_PROFILE === 'joint-v3'
+export const LIVE_JOINT_MODEL = 'lab-joint-v3-all'
+export const LIVE_JOINT_LABEL = 'Joint v3'
+
+// Legacy Live models (profile 'legacy' only). Live Conversation (owner 2026-12-03): 100 Signs v1 (recipe E, 100 outputs, no REST/IDLE; idle = no hands).
 // LIVE_SIGNS_MODEL above stays the Recognition Lab baseline option.
 export const LIVE_CONVERSATION_MODEL = 'lab-signs100-motion-e-v1'
 export const LIVE_CONVERSATION_LABEL = '100 Signs'
@@ -13,6 +25,12 @@ export const LIVE_CONVERSATION_LABEL = '100 Signs'
 // the same session options as its Recognition Lab mode.
 export const LIVE_FINGERSPELLING_MODEL = 'lab-alphabet-motion-e-v3'
 export const LIVE_FINGERSPELLING_LABEL = 'Alphabet A–Z v3'
+
+/** The model Live (and the Live Test page) runs for a mode; the mode only matters in the legacy profile. */
+export const liveModelFor = (mode: 'signs' | 'fingerspelling') =>
+  LIVE_SINGLE_MODEL ? LIVE_JOINT_MODEL : mode === 'fingerspelling' ? LIVE_FINGERSPELLING_MODEL : LIVE_CONVERSATION_MODEL
+export const liveLabelFor = (mode: 'signs' | 'fingerspelling') =>
+  LIVE_SINGLE_MODEL ? LIVE_JOINT_LABEL : mode === 'fingerspelling' ? LIVE_FINGERSPELLING_LABEL : LIVE_CONVERSATION_LABEL
 
 // Shared by Live Conversation and Recognition Lab. Repeated labels are allowed
 // after fresh confirmation in a new segment, without a cross-segment label latch.
