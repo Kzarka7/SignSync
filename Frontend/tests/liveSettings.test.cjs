@@ -71,3 +71,31 @@ test('the two replays take turns: the playing one shows Stop, the other is disab
   const locked = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: true, locked: true, onReplay() {}, onStop() {} }))
   assert.match(locked, /disabled=""/)
 })
+
+test('diagnostic log lines: newest first, prediction and decision as in the Lab', () => {
+  const { diagnosticLines, DIAGNOSTIC_LOG_ROWS } = load(path.resolve('src/services/liveDiagnostics.ts'))
+  const lines = diagnosticLines([
+    { endMs: 10830, reason: 'confirming', prediction: { label: 'DRINK', score: 0.937 } },
+    { endMs: 12000, decisionMs: 12030, reason: 'gesture_accepted_on_confirmation', prediction: { label: 'WHAT', score: 0.998 } },
+    { endMs: 12190, reason: 'waiting_for_new_sign', prediction: null },
+  ])
+  assert.deepEqual(lines.map(l => [l.time, l.prediction, l.decision]), [
+    ['12.19 s', '—', 'waiting for new sign'],
+    ['12.03 s', 'WHAT 99.8%', 'gesture accepted on confirmation'],
+    ['10.83 s', 'DRINK 93.7%', 'confirming'],
+  ])
+  const many = Array.from({ length: DIAGNOSTIC_LOG_ROWS + 5 }, (_, i) => ({ endMs: i * 100, reason: 'confirming' }))
+  assert.equal(diagnosticLines(many).length, DIAGNOSTIC_LOG_ROWS)
+})
+
+test('Live settings: the diagnostic log switch shows only in Developer mode; recognition settings are there', () => {
+  const Dialog = load(path.resolve('src/components/live/LiveSettingsDialog.tsx'), { '/useAvatarRenderer': { AVATAR_SPEEDS: [0.75, 1, 1.25] } }).default
+  const props = { synthesis: synthesis(), language: 'en', onLanguage() {}, languageLocked: false, avatarSpeed: 1, onAvatarSpeed() {}, onClose() {}, onDiagnostics() {} }
+  const user = renderToStaticMarkup(React.createElement(Dialog, props))
+  assert.doesNotMatch(user, /Diagnostic log/)
+  assert.match(user, /Minimum confidence/)
+  assert.match(user, /Acceptance speed/)
+  const dev = renderToStaticMarkup(React.createElement(Dialog, { ...props, developerMode: true }))
+  assert.match(dev, /aria-label="Diagnostic log"[^>]*|aria-checked="false"[^>]*aria-label="Diagnostic log"/)
+  assert.match(dev, /role="switch" aria-checked="false" aria-label="Diagnostic log"/)
+})

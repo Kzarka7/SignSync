@@ -1,0 +1,30 @@
+import type { DiagnosticLine } from '../../services/liveDiagnostics'
+import { t } from '../../i18n'
+
+// Developer mode: the recognizer's recent windows beside Statistics, newest
+// first (the Recognition Lab's table). Turned on in Live settings.
+export default function DiagnosticLog({ lines, running, className = '' }: { lines: DiagnosticLine[]; running: boolean; className?: string }) {
+  return (
+    <section aria-labelledby="diagnostic-log-heading" className={`live-card flex min-h-0 flex-col overflow-hidden rounded-xl2 border border-border bg-surface ${className}`}>
+      <h2 id="diagnostic-log-heading" className="live-card-head flex min-h-[4.25rem] shrink-0 items-center px-4 text-xl font-bold text-ink sm:px-5">{t("Diagnostic log")}</h2>
+      {lines.length === 0 ? (
+        <p className="p-4 text-base text-text-2 sm:px-5">{running ? t("Waiting for the first prediction…") : t("Start recognition to see its decisions here.")}</p>
+      ) : (
+        <div tabIndex={0} role="region" aria-label={t("Recent prediction windows")} className="custom-scrollbar min-h-0 flex-1 overflow-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="sticky top-0 bg-sky text-text-2">
+              <tr><th scope="col" className="p-2 pl-4">{t("Time")}</th><th scope="col" className="p-2">{t("Prediction")}</th><th scope="col" className="p-2 pr-4">{t("Decision")}</th></tr>
+            </thead>
+            <tbody>{lines.map(line => (
+              <tr key={line.key} className="border-t border-border/60 align-top">
+                <td className="whitespace-nowrap p-2 pl-4 tabular-nums">{line.time}</td>
+                <td className="p-2">{line.prediction}</td>
+                <td className="p-2 pr-4">{line.decision}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
