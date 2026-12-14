@@ -55,3 +55,9 @@ export function getRecognitionConfirmation() {
   }
 }
 
+
+// Live sign -> text (owner 2026-12-14, "2026-12-14 Sentence Construction Plan"): 'utterance' collects confirmed signs
+// into one utterance, reads each sign in context (TWO/V, WAVE_GREETING -> HELLO or GOODBYE) and sends one sentence
+// when the signer stops (useSignedUtterance). ROLLBACK: 'per-sign' brings back one message per sign, as before.
+export type LiveSentenceMode = 'utterance' | 'per-sign'
+export const LIVE_SENTENCE_MODE = 'utterance' as LiveSentenceMode

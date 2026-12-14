@@ -460,7 +460,8 @@ export function createDiagnosticSession(options: {
     }
     rows.push(row)
     if (decision.emit && prediction && requestId) {
-      const entry = { label: prediction.label, score: prediction.score, decisionMs: decisionMs + resultAgeMs, requestId }
+      const entry = { label: prediction.label, score: prediction.score, decisionMs: decisionMs + resultAgeMs, requestId,
+        alternatives: (prediction.top3 ?? []).map(({ label, score }) => ({ label, score })) }
       if (composeSigns) appendComposed(transcript, entry, undefined, options.modelMode)
       else transcript.push(entry)
     }

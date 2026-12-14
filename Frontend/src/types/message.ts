@@ -46,6 +46,19 @@ export interface ConversationMessage {
   // `text` then holds the corrected sign; `confidence` stays the model's
   // score for its own (wrong) guess.
   correctedFrom?: string
+  // A signed utterance (several signs read as one sentence): its signs in
+  // order, and `text` holds the sentence. Absent on one-sign messages.
+  glosses?: SignedGloss[]
+}
+
+// One sign of a signed utterance: what it was read as in the sentence and
+// what the model recognized (they differ when context decided, e.g. V -> TWO).
+export interface SignedGloss {
+  label: string
+  recognized: string
+  // 0-1, the model's score for the recognized label.
+  score: number
+  decodedBy: 'model' | 'class' | 'context'
 }
 
 // The envelope the future WebSocket stream will emit. Kept separate from

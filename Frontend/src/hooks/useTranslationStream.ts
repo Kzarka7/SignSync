@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, RecognitionMode } from '../types/message'
+import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, RecognitionMode, type SignedGloss } from '../types/message'
 import { createTranslationSocket, ITranslationSocket } from '../services/ws/translationSocket'
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
@@ -74,6 +74,22 @@ export function useTranslationStream(externalRecognition = false) {
       source:'sign',text:entry.label.replace(/_/g,' '),timestamp:new Date().toISOString(),
       confidence,confidenceBreakdown:{handSignRecognition:confidence}}
     setMessages(prev => replaceOrAppend(prev, message, replaces))
+  }, [externalRecognition])
+
+  // A signed utterance read as one sentence (useSignedUtterance): one message,
+  // its signs kept as glosses. Confidence is the weakest sign's: a sentence is
+  // only as sure as its least sure sign.
+  const appendSignedUtterance = useCallback((utterance: { sentence: string
+    signs: { requestId: string; label: string; score: number; reading: string; decodedBy: SignedGloss['decodedBy'] }[] }) => {
+    const first = utterance.signs[0]
+    if (!externalRecognition || !first || !utterance.sentence.trim() || added.current.has(first.requestId)) return
+    added.current.add(first.requestId)
+    const confidence = Math.round(Math.min(...utterance.signs.map(sign => sign.score)) * 1000) / 10
+    const message: ConversationMessage = { id: first.requestId, sessionId: useSessionStore.getState().sessionId ?? 'live',
+      source: 'sign', text: utterance.sentence, timestamp: new Date().toISOString(),
+      confidence, confidenceBreakdown: { handSignRecognition: confidence },
+      glosses: utterance.signs.map(sign => ({ label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })) }
+    setMessages(prev => [...prev, message])
   }, [externalRecognition])
 
   const correctMessage = useCallback((messageId: string, correctedLabel: string) => {
@@ -166,6 +182,6 @@ export function useTranslationStream(externalRecognition = false) {
     setError(null)
     setMode(next)
   }
-  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, correctMessage,
+  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage,
     prediction, busy, sendSign, addPrediction, reconnect: () => setAttempt(a => a + 1) }
 }

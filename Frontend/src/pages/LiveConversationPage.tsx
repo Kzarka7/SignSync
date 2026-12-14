@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useNavigate } from 'react-router-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
-import { LIVE_SINGLE_MODEL, liveLabelFor, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
+import { LIVE_SENTENCE_MODE, LIVE_SINGLE_MODEL, liveLabelFor, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
+import { decoderContextFrom, useSignedUtterance } from '../hooks/useSignedUtterance'
 import Button from '../components/shared/Button'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useAvatarRenderer } from '../hooks/useAvatarRenderer'
@@ -50,7 +51,7 @@ export default function LiveConversationPage() {
   }, [isReadyToBegin, navigate])
 
   const stream = useTranslationStream(true)
-  const { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, correctMessage } = stream
+  const { messages, endSession, exportSession, submitFingerspelling, correctMessage } = stream
   const [recognitionMode, setRecognitionMode] = useState<'signs' | 'fingerspelling'>('signs')
   const [draft, setDraft] = useState('')
   const currentDraft = useRef<{ text: string; letterScores: number[] }>({ text: '', letterScores: [] })
@@ -72,8 +73,18 @@ export default function LiveConversationPage() {
   const fingerspelling = recognitionMode === 'fingerspelling'
   const lastMessage = messages[messages.length - 1]
   const lastSpokenOrPhraseMessage = [...messages].reverse().find((m) => m.source === 'speech' || m.source === 'phrase')
+  // Signs -> one sentence per utterance, each sign read in context (LIVE_SENTENCE_MODE).
+  const utteranceMode = LIVE_SENTENCE_MODE === 'utterance'
+  const messagesRef = useRef(messages)
+  messagesRef.current = messages
+  const signed = useSignedUtterance({ speak: synthesis.speak, onFinal: stream.appendSignedUtterance,
+    context: () => decoderContextFrom(messagesRef.current) })
+  // Staff replying ends the signer's turn first, so the sentence lands before the reply.
+  const submitSpeech: typeof stream.submitSpeech = (...args) => { signed.end(); stream.submitSpeech(...args) }
+  const submitPhrase: typeof stream.submitPhrase = (...args) => { signed.end(); stream.submitPhrase(...args) }
   const capture = useContinuousLiveRecognition((entry, replaces) => {
-    if (!fingerspelling) {
+    if (utteranceMode && !fingerspelling) signed.add(entry, replaces)
+    else if (!fingerspelling) {
       stream.appendConfirmedSign(entry, replaces)
       if (replaces && entry.composedFrom) signToSpeech.replaceSign(entry.composedFrom.map(part => part.label), entry.label)
       else signToSpeech.addSign(entry.label)
@@ -243,9 +254,17 @@ export default function LiveConversationPage() {
   // Recognition stopped (button, Esc, mode switch): say the signs so far
   // instead of waiting out the pause.
   const { flushSigns } = signToSpeech
+  const { end: endUtterance, setHandsDown } = signed
   useEffect(() => {
-    if (!capture.running) flushSigns()
-  }, [capture.running, flushSigns])
+    if (!capture.running) { flushSigns(); endUtterance() }
+  }, [capture.running, flushSigns, endUtterance])
+  // Staff opening the microphone is a turn change too.
+  useEffect(() => {
+    if (speech.isListening) endUtterance()
+  }, [speech.isListening, endUtterance])
+  // Hands out of view lets a finished sentence end without waiting out the pause.
+  const handsDown = feed.enabled && feed.cameraReady && !feed.handsDetected
+  useEffect(() => setHandsDown(handsDown), [handsDown, setHandsDown])
 
   // Echo guard: an open mic must not transcribe SignSync's own voice. The
   // mic is muted while speaking and for a short tail after, since the
@@ -265,7 +284,9 @@ export default function LiveConversationPage() {
   // Tap-to-correct on a recognized sign: fix the caption now and keep the
   // model's guess next to the real sign for later dataset review.
   function handleCorrect(message: ConversationMessage, correctedLabel: string) {
-    const predictedLabel = textToLabel(message.correctedFrom ?? message.text)
+    // A one-sign utterance keeps the model's own label (the text is a sentence: "Hello.").
+    const predictedLabel = message.glosses?.length === 1 && !message.correctedFrom
+      ? message.glosses[0].recognized : textToLabel(message.correctedFrom ?? message.text)
     saveCorrectionSynced({
       messageId: message.id,
       sessionId: useSessionStore.getState().sessionId ?? message.sessionId,
@@ -320,8 +341,8 @@ export default function LiveConversationPage() {
   const lastSign = [...messages].reverse().find((m) => m.source === 'sign')
   const caption = pickCaption({
     staffTranscript: speech.isListening ? speech.transcript : undefined,
-    signerSentence: fingerspelling ? null : signToSpeech.utterance.sentence,
-    signerGlosses: fingerspelling ? [] : signToSpeech.utterance.glosses,
+    signerSentence: fingerspelling ? null : (utteranceMode ? signed.utterance : signToSpeech.utterance).sentence,
+    signerGlosses: fingerspelling ? [] : (utteranceMode ? signed.utterance : signToSpeech.utterance).glosses,
     avatarSign: avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null,
     lastMessage,
   })
