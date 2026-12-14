@@ -1,7 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { hookHarness } = require('./helpers/hookHarness.cjs')
-function setup(externalRecognition=false) {
+function setup(externalRecognition=false, conversation=require('../scripts/loadTypeScript.cjs')('src/services/liveConversation.ts').createLiveConversationStore(null)) {
   const sockets = []
   const harness = hookHarness('src/hooks/useTranslationStream.ts', 'useTranslationStream', name => {
     if (name.endsWith('/translationSocket')) return { createTranslationSocket: mode => {
@@ -11,6 +11,7 @@ function setup(externalRecognition=false) {
     if (name.endsWith('/confidence')) return { averageConfidence: () => 99 }
     if (name.endsWith('/sessionStore')) return { useSessionStore: { getState: () => ({ sessionId: 'test' }) } }
     if (name.endsWith('/signCorrections')) return require('../scripts/loadTypeScript.cjs')('src/services/signCorrections.ts')
+    if (name.endsWith('/liveConversation')) return { liveConversation: conversation }
     if (name.endsWith('/transcriptDelivery')) return require('../scripts/loadTypeScript.cjs')('src/services/landmarks/transcriptDelivery.ts')
     throw Error(name)
   },()=>[externalRecognition])
@@ -21,7 +22,7 @@ function setup(externalRecognition=false) {
     sockets.at(-1).emit({ type: 'prediction', payload: { requestId: id, label, accepted, rejectionReason, score: .967, model: 'candidate' } })
     return harness.render()
   }
-  return { harness, ready, predict, sockets }
+  return { harness, ready, predict, sockets, conversation }
 }
 
 test('external recognition opens no legacy socket and deduplicates confirmed entries',()=>{
@@ -107,4 +108,21 @@ test('spoken messages carry only the measured speech confidence, or none', () =>
   assert.equal(unscored.confidence, undefined)
   assert.equal(unscored.confidenceBreakdown, undefined)
   harness.unmount()
+})
+
+test('Live messages live in the conversation store: leaving the page and coming back keeps them', () => {
+  const { createLiveConversationStore } = require('../scripts/loadTypeScript.cjs')('src/services/liveConversation.ts')
+  const conversation = createLiveConversationStore(null)
+  const first = setup(true, conversation)
+  first.harness.render().appendSignedUtterance({ sentence: 'How?', signs: [{ requestId: 'u1', label: 'HOW', score: .99, reading: 'HOW', decodedBy: 'model' }] })
+  first.harness.render().submitPhrase('Please wait.')
+  assert.equal(first.harness.render().messages.length, 2)
+  first.harness.unmount() // the owner switched pages
+  const back = setup(true, conversation)
+  const messages = back.harness.render().messages
+  assert.deepEqual([...messages.map(message => message.text)], ['How?', 'Please wait.'])
+  // The same utterance arriving again after the re-mount is not added twice.
+  back.harness.render().appendSignedUtterance({ sentence: 'How?', signs: [{ requestId: 'u1', label: 'HOW', score: .99, reading: 'HOW', decodedBy: 'model' }] })
+  assert.equal(back.harness.render().messages.length, 2)
+  back.harness.unmount()
 })
