@@ -59,21 +59,57 @@ test('letter runs become words, split by a long pause', () => {
   assert.equal(sentence('IX-1 J O N'), 'I am Jon.')
 })
 
-test('a close runner-up wins only when the sentence clearly prefers it', () => {
-  // SICK was the runner-up to WATER: "POSS-1 MOTHER SICK" parses, "POSS-1 MOTHER WATER" does not.
-  assert.equal(readings('POSS-1 MOTHER WATER@.55~SICK@.45'), 'POSS-1 MOTHER SICK')
-  // A confident pick stays, even if the runner-up would parse better.
-  assert.equal(readings('POSS-1 MOTHER WATER@.95~SICK@.04'), 'POSS-1 MOTHER WATER')
-  // A runner-up that doesn't help changes nothing.
-  assert.equal(readings('IX-1@.6~IX-2@.4 TIRED'), 'IX-1 TIRED')
-  assert.equal(decode('POSS-1 MOTHER WATER@.55~SICK@.45').signs[2].decodedBy, 'context')
+test('a confusion partner wins only when the sign is doubtful and the sentence clearly prefers it', () => {
+  // MONEY/BAD are a confusion pair: "POSS-1 MOTHER BAD" parses, "POSS-1 MOTHER MONEY" does not.
+  assert.equal(readings('POSS-1 MOTHER MONEY@.55~BAD@.45'), 'POSS-1 MOTHER BAD')
+  assert.equal(decode('POSS-1 MOTHER MONEY@.55~BAD@.45').signs[2].decodedBy, 'context')
+  // Low score alone is enough: the partner is costed at what the model left over (1 - score).
+  assert.equal(readings('POSS-1 MOTHER MONEY@.8'), 'POSS-1 MOTHER BAD')
+  // ...but a parse alone (+3) is not enough to overturn a 0.9 sign (partner costs log(.1) - 1).
+  assert.equal(readings('POSS-1 MOTHER MONEY@.9'), 'POSS-1 MOTHER MONEY')
+  // A confident pick stays, even if the partner would parse better.
+  assert.equal(readings('POSS-1 MOTHER MONEY@.999'), 'POSS-1 MOTHER MONEY')
+  // A runner-up that is not a confusion partner is never used (SCHOOL/SICK is not a pair).
+  assert.equal(readings('POSS-1 MOTHER SCHOOL@.55~SICK@.45'), 'POSS-1 MOTHER SCHOOL')
+  // A partner that doesn't help changes nothing.
+  assert.equal(readings('IX-1@.6~IX-1pl@.4 TIRED'), 'IX-1 TIRED')
+  // The decoder never makes a repeat out of two different signs (MOTHER/WATER are a pair).
+  assert.notEqual(readings('POSS-1 MOTHER WATER@.6').split(' ')[2], 'MOTHER')
+})
+
+test('owner camera test: THURSDAY between letters is the letter H when doubtful', () => {
+  const john = 'POSS-1@.992 NAME@.998 J@.99999 O@.990 THURSDAY@.9937 N@.9954'
+  assert.equal(readings(john), 'POSS-1 NAME J O H N')
+  assert.equal(sentence(john), 'My name is John.')
+  assert.equal(sentence(john, 'fil'), 'John ang pangalan ko.')
+  assert.equal(decode(john).signs[4].decodedBy, 'context')
+  assert.equal(decode(john).signs[4].label, 'THURSDAY', 'the model output is kept')
+  // A confident THURSDAY stays, even between letters.
+  assert.equal(readings('POSS-1@.992 NAME@.998 J@.99999 O@.990 THURSDAY@.9999 N@.9954'), 'POSS-1 NAME J O THURSDAY N')
+  // A doubtful THURSDAY in a sentence that fits it stays THURSDAY.
+  assert.equal(readings('IX-1 GO SCHOOL THURSDAY@.97'), 'IX-1 GO SCHOOL THURSDAY')
+})
+
+test('confident, correct signs from the owner camera test are never changed', () => {
+  // Each message of the 2026-12-14 Live conversation export, at its recorded scores.
+  for (const text of ['YES@.9974', 'HOW@.99999 IX-2@.99998', 'IX-2@.9787 NAME@.9932 WHAT@.9994',
+    'IX-1@.9614 NO@.9983 GOOD@.9999', 'A@.9998', 'O@.9987 K@.9445', 'B@.99994 A@.99992 Y@.9811 O@.9915 T@.9976',
+    'A@.99991 B@.9994 HEARING@.9991', 'KNOW@.9920 B@.9996', 'IX-1pl@.99999 NO@.9949 O@.9907 K@.9918']) {
+    assert.equal(readings(text, {}, 1500), text.replace(/@[\d.]+/g, ''), text)
+  }
 })
 
 test('unrelated signs keep the model reading, and idle outputs are dropped', () => {
   assert.equal(readings('IX-1 WANT WATER'), 'IX-1 WANT WATER')
   assert.equal(readings('IDLE IX-1 TIRED'), 'IX-1 TIRED')
   assert.equal(decode('IX-1 WANT WATER').signs.every(sign => sign.decodedBy === 'model'), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(candidatesFor({ requestId: 'x', label: 'TIRED', score: .9, decisionMs: 0 }).map(c => c.reading))), ['TIRED'])
+  assert.deepEqual(JSON.parse(JSON.stringify(candidatesFor({ requestId: 'x', label: 'TIRED', score: .999, decisionMs: 0 }).map(c => c.reading))), ['TIRED'])
+  // A doubtful sign brings its confusion partners, each costing more than the model's pick.
+  const doubtful = candidatesFor({ requestId: 'x', label: 'TIRED', score: .9, decisionMs: 0 })
+  assert.deepEqual(JSON.parse(JSON.stringify(doubtful.map(c => c.reading))).sort(), ['GRANDMOTHER', 'SLOW', 'TIRED', 'YESTERDAY'])
+  assert.ok(doubtful.filter(c => c.reading !== 'TIRED').every(c => c.logp < Math.log(.9) - 3))
+  // No partners at all: only the model's pick.
+  assert.deepEqual(JSON.parse(JSON.stringify(candidatesFor({ requestId: 'x', label: 'SCHOOL', score: .5, decisionMs: 0 }).map(c => c.reading))), ['SCHOOL'])
 })
 
 test('replay fixes: one sign confirmed twice is said once; only an opening greeting counts', () => {

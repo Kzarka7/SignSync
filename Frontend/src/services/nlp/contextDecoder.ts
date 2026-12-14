@@ -1,3 +1,4 @@
+import { confusablePartners } from './confusablePairs'
 import { infoOf } from './signLexicon'
 import { translateSigns } from './signsToText'
 import { SPELLED_PREFIX } from './signWords'
@@ -9,9 +10,10 @@ import type { ConversationMessage } from '../../types/message'
 //     picks, both are candidates with the same score and only the sentence
 //     decides ("NUMBER V" -> NUMBER TWO; "J O TWO" -> J O V).
 //   - One sign, several readings: WAVE_GREETING is HELLO or GOODBYE.
-//   - Near misses: a runner-up from the model's top 3 close to the winner is
-//     a candidate too, at a cost, so it wins only when the sentence clearly
-//     prefers it.
+//   - Confusions: a doubtful sign (score below doubtScore, or its partner
+//     close behind in the top 3) may be read as a sign it is often confused
+//     with (confusablePairs.ts), at a cost, so it changes only when the
+//     sentence clearly prefers it. A confident sign is never changed.
 // Every combination is scored: recognition (log score) + patterns (letters
 // come in runs, numbers follow NUMBER/ROOM or come before a noun, greeting
 // position) + how well the grammar parses it. The best one is the reading.
@@ -51,9 +53,12 @@ export const SIGN_READINGS: Readonly<Record<string, readonly string[]>> = { WAVE
 export const GREETING_SIGNS = new Set(['HELLO', 'WAVE_GREETING', 'GOOD_MORNING', 'GOOD_AFTERNOON', 'GOOD_EVENING'])
 
 export const DECODER_SETTINGS = {
-  // A runner-up counts when its score is within this of the winner's...
+  // A confirmed sign below this score may be a confusion (2026-12-13 camera runs: wrong signs median 0.973,
+  // right 0.999; 0.995 catches 43 of 54 errors). At or above it the model's pick stands.
+  doubtScore: .995,
+  // A confusion partner in the top 3 within this of the winner counts even above doubtScore...
   altMargin: .25,
-  // ...and it pays this on top of its own (lower) log score.
+  // ...and every partner pays this on top of its own (lower) log score.
   altPenalty: 1,
   beamWidth: 32,
   // Letters further apart than this are two words (J-O-N  ...  D-O-E).
@@ -85,11 +90,18 @@ export function candidatesFor(sign: DecoderSign): Candidate[] {
       add({ reading, logp: logOf(sign.score), decodedBy: form === sign.label && reading === form ? 'model' : 'class' })
     }
   }
-  for (const alternative of sign.alternatives ?? []) {
-    if (alternative.label === sign.label || SILENT.has(alternative.label)) continue
-    if (sign.score - alternative.score > DECODER_SETTINGS.altMargin) continue
-    for (const reading of readingsOf(alternative.label)) {
-      add({ reading, logp: logOf(alternative.score) - DECODER_SETTINGS.altPenalty, decodedBy: 'context' })
+  // Confusion partners (confusablePairs.ts), only while the sign is doubtful: a low score, or the partner close
+  // behind in the top 3. The partner's score is what the model left over (1 - score) or its own top-3 score,
+  // whichever is higher, minus a penalty, so only a clear grammar win changes the sign. A confident sign
+  // (>= doubtScore) is never changed; runner-ups that are not confusion partners are not used.
+  for (const partner of confusablePartners(sign.label)) {
+    if (SILENT.has(partner)) continue
+    const listed = sign.alternatives?.find(alternative => alternative.label === partner)
+    const close = !!listed && sign.score - listed.score <= DECODER_SETTINGS.altMargin
+    if (sign.score >= DECODER_SETTINGS.doubtScore && !close) continue
+    const score = Math.max(listed?.score ?? 0, 1 - sign.score)
+    for (const reading of readingsOf(partner)) {
+      add({ reading, logp: logOf(score) - DECODER_SETTINGS.altPenalty, decodedBy: 'context' })
     }
   }
   return [...found.values()]
@@ -129,6 +141,9 @@ function patternScore(readings: readonly string[], signs: readonly DecoderSign[]
   readings.forEach((reading, index) => {
     const previous = readings[index - 1]
     const next = readings[index + 1]
+    // Two different signs read as the same one would be said once ("MOTHER WATER" -> "MOTHER MOTHER" ->
+    // "My mother."): the decoder must not make a repeat the signer didn't sign.
+    if (index > 0 && reading === previous && signs[index].label !== signs[index - 1].label && !isLetter(reading) && !isNumber(reading)) score -= 5
     if (isLetter(reading)) {
       if ((previous && isLetter(previous)) || (next && isLetter(next))) score += 1
       else if (previous === 'NAME') score += 1
