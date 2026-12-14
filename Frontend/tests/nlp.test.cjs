@@ -141,3 +141,70 @@ test('signs -> text never fails: every label and pair gives a sentence', () => {
   assert.equal(say('PIZZA', 'en').source, 'word-for-word')
   assert.equal(say('FAMILY FRIEND', 'fil').source, 'word-for-word', 'two bare nouns may be a compound')
 })
+
+// Owner rule (2026-12-14 Live Sentence Review): the sentence says only what was signed. No subject,
+// verb or words are added; grammar words (am/is/are, do, to) stay.
+test('signs -> text adds no meaning: a sign alone reads as itself', () => {
+  const cases = {
+    HOW: ['How?', 'Paano?'], WHAT: ['What?', 'Ano?'], WHERE: ['Where?', 'Saan?'], WHO: ['Who?', 'Sino?'],
+    TIRED: ['Tired.', 'Pagod.'], GOOD: ['Good.', 'Mabuti.'], KNOW: ['Know.', 'Alam.'], CAN: ['Can.', 'Kaya.'],
+    HAVE: ['Have.', 'Mayroon.'], SICK: ['Sick.', 'May sakit.'], HARD_OF_HEARING: ['Hard of hearing.', 'Mahina ang pandinig.'],
+    BOY: ['Boy.', 'Batang lalaki.'], MONDAY: ['Monday.', 'Lunes.'], GO: ['Go.', 'Pumunta.'], STOP: ['Stop.', 'Tumigil.'],
+    WELCOME: ["You're welcome.", 'Walang anuman.'], 'IX-1': ['I.', 'Ako.'],
+  }
+  for (const [signs, [en, fil]] of Object.entries(cases)) {
+    assert.equal(say(signs, 'en').text, en, `${signs} (en)`)
+    assert.equal(say(signs, 'fil').text, fil, `${signs} (fil)`)
+  }
+})
+
+test('signs -> text adds no meaning: no subject, no "you" in questions, no "ka" in commands', () => {
+  const cases = {
+    'WANT WATER': ['Want water.', 'Gusto ng tubig.'],
+    'NO GOOD': ['Not good.', 'Hindi mabuti.'],
+    'EAT TOMORROW': ['Eat tomorrow.', 'Kakain bukas.'],
+    'PLEASE WAIT': ['Please wait.', 'Pakiusap, maghintay.'],
+    'GO SCHOOL': ['Go to school.', 'Pumunta sa paaralan.'],
+    'WHO WANT WATER': ['Who wants water?', 'Sino ang may gusto ng tubig?'],
+  }
+  for (const [signs, [en, fil]] of Object.entries(cases)) {
+    assert.equal(say(signs, 'en').text, en, `${signs} (en)`)
+    assert.equal(say(signs, 'fil').text, fil, `${signs} (fil)`)
+  }
+  // A question with a verb but no signed subject is said word for word.
+  assert.equal(say('WANT WHAT', 'en').text, 'Want what?')
+  assert.equal(say('WANT WHAT', 'en').source, 'word-for-word')
+  assert.equal(say('WHERE GO', 'en').text, 'Where go?')
+})
+
+test('signs -> text: what the signer signed still reads as a sentence', () => {
+  const cases = {
+    'IX-2 HOW': ['How are you?', 'Kumusta ka?'],
+    'HOW IX-2': ['How are you?', 'Kumusta ka?'],
+    // A pointing sign right before NAME owns it (owner camera test: "You name what?").
+    'IX-2 NAME WHAT': ['What is your name?', 'Ano ang pangalan mo?'],
+    'IX-1 NAME FS:JOHN': ['My name is John.', 'John ang pangalan ko.'],
+    'IX-1 TIRED': ['I am tired.', 'Pagod ako.'],
+    'IX-2 WANT WHAT': ['What do you want?', 'Ano ang gusto mo?'],
+    'IX-2 HELP IX-1 PLEASE': ['Please help me.', 'Pakiusap, tulungan mo ako.'],
+    'FS:AB HEARING': ['Ab is hearing.', 'Nakakarinig ang Ab.'],
+  }
+  for (const [signs, [en, fil]] of Object.entries(cases)) {
+    assert.equal(say(signs, 'en').text, en, `${signs} (en)`)
+    assert.equal(say(signs, 'fil').text, fil, `${signs} (fil)`)
+  }
+})
+
+test('spelled words: OK is a known word in both languages; other spelled words are names', () => {
+  const { SPELLED_WORDS, spelledWord } = load('src/services/nlp/signWords.ts')
+  const { SPELLED_LEXICON } = load('src/services/nlp/signLexicon.ts')
+  assert.deepEqual(Object.keys(SPELLED_WORDS).sort(), Object.keys(SPELLED_LEXICON).sort(), 'every known word has grammar facts')
+  assert.equal(spelledWord('FS:OK'), 'Okay')
+  assert.equal(spelledWord('FS:OK', 'fil'), 'Okay')
+  assert.equal(spelledWord('FS:VIC'), 'Vic')
+  assert.equal(say('FS:OK', 'en').text, 'Okay.')
+  assert.equal(say('FS:OK', 'fil').text, 'Okay.')
+  assert.equal(say('IX-1 FS:OK', 'en').text, 'I am okay.')
+  assert.equal(say('IX-1 FS:OK', 'fil').text, 'Okay ako.')
+  assert.equal(say('IX-1 FS:VIC', 'en').text, 'I am Vic.')
+})

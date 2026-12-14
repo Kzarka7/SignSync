@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useBlocker, useNavigate } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import { useTranslationStream } from '../hooks/useTranslationStream'
 import { useContinuousLiveRecognition } from '../hooks/useContinuousLiveRecognition'
 import { LIVE_SENTENCE_MODE, LIVE_SINGLE_MODEL, liveLabelFor, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
@@ -12,6 +13,8 @@ import { useSessionStore } from '../store/sessionStore'
 import { textToLabel } from '../services/signCorrections'
 import { saveCorrectionSynced, saveSessionSynced } from '../services/historySync'
 import { SavedSession } from '../types/session'
+import { completedSession, liveConversation, shouldGuardLeave } from '../services/liveConversation'
+import ConfirmDialog from '../components/shared/ConfirmDialog'
 import { ConversationMessage } from '../types/message'
 import LiveTopbar from '../components/live/LiveTopbar'
 import CameraPanel, { CameraNotices, cameraNotices } from '../components/live/CameraPanel'
@@ -43,9 +46,12 @@ const ECHO_GUARD_TAIL_MS = 300
 export default function LiveConversationPage() {
   const navigate = useNavigate()
   const { isReadyToBegin, conversationType, sessionName, cameraCheck, reset: resetSessionSetup } = useSessionSetupStore()
-  
+  // Set while the page ends the conversation itself, so its own navigation isn't asked about again.
+  const ending = useRef(false)
+
   useEffect(() => {
-    if (!isReadyToBegin) {
+    // After the conversation ends, the page is on its way to the Summary or the page the staff picked.
+    if (!isReadyToBegin && !ending.current) {
       navigate('/setup', { replace: true })
     }
   }, [isReadyToBegin, navigate])
@@ -320,39 +326,62 @@ export default function LiveConversationPage() {
     correctMessage(message.id, correctedLabel)
   }
 
-  function handleEnd() {
+  // Ends the conversation and saves it to History. Every way out of Live comes here: End conversation,
+  // a confirmed leave (sidebar, browser back) and closing or reloading the tab (pagehide).
+  function endConversation(): SavedSession {
+    ending.current = true
     capture.stop()
     synthesis.cancel()
     endSession()
+    useSessionStore.getState().endSession()
 
     const { sessionId, startedAt, elapsedSeconds } = useSessionStore.getState()
     const now = Date.now()
-    const startedAtMs = startedAt ?? now - elapsedSeconds * 1000
-    const confidences = messages
-      .map((m) => m.confidence)
-      .filter((c): c is number => typeof c === 'number')
-    const avgConfidence =
-      confidences.length > 0
-        ? Math.round(confidences.reduce((sum, c) => sum + c, 0) / confidences.length)
-        : null
-
-    const completedSession: SavedSession = {
-      id: sessionId ?? `session-${now}`,
-      sessionName: sessionName.trim() || 'Untitled session',
-      conversationType,
-      startedAt: new Date(startedAtMs).toISOString(),
-      endedAt: new Date(now).toISOString(),
-      durationSeconds: elapsedSeconds,
+    const session = completedSession({
+      sessionId: sessionId ?? `session-${now}`,
+      startedAtMs: startedAt ?? now - elapsedSeconds * 1000,
+      endedAtMs: now,
       messages,
-      phrasesUsed: messages.filter((m) => m.source === 'phrase').map((m) => m.text),
-      avgConfidence,
-      cameraCheck,
-    }
-    saveSessionSynced(completedSession)
-
-    resetSessionSetup() 
-    navigate(`/summary/${completedSession.id}`)
+      meta: { sessionName, conversationType, cameraCheck },
+    })
+    saveSessionSynced(session)
+    liveConversation.clear()
+    resetSessionSetup()
+    return session
   }
+  const endLatest = useRef(endConversation)
+  endLatest.current = endConversation
+
+  function handleEnd() {
+    navigate(`/summary/${endConversation().id}`)
+  }
+
+  // History needs the session's details even if the tab dies before End (recoverUnsavedConversation).
+  useEffect(() => {
+    const { sessionId, startedAt } = useSessionStore.getState()
+    if (isReadyToBegin && sessionId) liveConversation.describe(sessionId, { sessionName, conversationType, cameraCheck }, startedAt)
+  }, [isReadyToBegin, sessionName, conversationType, cameraCheck])
+
+  // Leaving for another page (sidebar, browser back) asks first, like End conversation.
+  const leave = useBlocker(({ currentLocation, nextLocation }) => shouldGuardLeave({
+    active: isReadyToBegin, ending: ending.current, from: currentLocation.pathname, to: nextLocation.pathname }))
+
+  // Reload or close: the browser asks where it allows it; if the page goes anyway, the conversation is saved.
+  useEffect(() => {
+    if (!isReadyToBegin) return
+    const ask = (event: BeforeUnloadEvent) => {
+      if (ending.current) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    const save = () => { if (!ending.current) endLatest.current() }
+    window.addEventListener('beforeunload', ask)
+    window.addEventListener('pagehide', save)
+    return () => {
+      window.removeEventListener('beforeunload', ask)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [isReadyToBegin])
 
   if (!isReadyToBegin) return null
 
@@ -403,6 +432,15 @@ export default function LiveConversationPage() {
 
   return (
     <div ref={pageRef} className="live-page scroll-mt-[var(--main-pad,1.5rem)]">
+      {/* Another page from the sidebar or browser back: the same question as End conversation.
+          Ending saves to History and goes where the staff was heading; Keep talking stays here. */}
+      {leave.state === 'blocked' && createPortal(
+        <ConfirmDialog title={t("End this conversation?")} confirmLabel={t("End conversation")} cancelLabel={t("Keep talking")}
+          onCancel={() => leave.reset()} onConfirm={() => { endConversation(); leave.proceed() }}>
+          {t("The conversation is saved to History and recognition stops. You can't continue it afterwards.")}
+        </ConfirmDialog>,
+        document.body,
+      )}
       {/* One switch between the halves. On the stage it waits top-right,
           just under the topbar; when the conversation comes into view it
           glides up to sit on the Statistics card's title strip (one

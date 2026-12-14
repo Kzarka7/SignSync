@@ -26,7 +26,7 @@ function plainWord(label: string) {
 }
 
 export function signWord(label: string, language: SpeechLanguage): string {
-  if (isSpelled(label)) return spelledWord(label)
+  if (isSpelled(label)) return spelledWord(label, language)
   if (language === 'fil') return FILIPINO[label] ?? ENGLISH_WORDS[label] ?? plainWord(label)
   return ENGLISH_WORDS[label] ?? plainWord(label)
 }

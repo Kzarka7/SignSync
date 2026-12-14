@@ -5,10 +5,22 @@ import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
 import { applyCorrection, applyGlossCorrection } from '../services/signCorrections'
 import { replaceOrAppend } from '../services/landmarks/transcriptDelivery'
+import { liveConversation } from '../services/liveConversation'
+
+const currentSessionId = () => useSessionStore.getState().sessionId ?? 'live'
 
 export function useTranslationStream(externalRecognition = false) {
   const [mode, setMode] = useState<RecognitionMode>('v5')
-  const [messages, setMessages] = useState<ConversationMessage[]>([])
+  // Live (externalRecognition) keeps its messages in liveConversation, so leaving the page and coming
+  // back, or a re-mount, shows the conversation so far; History saving reads the same store.
+  const [messages, setMessageState] = useState<ConversationMessage[]>(() => externalRecognition ? liveConversation.messages(currentSessionId()) : [])
+  const setMessages = useCallback((update: (previous: ConversationMessage[]) => ConversationMessage[]) => {
+    setMessageState(previous => {
+      const next = update(previous)
+      if (externalRecognition && next !== previous) liveConversation.save(currentSessionId(), next)
+      return next
+    })
+  }, [externalRecognition])
   const [connection, setConnection] = useState<'loading' | 'ready' | 'disconnected'>('loading')
   const [error, setError] = useState<string | null>(null)
   const [prediction, setPrediction] = useState<SignPrediction | null>(null)
@@ -63,7 +75,7 @@ export function useTranslationStream(externalRecognition = false) {
       if (timer.current) clearTimeout(timer.current)
       pending.current = null
     }
-  }, [attempt, clearPending, mode, externalRecognition])
+  }, [attempt, clearPending, mode, externalRecognition, setMessages])
 
   // `replaces`: a composed sign (PARENTS) takes the place of its first part's message (FATHER).
   const appendConfirmedSign = useCallback((entry: {requestId: string; label: string; score: number}, replaces?: string) => {
@@ -74,7 +86,7 @@ export function useTranslationStream(externalRecognition = false) {
       source:'sign',text:entry.label.replace(/_/g,' '),timestamp:new Date().toISOString(),
       confidence,confidenceBreakdown:{handSignRecognition:confidence}}
     setMessages(prev => replaceOrAppend(prev, message, replaces))
-  }, [externalRecognition])
+  }, [externalRecognition, setMessages])
 
   // A signed utterance read as one sentence (useSignedUtterance): one message,
   // its signs kept as glosses. Confidence is the weakest sign's: a sentence is
@@ -89,16 +101,16 @@ export function useTranslationStream(externalRecognition = false) {
       source: 'sign', text: utterance.sentence, timestamp: new Date().toISOString(),
       confidence, confidenceBreakdown: { handSignRecognition: confidence },
       glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })) }
-    setMessages(prev => [...prev, message])
-  }, [externalRecognition])
+    setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
+  }, [externalRecognition, setMessages])
 
   const correctGloss = useCallback((messageId: string, glossIndex: number, correctedLabel: string) => {
     setMessages(prev => applyGlossCorrection(prev, messageId, glossIndex, correctedLabel))
-  }, [])
+  }, [setMessages])
 
   const correctMessage = useCallback((messageId: string, correctedLabel: string) => {
     setMessages(prev => applyCorrection(prev, messageId, correctedLabel))
-  }, [])
+  }, [setMessages])
 
   const submitFingerspelling = (draft: string, letterScores: readonly number[]) => {
     const text = draft.trim()

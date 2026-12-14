@@ -147,6 +147,12 @@ export const SIGN_LEXICON: Readonly<Record<string, SignInfo>> = {
 }
 
 // Signs that carry their own negation: DONT_KNOW = KNOW + not.
+// Grammar facts for fingerspelled words with a reading of their own (signWords.ts SPELLED_WORDS):
+// "IX-1pl NO O K" -> "We aren't okay." / "Hindi tayo okay."
+export const SPELLED_LEXICON: Readonly<Record<string, SignInfo>> = {
+  OK: adj('okay', 'okay'),
+}
+
 export const NEGATIVE_SIGNS: Readonly<Record<string, string>> = {
   DONT_KNOW: 'KNOW', DONT_UNDERSTAND: 'UNDERSTAND', CANT: 'CAN', NOT_FINE: 'FINE',
 }
