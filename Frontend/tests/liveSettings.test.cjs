@@ -99,3 +99,12 @@ test('Live settings: the diagnostic log switch shows only in Developer mode; rec
   assert.match(dev, /aria-label="Diagnostic log"[^>]*|aria-checked="false"[^>]*aria-label="Diagnostic log"/)
   assert.match(dev, /role="switch" aria-checked="false" aria-label="Diagnostic log"/)
 })
+
+test('Live settings shows acceptance speed as a slider and its value, without the number box', () => {
+  const Dialog = load(path.resolve('src/components/live/LiveSettingsDialog.tsx'), { '/useAvatarRenderer': { AVATAR_SPEEDS: [0.75, 1, 1.25] } }).default
+  const html = renderToStaticMarkup(React.createElement(Dialog, { synthesis: synthesis(), language: 'en', onLanguage() {}, languageLocked: false,
+    avatarSpeed: 1, onAvatarSpeed() {}, onClose() {} }))
+  assert.doesNotMatch(html, /type="number"/)
+  assert.match(html, /type="range"/)
+  assert.match(html, /\d+ ms</)
+})

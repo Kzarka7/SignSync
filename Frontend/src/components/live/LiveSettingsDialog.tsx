@@ -103,7 +103,7 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           <div className="py-3">
             <p className="font-semibold text-ink">{t("Recognition")}</p>
             <p className="mb-2 text-sm text-text-2">{t("Applies when recognition next starts.")}</p>
-            <RecognitionSettingsFields idPrefix="live-recognition" />
+            <RecognitionSettingsFields idPrefix="live-recognition" numberInput={false} />
           </div>
           {developerMode && onDiagnostics && (
             <div className={row}>

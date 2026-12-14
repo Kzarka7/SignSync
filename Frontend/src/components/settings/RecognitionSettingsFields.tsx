@@ -5,7 +5,8 @@ import { t } from '../../i18n'
 // Minimum confidence and acceptance speed: in Settings > Recognition and in
 // Live settings (one component, one stored setting). A change applies when
 // recognition next starts.
-export default function RecognitionSettingsFields({ idPrefix = 'recognition' }: { idPrefix?: string }) {
+// numberInput: Settings also has a number box for exact values; Live settings shows the value as text.
+export default function RecognitionSettingsFields({ idPrefix = 'recognition', numberInput = true }: { idPrefix?: string; numberInput?: boolean }) {
   const [recognition, setRecognition] = useState(getRecognitionSettings)
   const [acceptanceDraft, setAcceptanceDraft] = useState<string | null>(null)
 
@@ -40,7 +41,7 @@ export default function RecognitionSettingsFields({ idPrefix = 'recognition' }: 
           <label htmlFor={`${idPrefix}-speed-slider`}>{t("Acceptance speed")}</label>
           <span className="inline-flex items-center gap-2 tabular-nums">
             {recognition.acceptanceMs === DEFAULT_RECOGNITION_SETTINGS.acceptanceMs && <span className="text-sm font-normal text-text-2">{t("Default")}</span>}
-            <input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
+            {numberInput ? <><input type="number" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
               aria-label={t("Acceptance speed in milliseconds")}
               aria-describedby={`${idPrefix}-speed-help`}
               className="min-h-11 w-24 rounded-lg border border-border bg-white px-2 text-right"
@@ -53,7 +54,7 @@ export default function RecognitionSettingsFields({ idPrefix = 'recognition' }: 
                   event.currentTarget.blur()
                 }
               }} />
-            <span aria-hidden="true">ms</span>
+            <span aria-hidden="true">ms</span></> : <span className="inline-flex min-h-11 items-center">{recognition.acceptanceMs} ms</span>}
           </span>
         </div>
         {/* The slider moves 10 ms at a time; its first stop is 1 ms (the minimum). The number box takes any value. */}
