@@ -1,4 +1,6 @@
-import type { ConversationMessage } from '../types/message'
+import type { ConversationMessage, SignedGloss } from '../types/message'
+import { joinLetters } from './nlp/contextDecoder'
+import { signsToSentenceDetailed } from './speech/signSpeech'
 
 // Sign corrections made in Live Conversation: the model's guess and the sign
 // the user says was really signed. Kept in localStorage and exported as JSON
@@ -17,7 +19,21 @@ export interface SignCorrection {
   model: string
   recognizedAt: string // ISO 8601, when the sign was recognized
   correctedAt: string // ISO 8601
+  // One sign of a signed sentence (message.glosses): messageId is then that
+  // sign's own id, and these say where it sat and how it had been read.
+  utteranceId?: string
+  glossIndex?: number
+  // What the sentence decoder read the sign as (TWO when the model said V).
+  reading?: string
+  // 'model': the model's label was used; 'class' / 'context': the decoder
+  // changed it. With predictedLabel this tells a model error (predicted is
+  // wrong) from a decoder error (predicted right, reading wrong).
+  decodedBy?: 'model' | 'class' | 'context'
 }
+
+// A correction back to what was shown is no correction: it removes any earlier one.
+export const correctionUnchanged = (correction: SignCorrection) =>
+  correction.correctedLabel === (correction.reading ?? correction.predictedLabel)
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 
@@ -51,7 +67,7 @@ function writeCorrections(corrections: SignCorrection[], storage: Storage | null
 // removes it (the model was right after all).
 export function saveCorrection(correction: SignCorrection, storage: Storage | null = defaultStorage()): SignCorrection[] {
   const others = getCorrections(storage).filter(c => c.messageId !== correction.messageId)
-  const next = correction.correctedLabel === correction.predictedLabel ? others : [...others, correction]
+  const next = correctionUnchanged(correction) ? others : [...others, correction]
   writeCorrections(next, storage)
   return next
 }
@@ -78,6 +94,28 @@ export function applyCorrection(messages: ConversationMessage[], messageId: stri
     const text = labelToText(correctedLabel)
     const { correctedFrom: _previous, ...rest } = message
     return text === original ? { ...rest, text } : { ...rest, text, correctedFrom: original }
+  })
+}
+
+// Corrects one sign of a signed sentence and builds the sentence again from
+// the signs as they now stand (the user's label is taken as it is, not re-read
+// in context). The message remembers its first sentence; the sign remembers
+// what it was read as. Correcting a sign back to that clears its marker, and
+// the message's marker once no sign is corrected.
+export function applyGlossCorrection(messages: ConversationMessage[], messageId: string, glossIndex: number,
+  correctedLabel: string): ConversationMessage[] {
+  return messages.map(message => {
+    const gloss = message.glosses?.[glossIndex]
+    if (message.id !== messageId || message.source !== 'sign' || !gloss) return message
+    const original = gloss.correctedFrom ?? gloss.label
+    const { correctedFrom: _previous, ...plain } = gloss
+    const corrected: SignedGloss = correctedLabel === original ? { ...plain, label: original } : { ...plain, label: correctedLabel, correctedFrom: original }
+    const glosses = message.glosses!.map((existing, index) => index === glossIndex ? corrected : existing)
+    const labels = joinLetters(glosses.map(g => g.label), glosses.map(() => 0))
+    const text = signsToSentenceDetailed(labels, 'en').text || message.text
+    const { correctedFrom: firstText, ...rest } = message
+    const anyCorrected = glosses.some(g => g.correctedFrom)
+    return anyCorrected ? { ...rest, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, glosses, text: firstText ?? text }
   })
 }
 
