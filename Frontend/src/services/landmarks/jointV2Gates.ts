@@ -236,7 +236,10 @@ export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boole
   letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean; poss3Check?: boolean } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
-  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, poss3Check: true,
+  // No re-emit on withdrawal: joint v2 only. Off for joint v3 (Live) by the owner 2026-12-15: on joint v3 it only ever
+  // blocked good signs (Live: POSS-1, IX-1, GO; 12-13 Lab: NOT_FINE, PERSON, PLEASE, LEARN) and caught no wrong one.
+  const v3 = (Object.values(JOINT_V3_MODES) as string[]).includes(mode)
+  return { staticMotionCheck: true, motionProfile: 'motion-e', ...(v3 ? {} : { noReemitWhileWithdrawing: true }), poss1Check: true, poss3Check: true,
     ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
     // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
     // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
