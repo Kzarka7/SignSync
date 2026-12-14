@@ -115,7 +115,8 @@ export default function SettingsPage() {
                       <span aria-hidden="true">ms</span>
                     </span>
                   </div>
-                  <input id="recognition-speed-slider" type="range" {...RECOGNITION_SETTING_LIMITS.acceptanceMs}
+                  {/* The slider moves 10 ms at a time (10–1000); the number box still takes any value. */}
+                  <input id="recognition-speed-slider" type="range" min={10} max={RECOGNITION_SETTING_LIMITS.acceptanceMs.max} step={10}
                     aria-valuetext={t('{n} milliseconds', { n: recognition.acceptanceMs })}
                     aria-describedby="recognition-speed-help" className="block w-full accent-signal"
                     value={recognition.acceptanceMs}

@@ -341,3 +341,8 @@ html.high-contrast .home-panel { background-image: none; box-shadow: none; borde
 @media (prefers-reduced-motion: reduce) {
   .reading-dot { animation-name: reading-fade; transform: scale(0.8); }
 }
+
+/* Learn: the Replay arrow turns once (sign ended, or replayed). */
+@keyframes replay-spin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+.replay-spin { animation: replay-spin 600ms cubic-bezier(0.23, 1, 0.32, 1) 1; }
+@media (prefers-reduced-motion: reduce) { .replay-spin { animation: none; } }
