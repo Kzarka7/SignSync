@@ -180,8 +180,12 @@ test('no second sign from the same segment while the hand withdraws (joint modes
       } })
     for (let t = 0; t <= 2375; t += 25) {
       const progress = Math.max(0, Math.min(1, (t - 1050) / 200)), entry = .12 * Math.min(1, t / 150)
-      // Sideways: the next sign. Down: the hand dropping back after the sign.
-      const f = direction === 'sideways' ? frame(t, entry + .48 * progress, 0) : frame(t, entry, .48 * progress)
+      // Sideways: the next sign. Down: the hand falling back to rest until it leaves the view.
+      // Chest: the next sign placed lower (e.g. POSS-1 after WAVE_GREETING): it drops, then settles.
+      let f
+      if (direction === 'sideways') f = frame(t, entry + .48 * progress, 0)
+      else if (direction === 'chest') f = frame(t, entry, .48 * progress)
+      else { f = frame(t, entry, Math.max(0, (t - 1050) / 900)); if (t > 1050 + 900 * 1.4) f.features[100] = 0 }
       await session.observeFeatures(f)
     }
     return JSON.parse(JSON.stringify(session.report()))
@@ -190,7 +194,11 @@ test('no second sign from the same segment while the hand withdraws (joint modes
   assert.deepEqual(sideways.transcript.map(e => e.label), ['IX-3', 'IX-3pl'])
   const down = await run('lab-joint-v2-signs', 'down')
   assert.deepEqual(down.transcript.map(e => e.label), ['IX-3'])
-  assert.ok(down.rows.some(row => row.reason === 'withdrawal_reemit_suppressed' && row.withdrawalDrop >= .15))
+  assert.ok(down.rows.some(row => row.reason === 'withdrawal_reemit_suppressed' && row.withdrawalDrop >= .15
+    && row.withdrawalTail.tailDescent >= .03))
+  // Owner's 2026-12-15 Live log: POSS-1 / IX-1 on the chest after a higher sign were vetoed on every window.
+  const chest = await run('lab-joint-v2-signs', 'chest')
+  assert.deepEqual(chest.transcript.map(e => e.label), ['IX-3', 'IX-3pl'], 'a sign placed lower is printed once settled')
   // Other models are unchanged: the 100-sign Lab mode still emits the second label on the same motion.
   const other = await run('lab-signs100-motion-e-v1', 'down')
   assert.deepEqual(other.transcript.map(e => e.label), ['IX-3', 'IX-3pl'])

@@ -75,3 +75,20 @@ test('session: a second sign that dips down and comes back up is printed, not lo
   assert.ok(report.rows.some(row => row.reason === 'withdrawal_reemit_suppressed'), 'the dip is vetoed while the hand is low')
   assert.deepEqual(report.transcript.map(e => e.label), ['MY', 'NAME'])
 })
+
+test('step 4: a drop is a withdrawal only while the hand still falls, settles at rest, or fades out', () => {
+  const { checkWithdrawal, WITHDRAWAL_SETTINGS } = load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+  const path_ = ys => ys.map((y, i) => frame(i * 30, 0, y))
+  // Falls .6 and settles on the chest (POSS-1 after a wave): not a withdrawal.
+  assert.equal(checkWithdrawal(path_([0, .2, .4, .6, .6, .6, .6, .6, .6, .6])).withdrawing, false)
+  // Still falling at the end: withdrawal.
+  assert.equal(checkWithdrawal(path_([0, .1, .2, .3, .4, .5, .6, .7, .8, .9])).withdrawing, true)
+  // Settled below restY: at rest.
+  const low = WITHDRAWAL_SETTINGS.restY + .1
+  assert.equal(checkWithdrawal(path_([0, .5, low, low, low, low, low, low, low])).withdrawing, true)
+  // The hand fades out at the end (too few tracked frames to measure): withdrawal.
+  const fading = path_([0, .2, .4, .6, .6, .6, .6, .6, .6, .6]); fading.slice(-6).forEach(f => { f.features[100] = 0 })
+  assert.equal(checkWithdrawal(fading).withdrawing, true)
+  // Small drop: never a withdrawal.
+  assert.equal(checkWithdrawal(path_([0, .05, .1, .12, .14])).withdrawing, false)
+})

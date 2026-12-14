@@ -4,7 +4,7 @@ import { FEATURE_ORDER, toFeatureVector } from './normalize'
 import { assessNumberHold, holdMotion, NUMBER_HOLD_SETTINGS, type NumberHoldEvidence } from './numberHold'
 import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN_MOTION_SETTINGS, type MotionProfile,
   type SignMotionEvidence } from './signMotionEvidence'
-import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence,
+import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, checkWithdrawal, type LetterHoldEvidence,
   type LetterHoldSettings, isHeldSign, HELD_REPEAT_DEPARTURE, applyPoss1Check, POSS1_SETTINGS, type Poss1Evidence,
   applyPoss3Check, POSS3_SETTINGS, type Poss3Evidence } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
@@ -30,6 +30,8 @@ export type DiagnosticRow = Omit<RecognitionWindow, 'frames'> & ActivityDecision
   // sign from the same segment.
   letterHold?: LetterHoldEvidence | null
   withdrawalDrop?: number | null
+  // The hand's fall over the last tailMs and its end height (shoulder widths), for tuning WITHDRAWAL_SETTINGS.
+  withdrawalTail?: { tailDescent: number | null; endY: number | null } | null
   // Joint Signs/All modes: POSS-1 vs PLEASE by the wrist's movement in the last 300 ms (jointV2Gates.ts applyPoss1Check).
   poss1?: Poss1Evidence | null
   // Joint Signs/All modes, experimental: POSS-3 vs POSS-3pl by the wrist's sideways range (applyPoss3Check).
@@ -315,6 +317,7 @@ export function createDiagnosticSession(options: {
     if (!blocked && !preview && belowMinimumConfidence && !prediction?.rejectionReason) blocked = 'below_minimum_confidence'
     let decision: ActivityDecision
     let rowWithdrawalDrop: number | null = null
+    let rowWithdrawalTail: { tailDescent: number | null; endY: number | null } | null = null
     if (window.segmentId !== undefined) {
       const sid = window.segmentId
       let currentPolicy = segmentPolicies.get(sid)
@@ -396,8 +399,11 @@ export function createDiagnosticSession(options: {
         const duplicate = followingSign && prediction?.label === lastSegmentLabel && !(fingerspelling && transitionStart !== null)
           && !heldRepeat
         // Joint v2: a further sign from the same segment while the signing hand drops back is the withdrawal, not a sign.
-        rowWithdrawalDrop = options.noReemitWhileWithdrawing && followingSign ? withdrawalDrop(window.frames) : null
-        const withdrawing = rowWithdrawalDrop !== null && rowWithdrawalDrop >= WITHDRAWAL_SETTINGS.drop
+        // Only while the hand is still falling or has settled at rest (acceptance plan step 4), not a sign placed lower.
+        const withdrawal = options.noReemitWhileWithdrawing && followingSign ? checkWithdrawal(window.frames) : null
+        rowWithdrawalDrop = withdrawal?.drop ?? null
+        rowWithdrawalTail = withdrawal ? { tailDescent: withdrawal.tailDescent, endY: withdrawal.endY } : null
+        const withdrawing = withdrawal?.withdrawing === true
         if (duplicate && motionProfile === 'motion-e' && SETTLING_WORDS_E.has(lastSegmentLabel ?? '')) reanchorToSettle = true
         const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate && !withdrawing
         // A withdrawal veto prints nothing, so the segment's policy must not keep the sign latched (acceptance plan step 3).
@@ -454,7 +460,7 @@ export function createDiagnosticSession(options: {
       ...(options.letterHoldGate ? { letterHold } : {}),
       ...(options.poss1Check ? { poss1 } : {}),
       ...(options.poss3Check ? { poss3 } : {}),
-      ...(options.noReemitWhileWithdrawing ? { withdrawalDrop: rowWithdrawalDrop } : {}) }
+      ...(options.noReemitWhileWithdrawing ? { withdrawalDrop: rowWithdrawalDrop, withdrawalTail: rowWithdrawalTail } : {}) }
     if (storeModelInput && requestId && prediction) {
       if (storedModelInputs < MODEL_INPUT_EXPORT.maxRows) {
         (row as DiagnosticRow).modelInputFrames = compactModelInput(modelFrames); storedModelInputs++
