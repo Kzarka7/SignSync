@@ -254,7 +254,7 @@ export default function LiveConversationPage() {
   // Recognition stopped (button, Esc, mode switch): say the signs so far
   // instead of waiting out the pause.
   const { flushSigns } = signToSpeech
-  const { end: endUtterance, setHandsDown } = signed
+  const { end: endUtterance, setHandsDown, setSigning } = signed
   useEffect(() => {
     if (!capture.running) { flushSigns(); endUtterance() }
   }, [capture.running, flushSigns, endUtterance])
@@ -265,6 +265,8 @@ export default function LiveConversationPage() {
   // Hands out of view lets a finished sentence end without waiting out the pause.
   const handsDown = feed.enabled && feed.cameraReady && !feed.handsDetected
   useEffect(() => setHandsDown(handsDown), [handsDown, setHandsDown])
+  // While a sign is being made the next one is on its way: the pause waits for it.
+  useEffect(() => setSigning(capture.signing), [capture.signing, setSigning])
 
   // Echo guard: an open mic must not transcribe SignSync's own voice. The
   // mic is muted while speaking and for a short tail after, since the

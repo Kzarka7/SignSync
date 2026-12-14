@@ -6,7 +6,10 @@ import type { ParseState } from './signsToText'
 //   - hands down (no hands in view) for `handsDownMs`, unless the sentence
 //     is clearly unfinished (IX-1 WANT ...), which waits for its pause
 //   - no new sign for a pause that depends on the sentence so far:
-//     terminal (THANK_YOU, a question word at the end) < complete < incomplete
+//     terminal (THANK_YOU, a question word at the end) < complete < incomplete.
+//     The pause counts only while no sign is being made (setSigning): on the
+//     2026-12-13 camera runs confirmed signs land ~2.2 s apart even with the
+//     hands up, so a pause counted from each confirmation cut every sentence.
 //   - `maxSigns` signs in one utterance
 // Starting values; tune them against recorded camera runs.
 
@@ -16,6 +19,8 @@ export const UTTERANCE_END_SETTINGS = {
   pauseCompleteMs: 1200,
   pauseIncompleteMs: 2500,
   maxSigns: 12,
+  // Longest wait while a sign is being made, in case its segment never closes.
+  maxSigningHoldMs: 6000,
 }
 export type UtteranceEndSettings = typeof UTTERANCE_END_SETTINGS
 export type UtteranceEndReason = 'pause' | 'hands-down' | 'max-signs' | 'ended'
@@ -42,6 +47,7 @@ export function createUtteranceEndDetector({ onEnd, classify, timers, settings =
   }
   let signs = 0
   let handsDown = false
+  let signing = false
   let pauseTimer: unknown = null
   let handsTimer: unknown = null
 
@@ -57,20 +63,32 @@ export function createUtteranceEndDetector({ onEnd, classify, timers, settings =
     cancel(handsTimer); handsTimer = null
     if (handsDown && signs && classify() !== 'incomplete') handsTimer = clock.setTimeout(() => finish('hands-down'), settings.handsDownMs)
   }
+  // The pause counts only while no sign is being made; during a sign only the
+  // long safety limit runs, in case a segment never closes.
+  function armPause() {
+    cancel(pauseTimer); pauseTimer = null
+    if (signs) pauseTimer = clock.setTimeout(() => finish('pause'), signing ? settings.maxSigningHoldMs : pauseFor(classify(), settings))
+  }
 
   return {
     // A sign was added (or replaced) in the utterance; call after the readings are updated.
     signAdded() {
       signs++
       if (signs >= settings.maxSigns) { finish('max-signs'); return }
-      cancel(pauseTimer)
-      pauseTimer = clock.setTimeout(() => finish('pause'), pauseFor(classify(), settings))
+      armPause()
       armHands()
     },
     setHandsDown(down: boolean) {
       if (down === handsDown) return
       handsDown = down
       armHands()
+    },
+    // A sign is being made (the recognizer has a gesture segment open): the
+    // next sign is on its way, so the pause waits until the segment closes.
+    setSigning(active: boolean) {
+      if (active === signing) return
+      signing = active
+      armPause()
     },
     // Ends the utterance now (recognition stopped, staff replies).
     end() { finish('ended') },

@@ -98,3 +98,23 @@ test('end() ends at once, only when there are signs; max signs ends a long run',
   m.sign(Array(S.maxSigns).fill('GOOD').join(' '))
   assert.deepEqual(m.ends, ['max-signs'])
 })
+
+test('the pause waits while a sign is being made, and counts from when it ends', () => {
+  const t = setup()
+  t.sign('IX-1')
+  t.detector.setSigning(true) // the next sign starts
+  t.clock.advance(S.pauseIncompleteMs + 500)
+  assert.deepEqual(t.ends, [], 'no end while a sign is in progress (camera runs: ~2.2 s between confirmations)')
+  t.sign('TIRED')
+  t.detector.setSigning(false)
+  t.clock.advance(S.pauseCompleteMs - 1)
+  assert.deepEqual(t.ends, [])
+  t.clock.advance(1)
+  assert.deepEqual(t.ends, ['pause'])
+
+  const stuck = setup()
+  stuck.sign('IX-1')
+  stuck.detector.setSigning(true)
+  stuck.clock.advance(S.maxSigningHoldMs)
+  assert.deepEqual(stuck.ends, ['pause'], 'a segment that never closes still ends the utterance')
+})

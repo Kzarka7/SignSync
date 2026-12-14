@@ -85,8 +85,10 @@ export function useSignedUtterance({ speak, onFinal, context }: {
 
   // Hands out of view: lets a finished sentence end without waiting for the pause.
   const setHandsDown = useCallback((down: boolean) => detector.current!.setHandsDown(down), [])
+  // A sign is being made: the pause before the sentence ends waits for it.
+  const setSigning = useCallback((active: boolean) => detector.current!.setSigning(active), [])
   // Recognition stopped or staff replies: finish the sentence signed so far.
   const end = useCallback(() => detector.current!.end(), [])
 
-  return { add, setHandsDown, end, utterance }
+  return { add, setHandsDown, setSigning, end, utterance }
 }
