@@ -2,7 +2,7 @@
 // recognitionSettings.ts) rather than the backend settings row, because the
 // available voices are a property of this browser, not of the user account.
 export type SpeechLanguage = 'en' | 'fil'
-export type SpeechRate = 0.75 | 1 | 1.25
+export type SpeechRate = 0.5 | 0.75 | 1 | 1.25 | 1.5
 
 export interface SpeechOutputSettings {
   language: SpeechLanguage
@@ -23,7 +23,7 @@ export const SPEECH_LANGUAGES: { value: SpeechLanguage; label: string; short: st
   { value: 'en', label: 'English', short: 'EN' },
   { value: 'fil', label: 'Filipino', short: 'FIL' },
 ]
-export const SPEECH_RATES: readonly SpeechRate[] = [0.75, 1, 1.25]
+export const SPEECH_RATES: readonly SpeechRate[] = [0.5, 0.75, 1, 1.25, 1.5]
 
 export const DEFAULT_SPEECH_OUTPUT_SETTINGS: SpeechOutputSettings = {
   language: 'en',

@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react'
-import { ReplayButton, Segmented, SIGN_CHIP, speedOptions } from './LiveControls'
-import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
+import { ReplayButton, SIGN_CHIP } from './LiveControls'
+import { useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
 import { t } from '../../i18n'
 import StagePanel from './StagePanel'
@@ -24,7 +24,7 @@ interface AvatarPanelProps {
 // plays (speed, replay, the signs for the last message) and staff's reply
 // (quick phrases and the reply box) right under it.
 export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '', onReplay }: AvatarPanelProps) {
-  const { isPlaying, render, replay: replaySigns, tokens, current, letter, speed, setSpeed } = avatar
+  const { isPlaying, render, replay: replaySigns, tokens, current, letter } = avatar
   const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
 
   // Every new spoken message or quick phrase is turned into signs once.
@@ -39,7 +39,6 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} />
-          <Segmented label={t("Avatar speed")} options={speedOptions(AVATAR_SPEEDS)} value={speed} onChange={setSpeed} />
         </div>
       </div>
 

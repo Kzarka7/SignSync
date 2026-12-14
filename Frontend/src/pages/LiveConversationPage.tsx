@@ -25,6 +25,8 @@ import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
+import LiveSettingsDialog from '../components/live/LiveSettingsDialog'
+import type { SpeechLanguage } from '../services/speech/speechOutputSettings'
 import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
@@ -36,7 +38,7 @@ import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-r
 import AvatarView from '../components/avatar/AvatarView'
 import { useStageFullscreen } from '../hooks/useStageFullscreen'
 import LiveCaption from '../components/live/LiveCaption'
-import { CAPTION_HOLD_MS, captionSource, messageForSpoken, messageSpeech, pickCaption, unspokenStaffMessages, type CaptionReplay } from '../services/liveCaption'
+import { CAPTION_HOLD_MS, captionSource, messageSpeech, pickCaption, unspokenStaffMessages, type CaptionReplay } from '../services/liveCaption'
 import { readingPhase, liveStatus } from '../services/liveReading'
 import SignerCard from '../components/live/SignerCard'
 
@@ -308,10 +310,11 @@ export default function LiveConversationPage() {
     speak(said.text, said.language)
     setCaptionReplay({ message, at: Date.now() })
   }
-  function replayLastSpoken() {
-    const message = messageForSpoken(messages, synthesis.lastSpoken?.text, staffLanguage)
-    if (message) replayMessage(message)
-    else synthesis.replay()
+  // Live settings overlay. One language for both sides: reading aloud and the microphone (and so quick phrases).
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  function setConversationLanguage(language: SpeechLanguage) {
+    synthesis.setLanguage(language)
+    speech.setInputLanguage(language)
   }
   function replayAvatar() {
     avatar.replay()
@@ -478,6 +481,11 @@ export default function LiveConversationPage() {
     <div ref={pageRef} className="live-page scroll-mt-[var(--main-pad,1.5rem)]">
       {/* Another page from the sidebar or browser back: the same question as End conversation.
           Ending saves to History and goes where the staff was heading; Keep talking stays here. */}
+      {settingsOpen && (
+        <LiveSettingsDialog synthesis={synthesis} language={synthesis.settings.language} onLanguage={setConversationLanguage}
+          languageLocked={speech.isListening} avatarSpeed={avatar.speed} onAvatarSpeed={avatar.setSpeed}
+          onClose={() => setSettingsOpen(false)} />
+      )}
       {leave.state === 'blocked' && createPortal(
         <ConfirmDialog title={t("End this conversation?")} confirmLabel={t("End conversation")} cancelLabel={t("Keep talking")}
           onCancel={() => leave.reset()} onConfirm={() => { endConversation(); leave.proceed() }}>
@@ -515,7 +523,7 @@ export default function LiveConversationPage() {
             and belongs to the stage: it scrolls away with it when the
             conversation is in view. */}
         <div ref={topbarRef} className="relative z-30 md:absolute md:inset-x-3 md:top-3">
-        <LiveTopbar onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
+        <LiveTopbar onSettings={() => setSettingsOpen(true)} onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
           starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
         >
           {/* Joint v3 profile: one model, so no Signs / Fingerspelling choice (liveRecognitionPolicy.ts). */}
@@ -594,7 +602,8 @@ export default function LiveConversationPage() {
               </div>
             ) : <SignerCard phase={reading} lastSign={lastSign} pendingGlosses={pendingGlosses} />}
             {/* Sign -> speech output belongs with the signer's side. */}
-            <div><SpeakAloudControl synthesis={synthesis} onReplay={replayLastSpoken} /></div>
+            {/* Replays the signer's last sentence; Avatar and reply's replay is staff's side. */}
+            <SpeakAloudControl synthesis={synthesis} canReplay={!!lastSign} onReplay={() => { if (lastSign) replayMessage(lastSign) }} />
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
             <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
               aria-label={feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}

@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ConfirmDialog from '../shared/ConfirmDialog'
 import { exitStageFullscreen, toggleStageFullscreen, useStageFullscreen } from '../../hooks/useStageFullscreen'
-import { Clock, Download, LogOut, Maximize, Minimize } from 'lucide-react'
+import { Clock, Download, LogOut, Maximize, Minimize, Settings } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
 import { useSessionSetupStore } from '../../store/sessionSetupStore'
@@ -20,10 +20,12 @@ interface LiveTopbarProps {
   children?: ReactNode
   // Placed after the page controls (Live: the Conversation / Sign recognition jump).
   extra?: ReactNode
+  // Opens Live settings (languages, reading aloud, speeds), left of full screen.
+  onSettings?: () => void
   className?: string
 }
 
-export default function LiveTopbar({ onEnd, onExport, recognition, children, extra, className = '' }: LiveTopbarProps) {
+export default function LiveTopbar({ onEnd, onExport, recognition, children, extra, onSettings, className = '' }: LiveTopbarProps) {
   const { elapsedSeconds, tick, endSession } = useSessionStore()
   const { conversationType, sessionName } = useSessionSetupStore()
 
@@ -67,6 +69,11 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
       <div className="flex shrink-0 items-center justify-end gap-2">
         {children}
         {extra}
+        {onSettings && (
+          <Button size="sm" className="icon-btn" onClick={onSettings} aria-haspopup="dialog" aria-label={t("Live settings")} title={t("Live settings")}>
+            <Settings size={16} aria-hidden="true" />
+          </Button>
+        )}
         <Button size="sm" className="icon-btn" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
           aria-label={fullscreen ? t("Exit full screen") : t("Full screen")} title={fullscreen ? t("Exit full screen") : t("Full screen")}>
           {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
