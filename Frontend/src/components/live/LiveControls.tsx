@@ -37,7 +37,9 @@ export function Segmented<T extends string | number>({ label, options, value, on
 export const speedOptions = <T extends number>(speeds: readonly T[]) => speeds.map(speed => ({ value: speed, label: `${speed}x` }))
 
 // Replay (or stop while playing): the same icon and 44 x 44 size everywhere on Live.
-export function ReplayButton({ playing = false, onClick, label, stopLabel, disabled }: {
+// With `text`, the button shows a word beside the icon (Avatar and reply: "Replay").
+export function ReplayButton({ playing = false, onClick, label, stopLabel, disabled, text }: {
+  text?: string
   playing?: boolean
   onClick: () => void
   label: string
@@ -47,8 +49,9 @@ export function ReplayButton({ playing = false, onClick, label, stopLabel, disab
   const name = playing && stopLabel ? stopLabel : label
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={name} title={name}
-      className="icon-btn inline-flex items-center justify-center rounded-lg border border-border bg-surface text-text-2 transition-colors duration-150 enabled:hover:bg-sky disabled:opacity-55">
+      className={`${text ? 'gap-1.5 px-3 text-sm font-semibold' : 'icon-btn'} inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface text-text-2 transition-colors duration-150 enabled:hover:bg-sky disabled:opacity-55`}>
       {playing && stopLabel ? <Square aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+      {text}
     </button>
   )
 }

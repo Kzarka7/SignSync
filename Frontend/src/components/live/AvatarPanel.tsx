@@ -36,12 +36,6 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
 
   return (
     <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} />
-        </div>
-      </div>
-
       {tokens.length > 0 ? (
         <div className="tint-card rounded-lg px-3 py-2.5">
           <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
@@ -80,6 +74,11 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
       ) : (
         <p className="text-base text-text-2">{t("When staff speak or type, the avatar signs it.")}</p>
       )}
+
+      {/* Replay sits under the signs it plays again. */}
+      <div>
+        <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} text={t("Replay")} />
+      </div>
 
       {children}
     </StagePanel>
