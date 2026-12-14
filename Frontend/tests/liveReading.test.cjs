@@ -56,17 +56,34 @@ test('the live status says what the recognizer or the mic is doing', () => {
 const sentence = { id: 'm', sessionId: 's', source: 'sign', text: 'What is your name?', confidence: 99.2, timestamp: '2026-12-14T00:00:00Z',
   glosses: [{ label: 'IX-2', score: 0.99 }, { label: 'NAME', score: 0.99 }, { label: 'WHAT', score: 0.99 }] }
 
-test('the card shows dots while reading and the final sentence, confidence and glosses after', () => {
-  const reading = renderToStaticMarkup(React.createElement(SignerCard, { phase: 'reading', lastSign: sentence, pendingGlosses: ['IX-2', 'NAME'] }))
-  assert.match(reading, /data-reading-dots/)
+test('while reading, each sign so far is a bold chip followed by the dots', () => {
+  const reading = renderToStaticMarkup(React.createElement(SignerCard, { phase: 'reading', lastSign: sentence, pendingGlosses: ['IX-2', 'COMMUNICATION'] }))
+  assert.match(reading, /data-pending/)
+  assert.match(reading, /font-extrabold[^>]*>IX-2<\/li>.*font-extrabold[^>]*>COMMUNICATION<\/li>.*data-reading-dots/s)
   assert.doesNotMatch(reading, /What is your name/)
-  assert.match(reading, /IX-2 NAME/)
+  assert.doesNotMatch(reading, /data-glosses/)
+  // No sign yet: the dots alone.
+  const first = renderToStaticMarkup(React.createElement(SignerCard, { phase: 'reading' }))
+  assert.match(first, /data-reading-dots/)
+  assert.doesNotMatch(first, /font-extrabold[^>]*>[A-Z]/)
+})
+
+test('once final: the sentence large, its confidence, and its signs as quiet chips', () => {
   const final = renderToStaticMarkup(React.createElement(SignerCard, { phase: 'waiting', lastSign: sentence }))
   assert.doesNotMatch(final, /data-reading-dots/)
   assert.match(final, /What is your name\?/)
   assert.match(final, /High · 99%/)
-  assert.match(final, /IX-2 NAME WHAT/)
+  assert.match(final, /data-glosses/)
+  assert.match(final, /text-text-2[^>]*>IX-2<\/li>/)
+  assert.doesNotMatch(final, /opacity-60/)
   assert.equal(glossLine(sentence), 'IX-2 NAME WHAT')
+})
+
+test('the final sentence shows in the language it was spoken in', () => {
+  const fil = { ...sentence, text: 'Thank you.', spoken: { text: 'Salamat.', language: 'fil' } }
+  const html = renderToStaticMarkup(React.createElement(SignerCard, { phase: 'off', lastSign: fil }))
+  assert.match(html, /Salamat\./)
+  assert.doesNotMatch(html, /Thank you/)
 })
 
 test('the wave respects reduced motion', () => {

@@ -29,6 +29,7 @@ export interface FinishedUtterance {
   sentence: string
   // In the speech output language: what the caption shows and the voice says.
   spoken: string
+  spokenLanguage: 'en' | 'fil'
   source: SentenceSource
   reason: UtteranceEndReason
 }
@@ -65,7 +66,7 @@ export function useSignedUtterance({ speak, onFinal, context }: {
       const spoken = settings.language === 'en' ? english : signsToSentenceDetailed(final.labels, settings.language)
       setUtterance({ glosses: display(final.labels), sentence: spoken.text, source: spoken.source })
       if (spoken.text && settings.autoSpeak) speakRef.current(spoken.text)
-      if (english.text) onFinalRef.current({ ...final, sentence: english.text, spoken: spoken.text, source: english.source, reason })
+      if (english.text) onFinalRef.current({ ...final, sentence: english.text, spoken: spoken.text, spokenLanguage: settings.language, source: english.source, reason })
     },
   })
 

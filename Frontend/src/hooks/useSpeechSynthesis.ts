@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSpeechSynthesisService } from '../services/speech/speechSynthesisService'
 import { pickVoice, SPEECH_LANG_TAGS, voicesForLanguage } from '../services/speech/speechVoices'
 import {
-  getSpeechOutputSettings, SpeechLanguage, subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
+  getSpeechOutputSettings, SpeechLanguage, SpeechRate, subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
 } from '../services/speech/speechOutputSettings'
 
 export interface SpokenUtterance {
@@ -129,6 +129,9 @@ export function useSpeechSynthesis() {
   const setLanguage = useCallback((language: SpeechLanguage) => {
     setSettings(updateSpeechOutputSettings({ language }))
   }, [])
+  const setRate = useCallback((rate: SpeechRate) => {
+    setSettings(updateSpeechOutputSettings({ rate }))
+  }, [])
   const setAutoSpeak = useCallback((autoSpeak: boolean) => {
     setSettings(updateSpeechOutputSettings({ autoSpeak }))
   }, [])
@@ -149,6 +152,7 @@ export function useSpeechSynthesis() {
     cancel,
     setLanguage,
     setAutoSpeak,
+    setRate,
   }
 }
 

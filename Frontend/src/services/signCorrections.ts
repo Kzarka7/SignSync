@@ -113,9 +113,13 @@ export function applyGlossCorrection(messages: ConversationMessage[], messageId:
     const glosses = message.glosses!.map((existing, index) => index === glossIndex ? corrected : existing)
     const labels = joinLetters(glosses.map(g => g.label), glosses.map(() => 0))
     const text = signsToSentenceDetailed(labels, 'en').text || message.text
-    const { correctedFrom: firstText, ...rest } = message
+    // The subtitle wording follows the correction, in the language it was spoken in.
+    const spoken = message.spoken && { language: message.spoken.language,
+      text: message.spoken.language === 'en' ? text : signsToSentenceDetailed(labels, message.spoken.language).text || message.spoken.text }
+    const { correctedFrom: firstText, spoken: _spoken, ...rest } = message
     const anyCorrected = glosses.some(g => g.correctedFrom)
-    return anyCorrected ? { ...rest, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, glosses, text: firstText ?? text }
+    const back = spoken ? { spoken } : {}
+    return anyCorrected ? { ...rest, ...back, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, ...back, glosses, text: firstText ?? text }
   })
 }
 

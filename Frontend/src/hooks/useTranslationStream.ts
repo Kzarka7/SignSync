@@ -91,7 +91,7 @@ export function useTranslationStream(externalRecognition = false) {
   // A signed utterance read as one sentence (useSignedUtterance): one message,
   // its signs kept as glosses. Confidence is the weakest sign's: a sentence is
   // only as sure as its least sure sign.
-  const appendSignedUtterance = useCallback((utterance: { sentence: string
+  const appendSignedUtterance = useCallback((utterance: { sentence: string; spoken?: string; spokenLanguage?: 'en' | 'fil'
     signs: { requestId: string; label: string; score: number; reading: string; decodedBy: SignedGloss['decodedBy'] }[] }) => {
     const first = utterance.signs[0]
     if (!externalRecognition || !first || !utterance.sentence.trim() || added.current.has(first.requestId)) return
@@ -100,7 +100,8 @@ export function useTranslationStream(externalRecognition = false) {
     const message: ConversationMessage = { id: first.requestId, sessionId: useSessionStore.getState().sessionId ?? 'live',
       source: 'sign', text: utterance.sentence, timestamp: new Date().toISOString(),
       confidence, confidenceBreakdown: { handSignRecognition: confidence },
-      glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })) }
+      glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })),
+      ...(utterance.spoken?.trim() && utterance.spokenLanguage ? { spoken: { text: utterance.spoken, language: utterance.spokenLanguage } } : {}) }
     setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
   }, [externalRecognition, setMessages])
 

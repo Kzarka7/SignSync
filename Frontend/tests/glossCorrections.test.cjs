@@ -68,3 +68,14 @@ test('saved per sign: a decoder error is kept, a correction back to the reading 
   // Old one-sign records (no reading) behave as before.
   assert.equal(correctionUnchanged({ predictedLabel: 'HELLO', correctedLabel: 'HELLO' }), true)
 })
+
+test('a corrected sentence keeps its subtitle wording in the language it was spoken in', () => {
+  const english = { ...sentence(['IX-1'], ['WANT'], ['WATER']), spoken: { text: 'I want water.', language: 'en' } }
+  const [fixed] = plain(applyGlossCorrection([english], 'm1', 2, 'MONEY'))
+  assert.deepEqual(fixed.spoken, { text: 'I want money.', language: 'en' })
+  const filipino = { ...sentence(['IX-1'], ['WANT'], ['WATER']), spoken: { text: 'old', language: 'fil' } }
+  const [fil] = plain(applyGlossCorrection([filipino], 'm1', 2, 'MONEY'))
+  assert.equal(fil.spoken.language, 'fil')
+  assert.notEqual(fil.spoken.text, 'old')
+  assert.equal(plain(applyGlossCorrection([sentence(['IX-1'], ['WANT'], ['WATER'])], 'm1', 2, 'MONEY'))[0].spoken, undefined)
+})

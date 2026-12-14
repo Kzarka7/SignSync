@@ -49,6 +49,9 @@ export interface ConversationMessage {
   // A signed utterance (several signs read as one sentence): its signs in
   // order, and `text` holds the sentence. Absent on one-sign messages.
   glosses?: SignedGloss[]
+  // A signed sentence in the speech-output language it was spoken in: what
+  // the Live subtitle shows (text stays English for the log and History).
+  spoken?: { text: string; language: 'en' | 'fil' }
 }
 
 // One sign of a signed utterance: what it was read as in the sentence and

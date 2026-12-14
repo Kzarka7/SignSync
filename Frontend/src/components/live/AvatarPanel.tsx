@@ -1,5 +1,5 @@
 import { ReactNode, useEffect } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { ReplayButton, Segmented, SIGN_CHIP, speedOptions } from './LiveControls'
 import { AVATAR_SPEEDS, useAvatarRenderer } from '../../hooks/useAvatarRenderer'
 import { ConversationMessage } from '../../types/message'
 import { t } from '../../i18n'
@@ -16,13 +16,15 @@ interface AvatarPanelProps {
   // The reply box: pinned under the scrolling part so it is always in view.
   footer?: ReactNode
   className?: string
+  // Replay: plays the signs again; the page also prints the message on the subtitle and says it.
+  onReplay?: () => void
 }
 
 // The speech -> sign side of the Live stage, in one panel: how the avatar
 // plays (speed, replay, the signs for the last message) and staff's reply
 // (quick phrases and the reply box) right under it.
-export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '' }: AvatarPanelProps) {
-  const { isPlaying, render, replay, tokens, current, letter, speed, setSpeed } = avatar
+export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '', onReplay }: AvatarPanelProps) {
+  const { isPlaying, render, replay: replaySigns, tokens, current, letter, speed, setSpeed } = avatar
   const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
 
   // Every new spoken message or quick phrase is turned into signs once.
@@ -36,33 +38,14 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
     <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-text-2">{t("Avatar speed")}</span>
-        <div className="flex flex-wrap gap-1.5">
-          {playable && !isPlaying && (
-            <button type="button" onClick={replay} title={t("Play the signs again")}
-              className="keep-size flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 text-sm text-text-2 transition-colors duration-150 hover:bg-sky">
-              <RotateCcw aria-hidden="true" />{t("Replay")}
-            </button>
-          )}
-          <div className="flex gap-1" role="group" aria-label={t("Avatar speed")}>
-            {AVATAR_SPEEDS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={speed === s}
-                onClick={() => setSpeed(s)}
-                className={`keep-size flex h-8 min-w-10 items-center justify-center rounded-md border px-1.5 text-sm transition-colors duration-150 ${
-                  speed === s ? 'border-signal bg-signal text-white' : 'border-border bg-surface text-text-2 hover:bg-sky'
-                }`}
-              >
-                {s}x
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} />
+          <Segmented label={t("Avatar speed")} options={speedOptions(AVATAR_SPEEDS)} value={speed} onChange={setSpeed} />
         </div>
       </div>
 
       {tokens.length > 0 ? (
-        <div className="tint-card rounded-lg px-3 py-2">
+        <div className="tint-card rounded-lg px-3 py-2.5">
           <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
             {tokens.map((token, index) => {
               if (token.kind === 'word') {
@@ -86,7 +69,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
               const playing = signIndex === current
               return (
                 <li key={index} aria-current={playing ? 'step' : undefined}
-                  className={`rounded-md px-2.5 py-1 text-base font-semibold ${playing ? 'bg-signal text-white' : 'border border-border bg-surface text-trust'}`}>
+                  className={`${SIGN_CHIP} ${playing ? 'border-signal bg-signal text-white' : 'border-border bg-surface text-trust'}`}>
                   {token.label.replace(/_/g, ' ')}
                 </li>
               )

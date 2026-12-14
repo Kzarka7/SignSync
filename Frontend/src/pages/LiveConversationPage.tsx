@@ -29,7 +29,6 @@ import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
 import { useBackendHealth } from '../hooks/useBackendHealth'
-import { replayText } from '../services/speech/replayText'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyRecognitionError } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
@@ -37,7 +36,7 @@ import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-r
 import AvatarView from '../components/avatar/AvatarView'
 import { useStageFullscreen } from '../hooks/useStageFullscreen'
 import LiveCaption from '../components/live/LiveCaption'
-import { CAPTION_HOLD_MS, pickCaption } from '../services/liveCaption'
+import { CAPTION_HOLD_MS, captionSource, messageForSpoken, messageSpeech, pickCaption, unspokenStaffMessages, type CaptionReplay } from '../services/liveCaption'
 import { readingPhase, liveStatus } from '../services/liveReading'
 import SignerCard from '../components/live/SignerCard'
 
@@ -279,13 +278,45 @@ export default function LiveConversationPage() {
   const pendingGlosses = building && building.sentence === null ? building.glosses : []
   const reading = readingPhase({ running: capture.running, signing: capture.signing, confirming: capture.confirming, pendingSigns: pendingGlosses.length })
   // The subtitle clears CAPTION_HOLD_MS after the last finalized message: re-render then.
+  // A replay prints its message on the subtitle again (and says it), until a newer message is finalized.
+  const [captionReplay, setCaptionReplay] = useState<CaptionReplay | null>(null)
   const [captionNow, setCaptionNow] = useState(() => Date.now())
   useEffect(() => {
     setCaptionNow(Date.now())
-    if (!lastMessage) return
+    if (!lastMessage && !captionReplay) return
     const timer = window.setTimeout(() => setCaptionNow(Date.now()), CAPTION_HOLD_MS + 50)
     return () => window.clearTimeout(timer)
-  }, [lastMessage])
+  }, [lastMessage, captionReplay])
+
+  // Staff's finalized messages are read aloud too (speech, typed replies, quick phrases);
+  // signed sentences are spoken by useSignedUtterance when they form.
+  const staffLanguage = speech.inputLanguage
+  const heardIds = useRef<Set<string> | null>(null)
+  heardIds.current ??= new Set(messages.map(message => message.id))
+  const { speak } = synthesis
+  useEffect(() => {
+    for (const message of unspokenStaffMessages(messages, heardIds.current!)) {
+      if (!getSpeechOutputSettings().autoSpeak) continue
+      const said = messageSpeech(message, staffLanguage)
+      speak(said.text, said.language)
+    }
+  }, [messages, speak, staffLanguage])
+
+  function replayMessage(message: ConversationMessage) {
+    const said = messageSpeech(message, staffLanguage)
+    synthesis.cancel()
+    speak(said.text, said.language)
+    setCaptionReplay({ message, at: Date.now() })
+  }
+  function replayLastSpoken() {
+    const message = messageForSpoken(messages, synthesis.lastSpoken?.text, staffLanguage)
+    if (message) replayMessage(message)
+    else synthesis.replay()
+  }
+  function replayAvatar() {
+    avatar.replay()
+    if (lastSpokenOrPhraseMessage) replayMessage(lastSpokenOrPhraseMessage)
+  }
 
   // Echo guard: an open mic must not transcribe SignSync's own voice. The
   // mic is muted while speaking and for a short tail after, since the
@@ -401,9 +432,10 @@ export default function LiveConversationPage() {
   const recognitionLabel = liveLabelFor(recognitionMode)
 
   const lastSign = [...messages].reverse().find((m) => m.source === 'sign')
+  const captionFrom = captionSource(lastMessage, captionReplay)
   const caption = pickCaption({
     avatarSign: avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null,
-    lastMessage, now: captionNow,
+    lastMessage: captionFrom.message, shownAt: captionFrom.shownAt, now: captionNow,
   })
   const captionStatus = liveStatus({ phase: reading, handsVisible: feed.handsDetected, pendingSigns: pendingGlosses.length,
     staffListening: speech.isListening, staffHearing: !!speech.transcript?.trim() })
@@ -540,7 +572,7 @@ export default function LiveConversationPage() {
               ))}
             </div>
           )}
-          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage}
+          <AvatarPanel className="md:mt-auto" avatar={avatar} lastMessage={lastSpokenOrPhraseMessage} onReplay={replayAvatar}
             footer={<ReplyComposer speech={speech} onSubmit={submitSpeech} />}>
             <QuickPhraseRow conversationType={conversationType} language={speech.inputLanguage} onSelectPhrase={submitPhrase} />
           </AvatarPanel>
@@ -562,7 +594,7 @@ export default function LiveConversationPage() {
               </div>
             ) : <SignerCard phase={reading} lastSign={lastSign} pendingGlosses={pendingGlosses} />}
             {/* Sign -> speech output belongs with the signer's side. */}
-            <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
+            <div><SpeakAloudControl synthesis={synthesis} onReplay={replayLastSpoken} /></div>
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
             <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
               aria-label={feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}
@@ -616,7 +648,7 @@ export default function LiveConversationPage() {
           className="min-h-[20rem] md:h-full"
           messages={messages}
           onCorrect={handleCorrect}
-          onReplay={message => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
+          onReplay={replayMessage}
         />
         {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}
         <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
