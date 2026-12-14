@@ -897,4 +897,20 @@ export const FIL: Record<string, string> = {
   'View': 'Anggulo',
   'Look up a sign, see what it means, and watch the avatar sign it.': 'Maghanap ng senyas, alamin ang kahulugan nito, at panoorin ang avatar na isenyas ito.',
   'The avatar has no animation for this one yet.': 'Wala pang animation ang avatar para rito.',
+
+  // --- On-screen keyboard ---
+  'On-screen keyboard': 'Keyboard sa screen',
+  'A phone-style keyboard for touch screens. Automatic opens it when a text box is tapped with a finger. Live Conversation keeps its own input.': 'Keyboard na parang sa cellphone, para sa touch screen. Sa Awtomatiko, lumalabas ito kapag pinindot ng daliri ang isang text box. May sariling input ang Live na usapan.',
+  'Automatic': 'Awtomatiko',
+  'Always': 'Palagi',
+  'Decimal point': 'Tuldok ng decimal',
+  'Delete': 'Burahin',
+  'Hide keyboard': 'Itago ang keyboard',
+  'Minus': 'Minus',
+  'Enter': 'Enter',
+  'Caps lock on': 'Naka-caps lock',
+  'Shift': 'Shift',
+  'Numbers and symbols': 'Mga numero at simbolo',
+  'Letters': 'Mga titik',
+  'space': 'space',
 }

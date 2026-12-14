@@ -15,6 +15,7 @@ import RecognitionLabPage from './pages/RecognitionLabPage'
 import LearnPage from './pages/LearnPage'
 import PrivacyPage from './pages/PrivacyPage'
 import LiveTestPage from './pages/LiveTestPage'
+import TouchKeyboard from './components/shared/TouchKeyboard'
 import { useAppSettings } from './store/appSettingsStore'
 import { setLanguage } from './i18n'
 import { t } from './i18n'
@@ -31,6 +32,9 @@ export default function App() {
   const largeText = useAppSettings(s => s.largeText)
   const language = useAppSettings(s => s.language)
   const developerMode = useAppSettings(s => s.developerMode)
+  const touchKeyboard = useAppSettings(s => s.touchKeyboard)
+  // Height the on-screen keyboard covers; the page grows by as much so nothing hides under it.
+  const [keyboardInset, setKeyboardInset] = useState(0)
   // Set before children render; the routes below remount when it changes.
   setLanguage(language)
   useEffect(() => {
@@ -118,7 +122,8 @@ export default function App() {
         className={captureWorkspace && narrow && mobileNavigationOpen ? 'fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-trust [&>aside]:min-h-full' : captureWorkspace ? 'contents [&>aside]:sticky [&>aside]:top-0 [&>aside]:h-[100dvh] [&>aside]:overflow-y-auto' : 'contents'}>
         {!stageOnly && <Sidebar key={language} isCollapsed={captureWorkspace && narrow ? !mobileNavigationOpen : sidebarCollapsed} onToggle={toggleSidebar} />}
       </div>
-      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined} className={`outline-none ${pathname === '/live' ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' : ''}${stageOnly ? 'min-w-0 p-0 overflow-x-hidden [--main-pad:0px]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : pathname === '/live' ? 'min-w-0 p-6 overflow-x-hidden [--main-pad:1.5rem]' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} data-collector-page={collectorPage || undefined}
+        style={keyboardInset ? { scrollPaddingBottom: keyboardInset + 16 } : undefined} className={`outline-none ${pathname === '/live' ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' : ''}${stageOnly ? 'min-w-0 p-0 overflow-x-hidden [--main-pad:0px]' : captureWorkspace ? 'col-start-2 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 overflow-x-hidden' : pathname === '/live' ? 'min-w-0 p-6 overflow-x-hidden [--main-pad:1.5rem]' : 'min-w-0 px-4 py-5 lg:px-8 lg:py-8 overflow-x-hidden [--main-pad:1.25rem] lg:[--main-pad:2rem]'}`}>
         <Routes key={language}>
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomePage />} />
@@ -138,7 +143,10 @@ export default function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/live-test" element={<LiveTestPage />} />
         </Routes>
+        {keyboardInset > 0 && <div aria-hidden="true" style={{ height: keyboardInset }} />}
       </main>
+      {/* Live keeps its own input for now (owner's hold on Live changes). */}
+      <TouchKeyboard mode={touchKeyboard} disabled={pathname === '/live'} onInsetChange={setKeyboardInset} />
     </div>
   )
 }
