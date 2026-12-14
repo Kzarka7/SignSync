@@ -8,7 +8,7 @@ import Toggle from './Toggle'
 import { getSpeechSynthesisService } from '../../services/speech/speechSynthesisService'
 import { pickVoice, SPEECH_LANG_TAGS, voicesForLanguage } from '../../services/speech/speechVoices'
 import {
-  getSpeechOutputSettings, SPEECH_LANGUAGES, SPEECH_RATES, SpeechLanguage, SpeechRate,
+  getSpeechOutputSettings, SPEECH_LANGUAGES, SpeechLanguage,
   subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
 } from '../../services/speech/speechOutputSettings'
 import { t } from '../../i18n'
@@ -92,18 +92,7 @@ export default function SpeechOutputSettings() {
             />
           }
         />
-        <SettingRow
-          label={t("Speaking rate")}
-          description={t("How fast signed messages are read aloud.")}
-          control={
-            <Dropdown<SpeechRate>
-              ariaLabel="Speaking rate"
-              value={settings.rate}
-              onChange={(v) => setSettings(updateSpeechOutputSettings({ rate: v }))}
-              options={SPEECH_RATES.map((r) => ({ label: `${r}x`, value: r }))}
-            />
-          }
-        />
+        {/* Speaking rate moved to the speed toggle on Live; the stored rate still applies. */}
         <SettingRow
           label={t("Microphone language")}
           description={t("Language the hearing person speaks in, for speech to sign. Also on the microphone button in Live Conversation.")}

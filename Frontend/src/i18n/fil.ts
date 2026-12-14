@@ -895,4 +895,6 @@ export const FIL: Record<string, string> = {
   'Pause': 'I-pause',
   'Speed': 'Bilis',
   'View': 'Anggulo',
+  'Look up a sign, see what it means, and watch the avatar sign it.': 'Maghanap ng senyas, alamin ang kahulugan nito, at panoorin ang avatar na isenyas ito.',
+  'The avatar has no animation for this one yet.': 'Wala pang animation ang avatar para rito.',
 }
