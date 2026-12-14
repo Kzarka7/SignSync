@@ -5,7 +5,8 @@ import { assessNumberHold, holdMotion, NUMBER_HOLD_SETTINGS, type NumberHoldEvid
 import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN_MOTION_SETTINGS, type MotionProfile,
   type SignMotionEvidence } from './signMotionEvidence'
 import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, withdrawalDrop, type LetterHoldEvidence,
-  type LetterHoldSettings, isHeldSign, HELD_REPEAT_DEPARTURE, applyPoss1Check, POSS1_SETTINGS, type Poss1Evidence } from './jointV2Gates'
+  type LetterHoldSettings, isHeldSign, HELD_REPEAT_DEPARTURE, applyPoss1Check, POSS1_SETTINGS, type Poss1Evidence,
+  applyPoss3Check, POSS3_SETTINGS, type Poss3Evidence } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
 import { FINGERSPELLING_SETTINGS, MOTION_LETTERS, fingerspellingBlock, recentLetterFrames } from './fingerspelling'
@@ -31,6 +32,8 @@ export type DiagnosticRow = Omit<RecognitionWindow, 'frames'> & ActivityDecision
   withdrawalDrop?: number | null
   // Joint Signs/All modes: POSS-1 vs PLEASE by the wrist's movement in the last 300 ms (jointV2Gates.ts applyPoss1Check).
   poss1?: Poss1Evidence | null
+  // Joint Signs/All modes, experimental: POSS-3 vs POSS-3pl by the wrist's sideways range (applyPoss3Check).
+  poss3?: Poss3Evidence | null
   completionValidation?: SignPrediction | null; segmentId?: number; complete?: boolean; decisionMs?: number
   evidence?: GestureWindow['evidence']; earlyPreview?: true
   // Exact frames sent to the model for this prediction (segmented mode only; see MODEL_INPUT_EXPORT).
@@ -107,6 +110,8 @@ export function createDiagnosticSession(options: {
   noReemitWhileWithdrawing?: boolean
   // Joint Signs/All modes: POSS-1 vs PLEASE by the end of the wrist's movement (jointV2Gates.ts applyPoss1Check).
   poss1Check?: boolean
+  // Joint Signs/All modes, experimental: POSS-3 vs POSS-3pl by the sideways sweep (jointV2Gates.ts applyPoss3Check).
+  poss3Check?: boolean
   // Joint v3 All: a hand kept in view after a segment ends starts the next one on steady signing motion
   // (gestureSegmentation.ts RAISED_HAND_RESTART), not only on a fast burst.
   raisedHandRestart?: boolean
@@ -286,6 +291,9 @@ export function createDiagnosticSession(options: {
     const possChecked = options.poss1Check && prediction ? applyPoss1Check(modelFrames,prediction) : null
     if (possChecked) prediction = possChecked.prediction
     const poss1 = possChecked?.poss1 ?? null
+    const poss3Checked = options.poss3Check && prediction ? applyPoss3Check(modelFrames,prediction) : null
+    if (poss3Checked) prediction = poss3Checked.prediction
+    const poss3 = poss3Checked?.poss3 ?? null
     // Motion picks between a static number and its paired moving word, and may relabel the prediction.
     const byMotion = options.staticMotionCheck && prediction ? resolveSignByMotion(window.frames,prediction,motionProfile) : null
     // motion-e: after an accepted moving word, the same word with none of its motion on a steady hold is its number.
@@ -443,6 +451,7 @@ export function createDiagnosticSession(options: {
       tracking: { ...tracking! }, completionValidation, numberHold, signMotion,
       ...(options.letterHoldGate ? { letterHold } : {}),
       ...(options.poss1Check ? { poss1 } : {}),
+      ...(options.poss3Check ? { poss3 } : {}),
       ...(options.noReemitWhileWithdrawing ? { withdrawalDrop: rowWithdrawalDrop } : {}) }
     if (storeModelInput && requestId && prediction) {
       if (storedModelInputs < MODEL_INPUT_EXPORT.maxRows) {
@@ -596,6 +605,7 @@ export function createDiagnosticSession(options: {
         letterHoldSettings: options.letterHoldGate ? letterHoldSettings : null,
         withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
         poss1Settings: options.poss1Check ? POSS1_SETTINGS : null,
+        poss3Settings: options.poss3Check ? POSS3_SETTINGS : null,
         raisedHandRestartSettings: options.raisedHandRestart ? RAISED_HAND_RESTART : null,
         heldSignRepeat: options.heldSignRepeat === true,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,
