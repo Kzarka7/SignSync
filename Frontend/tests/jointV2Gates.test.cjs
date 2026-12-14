@@ -101,12 +101,15 @@ test('joint v2 modes get the 100-sign motion checks; only All gets the letter ga
   assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
 })
 
-test('joint v3 modes get the same options as joint v2', () => {
+test('joint v3 modes get the joint v2 options without the withdrawal rule', () => {
   const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
-  for (const family of ['signs', 'letters'])
-    assert.deepEqual(options(`lab-joint-v3-${family}`), options(`lab-joint-v2-${family}`))
+  const withoutWithdrawal = ({ noReemitWhileWithdrawing, ...rest }) => rest
+  assert.deepEqual(options('lab-joint-v3-signs'), withoutWithdrawal(options('lab-joint-v2-signs')))
+  assert.deepEqual(options('lab-joint-v3-letters'), options('lab-joint-v2-letters'))
   // v3 All adds the raised-hand restart (gestureSegmentation.ts RAISED_HAND_RESTART); v2 All does not.
-  assert.deepEqual(options('lab-joint-v3-all'), { ...options('lab-joint-v2-all'), raisedHandRestart: true })
+  // Owner 2026-12-15: no withdrawal veto on joint v3 (Live's model).
+  assert.deepEqual(options('lab-joint-v3-all'), { ...withoutWithdrawal(options('lab-joint-v2-all')), raisedHandRestart: true })
+  assert.equal(options('lab-joint-v3-all').noReemitWhileWithdrawing, undefined)
 })
 
 // Open hand (FIVE / WAVE_GREETING) as in motionProfileE.test.cjs; `sway` tilts the fingertips sideways.
