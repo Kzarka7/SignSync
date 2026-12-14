@@ -5,12 +5,21 @@ const load=require('../scripts/loadTypeScript.cjs'),path=require('node:path')
 
 // Stand-in for the Recognition Lab's default camera options (the real module needs MediaPipe).
 const LAB_CAMERA={landmarkMode:'both',trackLiveTiming:true,reviewHandTracking:true,detectionInputWidth:640,deferPose:true,adaptiveHandCapacity:true}
-function setup(mode = 'signs', globals = {}){
+// profile 'legacy' (the default here): 100 Signs v1 + Alphabet v3 with the Signs / Fingerspelling buttons, as before
+// 2026-12-14, so these tests keep proving the rollback works. 'joint-v3': the real policy (Live's only model).
+function policyFor(profile, globals) {
+  const real = load(path.resolve('src/services/landmarks/liveRecognitionPolicy.ts'), globals)
+  if (profile === 'joint-v3') return real
+  return { ...real, LIVE_SINGLE_MODEL: false,
+    liveModelFor: mode => mode === 'fingerspelling' ? real.LIVE_FINGERSPELLING_MODEL : real.LIVE_CONVERSATION_MODEL }
+}
+function setup(mode = 'signs', globals = {}, profile = 'legacy'){
   const entries=[], sessions=[], transports=[], wordBoundaries=[]
   let feedOptions
   const feed={enabled:true,cameraReady:true,poseDetected:true,error:null,modelError:null}
   const h=hookHarness('src/hooks/useContinuousLiveRecognition.ts','useContinuousLiveRecognition',name=>{
-    if(name.endsWith('/liveRecognitionPolicy'))return load(path.resolve('src/services/landmarks/liveRecognitionPolicy.ts'), globals)
+    if(name.endsWith('/liveRecognitionPolicy'))return policyFor(profile, globals)
+    if(name.endsWith('/jointV2Gates'))return load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
       let resolve
@@ -172,4 +181,22 @@ test('a composed sign that replaces the last entry reaches Live as a replacement
   s.state.transcript.push({requestId:'y',label:'YES',score:.9});s.notify()
   assert.deepEqual(entries.map(e=>e.label),['FATHER','PARENTS','YES'])
   h.unmount()
+})
+
+test('Live runs joint v3 All only: one model, the Lab joint options, no fingerspelling path', async () => {
+  const policy = load(path.resolve('src/services/landmarks/liveRecognitionPolicy.ts'))
+  assert.equal(policy.LIVE_MODEL_PROFILE, 'joint-v3')
+  assert.equal(policy.LIVE_SINGLE_MODEL, true)
+  for (const mode of ['signs', 'fingerspelling']) {
+    assert.equal(policy.liveModelFor(mode), 'lab-joint-v3-all')
+    assert.equal(policy.liveLabelFor(mode), 'Joint v3')
+    const {h,sessions,transports}=setup(mode, {}, 'joint-v3')
+    const start=h.render().start();transports[0].ready();await start
+    assert.equal(transports[0].modelMode,'lab-joint-v3-all')
+    const o=sessions[0].options
+    assert.equal(o.staticMotionCheck,true); assert.equal(o.motionProfile,'motion-e')
+    assert.equal(o.letterHoldGate,true); assert.equal(o.poss1Check,true); assert.equal(o.poss3Check,true)
+    assert.equal(o.fingerspelling,undefined); assert.equal(o.onWordBoundary,undefined)
+    h.unmount()
+  }
 })

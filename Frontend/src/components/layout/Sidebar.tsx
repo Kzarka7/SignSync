@@ -1,5 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL } from '../../services/landmarks/liveRecognitionPolicy'
+import { LIVE_CONVERSATION_LABEL, LIVE_FINGERSPELLING_LABEL, LIVE_JOINT_LABEL, LIVE_SINGLE_MODEL } from '../../services/landmarks/liveRecognitionPolicy'
+
+// Developer mode: the model(s) Live runs (one in the joint v3 profile, see liveRecognitionPolicy.ts).
+const LIVE_MODELS_TEXT = LIVE_SINGLE_MODEL ? LIVE_JOINT_LABEL : `${LIVE_CONVERSATION_LABEL} · ${LIVE_FINGERSPELLING_LABEL}`
 import { useAppSettings } from '../../store/appSettingsStore'
 import {
   House,
@@ -143,7 +146,8 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {isCollapsed ? (
         <div
           className="mt-auto flex flex-col items-center rounded-xl bg-white/5 px-1 py-1.5 text-xs leading-relaxed text-on-trust-muted"
-          title={developerMode ? t('Live models: {signs}, {letters}', { signs: LIVE_CONVERSATION_LABEL, letters: LIVE_FINGERSPELLING_LABEL }) : undefined}
+          title={developerMode ? (LIVE_SINGLE_MODEL ? t('Live model: {model}', { model: LIVE_JOINT_LABEL })
+            : t('Live models: {signs}, {letters}', { signs: LIVE_CONVERSATION_LABEL, letters: LIVE_FINGERSPELLING_LABEL })) : undefined}
         >
           v{APP_VERSION}
         </div>
@@ -151,8 +155,8 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         <div className="mt-auto rounded-xl bg-white/5 p-3.5 text-sm leading-relaxed text-on-trust-muted">
           {developerMode && (
             <>
-              <b className="mb-0.5 block font-display text-sm text-on-trust">{t("Live models")}</b>
-              <span className="block">{LIVE_CONVERSATION_LABEL} · {LIVE_FINGERSPELLING_LABEL}</span>
+              <b className="mb-0.5 block font-display text-sm text-on-trust">{LIVE_SINGLE_MODEL ? t("Live model") : t("Live models")}</b>
+              <span className="block">{LIVE_MODELS_TEXT}</span>
             </>
           )}
           <span className="block text-xs">{t("App v{version}", { version: APP_VERSION })}</span>
