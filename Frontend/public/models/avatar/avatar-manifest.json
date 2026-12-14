@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "2cc5cfa5",
-  "file": "signsync_avatar.2cc5cfa5.glb",
-  "bytes": 3126924,
-  "sourceBytes": 8756684,
-  "exportedAt": "2026-12-08T19:41:34.320Z",
+  "version": "6b608ed8",
+  "file": "signsync_avatar.6b608ed8.glb",
+  "bytes": 3397096,
+  "sourceBytes": 10109056,
+  "exportedAt": "2026-12-14T11:16:10.538Z",
   "leads": true,
   "accuracy": {
-    "maxJointErrorMm": 0.631,
-    "worst": "ring_03.L in sign_AGAIN at 0.90 s",
+    "maxJointErrorMm": 0.628,
+    "worst": "middle_03.L in sign_AGAIN at 0.90 s",
     "meshPositionMm": 0,
     "meshNormalDeg": 1.085,
     "meshWeight": 0
@@ -69,11 +69,23 @@
     "toe.R"
   ],
   "clips": {
+    "A": {
+      "clip": "sign_A",
+      "duration": 3.5,
+      "leadIn": 0.967,
+      "leadOut": 1.067
+    },
     "AGAIN": {
       "clip": "sign_AGAIN",
       "duration": 3.867,
       "leadIn": 0.667,
       "leadOut": 0.9
+    },
+    "B": {
+      "clip": "sign_B",
+      "duration": 5.467,
+      "leadIn": 0.833,
+      "leadOut": 0.8
     },
     "BAD": {
       "clip": "sign_BAD",
@@ -86,6 +98,12 @@
       "duration": 4.267,
       "leadIn": 1.2,
       "leadOut": 1.2
+    },
+    "C": {
+      "clip": "sign_C",
+      "duration": 3.467,
+      "leadIn": 1.167,
+      "leadOut": 0.833
     },
     "CAN": {
       "clip": "sign_CAN",
@@ -116,6 +134,12 @@
       "duration": 5.167,
       "leadIn": 1.2,
       "leadOut": 1.2
+    },
+    "D": {
+      "clip": "sign_D",
+      "duration": 2.833,
+      "leadIn": 0.7,
+      "leadOut": 0.667
     },
     "DAY": {
       "clip": "sign_DAY",
@@ -153,6 +177,12 @@
       "leadIn": 0.767,
       "leadOut": 0.867
     },
+    "E": {
+      "clip": "sign_E",
+      "duration": 4.567,
+      "leadIn": 0.867,
+      "leadOut": 0.833
+    },
     "EAT": {
       "clip": "sign_EAT",
       "duration": 3.433,
@@ -164,6 +194,12 @@
       "duration": 6.233,
       "leadIn": 0.733,
       "leadOut": 0.8
+    },
+    "F": {
+      "clip": "sign_F",
+      "duration": 4.233,
+      "leadIn": 0.667,
+      "leadOut": 0.7
     },
     "FAMILY": {
       "clip": "sign_FAMILY",
@@ -213,6 +249,12 @@
       "leadIn": 1.2,
       "leadOut": 1.2
     },
+    "G": {
+      "clip": "sign_G",
+      "duration": 3,
+      "leadIn": 0.733,
+      "leadOut": 0.8
+    },
     "GIRL": {
       "clip": "sign_GIRL",
       "duration": 3.367,
@@ -261,6 +303,12 @@
       "leadIn": 1.2,
       "leadOut": 0.9
     },
+    "H": {
+      "clip": "sign_H",
+      "duration": 3.367,
+      "leadIn": 0.833,
+      "leadOut": 0.867
+    },
     "HAPPY": {
       "clip": "sign_HAPPY",
       "duration": 3.933,
@@ -303,6 +351,12 @@
       "leadIn": 0.767,
       "leadOut": 0.8
     },
+    "I": {
+      "clip": "sign_I",
+      "duration": 2.9,
+      "leadIn": 0.7,
+      "leadOut": 0.733
+    },
     "IX-1": {
       "clip": "sign_IX-1",
       "duration": 3.333,
@@ -339,11 +393,29 @@
       "leadIn": 0.667,
       "leadOut": 0.833
     },
+    "J": {
+      "clip": "sign_J",
+      "duration": 3.667,
+      "leadIn": 1.033,
+      "leadOut": 0.733
+    },
+    "K": {
+      "clip": "sign_K",
+      "duration": 2.933,
+      "leadIn": 0.7,
+      "leadOut": 0.8
+    },
     "KNOW": {
       "clip": "sign_KNOW",
       "duration": 3.567,
       "leadIn": 1,
       "leadOut": 1
+    },
+    "L": {
+      "clip": "sign_L",
+      "duration": 5.667,
+      "leadIn": 0.833,
+      "leadOut": 1.2
     },
     "LEARN": {
       "clip": "sign_LEARN",
@@ -356,6 +428,12 @@
       "duration": 2.633,
       "leadIn": 0.833,
       "leadOut": 0.833
+    },
+    "M": {
+      "clip": "sign_M",
+      "duration": 3.833,
+      "leadIn": 1.133,
+      "leadOut": 0.8
     },
     "MAYBE": {
       "clip": "sign_MAYBE",
@@ -380,6 +458,12 @@
       "duration": 4.367,
       "leadIn": 0.8,
       "leadOut": 1.2
+    },
+    "N": {
+      "clip": "sign_N",
+      "duration": 3.133,
+      "leadIn": 0.833,
+      "leadOut": 0.833
     },
     "NAME": {
       "clip": "sign_NAME",
@@ -417,11 +501,23 @@
       "leadIn": 0.667,
       "leadOut": 0.633
     },
+    "O": {
+      "clip": "sign_O",
+      "duration": 3.067,
+      "leadIn": 0.8,
+      "leadOut": 0.8
+    },
     "ONE": {
       "clip": "sign_ONE",
       "duration": 4.567,
       "leadIn": 0.733,
       "leadOut": 0.7
+    },
+    "P": {
+      "clip": "sign_P",
+      "duration": 3.633,
+      "leadIn": 0.967,
+      "leadOut": 1.2
     },
     "PARENTS": {
       "clip": "sign_PARENTS",
@@ -449,9 +545,9 @@
     },
     "POSS-1pl": {
       "clip": "sign_POSS-1pl",
-      "duration": 3.467,
-      "leadIn": 0.667,
-      "leadOut": 0.833
+      "duration": 2.867,
+      "leadIn": 0.6,
+      "leadOut": 0.8
     },
     "POSS-2": {
       "clip": "sign_POSS-2",
@@ -477,6 +573,18 @@
       "leadIn": 0.933,
       "leadOut": 1
     },
+    "Q": {
+      "clip": "sign_Q",
+      "duration": 3.367,
+      "leadIn": 1.033,
+      "leadOut": 0.867
+    },
+    "R": {
+      "clip": "sign_R",
+      "duration": 3.067,
+      "leadIn": 0.8,
+      "leadOut": 0.8
+    },
     "RIGHT": {
       "clip": "sign_RIGHT",
       "duration": 3.3,
@@ -488,6 +596,12 @@
       "duration": 3.167,
       "leadIn": 0.633,
       "leadOut": 0.633
+    },
+    "S": {
+      "clip": "sign_S",
+      "duration": 3.1,
+      "leadIn": 0.833,
+      "leadOut": 0.8
     },
     "SAD": {
       "clip": "sign_SAD",
@@ -567,6 +681,12 @@
       "leadIn": 0.7,
       "leadOut": 0.733
     },
+    "T": {
+      "clip": "sign_T",
+      "duration": 2.833,
+      "leadIn": 0.7,
+      "leadOut": 0.667
+    },
     "TEACHER": {
       "clip": "sign_TEACHER",
       "duration": 3.7,
@@ -627,6 +747,12 @@
       "leadIn": 0.733,
       "leadOut": 0.667
     },
+    "U": {
+      "clip": "sign_U",
+      "duration": 4.2,
+      "leadIn": 0.8,
+      "leadOut": 0.8
+    },
     "UNDERSTAND": {
       "clip": "sign_UNDERSTAND",
       "duration": 4.733,
@@ -638,6 +764,18 @@
       "duration": 3.233,
       "leadIn": 0.733,
       "leadOut": 1.1
+    },
+    "V": {
+      "clip": "sign_V",
+      "duration": 4.067,
+      "leadIn": 0.8,
+      "leadOut": 0.767
+    },
+    "W": {
+      "clip": "sign_W",
+      "duration": 3.867,
+      "leadIn": 0.733,
+      "leadOut": 0.733
     },
     "WAIT": {
       "clip": "sign_WAIT",
@@ -735,6 +873,18 @@
       "leadIn": 1.2,
       "leadOut": 1.2
     },
+    "X": {
+      "clip": "sign_X",
+      "duration": 4.2,
+      "leadIn": 0.8,
+      "leadOut": 0.8
+    },
+    "Y": {
+      "clip": "sign_Y",
+      "duration": 2.933,
+      "leadIn": 0.733,
+      "leadOut": 0.733
+    },
     "YES": {
       "clip": "sign_YES",
       "duration": 4.533,
@@ -746,6 +896,12 @@
       "duration": 4.867,
       "leadIn": 1.2,
       "leadOut": 0.8
+    },
+    "Z": {
+      "clip": "sign_Z",
+      "duration": 3.367,
+      "leadIn": 1.2,
+      "leadOut": 0.7
     }
   }
 }

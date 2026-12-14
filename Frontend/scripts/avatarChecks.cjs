@@ -3,7 +3,7 @@
 //
 // The app depends on three things in the avatar file staying stable:
 //   1. the skeleton (joint names and order): every sign clip animates bones by name;
-//   2. one sign_<LABEL> clip per label in AVATAR_SIGN_LABELS (signCatalog.ts);
+//   2. one sign_<LABEL> clip per label in AVATAR_CLIP_LABELS (signCatalog.ts: signs + A-Z);
 //   3. sensible clip lengths and file size.
 // A change to (1) needs every sign re-baked on the new rig, so it is refused
 // unless the caller passes acceptJointChange.
@@ -60,7 +60,7 @@ function runChecks({ labels, clips, joints, previousJoints, bytes, maxBytes, acc
 
   const c = checkClips(labels, clips.map(clip => clip.name))
   if (c.missing.length) errors.push(`No clip for ${c.missing.length} catalog sign(s): ${c.missing.join(', ')}`)
-  if (c.unknown.length) errors.push(`Clip(s) with no label in signCatalog.ts AVATAR_SIGN_LABELS: ${c.unknown.join(', ')}`)
+  if (c.unknown.length) errors.push(`Clip(s) with no label in signCatalog.ts AVATAR_CLIP_LABELS: ${c.unknown.join(', ')}`)
   if (c.notSign.length) errors.push(`Animation(s) not named sign_*: ${c.notSign.join(', ')}`)
   if (c.duplicates.length) errors.push(`Duplicate clip name(s): ${c.duplicates.join(', ')}`)
 

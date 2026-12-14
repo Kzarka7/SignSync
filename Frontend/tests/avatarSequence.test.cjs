@@ -109,14 +109,14 @@ test('fades never exceed half of either neighbouring segment', () => {
   close(segments[1].fade, Math.min(BLEND, 0.6))
 })
 
-test('the synced manifest gives every catalog sign a playable clip', () => {
+test('the synced manifest gives every catalog sign and letter a playable clip', () => {
   const file = 'public/models/avatar/avatar-manifest.json'
   if (!fs.existsSync(file)) return
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const { AVATAR_SIGN_LABELS } = load('src/services/signs/signCatalog.ts')
+  const { AVATAR_CLIP_LABELS } = load('src/services/signs/signCatalog.ts')
   const timing = Object.fromEntries(Object.entries(manifest.clips).map(([k, c]) => [k, c]))
-  const { segments, missing } = planSequence([...AVATAR_SIGN_LABELS], timing)
+  const { segments, missing } = planSequence([...AVATAR_CLIP_LABELS], timing)
   eq(missing, [])
-  assert.equal(segments.length, AVATAR_SIGN_LABELS.length)
+  assert.equal(segments.length, AVATAR_CLIP_LABELS.length)
   for (const s of segments) assert.ok(s.to - s.from >= 0.4, s.label)
 })

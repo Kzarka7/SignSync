@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import type { AvatarEngine, AvatarView as View } from '../../services/avatar/avatarEngine'
 import type { AvatarStageProps } from './AvatarStage'
 import { webglAvailable } from '../../services/avatar/avatarEngine'
-import { signFilipino, signMeaning } from '../../services/signs/signCatalog'
+import { isLetterLabel, signFilipino, signMeaning } from '../../services/signs/signCatalog'
 import { useAppSettings } from '../../store/appSettingsStore'
 import SignPlaceholder from '../signs/SignPlaceholder'
 import { t } from '../../i18n'
@@ -29,7 +29,7 @@ interface AvatarViewProps {
   onEngine?: (engine: AvatarEngine | null) => void
   mirror?: boolean
   view?: View
-  /** Force the sign card, e.g. for letters that have no animation yet. */
+  /** Force the sign card instead of the 3D avatar. */
   placeholder?: boolean
   /** Drawn on the dark stage backdrop (Learn): light text, sign card on its own paper. */
   onDark?: boolean
@@ -73,7 +73,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
         <>
           <p className={`mt-2 font-bold tracking-wide ${onDark ? 'text-white' : 'text-ink'} ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
           <p className={`text-base ${onDark ? 'text-on-trust-soft' : 'text-text-2'}`}>
-            {signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}
+            {isLetterLabel(label) ? t('Fingerspelling') : <>{signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}</>}
           </p>
         </>
       )}

@@ -8,16 +8,24 @@ const { textToGlosses, glossLabels } = load('src/services/signs/textToGlosses.ts
 const { FILIPINO } = load('src/services/speech/signSpeech.ts')
 const show = text => textToGlosses(text).map(t => t.kind === 'sign' ? t.label : `[${t.text}]`).join(' ')
 
-test('the catalog matches the avatar GLB: 100 live signs, PARENTS and 12 pronouns', () => {
+test('the catalog matches the avatar GLB: 100 live signs, PARENTS, 12 pronouns and A-Z', () => {
   assert.equal(catalog.LIVE_SIGN_LABELS.length, 100)
   assert.equal(catalog.AVATAR_SIGN_LABELS.length, 113)
   assert.equal(new Set(catalog.AVATAR_SIGN_LABELS).size, 113)
+  assert.equal(catalog.AVATAR_CLIP_LABELS.length, 139)
+  assert.equal(new Set(catalog.AVATAR_CLIP_LABELS).size, 139)
+  assert.ok(catalog.ALPHABET_LABELS.every(catalog.isLetterLabel))
+  assert.ok(!catalog.AVATAR_SIGN_LABELS.some(catalog.isLetterLabel), 'no sign label looks like a letter')
   const glb = '../blender/export/signsync_avatar.glb'
   if (fs.existsSync(glb)) {
     const bytes = fs.readFileSync(glb)
     const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
-    const animations = json.animations.map(a => a.name.replace(/^sign_/, '')).sort()
-    assert.deepEqual([...catalog.AVATAR_SIGN_LABELS].sort(), animations)
+    const animations = json.animations.map(a => a.name.replace(/^sign_/, ''))
+    assert.deepEqual([...catalog.AVATAR_SIGN_LABELS].sort(), animations.filter(a => !catalog.isLetterLabel(a)).sort())
+    // The Blender export may be older than the letter clips (blender/ is committed by its own lane);
+    // the synced manifest test (avatarSync.test.cjs) requires all 26.
+    const letters = animations.filter(catalog.isLetterLabel).sort()
+    if (letters.length) assert.deepEqual(letters, [...catalog.ALPHABET_LABELS])
   }
 })
 
