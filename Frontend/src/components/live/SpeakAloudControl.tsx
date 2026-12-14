@@ -5,8 +5,8 @@ import { ReplayButton, Segmented, speedOptions } from './LiveControls'
 import { t } from '../../i18n'
 
 // Speech output in the Sign recognition card, laid out like the avatar's
-// controls in Avatar and reply: "Speech speed" with replay and the speeds,
-// then reading aloud on/off and the language. Every finalized message is
+// controls in Avatar and reply: replay and the speeds,
+// then reading aloud on/off and the language, both rows aligned left. Every finalized message is
 // read aloud (signed sentences, speech, typed replies and quick phrases).
 export default function SpeakAloudControl({ synthesis, onReplay }: { synthesis: SpeechSynthesisState; onReplay?: () => void }) {
   const { supported, settings, isSpeaking, lastSpoken } = synthesis
@@ -18,8 +18,7 @@ export default function SpeakAloudControl({ synthesis, onReplay }: { synthesis: 
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-text-2">{t("Speech speed")}</span>
+      <div className="flex flex-wrap items-center gap-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <ReplayButton playing={isSpeaking} disabled={!supported || (!isSpeaking && !lastSpoken)}
             onClick={isSpeaking ? synthesis.cancel : (onReplay ?? synthesis.replay)}
@@ -28,8 +27,7 @@ export default function SpeakAloudControl({ synthesis, onReplay }: { synthesis: 
             onChange={synthesis.setRate} disabled={!supported} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-text-2">{t("Read aloud")}</span>
+      <div className="flex flex-wrap items-center gap-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" role="switch" aria-checked={settings.autoSpeak} disabled={!supported}
             onClick={() => synthesis.setAutoSpeak(!settings.autoSpeak)}
