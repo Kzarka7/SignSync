@@ -19,7 +19,14 @@ const AVATAR_SET = new Set(AVATAR_SIGN_LABELS)
 
 export const ALPHABET_LABELS: readonly string[] = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 
+// Every clip in the avatar GLB: the signs above plus one fingerspelling clip
+// per letter (sign_A ... sign_Z, right hand). scripts/syncAvatar.mjs refuses
+// a GLB whose clips differ from this list.
+export const AVATAR_CLIP_LABELS: readonly string[] = [...AVATAR_SIGN_LABELS, ...ALPHABET_LABELS]
+const LETTER_SET = new Set(ALPHABET_LABELS)
+
 export const hasAvatarSign = (label: string) => AVATAR_SET.has(label)
+export const isLetterLabel = (label: string) => LETTER_SET.has(label)
 
 // English meaning shown to users: "THANK_YOU" -> "Thank you", "IX-1" -> "I/Me".
 export function signMeaning(label: string): string {

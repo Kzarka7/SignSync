@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createAvatarRenderService } from '../services/avatar/avatarRenderService'
 import type { AvatarEngine } from '../services/avatar/avatarEngine'
-import { avatarSegments, LETTER_MS, type AvatarSegment } from '../services/avatar/avatarPlaylist'
+import { avatarSegments, LETTER_MS, type AvatarItem, type AvatarSegment } from '../services/avatar/avatarPlaylist'
 import type { GlossToken } from '../services/signs/textToGlosses'
 import { useAppSettings } from '../store/appSettingsStore'
 import { AVATAR_SPEED_OPTIONS, type AvatarSpeedSetting } from '../services/appPreferences'
@@ -12,11 +12,13 @@ export const PLACEHOLDER_SIGN_MS = 1200
 export const AVATAR_SPEEDS = AVATAR_SPEED_OPTIONS
 export type AvatarSpeed = AvatarSpeedSetting
 
-// The fingerspelled letter showing now: `token` is its chip, `index` the letter in it.
+// The fingerspelled letter showing now: `token` is its chip, `index` the letter in it;
+// `clip` is true while the 3D avatar signs it (its A-Z clip), false when shown over a resting avatar.
 export interface FingerspellLetter {
   token: number
   index: number
   char: string
+  clip: boolean
 }
 
 export function useAvatarRenderer() {
@@ -47,9 +49,12 @@ export function useAvatarRenderer() {
     setLetter(null)
   }, [])
 
-  // Plays the segments in order: sign runs on the 3D avatar (or as cards),
-  // then fingerspelled names letter by letter. A newer play() or stop()
-  // bumps `generation`, so callbacks from the old run are ignored.
+  // Plays the segments in order. A run with clips plays on the 3D avatar as
+  // one chained sequence: signs and fingerspelled letters (A-Z clips) flow
+  // into each other, each letter held for its clip's own length. Items with
+  // no clip, or every item when the 3D avatar is off, are shown on a timer:
+  // sign cards, or the letter over the resting avatar. A newer play() or
+  // stop() bumps `generation`, so callbacks from the old run are ignored.
   const run = useCallback((segments: readonly AvatarSegment[], index: number, token: number) => {
     if (token !== generation.current) return
     clear()
@@ -62,44 +67,38 @@ export function useAvatarRenderer() {
     const avatar = engine.current
     setIsPlaying(true)
 
-    if (segment.kind === 'signs') {
-      setLetter(null)
-      if (avatar) {
+    const show = (item: AvatarItem, clip: boolean) => {
+      if (token !== generation.current) return
+      if (item.kind === 'sign') {
+        setLetter(null)
+        setCurrent(item.sign)
+      } else {
         setCurrent(-1)
-        avatar.play(segment.labels, {
-          speed: speedRef.current,
-          onSignStart: i => { if (token === generation.current) setCurrent(segment.offset + i) },
-          onFinished: next,
-        })
-        return
+        setLetter({ token: item.token, index: item.index, char: item.label, clip })
       }
-      // Sign-card fallback: one card per sign on a fixed timer.
-      const card = (i: number) => {
-        if (token !== generation.current) return
-        if (i >= segment.labels.length) return next()
-        setCurrent(segment.offset + i)
-        timer.current = setTimeout(() => card(i + 1), PLACEHOLDER_SIGN_MS / speedRef.current)
-      }
-      card(0)
+    }
+
+    if (segment.kind === 'clips' && avatar) {
+      setCurrent(-1)
+      setLetter(null)
+      const labels = segment.items.map(item => item.label)
+      avatar.play(labels, {
+        speed: speedRef.current,
+        onSignStart: i => show(segment.items[i], true),
+        onFinished: next,
+      })
       return
     }
 
-    setCurrent(-1)
-    const show = (i: number) => {
-      if (token === generation.current) setLetter({ token: segment.token, index: i, char: segment.letters[i] })
-    }
-    // Letter animations, once the avatar has them (A-Z clips from the Blender lane).
-    if (avatar && segment.letters.every(ch => avatar.has(ch))) {
-      avatar.play(segment.letters, { speed: speedRef.current, onSignStart: show, onFinished: next })
-      return
-    }
-    // Until then: the avatar rests and each letter is shown over it.
+    // Timed: the avatar rests; one sign card or letter at a time.
     avatar?.stop()
     const step = (i: number) => {
       if (token !== generation.current) return
-      if (i >= segment.letters.length) return next()
-      show(i)
-      timer.current = setTimeout(() => step(i + 1), LETTER_MS / speedRef.current)
+      const item = segment.items[i]
+      if (!item) return next()
+      show(item, false)
+      const ms = item.kind === 'sign' ? PLACEHOLDER_SIGN_MS : LETTER_MS
+      timer.current = setTimeout(() => step(i + 1), ms / speedRef.current)
     }
     step(0)
   }, [finish])
@@ -107,7 +106,8 @@ export function useAvatarRenderer() {
   const playTokens = useCallback((list: readonly GlossToken[]) => {
     const token = ++generation.current
     clear()
-    const segments = avatarSegments(list)
+    const avatar = engine.current
+    const segments = avatarSegments(list, avatar ? label => avatar.has(label) : undefined)
     if (!segments.length) {
       engine.current?.stop()
       finish()

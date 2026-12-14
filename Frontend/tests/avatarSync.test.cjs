@@ -81,8 +81,11 @@ test('the synced avatar in public/ matches the sign catalog', () => {
   const manifestFile = path.join(dir, 'avatar-manifest.json')
   if (!fs.existsSync(manifestFile)) return
   const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
-  const { AVATAR_SIGN_LABELS } = load('src/services/signs/signCatalog.ts')
-  assert.deepEqual(Object.keys(manifest.clips).sort(), [...AVATAR_SIGN_LABELS].sort())
+  const { AVATAR_CLIP_LABELS } = load('src/services/signs/signCatalog.ts')
+  // 113 signs + A-Z letter clips.
+  assert.equal(AVATAR_CLIP_LABELS.length, 139)
+  assert.deepEqual(Object.keys(manifest.clips).sort(), [...AVATAR_CLIP_LABELS].sort())
+  assert.equal(manifest.leads, true, 'the Blender sidecar was synced (lead-in/out for chaining)')
   assert.ok(fs.existsSync(path.join(dir, manifest.file)), `${manifest.file} is missing`)
   assert.equal(fs.readdirSync(dir).filter(f => f.endsWith('.glb')).length, 1, 'exactly one avatar GLB is served')
   for (const clip of Object.values(manifest.clips)) assert.ok(clip.duration > 0)

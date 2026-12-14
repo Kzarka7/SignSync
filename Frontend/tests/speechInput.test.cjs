@@ -49,19 +49,47 @@ test('Filipino speech reaches the Filipino gloss rules', () => {
   same(labels('Hindi ko alam'), ['IX-1', 'DONT_KNOW'])
 })
 
-test('avatar playlist keeps signs and fingerspelled names in spoken order', () => {
+test('avatar playlist keeps signs and fingerspelled letters in spoken order', () => {
   const tokens = [
     { kind: 'sign', label: 'POSS-1' }, { kind: 'sign', label: 'NAME' },
     { kind: 'fingerspell', text: 'ANA' },
     { kind: 'word', text: 'triage' },
     { kind: 'sign', label: 'THANK_YOU' },
   ]
-  same(avatarSegments(tokens), [
-    { kind: 'signs', labels: ['POSS-1', 'NAME'], offset: 0 },
-    { kind: 'letters', letters: ['A', 'N', 'A'], token: 2 },
-    { kind: 'signs', labels: ['THANK_YOU'], offset: 2 },
+  const items = [
+    { kind: 'sign', label: 'POSS-1', sign: 0 }, { kind: 'sign', label: 'NAME', sign: 1 },
+    { kind: 'letter', label: 'A', token: 2, index: 0 }, { kind: 'letter', label: 'N', token: 2, index: 1 },
+    { kind: 'letter', label: 'A', token: 2, index: 2 },
+    { kind: 'sign', label: 'THANK_YOU', sign: 2 },
+  ]
+  // With the 3D avatar and every clip: one chained run, signs and letters together.
+  same(avatarSegments(tokens, () => true), [{ kind: 'clips', items }])
+  // No 3D avatar: everything on timers.
+  same(avatarSegments(tokens), [{ kind: 'timed', items }])
+  // A letter with no clip (here N) is timed on its own; nothing else covers it.
+  same(avatarSegments(tokens, label => label !== 'N'), [
+    { kind: 'clips', items: items.slice(0, 3) },
+    { kind: 'timed', items: [items[3]] },
+    { kind: 'clips', items: items.slice(4) },
   ])
-  same(avatarSegments([{ kind: 'word', text: 'x' }]), [])
+  same(avatarSegments([{ kind: 'word', text: 'x' }], () => true), [])
+})
+
+test('every A-Z letter has a clip in the synced avatar manifest', () => {
+  const file = 'public/models/avatar/avatar-manifest.json'
+  if (!fs.existsSync(file)) return
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const { ALPHABET_LABELS } = load('src/services/signs/signCatalog.ts')
+  for (const letter of ALPHABET_LABELS) {
+    const clip = manifest.clips[letter]
+    assert.ok(clip, `no clip for ${letter}`)
+    assert.equal(clip.clip, `sign_${letter}`)
+    assert.ok(clip.duration > 0 && clip.leadIn != null && clip.leadOut != null, letter)
+  }
+  // A fingerspelled name maps onto those clips letter by letter.
+  const items = avatarSegments([{ kind: 'fingerspell', text: 'JOEM' }], label => label in manifest.clips)
+  same(items.map(s => s.kind), ['clips'])
+  same(items[0].items.map(i => i.label), ['J', 'O', 'E', 'M'])
 })
 
 function rendererHarness(tokens) {
@@ -93,41 +121,64 @@ function rendererHarness(tokens) {
   return { harness, advance }
 }
 
-test('without letter animations, a name is shown letter by letter between signs', async () => {
-  const tokens = [{ kind: 'sign', label: 'NAME' }, { kind: 'fingerspell', text: 'ANA' }, { kind: 'sign', label: 'THANK_YOU' }]
-  const { harness, advance } = rendererHarness(tokens)
-  let state = harness.render()
-  // A 3D engine that has sign clips but no letter clips.
+function fakeEngine(has) {
   const played = []
   const engine = {
+    stops: 0,
     play: (labels, options) => { played.push({ labels: [...labels], options }); options.onSignStart?.(0); return { missing: [] } },
-    stop() {}, setSpeed() {}, has: label => label.length > 1,
+    stop() { engine.stops++ }, setSpeed() {}, has,
   }
+  return { engine, played }
+}
+
+test('a fingerspelled name plays its letter clips chained with the signs around it', async () => {
+  const tokens = [{ kind: 'sign', label: 'NAME' }, { kind: 'fingerspell', text: 'ANA' }, { kind: 'sign', label: 'THANK_YOU' }]
+  const { harness } = rendererHarness(tokens)
+  let state = harness.render()
+  const { engine, played } = fakeEngine(() => true)
   state.bindEngine(engine)
   await state.render('My name is Ana, thank you')
   state = harness.render()
-  same(played.map(p => p.labels), [['NAME']])
+  // One play() call: the player chains every clip through the sidecar leads.
+  same(played.map(p => p.labels), [['NAME', 'A', 'N', 'A', 'THANK_YOU']])
+  assert.equal(played[0].options.loop, undefined)
   assert.equal(state.current, 0)
-  assert.equal(state.isPlaying, true)
-
-  played[0].options.onFinished()
-  state = harness.render()
-  same(state.letter, { token: 1, index: 0, char: 'A' })
-  assert.equal(state.current, -1)
-  advance(650); state = harness.render()
-  same(state.letter, { token: 1, index: 1, char: 'N' })
-  advance(1300); state = harness.render()
   assert.equal(state.letter, null)
-  same(played.map(p => p.labels), [['NAME'], ['THANK_YOU']])
-  assert.equal(state.current, 1)
 
-  played[1].options.onFinished()
-  state = harness.render()
+  played[0].options.onSignStart(1); state = harness.render()
+  same(state.letter, { token: 1, index: 0, char: 'A', clip: true })
+  assert.equal(state.current, -1)
+  played[0].options.onSignStart(2); state = harness.render()
+  same(state.letter, { token: 1, index: 1, char: 'N', clip: true })
+  played[0].options.onSignStart(4); state = harness.render()
+  assert.equal(state.letter, null)
+  assert.equal(state.current, 1, 'THANK_YOU is the second sign')
+
+  played[0].options.onFinished(); state = harness.render()
   assert.equal(state.isPlaying, false)
   assert.equal(state.current, -1)
 })
 
-test('letter animations are used once the avatar has them; stop cancels the run', async () => {
+test('a letter with no clip is shown over the resting avatar; the rest still plays clips', async () => {
+  const tokens = [{ kind: 'fingerspell', text: 'BÑO' }, { kind: 'sign', label: 'HELLO' }]
+  const { harness, advance } = rendererHarness(tokens)
+  let state = harness.render()
+  const { engine, played } = fakeEngine(label => label !== 'Ñ')
+  state.bindEngine(engine)
+  await state.render('Bño hello')
+  state = harness.render()
+  same(played.map(p => p.labels), [['B']])
+  same(state.letter, { token: 0, index: 0, char: 'B', clip: true })
+
+  played[0].options.onFinished(); state = harness.render()
+  same(state.letter, { token: 0, index: 1, char: 'Ñ', clip: false })
+  assert.equal(engine.stops, 1, 'the avatar rests while the letter with no clip shows')
+  advance(650); state = harness.render()
+  same(played.map(p => p.labels), [['B'], ['O', 'HELLO']])
+  same(state.letter, { token: 0, index: 2, char: 'O', clip: true })
+})
+
+test('stop cancels a fingerspelling run', async () => {
   const tokens = [{ kind: 'fingerspell', text: 'BO' }, { kind: 'sign', label: 'HELLO' }]
   const { harness, advance } = rendererHarness(tokens)
   let state = harness.render()
@@ -135,10 +186,10 @@ test('letter animations are used once the avatar has them; stop cancels the run'
   state.bindEngine({ play: (labels, options) => { played.push({ labels: [...labels], options }); return { missing: [] } },
     stop() {}, setSpeed() {}, has: () => true })
   await state.render('Bo hello')
-  same(played.map(p => p.labels), [['B', 'O']])
+  same(played.map(p => p.labels), [['B', 'O', 'HELLO']])
   played[0].options.onSignStart(1)
   state = harness.render()
-  same(state.letter, { token: 0, index: 1, char: 'O' })
+  same(state.letter, { token: 0, index: 1, char: 'O', clip: true })
   state.stop()
   state = harness.render()
   played[0].options.onFinished() // late callback from the stopped run
@@ -157,7 +208,7 @@ test('without the 3D avatar, signs show as cards and letters on timers', async (
   state = harness.render()
   assert.equal(state.current, 0)
   advance(1200); state = harness.render()
-  same(state.letter, { token: 1, index: 0, char: 'J' })
+  same(state.letter, { token: 1, index: 0, char: 'J', clip: false })
   advance(650 * 2); state = harness.render()
   assert.equal(state.isPlaying, false)
   state.replay()

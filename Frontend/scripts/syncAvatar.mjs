@@ -143,13 +143,13 @@ async function main() {
   const mesh = meshError(original, optimized)
 
   // 3. Check against the app's sign list and the last synced skeleton.
-  const { AVATAR_SIGN_LABELS } = loadTypeScript(path.join(FRONTEND, 'src/services/signs/signCatalog.ts'))
+  const { AVATAR_CLIP_LABELS } = loadTypeScript(path.join(FRONTEND, 'src/services/signs/signCatalog.ts'))
   const clips = clipInfo(optimized)
   const joints = poseModel(optimized).joints
   const previous = readJson(path.join(args.out, MANIFEST))
   const sidecar = readJson(args.clips)
   const { errors, warnings } = runChecks({
-    labels: [...AVATAR_SIGN_LABELS],
+    labels: [...AVATAR_CLIP_LABELS],
     clips,
     joints,
     previousJoints: previous?.joints ?? null,

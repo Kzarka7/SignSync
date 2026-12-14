@@ -372,9 +372,8 @@ export const FIL: Record<string, string> = {
   'Passed · {n} tries': 'Pasado · {n} subok',
   '1 try, not passed yet': '1 subok, hindi pa pasado',
   '{n} tries, not passed yet': '{n} subok, hindi pa pasado',
-  'The handshape video for each letter is coming. You can already practise with your camera.':
-    'Paparating ang video ng hugis-kamay ng bawat titik. Maaari ka nang magsanay gamit ang kamera.',
-  'Related signs': 'Mga kaugnay na senyas',
+  'The avatar has no animation for this one yet. You can already practise with your camera.':
+    'Wala pang animation ang avatar para dito. Maaari ka nang magsanay gamit ang kamera.',  'Related signs': 'Mga kaugnay na senyas',
   'Try it with my camera': 'Subukan gamit ang aking kamera',
   'Try signing {sign}': 'Subukang isenyas ang {sign}',
   'Turn the camera on above, then press Start.': 'Buksan ang kamera sa itaas, pagkatapos pindutin ang Simulan.',

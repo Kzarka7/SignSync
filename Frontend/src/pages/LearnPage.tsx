@@ -10,16 +10,16 @@ import type { AvatarEngine, AvatarView as AvatarAngle } from '../services/avatar
 import TryItPanel from '../components/signs/TryItPanel'
 import { findSignLabels } from '../services/dataset/signLabelSearch'
 import {
-  ALPHABET_LABELS, AVATAR_SIGN_LABELS, SIGN_CATEGORIES, categoryOf, relatedSigns, signFilipino, signMeaning,
+  ALPHABET_LABELS, AVATAR_CLIP_LABELS, SIGN_CATEGORIES, categoryOf, relatedSigns, signFilipino, signMeaning,
 } from '../services/signs/signCatalog'
 import { matchesProgress, readProgress, recordAttempt, type ProgressFilter } from '../services/signs/learnProgress'
 import { scrollBehavior } from '../utils/scrollBehavior'
 import { t } from '../i18n'
 
 const pretty = (label: string) => label.replace(/_/g, ' ')
-// Signs and the alphabet in one list; the alphabet is the last category.
+// Signs and the alphabet in one list (every one has an avatar clip); the alphabet is the last category.
 const ALPHABET_TITLE = 'Alphabet A–Z'
-const ALL_LABELS: readonly string[] = [...AVATAR_SIGN_LABELS, ...ALPHABET_LABELS]
+const ALL_LABELS: readonly string[] = AVATAR_CLIP_LABELS
 const LETTERS = new Set(ALPHABET_LABELS)
 const CATEGORIES = [...SIGN_CATEGORIES.map(c => ({ title: c.title, labels: c.labels })), { title: ALPHABET_TITLE, labels: ALPHABET_LABELS }]
 
@@ -70,11 +70,13 @@ export default function LearnPage() {
   const related = isLetter ? [] : relatedSigns(selected)
   const status = progress[selected]
 
+  // Signs and letters both loop their avatar clip; anything without a clip rests (never another sign).
+  const playable = Boolean(engine?.has(selected))
   useEffect(() => {
     if (!engine) return
-    if (isLetter || !engine.has(selected)) engine.stop()
+    if (!engine.has(selected)) engine.stop()
     else engine.play([selected], { speed: speedRef.current, loop: true })
-  }, [engine, selected, isLetter, replays])
+  }, [engine, selected, replays])
   // Pause freezes the clip in place (speed 0); a new sign or Replay plays again.
   const [paused, setPaused] = useState(false)
   useEffect(() => { setPaused(false) }, [selected, replays])
@@ -147,9 +149,9 @@ export default function LearnPage() {
           <Card className="tint-card space-y-4">
             {/* The same stage backdrop as Live, so the mannequin looks the same in both places. */}
             <div className="live-stage rounded-xl px-3 py-6">
-              <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} placeholder={isLetter} onDark />
+              <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view={angle} onDark />
               {/* Three groups that never split: speed, angle, and actions (Mirror, Replay, Play/Pause). */}
-              {engine && !isLetter && (
+              {engine && playable && (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-label={t("Avatar controls")}>
                   <div role="group" aria-label={t('Speed')} className="flex flex-nowrap items-center gap-1 rounded-lg border border-white/15 bg-white/5 p-1">
                     {([0.5, 1] as const).map(s => (
@@ -188,8 +190,8 @@ export default function LearnPage() {
               <dt className="text-text-2">{t("Practice")}</dt>
               <dd className="text-ink">{status?.passedAt ? (status.attempts === 1 ? t('Passed · 1 try') : t('Passed · {n} tries', { n: status.attempts })) : status ? (status.attempts === 1 ? t('1 try, not passed yet') : t('{n} tries, not passed yet', { n: status.attempts })) : t("Not tried yet")}</dd>
             </dl>
-            {!isLetter && <p className="text-sm leading-relaxed text-text-2">{t("The avatar is a preview: its signing is still being checked. Follow a signer when the two differ.")}</p>}
-            {isLetter && <p className="text-base text-text-2">{t("The handshape video for each letter is coming. You can already practise with your camera.")}</p>}
+            {playable && <p className="text-sm leading-relaxed text-text-2">{t("The avatar is a preview: its signing is still being checked. Follow a signer when the two differ.")}</p>}
+            {engine && !playable && <p className="text-base text-text-2">{t("The avatar has no animation for this one yet. You can already practise with your camera.")}</p>}
             {related.length > 0 && (
               <div>
                 <p className="mb-1.5 text-base text-text-2">{t("Related signs")}</p>

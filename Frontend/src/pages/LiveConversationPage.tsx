@@ -438,13 +438,15 @@ export default function LiveConversationPage() {
             mannequin on it; it starts under the topbar and ends above the
             caption, so the head and hands are never covered. */}
         <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
-          <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null}
+          <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : avatar.letter?.clip ? avatar.letter.char : null}
             active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
-          {/* Fingerspelled names: no A-Z animations yet, so each letter is shown over the avatar. */}
+          {/* Fingerspelled names. While the avatar signs a letter (its A-Z clip), a small
+              tag at the waist names it and leaves the hands clear; a letter with no
+              clip is shown large over the resting avatar instead. */}
           {avatar.letter && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="polite">
+            <div className={`pointer-events-none absolute inset-0 flex justify-center ${avatar.letter.clip ? 'items-end pb-2' : 'items-center'}`} aria-live="polite">
               <span aria-label={t("Fingerspelling {letter}", { letter: avatar.letter.char })}
-                className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-signal bg-surface/90 font-mono text-6xl font-bold text-signal shadow-lg">
+                className={`flex items-center justify-center border-2 border-signal bg-surface/90 font-mono font-bold text-signal shadow-lg ${avatar.letter.clip ? 'h-12 w-12 rounded-xl text-3xl' : 'h-24 w-24 rounded-2xl text-6xl'}`}>
                 {avatar.letter.char}
               </span>
             </div>
