@@ -83,7 +83,12 @@ export const HELD_REPEAT_DEPARTURE = { shapeTravel: .15, wristTravel: .15 }
 export const isHeldSign = (label: string) => isLetter(label) ? !MOVING_LETTERS.has(label) : STATIC_NUMBERS.has(label)
 
 // The segmenter's withdrawal evidence (gestureSegmentation.ts: the wrist drops at least .15 in shoulder units).
-export const WITHDRAWAL_SETTINGS = { drop: .15 } as const
+// tailMs / settledDescent / restY (owner 2026-12-15, "2026-12-15 Live Sign Acceptance Plan" step 4): a drop alone also
+// vetoed signs placed lower than the sign before them (WAVE_GREETING then POSS-1 or IX-1 on the chest). Measured on
+// the 12-13 camera runs (shoulder widths, y down): a hand going back to rest is still falling just before it leaves
+// the view (last 150 ms: median .11, 86% >= .03), while accepted signs had settled (median .01). No accepted sign
+// ended lower than 1.13, so a hand that settles below restY is at rest.
+export const WITHDRAWAL_SETTINGS = { drop: .15, tailMs: 150, settledDescent: .03, restY: 1.15 } as const
 
 /**
  * Joint v2 modes: a further sign from the same segment is not emitted while the signing hand withdraws, i.e. its
@@ -100,7 +105,32 @@ export function withdrawalDrop(frames: FeatureFrame[]): number | null {
   return drop
 }
 
-export const isWithdrawing = (frames: FeatureFrame[]) => (withdrawalDrop(frames) ?? 0) >= WITHDRAWAL_SETTINGS.drop
+export type WithdrawalCheck = { drop: number; tailDescent: number | null; endY: number | null; withdrawing: boolean }
+
+/**
+ * The hand is withdrawing to rest when it dropped (withdrawalDrop >= drop) and is either still falling at the end
+ * (tailDescent >= settledDescent over the last tailMs) or has settled below restY. A sign placed lower than the
+ * one before it drops and then settles in the signing space, so it is not a withdrawal.
+ */
+export function checkWithdrawal(frames: FeatureFrame[], settings: typeof WITHDRAWAL_SETTINGS = WITHDRAWAL_SETTINGS): WithdrawalCheck | null {
+  const drop = withdrawalDrop(frames)
+  if (drop === null) return null
+  let tailDescent: number | null = null, endY: number | null = null
+  const end = frames[frames.length - 1]?.timestamp ?? 0
+  for (const offset of [36, 100]) {
+    const tracked = frames.filter(frame => frame.valid && frame.features[offset] === 1)
+    if (tracked.length < 2) continue
+    const last = tracked[tracked.length - 1], tail = tracked.filter(frame => frame.timestamp >= end - settings.tailMs)
+    endY = Math.max(endY ?? -Infinity, last.features[offset + 2])
+    if (tail.length >= 2) tailDescent = Math.max(tailDescent ?? -Infinity, last.features[offset + 2] - tail[0].features[offset + 2])
+  }
+  // A hand tracked too briefly at the end to measure is more likely leaving the view: treat it as falling.
+  const falling = tailDescent === null || tailDescent >= settings.settledDescent
+  const atRest = endY !== null && endY >= settings.restY
+  return { drop, tailDescent, endY, withdrawing: drop >= settings.drop && (falling || atRest) }
+}
+
+export const isWithdrawing = (frames: FeatureFrame[]) => checkWithdrawal(frames)?.withdrawing ?? false
 
 // POSS-1 (flat hand placed on the chest) vs PLEASE (flat hand circling on the chest): the joint models read the owner's
 // POSS-1 as PLEASE at ~1.00. Measured 2026-12-14 (SignSync Dataset/experiments/poss_motion_check): the dominant wrist's
