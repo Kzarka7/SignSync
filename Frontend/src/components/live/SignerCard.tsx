@@ -4,39 +4,51 @@ import { isSpelled, spelledWord } from '../../services/nlp/signWords'
 import ConfidenceBar from '../shared/ConfidenceBar'
 import { CONFIDENCE_BAND_WORD, confidenceBand } from '../../utils/confidence'
 import ReadingDots from './ReadingDots'
+import { SIGN_CHIP } from './LiveControls'
 import { t } from '../../i18n'
 
 const CONFIDENCE_TEXT = { sure: 'text-success-dark', unsure: 'text-amber-dark', low: 'text-danger-ink' } as const
 
+const glossText = (label: string) => isSpelled(label) ? spelledWord(label) : label.replace(/_/g, ' ')
+
 // The glosses a signed sentence was built from, as signed (IX-2 NAME WHAT).
 export function glossLine(message: ConversationMessage | undefined): string {
-  return (message?.glosses ?? []).map(g => isSpelled(g.label) ? spelledWord(g.label) : g.label.replace(/_/g, ' ')).join(' ')
+  return glossList(message).join(' ')
 }
+export const glossList = (message: ConversationMessage | undefined) => (message?.glosses ?? []).map(g => glossText(g.label))
 
-// The sign box in the Signer card. While a sign is being read (phase
-// 'reading') it shows the wave dots, with the signs collected so far small
-// underneath; otherwise the last finalized sentence, large, with its
-// confidence and the glosses it came from.
+// The sign box in the Signer card.
+// While the recognizer reads (phase 'reading'): each sign so far as a chip,
+// printed as before (large, bold, dark), then the wave dots for the sign on
+// its way. Once the sentence is final: the sentence large, its confidence,
+// and its signs as quiet chips under it (readable, not highlighted).
 export default function SignerCard({ phase, lastSign, pendingGlosses = [] }: {
   phase: ReadingPhase
   lastSign?: ConversationMessage
   pendingGlosses?: string[]
 }) {
   const reading = phase === 'reading'
-  const glosses = reading ? pendingGlosses.join(' ').replace(/_/g, ' ') : glossLine(lastSign)
   const confidence = !reading && typeof lastSign?.confidence === 'number' ? lastSign.confidence : null
+  const finalGlosses = reading ? [] : glossList(lastSign)
+  const sentence = lastSign?.spoken?.text ?? lastSign?.text
   return (
     <div className="tint-card rounded-lg px-3 py-2.5" data-phase={phase}>
-      {/* min height: the dots and a one-line sentence take the same room, so the card does not jump. */}
-      <div className="flex min-h-9 items-center">
-      {reading ? <ReadingDots />
-        : (
-          <p className={`font-display font-extrabold leading-tight [overflow-wrap:anywhere] line-clamp-3 ${lastSign ? 'text-2xl text-ink lg:text-3xl' : 'text-base font-normal text-text-2'}`}
-            aria-label={lastSign ? t("Last sign: {sign}", { sign: lastSign.text }) : undefined}>
-            {lastSign ? lastSign.text : t("No sign yet")}
-          </p>
-        )}
-      </div>
+      {reading ? (
+        // min height: the dots alone and a row of chips take the same room, so the card does not jump.
+        <ol className="flex min-h-11 flex-wrap items-center gap-1.5" aria-label={t("Signs so far")} data-pending>
+          {pendingGlosses.map((gloss, index) => (
+            <li key={index} className={`${SIGN_CHIP} border-border bg-surface font-display text-xl font-extrabold tracking-wide text-ink lg:text-2xl`}>
+              {glossText(gloss)}
+            </li>
+          ))}
+          <li className="list-none"><ReadingDots /></li>
+        </ol>
+      ) : (
+        <p className={`flex min-h-11 items-center font-display font-extrabold leading-tight [overflow-wrap:anywhere] ${lastSign ? 'text-2xl text-ink lg:text-3xl' : 'text-base font-normal text-text-2'}`}
+          aria-label={lastSign ? t("Last sign: {sign}", { sign: sentence ?? '' }) : undefined}>
+          <span className="line-clamp-3">{lastSign ? sentence : t("No sign yet")}</span>
+        </p>
+      )}
       {confidence !== null ? (
         <>
           <ConfidenceBar value={confidence} />
@@ -47,7 +59,13 @@ export default function SignerCard({ phase, lastSign, pendingGlosses = [] }: {
       ) : (
         <div className="mb-1.5 mt-1 h-[5px] rounded bg-surface" aria-hidden="true" />
       )}
-      {glosses && <p className="mt-0.5 truncate text-xs uppercase tracking-wide text-text-2 opacity-60" data-glosses>{glosses}</p>}
+      {finalGlosses.length > 0 && (
+        <ol className="mt-2 flex flex-wrap gap-1.5" aria-label={t("Signs in this sentence")} data-glosses>
+          {finalGlosses.map((gloss, index) => (
+            <li key={index} className={`${SIGN_CHIP} border-border bg-transparent text-text-2`}>{gloss}</li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }
