@@ -69,6 +69,12 @@ export default function SettingsPage() {
                 control={<Dropdown value={preferences.avatarSpeed} onChange={(v) => preferences.update({ avatarSpeed: v })} ariaLabel={t("Avatar speed")}
                   options={AVATAR_SPEED_OPTIONS.map(s => ({ label: `${s}x`, value: s }))} />}
               />
+              <SettingRow
+                label={t("On-screen keyboard")}
+                description={t("A phone-style keyboard for touch screens. Automatic opens it when a text box is tapped with a finger. Live Conversation keeps its own input.")}
+                control={<Dropdown value={preferences.touchKeyboard} onChange={(v) => preferences.update({ touchKeyboard: v })} ariaLabel={t("On-screen keyboard")}
+                  options={[{ label: t("Automatic"), value: 'auto' as const }, { label: t("Always"), value: 'always' as const }, { label: t("Off"), value: 'off' as const }]} />}
+              />
             </Card>
           </section>
           <SpeechOutputSettings />
