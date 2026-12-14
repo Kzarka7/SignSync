@@ -4,15 +4,19 @@ import { t } from '../../i18n'
 
 const ICON = { signed: Hand, spoken: Mic, typed: Keyboard, phrase: MessageSquare } as const
 
-// The stage's subtitle bar, like captions under a stream: one line from
-// whoever is talking (see services/liveCaption.ts), large enough to read
-// across the counter. It repeats what the conversation log already
-// announces, so it is not a live region.
-export default function LiveCaption({ caption, className = '' }: { caption: Caption | null; className?: string }) {
+const Dot = () => <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-success align-middle" aria-hidden="true" />
+
+// The stage's subtitle bar, like captions under a stream: the last finalized
+// line from either side (see services/liveCaption.ts), large enough to read
+// across the counter. The line under it is the live status
+// (services/liveReading.ts): what the recognizer or the microphone is doing
+// now, before anything is finalized. The text repeats what the conversation
+// log already announces, so only the status is a live region.
+export default function LiveCaption({ caption, status = null, className = '' }: { caption: Caption | null; status?: string | null; className?: string }) {
   if (!caption) {
     return (
-      <div className={`rounded-xl border border-white/15 bg-ink/80 px-3 py-2 text-center text-base lg:px-5 lg:py-3 lg:text-lg text-on-trust-soft shadow-lg ${className}`}>
-        {t("Captions appear here when someone signs or speaks.")}
+      <div className={`rounded-xl border border-white/15 bg-ink/80 px-3 py-2 text-center text-base lg:px-5 lg:py-3 lg:text-lg shadow-lg ${status ? 'text-white' : 'text-on-trust-soft'} ${className}`}>
+        <span role="status">{status ? <><Dot />{status}</> : t("Captions appear here when someone signs or speaks.")}</span>
       </div>
     )
   }
@@ -26,9 +30,8 @@ export default function LiveCaption({ caption, className = '' }: { caption: Capt
         </span>
         {caption.text}
       </p>
-      <p className="mt-1 text-sm text-on-trust-soft lg:text-base [@media(max-height:700px)]:hidden">
-        {caption.live && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-success align-middle" aria-hidden="true" />}
-        {caption.route}
+      <p className="mt-1 text-sm text-on-trust-soft lg:text-base [@media(max-height:700px)]:hidden" role="status">
+        {status ? <><Dot />{status}</> : caption.route}
       </p>
     </div>
   )

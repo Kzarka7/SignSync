@@ -2,15 +2,17 @@ import type { ConversationMessage } from '../types/message'
 import { phraseText, t } from '../i18n'
 
 export interface CaptionInput {
-  // Staff speaking now: what the microphone hears so far.
-  staffTranscript?: string
-  // Signer signing now: the sentence being built, or the signs so far.
-  signerSentence?: string | null
-  signerGlosses?: string[]
+  // The last finalized message: a signed sentence, a quick phrase, speech-to-text or a typed reply.
+  lastMessage?: ConversationMessage
   // The sign the avatar is playing for staff's last message.
   avatarSign?: string | null
-  lastMessage?: ConversationMessage
+  // Now, in ms; with holdMs the caption clears once the message is older than that.
+  now?: number
+  holdMs?: number
 }
+
+// How long the last caption stays when nothing new is finalized.
+export const CAPTION_HOLD_MS = 12_000
 
 export interface Caption {
   speaker: 'signer' | 'staff'
@@ -22,22 +24,17 @@ export interface Caption {
   live: boolean
 }
 
-// The Live stage caption shows whoever is talking now: staff speaking first
-// (the microphone is open), then the signer signing, then the last message
-// either of them sent. Signs become text and speech; staff's words become
-// avatar signing.
-export function pickCaption({ staffTranscript, signerSentence, signerGlosses = [], avatarSign, lastMessage }: CaptionInput): Caption | null {
-  if (staffTranscript?.trim()) {
-    return { speaker: 'staff', channel: 'spoken', who: t('Staff'), text: staffTranscript.trim(), route: t('Speaking · the avatar will sign it'), live: true }
-  }
-  if (signerGlosses.length > 0) {
-    return {
-      speaker: 'signer', channel: 'signed', who: t('Signer'), live: true,
-      text: signerSentence ?? signerGlosses.join(' ').replace(/_/g, ' '),
-      route: signerSentence ? t('Signing · shown as text and spoken') : t('Signing · the sentence forms when they pause'),
-    }
-  }
+// The Live stage subtitle shows only finalized text: the last message
+// either side sent (signed sentence, quick phrase, speech-to-text or typed
+// reply). It changes only when a new one is finalized and clears after
+// CAPTION_HOLD_MS. What is happening before that (reading signs, hearing
+// staff) goes on the status line instead (liveReading.liveStatus).
+export function pickCaption({ lastMessage, avatarSign, now, holdMs = CAPTION_HOLD_MS }: CaptionInput): Caption | null {
   if (!lastMessage) return null
+  if (now !== undefined) {
+    const at = Date.parse(lastMessage.timestamp)
+    if (Number.isFinite(at) && now - at > holdMs) return null
+  }
   if (lastMessage.source === 'sign') {
     return { speaker: 'signer', channel: 'signed', who: t('Signer'), text: lastMessage.text, route: t('Signed · shown as text and spoken'), live: false }
   }

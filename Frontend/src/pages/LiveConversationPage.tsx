@@ -37,9 +37,9 @@ import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-r
 import AvatarView from '../components/avatar/AvatarView'
 import { useStageFullscreen } from '../hooks/useStageFullscreen'
 import LiveCaption from '../components/live/LiveCaption'
-import { pickCaption } from '../services/liveCaption'
-import ConfidenceBar from '../components/shared/ConfidenceBar'
-import { CONFIDENCE_BAND_WORD, confidenceBand } from '../utils/confidence'
+import { CAPTION_HOLD_MS, pickCaption } from '../services/liveCaption'
+import { readingPhase, liveStatus } from '../services/liveReading'
+import SignerCard from '../components/live/SignerCard'
 
 const ECHO_GUARD_TAIL_MS = 300
 
@@ -274,6 +274,19 @@ export default function LiveConversationPage() {
   // While a sign is being made the next one is on its way: the pause waits for it.
   useEffect(() => setSigning(capture.signing), [capture.signing, setSigning])
 
+  // Signs collected for a sentence that has not formed yet, and what the recognizer is doing.
+  const building = fingerspelling ? null : (utteranceMode ? signed.utterance : signToSpeech.utterance)
+  const pendingGlosses = building && building.sentence === null ? building.glosses : []
+  const reading = readingPhase({ running: capture.running, signing: capture.signing, confirming: capture.confirming, pendingSigns: pendingGlosses.length })
+  // The subtitle clears CAPTION_HOLD_MS after the last finalized message: re-render then.
+  const [captionNow, setCaptionNow] = useState(() => Date.now())
+  useEffect(() => {
+    setCaptionNow(Date.now())
+    if (!lastMessage) return
+    const timer = window.setTimeout(() => setCaptionNow(Date.now()), CAPTION_HOLD_MS + 50)
+    return () => window.clearTimeout(timer)
+  }, [lastMessage])
+
   // Echo guard: an open mic must not transcribe SignSync's own voice. The
   // mic is muted while speaking and for a short tail after, since the
   // engine's end event fires slightly before the audio fully stops.
@@ -389,12 +402,11 @@ export default function LiveConversationPage() {
 
   const lastSign = [...messages].reverse().find((m) => m.source === 'sign')
   const caption = pickCaption({
-    staffTranscript: speech.isListening ? speech.transcript : undefined,
-    signerSentence: fingerspelling ? null : (utteranceMode ? signed.utterance : signToSpeech.utterance).sentence,
-    signerGlosses: fingerspelling ? [] : (utteranceMode ? signed.utterance : signToSpeech.utterance).glosses,
     avatarSign: avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : null,
-    lastMessage,
+    lastMessage, now: captionNow,
   })
+  const captionStatus = liveStatus({ phase: reading, handsVisible: feed.handsDetected, pendingSigns: pendingGlosses.length,
+    staffListening: speech.isListening, staffHearing: !!speech.transcript?.trim() })
 
   // Warnings that are not about the picture itself, shown with the camera's at the top left.
   const stageNotices = [
@@ -510,7 +522,7 @@ export default function LiveConversationPage() {
         </div>
 
         <div className={`flex justify-center md:absolute md:bottom-3 ${besideSides}`}>
-          <LiveCaption caption={caption} className="w-full min-w-[15rem] max-w-[44rem] shrink-0" />
+          <LiveCaption caption={caption} status={captionStatus} className="w-full min-w-[15rem] max-w-[44rem] shrink-0" />
         </div>
 
         {/* Left: notices on top (camera off; device problems, hidden while
@@ -538,32 +550,17 @@ export default function LiveConversationPage() {
         <div className="flex flex-col gap-3 md:absolute md:bottom-3 md:right-3 md:top-[calc(var(--live-topbar,4rem)+1.5rem)] md:w-[var(--side)] md:justify-end">
           <StagePanel id="recognition" title={t("Sign recognition")} subtitle={<span className="hidden xl:inline">· {recognitionLabel}</span>}
             bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
-            <div className="tint-card rounded-lg px-3 py-2.5">
-              {fingerspelling ? (
+            {fingerspelling ? (
+              <div className="tint-card rounded-lg px-3 py-2.5">
                 <form onSubmit={event => { event.preventDefault(); sendDraft() }}>
                   <label htmlFor="live-fingerspelling-draft" className="sr-only">{t("Fingerspelling draft")}</label>
                   <input id="live-fingerspelling-draft" value={draft} onChange={event => updateDraft(event.currentTarget.value)}
                     autoComplete="off" spellCheck={false} placeholder={t("Letters appear here")}
                     className="w-full rounded-md bg-transparent font-display text-2xl font-extrabold tracking-wide text-ink placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-2" />
                 </form>
-              ) : (
-                <p className={`truncate font-display text-xl font-extrabold lg:text-2xl tracking-wide ${lastSign ? 'text-ink' : 'text-base font-normal tracking-normal text-text-2'}`}
-                  aria-label={lastSign ? t("Last sign: {sign}", { sign: lastSign.text }) : undefined}>
-                  {lastSign ? lastSign.text : t("No sign yet")}
-                </p>
-              )}
-              {/* The bar under the printed sign: how sure the model was. */}
-              {!fingerspelling && typeof lastSign?.confidence === 'number' ? (
-                <>
-                  <ConfidenceBar value={lastSign.confidence} />
-                  <p className={`text-sm font-semibold ${CONFIDENCE_TEXT[confidenceBand(lastSign.confidence)]}`}>
-                    {t(CONFIDENCE_BAND_WORD[confidenceBand(lastSign.confidence)])} · {Math.round(lastSign.confidence)}%
-                  </p>
-                </>
-              ) : (
                 <div className="mb-1.5 mt-1 h-[5px] rounded bg-surface" aria-hidden="true" />
-              )}
-            </div>
+              </div>
+            ) : <SignerCard phase={reading} lastSign={lastSign} pendingGlosses={pendingGlosses} />}
             {/* Sign -> speech output belongs with the signer's side. */}
             <div className="[&>div]:justify-start"><SpeakAloudControl synthesis={synthesis} /></div>
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
@@ -630,4 +627,3 @@ export default function LiveConversationPage() {
   )
 }
 
-const CONFIDENCE_TEXT = { sure: 'text-success-dark', unsure: 'text-amber-dark', low: 'text-danger-ink' } as const
