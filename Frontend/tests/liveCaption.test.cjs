@@ -18,25 +18,52 @@ function load(file) {
   return exports
 }
 
-const { pickCaption } = load(path.resolve('src/services/liveCaption.ts'))
+const { pickCaption, CAPTION_HOLD_MS } = load(path.resolve('src/services/liveCaption.ts'))
 const LiveCaption = load(path.resolve('src/components/live/LiveCaption.tsx')).default
 const message = (source, text, extra = {}) => ({ id: text, sessionId: 's', source, text, timestamp: '2026-12-11T00:00:00Z', ...extra })
 
-test('staff speaking wins over everything else', () => {
-  const caption = pickCaption({ staffTranscript: ' where does it hurt ', signerGlosses: ['HEAD'], lastMessage: message('sign', 'HELLO') })
-  assert.equal(caption.speaker, 'staff')
-  assert.equal(caption.text, 'where does it hurt')
-  assert.equal(caption.live, true)
+const at = (source, text, ms, extra = {}) => message(source, text, { timestamp: new Date(ms).toISOString(), ...extra })
+const T0 = Date.parse('2026-12-14T08:00:00Z')
+
+test('the subtitle shows only finalized messages, never what is being signed or heard', () => {
+  // Live input (glosses, a mic transcript) is not a caption input any more: only the last message is.
+  const caption = pickCaption({ staffTranscript: 'where does it hurt', signerGlosses: ['HEAD'], lastMessage: message('sign', 'Hello.') })
+  assert.equal(caption.speaker, 'signer')
+  assert.equal(caption.text, 'Hello.')
+  assert.equal(pickCaption({ staffTranscript: 'where', signerGlosses: ['HEAD'] }), null)
 })
 
-test('the signer signing shows the sentence, or the signs until it forms', () => {
-  const building = pickCaption({ signerGlosses: ['MY', 'HEAD_HURT'], signerSentence: null })
-  assert.equal(building.speaker, 'signer')
-  assert.equal(building.text, 'MY HEAD HURT')
-  assert.match(building.route, /pause/)
-  const formed = pickCaption({ signerGlosses: ['MY', 'HEAD_HURT'], signerSentence: 'My head hurts.' })
-  assert.equal(formed.text, 'My head hurts.')
-  assert.match(formed.route, /text and spoken/)
+test('a quick phrase after a finalized signed sentence replaces it (bug: the sentence used to stay)', () => {
+  const messages = [at('sign', 'What is your name?', T0), at('phrase', 'Please take a seat', T0 + 3000)]
+  const before = pickCaption({ lastMessage: messages[0], now: T0 + 1000 })
+  const after = pickCaption({ lastMessage: messages[1], now: T0 + 3100 })
+  assert.equal(before.channel, 'signed')
+  assert.deepEqual([after.channel, after.speaker, after.text], ['phrase', 'staff', 'Please take a seat'])
+})
+
+test('speech-to-text, typed replies and sign after a reply each take over when finalized', () => {
+  const spoken = pickCaption({ lastMessage: at('speech', 'Good afternoon', T0 + 2000), now: T0 + 2100 })
+  assert.deepEqual([spoken.channel, spoken.text], ['spoken', 'Good afternoon'])
+  const typed = pickCaption({ lastMessage: at('speech', 'Since when?', T0 + 4000, { typed: true }), now: T0 + 4100 })
+  assert.equal(typed.channel, 'typed')
+  const signedBack = pickCaption({ lastMessage: at('sign', 'Yesterday.', T0 + 9000), now: T0 + 9100 })
+  assert.deepEqual([signedBack.speaker, signedBack.text], ['signer', 'Yesterday.'])
+})
+
+test('the last caption is kept for CAPTION_HOLD_MS, then cleared', () => {
+  assert.ok(CAPTION_HOLD_MS >= 10_000 && CAPTION_HOLD_MS <= 15_000)
+  const last = at('sign', 'Thank you.', T0)
+  assert.equal(pickCaption({ lastMessage: last, now: T0 + CAPTION_HOLD_MS - 1 }).text, 'Thank you.')
+  assert.equal(pickCaption({ lastMessage: last, now: T0 + CAPTION_HOLD_MS + 1 }), null)
+})
+
+test('the status line replaces the route and shows alone when there is no caption', () => {
+  const withCaption = renderToStaticMarkup(React.createElement(LiveCaption, { caption: pickCaption({ lastMessage: message('sign', 'Hello.') }), status: 'Reading a sign…' }))
+  assert.match(withCaption, /Reading a sign…/)
+  assert.doesNotMatch(withCaption, /shown as text and spoken/)
+  const alone = renderToStaticMarkup(React.createElement(LiveCaption, { caption: null, status: 'Waiting for the signer’s hands' }))
+  assert.match(alone, /Waiting for the signer’s hands/)
+  assert.doesNotMatch(alone, /Captions appear here/)
 })
 
 test('otherwise the last message decides who the caption belongs to', () => {

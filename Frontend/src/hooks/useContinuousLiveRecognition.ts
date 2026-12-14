@@ -1,3 +1,4 @@
+import { isConfirmingReason } from '../services/liveReading'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
 
@@ -32,6 +33,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const [error,setError] = useState<string|null>(null)
   // A gesture segment is open (a sign is being made); the sentence path waits for it before counting a pause.
   const [signing,setSigning] = useState(false)
+  // The last decision is still confirming a sign ('confirming' in the diagnostics).
+  const [confirming,setConfirming] = useState(false)
   const statusTimer = useRef<ReturnType<typeof setTimeout>|null>(null)
   const clearStatusTimer = useCallback(() => {
     if (statusTimer.current) clearTimeout(statusTimer.current)
@@ -46,7 +49,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     session.current = null
     current?.stop()
     predictor.current?.close(); predictor.current = null
-    setRunning(false); setLoading(false); setSigning(false); setStatus('Stopped')
+    setRunning(false); setLoading(false); setSigning(false); setConfirming(false); setStatus('Stopped')
   }, [clearStatusTimer])
   const onFrame = useCallback((sample:LandmarkFrameSample) => {
     if (!session.current?.active) return
@@ -85,6 +88,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
         lastStatusAt=Date.now()
         const state=current.state, tracking=state.tracking?.state
         setSigning(state.segmentationPhase==='recording')
+        setConfirming(tracking!=='no-hands' && isConfirmingReason(state.rows?.[state.rows.length-1]?.reason))
         setStatus(tracking==='no-hands' ? 'IDLE' : tracking && tracking!=='visible' ? 'Tracking interrupted'
           : state.segmentationPhase==='observing' ? 'Observing' : state.status.replace(/_/g,' '))
       }
@@ -147,6 +151,6 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   }, [stop,start])
-  return {feed,running,loading,status,error,signing,start,stop,countdown,countdownSeconds,
+  return {feed,running,loading,status,error,signing,confirming,start,stop,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}
 }

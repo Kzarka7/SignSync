@@ -319,3 +319,25 @@ input:disabled {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 html.high-contrast .home-panel { background-image: none; box-shadow: none; border: 1px solid rgb(var(--color-border)); }
+
+/* Live Signer card: three dots that swell and shrink one after another while
+   a sign is being read (components/live/ReadingDots.tsx). Transform and
+   opacity only. Reduced motion: no size change, only a soft fade in turn. */
+@keyframes reading-wave {
+  0%, 60%, 100% { transform: scale(0.55); opacity: 0.45; }
+  30% { transform: scale(1); opacity: 1; }
+}
+@keyframes reading-fade {
+  0%, 60%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
+.reading-dot {
+  animation: reading-wave 1.1s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  transform: scale(0.55);
+  opacity: 0.45;
+}
+.reading-dot:nth-child(3) { animation-delay: 0.16s; }
+.reading-dot:nth-child(4) { animation-delay: 0.32s; }
+@media (prefers-reduced-motion: reduce) {
+  .reading-dot { animation-name: reading-fade; transform: scale(0.8); }
+}
