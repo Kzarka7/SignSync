@@ -61,7 +61,7 @@ export function clearSessionsSynced() {
 // Same rules as saveCorrection: correcting back to the model's guess removes it.
 export function saveCorrectionSynced(correction: SignCorrection) {
   corrections.saveCorrection(correction)
-  if (correction.correctedLabel === correction.predictedLabel) void correctionSync.removed(correction.messageId)
+  if (corrections.correctionUnchanged(correction)) void correctionSync.removed(correction.messageId)
   else void correctionSync.saved(correction)
 }
 

@@ -6,7 +6,7 @@ import ConfidenceBar from '../shared/ConfidenceBar'
 import { useSessionStore } from '../../store/sessionStore'
 import { formatElapsedTime, elapsedSecondsBetween } from '../../utils/time'
 import { CONFIDENCE_BAND_TONE, CONFIDENCE_BAND_WORD, CONFIDENCE_CATEGORY_LABELS, confidenceBand } from '../../utils/confidence'
-import { textToLabel } from '../../services/signCorrections'
+import { labelToText, textToLabel } from '../../services/signCorrections'
 import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
 import LabelPicker from '../collector/LabelPicker'
 import Button from '../shared/Button'
@@ -26,8 +26,9 @@ interface MessageBubbleProps {
   // confidence.
   showConfidenceBreakdown?: boolean
   // Live Conversation only: lets the user replace a wrongly recognized sign.
-  // Receives the corrected model label (e.g. THANK_YOU).
-  onCorrect?: (message: ConversationMessage, correctedLabel: string) => void
+  // Receives the corrected model label (e.g. THANK_YOU) and, for a signed
+  // sentence (message.glosses), which of its signs was corrected.
+  onCorrect?: (message: ConversationMessage, correctedLabel: string, glossIndex?: number) => void
   // Reads the message aloud again. Without it the Replay button is hidden.
   onReplay?: (message: ConversationMessage) => void
   // The newest message on Live is set larger, for reading across the counter.
@@ -37,6 +38,8 @@ interface MessageBubbleProps {
 export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onReplay, emphasis = false }: MessageBubbleProps) {
   const [correcting, setCorrecting] = useState(false)
   const [correctionLabel, setCorrectionLabel] = useState('')
+  // A signed sentence: which of its signs is being corrected.
+  const [glossIndex, setGlossIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const liveStartedAt = useSessionStore((s) => s.startedAt)
   const startedAt = sessionStartedAt !== undefined ? sessionStartedAt : liveStartedAt
@@ -50,8 +53,14 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
       : new Date(message.timestamp).toLocaleTimeString(locale(), { hour12: false })
   const hasConfidence = typeof message.confidence === 'number'
-  // A sentence of several signs is corrected per sign (planned); until then only one-sign messages.
-  const canCorrect = !!onCorrect && message.source === 'sign' && (message.glosses?.length ?? 1) <= 1
+  const canCorrect = !!onCorrect && message.source === 'sign'
+  const glosses = message.glosses ?? []
+  // Several signs: staff first pick which one was wrong.
+  const pickSign = glosses.length > 1
+  function chooseGloss(index: number) {
+    setGlossIndex(index)
+    setCorrectionLabel(glosses[index].label)
+  }
   const breakdownEntries = showConfidenceBreakdown
     ? Object.entries(message.confidenceBreakdown ?? {}).filter(
         (entry): entry is [keyof typeof CONFIDENCE_CATEGORY_LABELS, number] => typeof entry[1] === 'number',
@@ -134,7 +143,9 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
             <button type="button" className="flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-sky"
               title={t("Correct this sign")} aria-label={t("Correct this sign")} aria-expanded={correcting}
               onClick={() => {
-                setCorrectionLabel(textToLabel(message.text))
+                if (glosses.length === 1) chooseGloss(0)
+                else if (pickSign) { setGlossIndex(null); setCorrectionLabel('') }
+                else setCorrectionLabel(textToLabel(message.text))
                 setCorrecting(open => !open)
               }}>
               <Pencil size={16} aria-hidden="true" />{t("Correct")}
@@ -146,15 +157,35 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
         <form className="mt-2 flex flex-wrap items-end gap-2 rounded-lg bg-sky p-3"
           onSubmit={event => {
             event.preventDefault()
-            if (!correctionLabel) return
-            onCorrect?.(message, correctionLabel)
+            if (!correctionLabel || (glosses.length > 0 && glossIndex === null)) return
+            onCorrect?.(message, correctionLabel, glosses.length > 0 ? glossIndex ?? undefined : undefined)
             setCorrecting(false)
           }}>
-          <div className="min-w-[220px] flex-1">
-            <LabelPicker knownLabels={DEFAULT_SIGN_LABELS} selectedLabel={correctionLabel}
-              onSelectLabel={setCorrectionLabel} labelText={t("What was actually signed?")} />
-          </div>
-          <Button type="submit" size="sm" variant="primary" disabled={!correctionLabel}>{t("Save correction")}</Button>
+          {/* A sentence of several signs: pick the wrong one first; the sentence is rebuilt after saving. */}
+          {pickSign && (
+            <fieldset className="w-full">
+              <legend className="mb-1.5 text-base font-semibold text-ink">{t("Which sign was wrong?")}</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {glosses.map((gloss, index) => (
+                  <Button key={gloss.requestId ?? index} type="button" aria-pressed={glossIndex === index}
+                    variant={glossIndex === index ? 'primary-ghost' : 'default'} className="min-h-11"
+                    title={gloss.correctedFrom ? t("Corrected · recognized as {sign}", { sign: labelToText(gloss.correctedFrom) }) : undefined}
+                    onClick={() => chooseGloss(index)}>
+                    {gloss.correctedFrom && <Pencil size={14} aria-hidden="true" />}
+                    {labelToText(gloss.label)}
+                    {gloss.correctedFrom && <span className="sr-only">{t("(corrected)")}</span>}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {(!pickSign || glossIndex !== null) && (
+            <div className="min-w-[220px] flex-1">
+              <LabelPicker knownLabels={DEFAULT_SIGN_LABELS} selectedLabel={correctionLabel}
+                onSelectLabel={setCorrectionLabel} labelText={t("What was actually signed?")} />
+            </div>
+          )}
+          <Button type="submit" size="sm" variant="primary" disabled={!correctionLabel || (glosses.length > 0 && glossIndex === null)}>{t("Save correction")}</Button>
           <Button type="button" size="sm" onClick={() => setCorrecting(false)}>{t("Cancel")}</Button>
         </form>
       )}

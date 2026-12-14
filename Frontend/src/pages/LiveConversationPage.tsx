@@ -51,7 +51,7 @@ export default function LiveConversationPage() {
   }, [isReadyToBegin, navigate])
 
   const stream = useTranslationStream(true)
-  const { messages, endSession, exportSession, submitFingerspelling, correctMessage } = stream
+  const { messages, endSession, exportSession, submitFingerspelling, correctMessage, correctGloss } = stream
   const [recognitionMode, setRecognitionMode] = useState<'signs' | 'fingerspelling'>('signs')
   const [draft, setDraft] = useState('')
   const currentDraft = useRef<{ text: string; letterScores: number[] }>({ text: '', letterScores: [] })
@@ -285,10 +285,28 @@ export default function LiveConversationPage() {
 
   // Tap-to-correct on a recognized sign: fix the caption now and keep the
   // model's guess next to the real sign for later dataset review.
-  function handleCorrect(message: ConversationMessage, correctedLabel: string) {
-    // A one-sign utterance keeps the model's own label (the text is a sentence: "Hello.").
-    const predictedLabel = message.glosses?.length === 1 && !message.correctedFrom
-      ? message.glosses[0].recognized : textToLabel(message.correctedFrom ?? message.text)
+  function handleCorrect(message: ConversationMessage, correctedLabel: string, glossIndex?: number) {
+    // One sign of a signed sentence: saved under that sign's id with what the model said
+    // (recognized) and how the sentence decoder read it, then the sentence is rebuilt.
+    const gloss = glossIndex === undefined ? undefined : message.glosses?.[glossIndex]
+    if (gloss && glossIndex !== undefined) {
+      saveCorrectionSynced({
+        messageId: gloss.requestId ?? `${message.id}#${glossIndex}`,
+        sessionId: useSessionStore.getState().sessionId ?? message.sessionId,
+        predictedLabel: gloss.recognized,
+        correctedLabel,
+        confidence: Math.round(gloss.score * 1000) / 10,
+        model: liveModelFor(recognitionMode),
+        recognizedAt: message.timestamp,
+        correctedAt: new Date().toISOString(),
+        utteranceId: message.id, glossIndex,
+        reading: gloss.correctedFrom ?? gloss.label,
+        decodedBy: gloss.decodedBy,
+      })
+      correctGloss(message.id, glossIndex, correctedLabel)
+      return
+    }
+    const predictedLabel = textToLabel(message.correctedFrom ?? message.text)
     saveCorrectionSynced({
       messageId: message.id,
       sessionId: useSessionStore.getState().sessionId ?? message.sessionId,

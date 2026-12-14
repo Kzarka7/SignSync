@@ -3,7 +3,7 @@ import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, 
 import { createTranslationSocket, ITranslationSocket } from '../services/ws/translationSocket'
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
-import { applyCorrection } from '../services/signCorrections'
+import { applyCorrection, applyGlossCorrection } from '../services/signCorrections'
 import { replaceOrAppend } from '../services/landmarks/transcriptDelivery'
 
 export function useTranslationStream(externalRecognition = false) {
@@ -88,9 +88,13 @@ export function useTranslationStream(externalRecognition = false) {
     const message: ConversationMessage = { id: first.requestId, sessionId: useSessionStore.getState().sessionId ?? 'live',
       source: 'sign', text: utterance.sentence, timestamp: new Date().toISOString(),
       confidence, confidenceBreakdown: { handSignRecognition: confidence },
-      glosses: utterance.signs.map(sign => ({ label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })) }
+      glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })) }
     setMessages(prev => [...prev, message])
   }, [externalRecognition])
+
+  const correctGloss = useCallback((messageId: string, glossIndex: number, correctedLabel: string) => {
+    setMessages(prev => applyGlossCorrection(prev, messageId, glossIndex, correctedLabel))
+  }, [])
 
   const correctMessage = useCallback((messageId: string, correctedLabel: string) => {
     setMessages(prev => applyCorrection(prev, messageId, correctedLabel))
@@ -182,6 +186,6 @@ export function useTranslationStream(externalRecognition = false) {
     setError(null)
     setMode(next)
   }
-  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage,
+  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage, correctGloss,
     prediction, busy, sendSign, addPrediction, reconnect: () => setAttempt(a => a + 1) }
 }
