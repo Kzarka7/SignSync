@@ -110,10 +110,8 @@ export default function LiveConversationPage() {
   const canStart = feed.cameraReady && feed.poseDetected
   const captureActive = capture.running || capture.loading || capture.countdown !== null
   // Why Start recognition is greyed out, said under it (not only in a tooltip).
-  const startBlockedReason = captureActive || canStart ? null
-    : !feed.enabled ? t("Turn on the camera to start.")
-    : !feed.cameraReady ? t("Waiting for the camera…")
-    : t("Keep both shoulders in view.")
+  // Only the camera being off is said under Start recognition; once it is on, nothing.
+  const startBlockedReason = !captureActive && !feed.enabled ? t("Turn on the camera to start.") : null
   const speech = useSpeechRecognition()
   const avatar = useAvatarRenderer()
   const developerMode = useAppSettings(state => state.developerMode)
