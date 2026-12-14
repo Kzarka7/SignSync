@@ -614,6 +614,7 @@ export const FIL: Record<string, string> = {
   'No voice for this language in this browser; using the default voice.': 'Walang boses para sa wikang ito sa browser na ito; ginagamit ang default na boses.',
   'Reading messages aloud': 'Binabasa nang malakas ang mga mensahe',
   'Messages not read aloud': 'Hindi binabasa nang malakas ang mga mensahe',
+  'Microphone listens in {language}': 'Nakikinig ang mikropono sa {language}',
   'Speech speed': 'Bilis ng boses',
   'Read aloud': 'Basahin nang malakas',
   'Signs so far': 'Mga senyas sa ngayon',

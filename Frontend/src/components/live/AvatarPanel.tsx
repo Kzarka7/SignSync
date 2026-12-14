@@ -36,8 +36,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
 
   return (
     <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-text-2">{t("Avatar speed")}</span>
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <ReplayButton onClick={onReplay ?? replaySigns} disabled={!playable || isPlaying} label={t("Play the signs again")} />
           <Segmented label={t("Avatar speed")} options={speedOptions(AVATAR_SPEEDS)} value={speed} onChange={setSpeed} />

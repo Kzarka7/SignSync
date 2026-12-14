@@ -3,6 +3,7 @@ import { Mic, Send, Square } from 'lucide-react'
 import Button from '../shared/Button'
 import type { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { SPEECH_LANGUAGES } from '../../services/speech/speechOutputSettings'
+import { Segmented } from './LiveControls'
 import { t } from '../../i18n'
 
 interface ReplyComposerProps {
@@ -18,8 +19,6 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   const { isListening, isPaused, transcript, confidence, start, stop, reset, inputLanguage, setInputLanguage } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
-  const micLanguage = SPEECH_LANGUAGES.find(l => l.value === inputLanguage) ?? SPEECH_LANGUAGES[0]
-  const otherLanguage = SPEECH_LANGUAGES.find(l => l.value !== inputLanguage) ?? SPEECH_LANGUAGES[0]
 
   // While the microphone listens, the field shows what it hears.
   useEffect(() => {
@@ -68,17 +67,10 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
       />
       <div className="mt-2 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setInputLanguage(otherLanguage.value)}
-          disabled={isListening}
-          aria-label={t("Microphone language: {language}", { language: t(micLanguage.label) })}
-          title={isListening
-            ? t("Stop the microphone to change its language")
-            : t("Microphone listens in {language}. Switch to {other}.", { language: t(micLanguage.label), other: t(otherLanguage.label) })}
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-2 text-sm font-semibold text-text-2 transition-colors duration-150 enabled:hover:bg-sky disabled:opacity-55">
-          {micLanguage.short}
-        </button>
+        {/* Both languages in view, like the speech language in Sign recognition. */}
+        <Segmented label={t("Microphone language")} value={inputLanguage} onChange={setInputLanguage} disabled={isListening}
+          options={SPEECH_LANGUAGES.map(language => ({ value: language.value, label: language.short,
+            title: isListening ? t("Stop the microphone to change its language") : t("Microphone listens in {language}", { language: t(language.label) }) }))} />
         <Button
           variant={isListening ? 'danger-solid' : 'default'}
           onClick={toggleMic}
