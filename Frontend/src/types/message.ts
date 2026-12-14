@@ -54,11 +54,15 @@ export interface ConversationMessage {
 // One sign of a signed utterance: what it was read as in the sentence and
 // what the model recognized (they differ when context decided, e.g. V -> TWO).
 export interface SignedGloss {
+  // The sign's own recognition id (corrections are saved under it).
+  requestId?: string
   label: string
   recognized: string
   // 0-1, the model's score for the recognized label.
   score: number
   decodedBy: 'model' | 'class' | 'context'
+  // Set when the user corrected this sign: what it was read as before.
+  correctedFrom?: string
 }
 
 // The envelope the future WebSocket stream will emit. Kept separate from

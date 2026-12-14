@@ -16,7 +16,7 @@ export default function ConversationTimeline({
   className = '',
 }: {
   messages: ConversationMessage[];
-  onCorrect?: (message: ConversationMessage, correctedLabel: string) => void;
+  onCorrect?: (message: ConversationMessage, correctedLabel: string, glossIndex?: number) => void;
   onReplay?: (message: ConversationMessage) => void;
   headerActions?: ReactNode;
   footer?: ReactNode;
