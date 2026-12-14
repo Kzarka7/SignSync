@@ -22,7 +22,10 @@ export type FilipinoVerb =
 export type SignInfo =
   | { pos: 'pron'; person: 1 | 2 | 3; plural: boolean }
   | { pos: 'poss'; person: 1 | 2 | 3; plural: boolean }
-  | { pos: 'noun'; en: string; plural: string; fil: string; mass?: boolean; family?: boolean; place?: boolean; pluralOnly?: boolean }
+  // identifier: followed by numbers it names one thing ("number two", "room 2") instead of being counted.
+  // proper: a fingerspelled word (a name), said as written with no article.
+  | { pos: 'noun'; en: string; plural: string; fil: string; mass?: boolean; family?: boolean; place?: boolean; pluralOnly?: boolean;
+      identifier?: boolean; proper?: boolean }
   | { pos: 'verb'; en: EnglishVerb; fil: FilipinoVerb; stative?: boolean; control?: boolean; prep?: string }
   | { pos: 'modal' }
   | { pos: 'adj'; en: string; enAdverb?: string; fil: string; filExist?: boolean; filTemplate?: string }
@@ -66,11 +69,11 @@ export const SIGN_LEXICON: Readonly<Record<string, SignInfo>> = {
   GRANDMOTHER: noun('grandmother', 'grandmothers', 'lola', { family: true }),
   GRANDFATHER: noun('grandfather', 'grandfathers', 'lolo', { family: true }),
   PARENTS: noun('parents', 'parents', 'mga magulang', { pluralOnly: true }),
-  SCHOOL: noun('school', 'schools', 'paaralan', { place: true }), ROOM: noun('room', 'rooms', 'kuwarto'),
+  SCHOOL: noun('school', 'schools', 'paaralan', { place: true }), ROOM: noun('room', 'rooms', 'kuwarto', { identifier: true }),
   WATER: noun('water', 'water', 'tubig', { mass: true }), MONEY: noun('money', 'money', 'pera', { mass: true }),
   COMMUNICATION: noun('communication', 'communication', 'komunikasyon', { mass: true }),
   SIGN: noun('sign language', 'sign language', 'senyas', { mass: true }),
-  NAME: noun('name', 'names', 'pangalan'), NUMBER: noun('number', 'numbers', 'numero'),
+  NAME: noun('name', 'names', 'pangalan'), NUMBER: noun('number', 'numbers', 'numero', { identifier: true }),
   DAY: noun('day', 'days', 'araw'), WEEK: noun('week', 'weeks', 'linggo'),
 
   // Verbs.
@@ -135,6 +138,8 @@ export const SIGN_LEXICON: Readonly<Record<string, SignInfo>> = {
   UP: { pos: 'dir', en: 'up', fil: 'sa taas' }, DOWN: { pos: 'dir', en: 'down', fil: 'sa baba' },
   WITH: { pos: 'prep', en: 'with', fil: 'kasama' }, WITHOUT: { pos: 'prep', en: 'without', fil: 'nang walang' },
   HELLO: interj('Hello', 'Kumusta'), WAVE_GREETING: interj('Hello', 'Kumusta'),
+  // No model output: the sentence decoder reads WAVE_GREETING as GOODBYE when the context says so.
+  GOODBYE: interj('Goodbye', 'Paalam'),
   GOOD_MORNING: interj('Good morning', 'Magandang umaga'), GOOD_AFTERNOON: interj('Good afternoon', 'Magandang hapon'),
   GOOD_EVENING: interj('Good evening', 'Magandang gabi'), THANK_YOU: interj('Thank you', 'Salamat'),
   SORRY: interj('Sorry', 'Pasensya na'), WELCOME: interj("You're welcome", 'Walang anuman'),

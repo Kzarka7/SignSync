@@ -1,5 +1,6 @@
 import { NEGATIVE_SIGNS, SIGN_LEXICON, type SignInfo, type Tense } from './signLexicon'
 import { filipinoLink } from './morphology'
+import { isSpelled, spelledWord } from './signWords'
 
 // Sign -> text: turns a run of recognized FSL signs into grammatical
 // English or Filipino sentences.
@@ -26,6 +27,7 @@ interface NounPhrase {
   noun?: string    // noun label
   poss?: string    // POSS-* label
   count?: number
+  ident?: number[] // numbers naming an identifier noun: NUMBER TWO -> [2]
 }
 
 interface Clause {
@@ -47,9 +49,14 @@ interface Clause {
 }
 
 type Info<P extends SignInfo['pos']> = Extract<SignInfo, { pos: P }>
-const info = (label: string) => SIGN_LEXICON[label]
-const pos = (label: string) => SIGN_LEXICON[label]?.pos
-const as = <P extends SignInfo['pos']>(label: string, _p: P) => SIGN_LEXICON[label] as Info<P>
+// A fingerspelled word (FS:VIC) is a proper noun: "Vic" in both languages.
+function spelledInfo(label: string): SignInfo {
+  const word = spelledWord(label)
+  return { pos: 'noun', en: word, plural: word, fil: word, proper: true }
+}
+const info = (label: string): SignInfo | undefined => isSpelled(label) ? spelledInfo(label) : SIGN_LEXICON[label]
+const pos = (label: string) => info(label)?.pos
+const as = <P extends SignInfo['pos']>(label: string, _p: P) => info(label) as Info<P>
 
 const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
 const PERSON_NOUNS = new Set(['BOY', 'GIRL', 'PERSON', 'FRIEND', 'STUDENT', 'TEACHER', 'FAMILY', 'MOTHER', 'FATHER',
@@ -128,6 +135,10 @@ function parseClause(raw: readonly string[]): Clause | null {
         if (np?.noun) { np.poss = label; flush() } else { np ??= {}; np.poss = label }
         break
       case 'number':
+        // NUMBER TWO / ROOM TWO FIVE name one thing ("number two", "room 25"); other nouns are counted.
+        if (np?.noun && np.count === undefined && (np.ident || (info(np.noun) as Info<'noun'>).identifier)) {
+          (np.ident ??= []).push(entry.value); break
+        }
         if (np?.noun && np.count === undefined) { np.count = entry.value; break }
         flush(); np = { count: entry.value }; break
       case 'noun':
@@ -164,6 +175,9 @@ function parseClause(raw: readonly string[]): Clause | null {
   const before = phrases.filter(p => !p.afterPredicate).map(p => p.np)
   const after = phrases.filter(p => p.afterPredicate).map(p => p.np)
   const hasVerb = !!(clause.verb || clause.modal)
+  // A describing word next to a verb has no place in these patterns ("IX-1 WANT TIRED"):
+  // leave it word for word rather than drop the word.
+  if (hasVerb && clause.adjs.length) return null
 
   if (hasVerb) {
     // Subject: a pointing sign before the verb if there is one, else the first phrase before it.
@@ -182,11 +196,14 @@ function parseClause(raw: readonly string[]): Clause | null {
     clause.subject = all[0]
     clause.predicate = all[1]
     if (!clause.subject && !clause.wh && !clause.time) return null
+    // A fingerspelled name after NAME or a pointing sign: "My name is Vic", "I am Vic".
+    const naming = !!clause.predicate?.noun && isSpelled(clause.predicate.noun)
+      && (clause.subject?.noun === 'NAME' || !!clause.subject?.pron)
     // "X is a Y" only with a pointed or owned subject (IX-1 TEACHER, POSS-1 FATHER TEACHER);
     // two bare nouns (FAMILY FRIEND) may be a compound, so leave them word for word.
-    if (clause.predicate && !clause.wh && !clause.subject?.pron && !clause.subject?.poss) return null
+    if (clause.predicate && !naming && !clause.wh && !clause.subject?.pron && !clause.subject?.poss) return null
     // ...and only for people: "I am a teacher", not "We are a school".
-    if (clause.predicate && (!clause.predicate.noun || !PERSON_NOUNS.has(clause.predicate.noun))) return null
+    if (clause.predicate && !naming && (!clause.predicate.noun || !PERSON_NOUNS.has(clause.predicate.noun))) return null
   }
 
   if (!clause.subject) {
@@ -252,10 +269,11 @@ function englishNp(np: NounPhrase, role: NpRole): string {
   const noun = np.noun ? as(np.noun, 'noun') : undefined
   const count = np.count
   if (np.poss) words.push(EN_POSS[np.poss])
+  if (noun && np.ident) return [...words, noun.en, identifierText(np.ident, 'en')].join(' ')
   if (count !== undefined) words.push(as(numberLabel(count), 'number').en)
   if (noun) {
     const plural = noun.pluralOnly || (count ?? 1) > 1
-    if (!np.poss && count === undefined && !noun.mass && !noun.family && !(role === 'place' && noun.place)) {
+    if (!np.poss && count === undefined && !noun.mass && !noun.family && !noun.proper && !(role === 'place' && noun.place)) {
       words.push(plural || role === 'subject' || role === 'place' ? 'the' : /^[aeiou]/.test(noun.en) ? 'an' : 'a')
     }
     words.push(plural ? noun.plural : noun.en)
@@ -265,6 +283,14 @@ function englishNp(np: NounPhrase, role: NpRole): string {
 
 function numberLabel(value: number) {
   return Object.keys(SIGN_LEXICON).find(label => pos(label) === 'number' && as(label, 'number').value === value)!
+}
+
+// One number is said as a word ("number two", "numero dalawa"); several are
+// digits read together ("room 25").
+function identifierText(values: readonly number[], language: NlpLanguage) {
+  if (values.length > 1) return values.join('')
+  const entry = as(numberLabel(values[0]), 'number')
+  return language === 'fil' ? entry.fil : entry.en
 }
 
 function be(agr: Agreement, tense: Tense, neg: boolean): string[] {
@@ -398,6 +424,11 @@ const possToPron = (poss: string) => poss.replace('POSS-', 'IX-')
 function filipinoCore(np: NounPhrase): string {
   if (np.noun === 'HELP_NOUN') return 'tulong'
   const words: string[] = []
+  if (np.noun && np.ident) {
+    words.push(as(np.noun, 'noun').fil, identifierText(np.ident, 'fil'))
+    if (np.poss) words.push(FIL_NG[possToPron(np.poss)])
+    return words.join(' ')
+  }
   if (np.count !== undefined) {
     const number = as(numberLabel(np.count), 'number').fil
     words.push(np.noun ? filipinoLink(number) : number)
@@ -608,4 +639,35 @@ export function translateSigns(labels: readonly string[], language: NlpLanguage,
   }
   if (!parsed) return null
   return { text: sentences.filter(Boolean).join(' '), kind: parsed === segments.length ? 'grammar' : 'partial', sentences }
+}
+
+// ---------- 5. is the utterance finished? ----------
+
+// How a run of signs (decoded readings, letters already joined into FS:
+// words) stands as a sentence, for deciding when the signer has stopped:
+//   terminal   - ends on a sign that closes a turn (THANK_YOU, GOODBYE, a
+//                question word after other signs, a lone YES/NO)
+//   incomplete - ends on something that expects more (WANT, CAN, POSS-1,
+//                NUMBER, NAME, WITH, a spelled word that may still grow)
+//   complete   - every part parses
+//   invalid    - none of these (said word for word)
+export type ParseState = 'terminal' | 'complete' | 'incomplete' | 'invalid'
+
+const TERMINAL_SIGNS = new Set(['THANK_YOU', 'GOODBYE', 'WELCOME', 'SORRY'])
+
+export function parseState(labels: readonly string[]): ParseState {
+  const spoken = labels.filter(label => !SILENT.has(label))
+  if (!spoken.length) return 'incomplete'
+  const last = spoken[spoken.length - 1]
+  const base = NEGATIVE_SIGNS[last] ?? last
+  const entry = info(base)
+  if (isSpelled(last) || /^[A-Z]$/.test(last)) return 'incomplete'
+  if (entry) {
+    if (entry.pos === 'modal' || entry.pos === 'poss' || entry.pos === 'prep') return 'incomplete'
+    if (entry.pos === 'verb' && entry.control) return 'incomplete'
+    if (entry.pos === 'noun' && (entry.identifier || base === 'NAME')) return 'incomplete'
+  }
+  if (TERMINAL_SIGNS.has(last) || (entry?.pos === 'wh' && spoken.length > 1)
+    || (spoken.length === 1 && (last === 'YES' || last === 'NO'))) return 'terminal'
+  return translateSigns(spoken, 'en', () => '')?.kind === 'grammar' ? 'complete' : 'invalid'
 }

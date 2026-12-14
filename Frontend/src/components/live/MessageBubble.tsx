@@ -50,7 +50,8 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
       ? formatElapsedTime(elapsedSecondsBetween(startedAt, new Date(message.timestamp).getTime()))
       : new Date(message.timestamp).toLocaleTimeString(locale(), { hour12: false })
   const hasConfidence = typeof message.confidence === 'number'
-  const canCorrect = !!onCorrect && message.source === 'sign'
+  // A sentence of several signs is corrected per sign (planned); until then only one-sign messages.
+  const canCorrect = !!onCorrect && message.source === 'sign' && (message.glosses?.length ?? 1) <= 1
   const breakdownEntries = showConfidenceBreakdown
     ? Object.entries(message.confidenceBreakdown ?? {}).filter(
         (entry): entry is [keyof typeof CONFIDENCE_CATEGORY_LABELS, number] => typeof entry[1] === 'number',

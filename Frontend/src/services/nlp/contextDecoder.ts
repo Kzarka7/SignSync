@@ -1,0 +1,192 @@
+import { infoOf } from './signLexicon'
+import { translateSigns } from './signsToText'
+import { SPELLED_PREFIX } from './signWords'
+import type { ConversationMessage } from '../../types/message'
+
+// Sign -> reading in context. The model names a sign by its form; what that
+// form means depends on the sentence around it:
+//   - Same-form classes: TWO and V are one handshape. Whichever the model
+//     picks, both are candidates with the same score and only the sentence
+//     decides ("NUMBER V" -> NUMBER TWO; "J O TWO" -> J O V).
+//   - One sign, several readings: WAVE_GREETING is HELLO or GOODBYE.
+//   - Near misses: a runner-up from the model's top 3 close to the winner is
+//     a candidate too, at a cost, so it wins only when the sentence clearly
+//     prefers it.
+// Every combination is scored: recognition (log score) + patterns (letters
+// come in runs, numbers follow NUMBER/ROOM or come before a noun, greeting
+// position) + how well the grammar parses it. The best one is the reading.
+// Draft rules for review by Deaf FSL signers.
+
+export interface DecoderSign {
+  requestId: string
+  label: string
+  score: number
+  decisionMs: number
+  alternatives?: readonly { label: string; score: number }[]
+}
+
+export type DecodedBy = 'model' | 'class' | 'context'
+export interface DecodedSign extends DecoderSign {
+  reading: string
+  decodedBy: DecodedBy
+}
+
+export interface DecoderContext {
+  // The signer already greeted earlier in this conversation (HELLO, a wave, GOOD_MORNING ...).
+  signerGreeted?: boolean
+  // Staff's last message was a farewell or thanks.
+  staffFarewell?: boolean
+}
+
+export interface Decoded {
+  signs: DecodedSign[]
+  // The readings for the grammar: letter runs joined into FS: words.
+  labels: string[]
+}
+
+// Signs that share one form (owner-confirmed pairs only).
+export const SAME_FORM_CLASSES: readonly (readonly string[])[] = [['TWO', 'V']]
+// One model label, several meanings.
+export const SIGN_READINGS: Readonly<Record<string, readonly string[]>> = { WAVE_GREETING: ['HELLO', 'GOODBYE'] }
+export const GREETING_SIGNS = new Set(['HELLO', 'WAVE_GREETING', 'GOOD_MORNING', 'GOOD_AFTERNOON', 'GOOD_EVENING'])
+
+export const DECODER_SETTINGS = {
+  // A runner-up counts when its score is within this of the winner's...
+  altMargin: .25,
+  // ...and it pays this on top of its own (lower) log score.
+  altPenalty: 1,
+  beamWidth: 32,
+  // Letters further apart than this are two words (J-O-N  ...  D-O-E).
+  letterWordGapMs: 2000,
+  fit: { grammar: 3, partial: 1 },
+} as const
+
+const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
+const isLetter = (label: string) => /^[A-Z]$/.test(label)
+const isNumber = (label: string) => infoOf(label)?.pos === 'number'
+const isNoun = (label: string) => infoOf(label)?.pos === 'noun'
+const isIdentifier = (label: string) => { const entry = infoOf(label); return entry?.pos === 'noun' && !!entry.identifier }
+
+interface Candidate { reading: string; logp: number; decodedBy: DecodedBy }
+
+const logOf = (score: number) => Math.log(Math.max(score, 1e-3))
+const readingsOf = (label: string) => SIGN_READINGS[label] ?? [label]
+const formsOf = (label: string) => SAME_FORM_CLASSES.find(forms => forms.includes(label)) ?? [label]
+
+export function candidatesFor(sign: DecoderSign): Candidate[] {
+  const found = new Map<string, Candidate>()
+  const add = (candidate: Candidate) => {
+    const previous = found.get(candidate.reading)
+    if (!previous || previous.logp < candidate.logp) found.set(candidate.reading, candidate)
+  }
+  // The model's pick, its same-form partners and their readings: all at the model's score.
+  for (const form of formsOf(sign.label)) {
+    for (const reading of readingsOf(form)) {
+      add({ reading, logp: logOf(sign.score), decodedBy: form === sign.label && reading === form ? 'model' : 'class' })
+    }
+  }
+  for (const alternative of sign.alternatives ?? []) {
+    if (alternative.label === sign.label || SILENT.has(alternative.label)) continue
+    if (sign.score - alternative.score > DECODER_SETTINGS.altMargin) continue
+    for (const reading of readingsOf(alternative.label)) {
+      add({ reading, logp: logOf(alternative.score) - DECODER_SETTINGS.altPenalty, decodedBy: 'context' })
+    }
+  }
+  return [...found.values()]
+}
+
+// Letter runs become one FS: word; a long gap between letters splits words.
+export function joinLetters(readings: readonly string[], times: readonly number[]): string[] {
+  const labels: string[] = []
+  let word = '', lastMs = -Infinity
+  const close = () => { if (word) labels.push(SPELLED_PREFIX + word); word = '' }
+  readings.forEach((reading, index) => {
+    if (!isLetter(reading)) { close(); labels.push(reading); return }
+    if (word && times[index] - lastMs > DECODER_SETTINGS.letterWordGapMs) close()
+    word += reading
+    lastMs = times[index]
+  })
+  close()
+  return labels
+}
+
+function greetingScore(reading: string, index: number, readings: readonly string[], context: DecoderContext) {
+  const goodbye = reading === 'GOODBYE'
+  let score = goodbye ? 0 : .1 // a tie stays HELLO, as before
+  if (context.signerGreeted) score += goodbye ? 2 : 0
+  else if (index === 0) score += goodbye ? 0 : 2
+  if (index > 0 && index === readings.length - 1) score += goodbye ? 2 : 0
+  if (context.staffFarewell && goodbye) score += 1
+  return score
+}
+
+// Local patterns. `complete` is false while scoring a prefix (no next sign yet).
+function patternScore(readings: readonly string[], signs: readonly DecoderSign[], context: DecoderContext, complete: boolean) {
+  let score = 0
+  readings.forEach((reading, index) => {
+    const previous = readings[index - 1]
+    const next = readings[index + 1]
+    if (isLetter(reading)) {
+      if ((previous && isLetter(previous)) || (next && isLetter(next))) score += 1
+      else if (previous === 'NAME') score += 1
+      else if (complete || index < readings.length - 1) score -= 3 // a lone letter among signs
+    }
+    if (isNumber(reading)) {
+      if (previous && (isIdentifier(previous) || isNumber(previous))) score += 2
+      if (next && isNoun(next)) score += 1
+      if ((previous && isLetter(previous)) || (next && isLetter(next))) score -= 2
+    }
+    if (signs[index].label === 'WAVE_GREETING' && (reading === 'HELLO' || reading === 'GOODBYE')) {
+      score += greetingScore(reading, index, complete ? readings : [...readings, '…'], context)
+    }
+  })
+  return score
+}
+
+function fitScore(labels: readonly string[]) {
+  const result = translateSigns(labels, 'en', () => '')
+  return result?.kind === 'grammar' ? DECODER_SETTINGS.fit.grammar : result?.kind === 'partial' ? DECODER_SETTINGS.fit.partial : 0
+}
+
+export function decodeSigns(input: readonly DecoderSign[], context: DecoderContext = {}): Decoded {
+  const signs = input.filter(sign => !SILENT.has(sign.label))
+  if (!signs.length) return { signs: [], labels: [] }
+  const options = signs.map(candidatesFor)
+  type Path = { picks: Candidate[]; logp: number }
+  let beam: Path[] = [{ picks: [], logp: 0 }]
+  options.forEach((candidates, index) => {
+    const next: (Path & { score: number })[] = []
+    for (const path of beam) {
+      for (const candidate of candidates) {
+        const picks = [...path.picks, candidate]
+        const logp = path.logp + candidate.logp
+        const prefix = picks.map(pick => pick.reading)
+        next.push({ picks, logp, score: logp + patternScore(prefix, signs.slice(0, index + 1), context, false) })
+      }
+    }
+    beam = next.sort((a, b) => b.score - a.score).slice(0, DECODER_SETTINGS.beamWidth)
+  })
+  const times = signs.map(sign => sign.decisionMs)
+  let best: { path: Path; labels: string[]; score: number } | null = null
+  for (const path of beam) {
+    const readings = path.picks.map(pick => pick.reading)
+    const labels = joinLetters(readings, times)
+    const kept = path.picks.filter(pick => pick.decodedBy === 'model').length * .01 // ties keep the model's pick
+    const score = path.logp + patternScore(readings, signs, context, true) + fitScore(labels) + kept
+    if (!best || score > best.score) best = { path, labels, score }
+  }
+  return {
+    signs: signs.map((sign, index) => ({ ...sign, reading: best!.path.picks[index].reading, decodedBy: best!.path.picks[index].decodedBy })),
+    labels: best!.labels,
+  }
+}
+
+const FAREWELL = /\b(thank|thanks|goodbye|bye|see you|salamat|paalam|ingat)\b/i
+
+// What the conversation so far says about greetings, for WAVE_GREETING.
+export function decoderContextFrom(messages: readonly ConversationMessage[]): DecoderContext {
+  const signerGreeted = messages.some(message => message.source === 'sign'
+    && (message.glosses ? message.glosses.some(gloss => GREETING_SIGNS.has(gloss.label)) : /^(hello|good (morning|afternoon|evening))\b/i.test(message.text)))
+  const lastStaff = [...messages].reverse().find(message => message.source !== 'sign')
+  return { signerGreeted, staffFarewell: !!lastStaff && FAREWELL.test(lastStaff.text) }
+}

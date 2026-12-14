@@ -17,6 +17,8 @@ export const COMPOSED_SIGNS: readonly ComposedSign[] = [
 export const COMPOSITION_MAX_GAP_MS = 3000
 
 export type ComposableEntry = { label: string; score: number; decisionMs: number; requestId: string
+  // The model's top guesses for this sign (prediction.top3), so the sentence decoder can reconsider it.
+  alternatives?: { label: string; score: number }[]
   composedFrom?: { label: string; score: number; decisionMs: number; requestId: string }[] }
 
 /**

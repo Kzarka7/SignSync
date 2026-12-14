@@ -1,5 +1,5 @@
 import { previewLabCaption } from '../landmarks/labCaptions'
-import { ENGLISH_WORDS, FILIPINO } from '../nlp/signWords'
+import { ENGLISH_WORDS, FILIPINO, isSpelled, spelledWord } from '../nlp/signWords'
 import { translateSigns } from '../nlp/signsToText'
 import type { SpeechLanguage } from './speechOutputSettings'
 
@@ -26,6 +26,7 @@ function plainWord(label: string) {
 }
 
 export function signWord(label: string, language: SpeechLanguage): string {
+  if (isSpelled(label)) return spelledWord(label)
   if (language === 'fil') return FILIPINO[label] ?? ENGLISH_WORDS[label] ?? plainWord(label)
   return ENGLISH_WORDS[label] ?? plainWord(label)
 }

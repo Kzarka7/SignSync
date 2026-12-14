@@ -128,7 +128,7 @@ test('confirmation mode emits before completion and preserves the entry through 
   for(let t=0;t<=1750;t+=50)await s.observeFeatures(frame(t,Math.sin(t/200)*.5))
   assert.equal(s.state.transcript.length,1)
   assert.equal(s.report().segmentationEvents.filter(e=>e.type==='complete').length,0)
-  const entry={...s.state.transcript[0]}
+  const entry=JSON.parse(JSON.stringify(s.state.transcript[0]))
   assert.equal(s.report().rows.find(r=>r.emit).reason,'gesture_accepted_on_confirmation')
   for(let t=1800;t<=2200;t+=50)await s.observeFeatures(frame(t,Math.sin(t/200)*.5))
   for(let t=2250;t<=2600;t+=50)await s.observeFeatures(frame(t,-.5,false))

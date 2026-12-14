@@ -32,10 +32,20 @@ export const FILIPINO: Readonly<Record<string, string>> = {
   STAY: 'manatili', STOP: 'tigil', STUDENT: 'estudyante', SUNDAY: 'Linggo', TEACHER: 'guro',
   TEN: 'sampu', THANK_YOU: 'salamat', THREE: 'tatlo', THURSDAY: 'Huwebes', TIRED: 'pagod',
   TODAY: 'ngayon', TOMORROW: 'bukas', TUESDAY: 'Martes', TWO: 'dalawa', UNDERSTAND: 'naiintindihan',
-  UP: 'taas', WAIT: 'hintay', WANT: 'gusto', WATER: 'tubig', WAVE_GREETING: 'kumusta',
+  UP: 'taas', WAIT: 'hintay', WANT: 'gusto', WATER: 'tubig', WAVE_GREETING: 'kumusta', GOODBYE: 'paalam',
   WEDNESDAY: 'Miyerkules', WEEK: 'linggo', WELCOME: 'maligayang pagdating', WHAT: 'ano', WHEN: 'kailan',
   WHERE: 'saan', WHICH: 'alin', WHO: 'sino', WHY: 'bakit', WITH: 'kasama', WITHOUT: 'wala',
   WRONG: 'mali', YES: 'oo', YESTERDAY: 'kahapon',
   'IX-1': 'ako', 'IX-2': 'ikaw', 'IX-3': 'siya', 'IX-1pl': 'tayo', 'IX-2pl': 'kayo', 'IX-3pl': 'sila',
   'POSS-1': 'akin', 'POSS-2': 'iyo', 'POSS-3': 'kanya', 'POSS-1pl': 'atin', 'POSS-2pl': 'inyo', 'POSS-3pl': 'kanila',
+}
+
+// A fingerspelled word reaches the grammar as one token, `FS:` + its letters
+// (FS:VIC), built by the sentence decoder from a run of letter signs.
+export const SPELLED_PREFIX = 'FS:'
+export const isSpelled = (label: string) => label.startsWith(SPELLED_PREFIX)
+// "VIC" -> "Vic": a name is said as written, capitalised.
+export const spelledWord = (label: string) => {
+  const word = label.slice(SPELLED_PREFIX.length)
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 }

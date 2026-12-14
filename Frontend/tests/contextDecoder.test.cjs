@@ -1,0 +1,77 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const load = require('../scripts/loadTypeScript.cjs')
+
+// The sentence decoder (src/services/nlp/contextDecoder.ts): a sign's reading
+// depends on the sentence around it. See "2026-12-14 Sentence Construction Plan".
+
+const { decodeSigns, candidatesFor } = load('src/services/nlp/contextDecoder.ts')
+const { signsToSentenceDetailed } = load('src/services/speech/signSpeech.ts')
+
+// "NUMBER V@0.9" -> signs 700 ms apart; "X~Y@.5" adds a runner-up Y at score .5.
+function signs(text, gapMs = 700) {
+  return text.split(' ').map((token, index) => {
+    const [main, alt] = token.split('~')
+    const [label, score = '0.95'] = main.split('@')
+    const alternatives = [{ label, score: Number(score) }]
+    if (alt) { const [altLabel, altScore] = alt.split('@'); alternatives.push({ label: altLabel, score: Number(altScore) }) }
+    return { requestId: `r${index}`, label, score: Number(score), decisionMs: index * gapMs, alternatives }
+  })
+}
+const decode = (text, context = {}, gapMs) => decodeSigns(signs(text, gapMs), context)
+const readings = (text, context, gapMs) => decode(text, context, gapMs).signs.map(sign => sign.reading).join(' ')
+const sentence = (text, language = 'en', context = {}) => signsToSentenceDetailed(decode(text, context).labels, language).text
+
+test('TWO and V are one form: the sentence decides, whatever the model picked', () => {
+  assert.equal(readings('NUMBER V'), 'NUMBER TWO')
+  assert.equal(readings('NUMBER TWO'), 'NUMBER TWO')
+  assert.equal(sentence('NUMBER V'), 'Number two.')
+  assert.equal(sentence('NUMBER V', 'fil'), 'Numero dalawa.')
+  assert.equal(readings('V'), 'TWO', 'a lone letter among signs is unlikely')
+  assert.equal(readings('IX-1 HAVE V FRIEND'), 'IX-1 HAVE TWO FRIEND')
+  assert.equal(sentence('IX-1 HAVE V FRIEND'), 'I have two friends.')
+  assert.equal(readings('J O TWO'), 'J O V', 'inside a run of letters it is the letter')
+  assert.equal(readings('TWO I C'), 'V I C')
+  assert.equal(sentence('POSS-1 NAME V I C'), 'My name is Vic.')
+  assert.equal(sentence('POSS-1 NAME TWO I C', 'fil'), 'Vic ang pangalan ko.')
+  // The model's score is the same for both, even at 100 %.
+  assert.equal(readings('NUMBER V@1'), 'NUMBER TWO')
+  const decoded = decode('NUMBER V').signs[1]
+  assert.equal(decoded.recognized ?? decoded.label, 'V', 'the model output is kept')
+  assert.equal(decoded.decodedBy, 'class')
+})
+
+test('WAVE_GREETING reads as HELLO or GOODBYE from the context', () => {
+  assert.equal(sentence('WAVE_GREETING IX-1 DEAF'), 'Hello. I am deaf.')
+  assert.equal(sentence('WAVE_GREETING'), 'Hello.')
+  assert.equal(sentence('THANK_YOU WAVE_GREETING'), 'Thank you. Goodbye.')
+  assert.equal(sentence('THANK_YOU WAVE_GREETING', 'fil'), 'Salamat. Paalam.')
+  assert.equal(sentence('WAVE_GREETING', 'en', { signerGreeted: true }), 'Goodbye.', 'already greeted: a later wave is goodbye')
+  assert.equal(sentence('WAVE_GREETING', 'en', { staffFarewell: true }), 'Hello.', 'first wave, even after staff thanks')
+  assert.equal(readings('WAVE_GREETING IX-1 GO', { signerGreeted: true }), 'GOODBYE IX-1 GO')
+  assert.equal(decode('THANK_YOU WAVE_GREETING').signs[1].decodedBy, 'class')
+})
+
+test('letter runs become words, split by a long pause', () => {
+  assert.deepEqual([...decode('J O N').labels], ['FS:JON'])
+  assert.deepEqual([...decode('J O N', {}, 2500).labels], ['FS:J', 'FS:O', 'FS:N'])
+  assert.deepEqual([...decode('IX-1 J O N').labels], ['IX-1', 'FS:JON'])
+  assert.equal(sentence('IX-1 J O N'), 'I am Jon.')
+})
+
+test('a close runner-up wins only when the sentence clearly prefers it', () => {
+  // SICK was the runner-up to WATER: "POSS-1 MOTHER SICK" parses, "POSS-1 MOTHER WATER" does not.
+  assert.equal(readings('POSS-1 MOTHER WATER@.55~SICK@.45'), 'POSS-1 MOTHER SICK')
+  // A confident pick stays, even if the runner-up would parse better.
+  assert.equal(readings('POSS-1 MOTHER WATER@.95~SICK@.04'), 'POSS-1 MOTHER WATER')
+  // A runner-up that doesn't help changes nothing.
+  assert.equal(readings('IX-1@.6~IX-2@.4 TIRED'), 'IX-1 TIRED')
+  assert.equal(decode('POSS-1 MOTHER WATER@.55~SICK@.45').signs[2].decodedBy, 'context')
+})
+
+test('unrelated signs keep the model reading, and idle outputs are dropped', () => {
+  assert.equal(readings('IX-1 WANT WATER'), 'IX-1 WANT WATER')
+  assert.equal(readings('IDLE IX-1 TIRED'), 'IX-1 TIRED')
+  assert.equal(decode('IX-1 WANT WATER').signs.every(sign => sign.decodedBy === 'model'), true)
+  assert.deepEqual(JSON.parse(JSON.stringify(candidatesFor({ requestId: 'x', label: 'TIRED', score: .9, decisionMs: 0 }).map(c => c.reading))), ['TIRED'])
+})
