@@ -71,7 +71,7 @@ export default function SettingsPage() {
               />
               <SettingRow
                 label={t("On-screen keyboard")}
-                description={t("A phone-style keyboard for touch screens. Automatic opens it when a text box is tapped with a finger. Live Conversation keeps its own input.")}
+                description={t("A phone-style keyboard for touch screens, on every page. Automatic opens it when a text box is tapped with a finger.")}
                 control={<Dropdown value={preferences.touchKeyboard} onChange={(v) => preferences.update({ touchKeyboard: v })} ariaLabel={t("On-screen keyboard")}
                   options={[{ label: t("Automatic"), value: 'auto' as const }, { label: t("Always"), value: 'always' as const }, { label: t("Off"), value: 'off' as const }]} />}
               />
