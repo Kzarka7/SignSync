@@ -1,3 +1,4 @@
+import { diagnosticLines, type DiagnosticLine } from '../services/liveDiagnostics'
 import { isConfirmingReason } from '../services/liveReading'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
@@ -16,7 +17,8 @@ import { nextTranscriptEvents, startCursor } from '../services/landmarks/transcr
 export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEntry, replaces?: string) => void, {
   mode = 'signs',
   onWordBoundary,
-}: { mode?: 'signs' | 'fingerspelling'; onWordBoundary?: () => void } = {}) {
+  diagnostics = false,
+}: { mode?: 'signs' | 'fingerspelling'; onWordBoundary?: () => void; diagnostics?: boolean } = {}) {
   const session = useRef<ReturnType<typeof createDiagnosticSession> | null>(null)
   const predictor = useRef<ReturnType<typeof createDiagnosticPredictor> | null>(null)
   const generation = useRef(0)
@@ -35,6 +37,10 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const [signing,setSigning] = useState(false)
   // The last decision is still confirming a sign ('confirming' in the diagnostics).
   const [confirming,setConfirming] = useState(false)
+  // Developer mode diagnostic log: the recent decisions, only kept while the log is on.
+  const [diagnosticLog,setDiagnosticLog] = useState<DiagnosticLine[]>([])
+  const diagnosticsOn = useRef(diagnostics)
+  diagnosticsOn.current = diagnostics
   const statusTimer = useRef<ReturnType<typeof setTimeout>|null>(null)
   const clearStatusTimer = useCallback(() => {
     if (statusTimer.current) clearTimeout(statusTimer.current)
@@ -88,6 +94,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
         lastStatusAt=Date.now()
         const state=current.state, tracking=state.tracking?.state
         setSigning(state.segmentationPhase==='recording')
+        if (diagnosticsOn.current) setDiagnosticLog(diagnosticLines(state.rows ?? []))
         setConfirming(tracking!=='no-hands' && isConfirmingReason(state.rows?.[state.rows.length-1]?.reason))
         setStatus(tracking==='no-hands' ? 'IDLE' : tracking && tracking!=='visible' ? 'Tracking interrupted'
           : state.segmentationPhase==='observing' ? 'Observing' : state.status.replace(/_/g,' '))
@@ -151,6 +158,6 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   }, [stop,start])
-  return {feed,running,loading,status,error,signing,confirming,start,stop,countdown,countdownSeconds,
+  return {feed,running,loading,status,error,signing,confirming,diagnosticLog,start,stop,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}
 }

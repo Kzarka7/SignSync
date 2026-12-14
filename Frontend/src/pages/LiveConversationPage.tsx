@@ -26,6 +26,7 @@ import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
 import { replayStates, type ActiveReplay } from '../components/live/LiveControls'
+import DiagnosticLog from '../components/live/DiagnosticLog'
 import LiveSettingsDialog from '../components/live/LiveSettingsDialog'
 import type { SpeechLanguage } from '../services/speech/speechOutputSettings'
 import { useAppSettings } from '../store/appSettingsStore'
@@ -90,6 +91,10 @@ export default function LiveConversationPage() {
   // Staff replying ends the signer's turn first, so the sentence lands before the reply.
   const submitSpeech: typeof stream.submitSpeech = (...args) => { signed.end(); stream.submitSpeech(...args) }
   const submitPhrase: typeof stream.submitPhrase = (...args) => { signed.end(); stream.submitPhrase(...args) }
+  // Developer mode diagnostic log beside Statistics: off by default, turned on in Live settings.
+  const [diagnostics, setDiagnostics] = useState(false)
+  const developerModeOn = useAppSettings(state => state.developerMode)
+  const diagnosticsOn = diagnostics && developerModeOn
   const capture = useContinuousLiveRecognition((entry, replaces) => {
     if (utteranceMode && !fingerspelling) signed.add(entry, replaces)
     else if (!fingerspelling) {
@@ -104,6 +109,7 @@ export default function LiveConversationPage() {
   }, {
     mode: recognitionMode,
     onWordBoundary: sendDraft,
+    diagnostics: diagnosticsOn,
   })
   const { feed } = capture
   const backend = useBackendHealth()
@@ -501,6 +507,7 @@ export default function LiveConversationPage() {
       {settingsOpen && (
         <LiveSettingsDialog synthesis={synthesis} language={synthesis.settings.language} onLanguage={setConversationLanguage}
           languageLocked={speech.isListening} avatarSpeed={avatar.speed} onAvatarSpeed={avatar.setSpeed}
+          developerMode={developerMode} diagnostics={diagnosticsOn} onDiagnostics={setDiagnostics}
           onClose={() => setSettingsOpen(false)} />
       )}
       {leave.state === 'blocked' && createPortal(
@@ -670,7 +677,7 @@ export default function LiveConversationPage() {
       {/* Below the stage: the full conversation, one wheel step
           away. Its card is one screen tall under the sticky topbar, so
           its header stays in view while the log scrolls inside it. */}
-      <div ref={conversationRef} className="mt-[var(--main-pad,1.5rem)] grid scroll-mt-[var(--main-pad,1.5rem)] gap-3 md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem] lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+      <div ref={conversationRef} className={`mt-[var(--main-pad,1.5rem)] grid scroll-mt-[var(--main-pad,1.5rem)] gap-3 md:h-[calc(100dvh-2*var(--main-pad,1.5rem))] md:min-h-[20rem] ${diagnosticsOn ? 'lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)_minmax(18rem,1fr)]' : 'lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]'}`}>
         <ConversationTimeline
           className="min-h-[20rem] md:h-full"
           messages={messages}
@@ -680,6 +687,8 @@ export default function LiveConversationPage() {
         {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}
         <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
+        {/* Developer mode: the recognizer's decisions, right of Statistics (Live settings turns it on). */}
+        {diagnosticsOn && <DiagnosticLog lines={capture.diagnosticLog} running={capture.running} className="min-h-[20rem] lg:col-span-2 xl:col-span-1 md:h-full" />}
       </div>
 
     </div>

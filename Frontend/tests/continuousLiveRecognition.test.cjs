@@ -19,6 +19,7 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
   const feed={enabled:true,cameraReady:true,poseDetected:true,error:null,modelError:null}
   const h=hookHarness('src/hooks/useContinuousLiveRecognition.ts','useContinuousLiveRecognition',name=>{
     if(name.endsWith('/liveRecognitionPolicy'))return policyFor(profile, globals)
+    if(name.endsWith('/liveDiagnostics'))return load(path.resolve('src/services/liveDiagnostics.ts'))
     if(name.endsWith('/liveReading'))return load(path.resolve('src/services/liveReading.ts'))
     if(name.endsWith('/jointV2Gates'))return load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}

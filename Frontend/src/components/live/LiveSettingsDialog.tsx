@@ -7,6 +7,8 @@ import { AVATAR_SPEEDS } from '../../hooks/useAvatarRenderer'
 import { SPEECH_LANGUAGES, SPEECH_RATES, type SpeechLanguage } from '../../services/speech/speechOutputSettings'
 import { Segmented, speedOptions } from './LiveControls'
 import Button from '../shared/Button'
+import Toggle from '../settings/Toggle'
+import RecognitionSettingsFields from '../settings/RecognitionSettingsFields'
 import { t } from '../../i18n'
 
 // Live's settings, in one centred overlay opened from the topbar, so the
@@ -14,7 +16,11 @@ import { t } from '../../i18n'
 // recognition, replay, microphone, send). One language serves both sides:
 // the microphone listens in it, quick phrases show in it and messages are
 // read aloud in it.
-export default function LiveSettingsDialog({ synthesis, language, onLanguage, languageLocked, avatarSpeed, onAvatarSpeed, onClose }: {
+export default function LiveSettingsDialog({ synthesis, language, onLanguage, languageLocked, avatarSpeed, onAvatarSpeed, onClose, developerMode = false, diagnostics = false, onDiagnostics }: {
+  // Developer mode only: the diagnostic log beside Statistics (off by default).
+  developerMode?: boolean
+  diagnostics?: boolean
+  onDiagnostics?: (on: boolean) => void
   synthesis: SpeechSynthesisState
   language: SpeechLanguage
   onLanguage: (language: SpeechLanguage) => void
@@ -54,7 +60,7 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
     <div className="dialog-overlay-in live-page fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="presentation"
       onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}
-        className="dialog-panel-in w-full max-w-lg rounded-xl2 border border-border bg-surface p-5 shadow-2xl sm:p-6">
+        className="dialog-panel-in custom-scrollbar max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-xl2 border border-border bg-surface p-5 shadow-2xl sm:p-6">
         <div className="flex items-center gap-3">
           <h2 id={`${id}-title`} className="text-xl font-bold text-ink">{t("Live settings")}</h2>
           <button ref={close} type="button" onClick={onClose} aria-label={t("Close")} title={t("Close")}
@@ -94,6 +100,20 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
             <p className="font-semibold text-ink">{t("Avatar speed")}</p>
             <Segmented label={t("Avatar speed")} options={speedOptions(AVATAR_SPEEDS)} value={avatarSpeed} onChange={onAvatarSpeed} />
           </div>
+          <div className="py-3">
+            <p className="font-semibold text-ink">{t("Recognition")}</p>
+            <p className="mb-2 text-sm text-text-2">{t("Applies when recognition next starts.")}</p>
+            <RecognitionSettingsFields idPrefix="live-recognition" />
+          </div>
+          {developerMode && onDiagnostics && (
+            <div className={row}>
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">{t("Diagnostic log")}</p>
+                <p className="text-sm text-text-2">{t("Developer mode: each prediction and decision, beside Statistics.")}</p>
+              </div>
+              <Toggle checked={diagnostics} onChange={onDiagnostics} label={t("Diagnostic log")} />
+            </div>
+          )}
         </div>
         <Button size="lg" variant="primary" onClick={onClose} className="mt-4 w-full justify-center">{t("Done")}</Button>
       </div>
