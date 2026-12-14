@@ -17,7 +17,8 @@ export default function SpeakAloudControl({ synthesis, onReplay, canReplay }: { 
       <div className="flex flex-wrap items-center gap-1.5">
         <ReplayButton playing={isSpeaking} disabled={!supported || (!isSpeaking && !canReplay)}
           onClick={isSpeaking ? synthesis.cancel : onReplay}
-          label={t("Replay the signer's last sentence")} stopLabel={t("Stop speaking")} />
+          label={t("Replay the signer's last sentence")} stopLabel={t("Stop speaking")}
+          text={isSpeaking ? t("Stop") : t("Replay")} />
       </div>
       {problem && <p role="status" className="w-full text-left text-sm text-amber-dark">{problem}</p>}
     </div>

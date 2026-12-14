@@ -35,7 +35,7 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
   }, [lastId, lastText, render])
 
   return (
-    <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 [@media(max-height:760px)]:gap-2">
+    <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 !pb-0 [@media(max-height:760px)]:gap-2">
       {tokens.length > 0 ? (
         <div className="tint-card rounded-lg px-3 py-2.5">
           <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
