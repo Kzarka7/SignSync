@@ -55,3 +55,14 @@ export function ReplayButton({ playing = false, onClick, label, stopLabel, disab
     </button>
   )
 }
+
+// The two Live replays (Avatar and reply: staff's message; Sign recognition:
+// the signer's sentence) take turns: the one playing shows Stop, the other
+// is disabled until it ends.
+export type ActiveReplay = 'avatar' | 'signer' | null
+export function replayStates(active: ActiveReplay) {
+  return {
+    avatar: { playing: active === 'avatar', locked: active === 'signer' },
+    signer: { playing: active === 'signer', locked: active === 'avatar' },
+  }
+}

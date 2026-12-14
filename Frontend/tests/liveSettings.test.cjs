@@ -58,3 +58,16 @@ test('the Sign recognition card keeps only its replay, which is for the signer\x
   const none = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: false, onReplay() {} }))
   assert.match(none, /disabled/)
 })
+
+test('the two replays take turns: the playing one shows Stop, the other is disabled', () => {
+  const { replayStates } = load(path.resolve('src/components/live/LiveControls.tsx'))
+  assert.deepEqual(JSON.parse(JSON.stringify(replayStates(null))), { avatar: { playing: false, locked: false }, signer: { playing: false, locked: false } })
+  assert.deepEqual(JSON.parse(JSON.stringify(replayStates('avatar'))), { avatar: { playing: true, locked: false }, signer: { playing: false, locked: true } })
+  assert.deepEqual(JSON.parse(JSON.stringify(replayStates('signer'))), { avatar: { playing: false, locked: true }, signer: { playing: true, locked: false } })
+  const Control = load(path.resolve('src/components/live/SpeakAloudControl.tsx')).default
+  const playing = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: true, playing: true, onReplay() {}, onStop() {} }))
+  assert.match(playing, /Stop/)
+  assert.doesNotMatch(playing, /disabled=""/)
+  const locked = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: true, locked: true, onReplay() {}, onStop() {} }))
+  assert.match(locked, /disabled=""/)
+})
