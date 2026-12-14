@@ -80,7 +80,8 @@ export default function SettingsPage() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block min-w-0 space-y-1 text-base">
-                  <span className="flex flex-wrap justify-between gap-x-2 font-semibold">
+                  {/* Same 44 px header row as Acceptance speed (which holds a number box), so the two sliders line up. */}
+                  <span className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 font-semibold">
                     <span>{t("Minimum confidence")}</span>
                     <span className="inline-flex items-center gap-2 tabular-nums">
                       {recognition.minimumConfidence === DEFAULT_RECOGNITION_SETTINGS.minimumConfidence && <span className="text-sm font-normal text-text-2">{t("Default")}</span>}
@@ -115,12 +116,12 @@ export default function SettingsPage() {
                       <span aria-hidden="true">ms</span>
                     </span>
                   </div>
-                  {/* The slider moves 10 ms at a time (10–1000); the number box still takes any value. */}
-                  <input id="recognition-speed-slider" type="range" min={10} max={RECOGNITION_SETTING_LIMITS.acceptanceMs.max} step={10}
+                  {/* The slider moves 10 ms at a time; its first stop is 1 ms (the minimum). The number box takes any value. */}
+                  <input id="recognition-speed-slider" type="range" min={0} max={RECOGNITION_SETTING_LIMITS.acceptanceMs.max} step={10}
                     aria-valuetext={t('{n} milliseconds', { n: recognition.acceptanceMs })}
                     aria-describedby="recognition-speed-help" className="block w-full accent-signal"
                     value={recognition.acceptanceMs}
-                    onChange={event => commitAcceptanceSpeed(event.currentTarget.valueAsNumber)} />
+                    onChange={event => commitAcceptanceSpeed(Math.max(RECOGNITION_SETTING_LIMITS.acceptanceMs.min, event.currentTarget.valueAsNumber))} />
                   <span id="recognition-speed-help" className="block text-sm text-text-2">{RECOGNITION_SETTING_LIMITS.acceptanceMs.min}–{RECOGNITION_SETTING_LIMITS.acceptanceMs.max}{" "}{t("ms. Lower values require a shorter span of agreeing predictions.")}</span>
                 </div>
               </div>
