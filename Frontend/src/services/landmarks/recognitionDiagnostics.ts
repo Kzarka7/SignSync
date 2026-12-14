@@ -400,6 +400,8 @@ export function createDiagnosticSession(options: {
         const withdrawing = rowWithdrawalDrop !== null && rowWithdrawalDrop >= WITHDRAWAL_SETTINGS.drop
         if (duplicate && motionProfile === 'motion-e' && SETTLING_WORDS_E.has(lastSegmentLabel ?? '')) reanchorToSettle = true
         const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate && !withdrawing
+        // A withdrawal veto prints nothing, so the segment's policy must not keep the sign latched (acceptance plan step 3).
+        if (decision.emit && withdrawing && !duplicate) currentPolicy.vetoAcceptance('withdrawal_reemit_suppressed')
         const waitingForChange = blocked === 'waiting_for_new_sign' || blocked === 'collecting_new_sign'
         decision = { ...decision, emit,
           activity: waitingForChange && lastSegmentLabel

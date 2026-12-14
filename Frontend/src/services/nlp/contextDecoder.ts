@@ -34,8 +34,8 @@ export interface DecodedSign extends DecoderSign {
 }
 
 export interface DecoderContext {
-  // The signer already greeted earlier in this conversation (HELLO, a wave, GOOD_MORNING ...).
-  signerGreeted?: boolean
+  // The signer's previous sentence ended with THANK_YOU.
+  signerThanked?: boolean
   // Staff's last message was a farewell or thanks.
   staffFarewell?: boolean
 }
@@ -139,13 +139,17 @@ function joinKnownWords(labels: string[]): string[] {
   return out
 }
 
+// WAVE_GREETING by its place in the sentence (owner 2026-12-15, "2026-12-15 Live Sign Acceptance Plan" Q1):
+// it opens a sentence -> HELLO; it ends a sentence of two or more signs -> GOODBYE; alone -> HELLO unless the
+// conversation is closing (staff's last message was a farewell or thanks, or the signer's previous sentence
+// ended with THANK_YOU). Greeting earlier in the conversation no longer turns later waves into GOODBYE.
 function greetingScore(reading: string, index: number, readings: readonly string[], context: DecoderContext) {
   const goodbye = reading === 'GOODBYE'
-  let score = goodbye ? 0 : .1 // a tie stays HELLO, as before
-  if (context.signerGreeted) score += goodbye ? 2 : 0
+  let score = goodbye ? 0 : .1 // a tie stays HELLO
+  const alone = readings.length === 1
+  if (alone) score += (context.staffFarewell || context.signerThanked) === goodbye ? 2 : 0
   else if (index === 0) score += goodbye ? 0 : 2
-  if (index > 0 && index === readings.length - 1) score += goodbye ? 2 : 0
-  if (context.staffFarewell && goodbye) score += 1
+  else if (index === readings.length - 1) score += goodbye ? 2 : 0
   return score
 }
 
@@ -215,12 +219,11 @@ export function decodeSigns(input: readonly DecoderSign[], context: DecoderConte
 
 const FAREWELL = /\b(thank|thanks|goodbye|bye|see you|salamat|paalam|ingat)\b/i
 
-// What the conversation so far says about greetings, for WAVE_GREETING.
-// Only a greeting that opens an utterance counts: on a camera run one misread GOOD_EVENING
-// mid-utterance turned every later wave into "Goodbye".
+// What the conversation so far says about closing it, for a WAVE_GREETING signed alone.
 export function decoderContextFrom(messages: readonly ConversationMessage[]): DecoderContext {
-  const signerGreeted = messages.some(message => message.source === 'sign'
-    && (message.glosses ? GREETING_SIGNS.has(message.glosses[0]?.label ?? '') : /^(hello|good (morning|afternoon|evening))\b/i.test(message.text)))
+  const lastSigned = [...messages].reverse().find(message => message.source === 'sign')
+  const signerThanked = !!lastSigned && (lastSigned.glosses?.length
+    ? lastSigned.glosses[lastSigned.glosses.length - 1].label === 'THANK_YOU' : /\bthank you\W*$/i.test(lastSigned.text))
   const lastStaff = [...messages].reverse().find(message => message.source !== 'sign')
-  return { signerGreeted, staffFarewell: !!lastStaff && FAREWELL.test(lastStaff.text) }
+  return { signerThanked, staffFarewell: !!lastStaff && FAREWELL.test(lastStaff.text) }
 }
