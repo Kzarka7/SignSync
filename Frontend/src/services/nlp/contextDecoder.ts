@@ -1,7 +1,7 @@
 import { confusablePartners } from './confusablePairs'
 import { infoOf } from './signLexicon'
 import { translateSigns } from './signsToText'
-import { SPELLED_PREFIX } from './signWords'
+import { SPELLED_PREFIX, SPELLED_WORDS } from './signWords'
 import type { ConversationMessage } from '../../types/message'
 
 // Sign -> reading in context. The model names a sign by its form; what that
@@ -61,8 +61,9 @@ export const DECODER_SETTINGS = {
   // ...and every partner pays this on top of its own (lower) log score.
   altPenalty: 1,
   beamWidth: 32,
-  // Letters further apart than this are two words (J-O-N  ...  D-O-E).
-  letterWordGapMs: 2000,
+  // Letters further apart than this are two words (J-O-N  ...  D-O-E). Camera runs: confirmed letters land
+  // 2.4 s apart (median), 4.3 s at the 90th percentile; hands down already ends the utterance.
+  letterWordGapMs: 4500,
   fit: { grammar: 3, partial: 1 },
 } as const
 
@@ -122,7 +123,20 @@ export function joinLetters(readings: readonly string[], times: readonly number[
     lastMs = times[index]
   })
   close()
-  return labels
+  return joinKnownWords(labels)
+}
+
+// Two neighbouring spelled words that together are a known word are one (O ... K -> OK).
+function joinKnownWords(labels: string[]): string[] {
+  const out: string[] = []
+  for (const label of labels) {
+    const last = out[out.length - 1]
+    const joined = last?.startsWith(SPELLED_PREFIX) && label.startsWith(SPELLED_PREFIX)
+      ? last.slice(SPELLED_PREFIX.length) + label.slice(SPELLED_PREFIX.length) : ''
+    if (joined && SPELLED_WORDS[joined]) out[out.length - 1] = SPELLED_PREFIX + joined
+    else out.push(label)
+  }
+  return out
 }
 
 function greetingScore(reading: string, index: number, readings: readonly string[], context: DecoderContext) {

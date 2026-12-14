@@ -1,6 +1,6 @@
-import { NEGATIVE_SIGNS, SIGN_LEXICON, type SignInfo, type Tense } from './signLexicon'
+import { NEGATIVE_SIGNS, SIGN_LEXICON, SPELLED_LEXICON, type SignInfo, type Tense } from './signLexicon'
 import { filipinoLink } from './morphology'
-import { isSpelled, spelledWord } from './signWords'
+import { isSpelled, spelledWord, SPELLED_PREFIX } from './signWords'
 
 // Sign -> text: turns a run of recognized FSL signs into grammatical
 // English or Filipino sentences.
@@ -51,8 +51,10 @@ interface Clause {
 }
 
 type Info<P extends SignInfo['pos']> = Extract<SignInfo, { pos: P }>
-// A fingerspelled word (FS:VIC) is a proper noun: "Vic" in both languages.
+// A fingerspelled word (FS:VIC) is a proper noun: "Vic" in both languages; a known word (FS:OK) has its own facts.
 function spelledInfo(label: string): SignInfo {
+  const known = SPELLED_LEXICON[label.slice(SPELLED_PREFIX.length).toUpperCase()]
+  if (known) return known
   const word = spelledWord(label)
   return { pos: 'noun', en: word, plural: word, fil: word, proper: true }
 }

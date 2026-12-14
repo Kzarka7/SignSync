@@ -44,8 +44,16 @@ export const FILIPINO: Readonly<Record<string, string>> = {
 // (FS:VIC), built by the sentence decoder from a run of letter signs.
 export const SPELLED_PREFIX = 'FS:'
 export const isSpelled = (label: string) => label.startsWith(SPELLED_PREFIX)
-// "VIC" -> "Vic": a name is said as written, capitalised.
-export const spelledWord = (label: string) => {
+// Fingerspelled words and abbreviations that have a reading of their own (owner-approved 2026-12-14:
+// OK only). Their grammar facts are in signLexicon.ts (SPELLED_LEXICON). Anything else, usually a
+// name, is said as written.
+export const SPELLED_WORDS: Readonly<Record<string, { en: string; fil: string }>> = {
+  OK: { en: 'Okay', fil: 'Okay' },
+}
+// "VIC" -> "Vic": a name is said as written, capitalised; a known word reads as itself ("OK" -> "Okay").
+export const spelledWord = (label: string, language: 'en' | 'fil' = 'en') => {
   const word = label.slice(SPELLED_PREFIX.length)
+  const known = SPELLED_WORDS[word.toUpperCase()]
+  if (known) return known[language]
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 }

@@ -54,7 +54,7 @@ test('WAVE_GREETING reads as HELLO or GOODBYE from the context', () => {
 
 test('letter runs become words, split by a long pause', () => {
   assert.deepEqual([...decode('J O N').labels], ['FS:JON'])
-  assert.deepEqual([...decode('J O N', {}, 2500).labels], ['FS:J', 'FS:O', 'FS:N'])
+  assert.deepEqual([...decode('J O N', {}, 5000).labels], ['FS:J', 'FS:O', 'FS:N'])
   assert.deepEqual([...decode('IX-1 J O N').labels], ['IX-1', 'FS:JON'])
   assert.equal(sentence('IX-1 J O N'), 'I am Jon.')
 })
@@ -131,4 +131,18 @@ test('owner camera test: the sentences now say only what was signed', () => {
   assert.equal(sentence('HOW@.99999 IX-2@.99998'), 'How are you?')
   assert.equal(sentence('IX-2@.9787 NAME@.9932 WHAT@.9994'), 'What is your name?')
   assert.equal(sentence('IX-1@.9614 NO@.9983 GOOD@.9999'), 'I am not good.')
+})
+
+test('fingerspelled words: OK reads "Okay"; letters at signing pace stay one word; names stay as written', () => {
+  // Owner camera test: "O K" printed "O K." and "We aren't Ok.". Letters land ~2.4 s apart on camera.
+  assert.deepEqual([...decode('O K', {}, 2400).labels], ['FS:OK'])
+  assert.equal(sentence('O@.9987 K@.9445'), 'Okay.')
+  assert.equal(signsToSentenceDetailed(decode('O K', {}, 2400).labels, 'fil').text, 'Okay.')
+  assert.equal(sentence('IX-1pl@.99999 NO@.9949 O@.9907 K@.9918'), "We aren't okay.")
+  assert.equal(sentence('IX-1pl@.99999 NO@.9949 O@.9907 K@.9918', 'fil'), 'Hindi tayo okay.')
+  // Even split by a long pause, O and K together are the known word.
+  assert.deepEqual([...decode('O K', {}, 5000).labels], ['FS:OK'])
+  // A 5-letter name at camera pace is one word, said as written.
+  assert.deepEqual([...decode('B A Y O T', {}, 2400).labels], ['FS:BAYOT'])
+  assert.equal(sentence('POSS-1 NAME V I C'), 'My name is Vic.')
 })

@@ -194,3 +194,17 @@ test('signs -> text: what the signer signed still reads as a sentence', () => {
     assert.equal(say(signs, 'fil').text, fil, `${signs} (fil)`)
   }
 })
+
+test('spelled words: OK is a known word in both languages; other spelled words are names', () => {
+  const { SPELLED_WORDS, spelledWord } = load('src/services/nlp/signWords.ts')
+  const { SPELLED_LEXICON } = load('src/services/nlp/signLexicon.ts')
+  assert.deepEqual(Object.keys(SPELLED_WORDS).sort(), Object.keys(SPELLED_LEXICON).sort(), 'every known word has grammar facts')
+  assert.equal(spelledWord('FS:OK'), 'Okay')
+  assert.equal(spelledWord('FS:OK', 'fil'), 'Okay')
+  assert.equal(spelledWord('FS:VIC'), 'Vic')
+  assert.equal(say('FS:OK', 'en').text, 'Okay.')
+  assert.equal(say('FS:OK', 'fil').text, 'Okay.')
+  assert.equal(say('IX-1 FS:OK', 'en').text, 'I am okay.')
+  assert.equal(say('IX-1 FS:OK', 'fil').text, 'Okay ako.')
+  assert.equal(say('IX-1 FS:VIC', 'en').text, 'I am Vic.')
+})
