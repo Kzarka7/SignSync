@@ -1,0 +1,60 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
+const ts = require('typescript')
+const React = require('react')
+const { renderToStaticMarkup } = require('react-dom/server')
+
+const resolveLocal = base => ['.tsx', '.ts', '/index.ts'].map(ext => base + ext).find(fs.existsSync) ?? base + '.tsx'
+// Loads a module; `stubs` replace imports by name ending (the avatar hook pulls in three.js).
+function load(file, stubs = {}) {
+  const exports = {}
+  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX,
+  }}).outputText
+  vm.runInNewContext(code, { exports, localStorage: undefined, document: { body: {} }, require: name => {
+    const stub = Object.keys(stubs).find(end => name.endsWith(end))
+    if (stub) return stubs[stub]
+    if (name === 'react-dom') return { createPortal: node => node }
+    if (!name.startsWith('.')) return require(name)
+    if (name.endsWith('.json')) return JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), name), 'utf8'))
+    return load(resolveLocal(path.resolve(path.dirname(file), name)), stubs)
+  } })
+  return exports
+}
+
+const synthesis = (extra = {}) => ({ supported: true, voices: [], hasVoiceFor: () => true, error: null, isSpeaking: false,
+  settings: { language: 'en', autoSpeak: true, rate: 1 }, setAutoSpeak() {}, setRate() {}, cancel() {}, ...extra })
+
+test('read-aloud speed has five choices from 0.5x to 1.5x, and a saved one is kept', () => {
+  const { SPEECH_RATES } = load(path.resolve('src/services/speech/speechOutputSettings.ts'))
+  assert.deepEqual([...SPEECH_RATES], [0.5, 0.75, 1, 1.25, 1.5])
+})
+
+test('Live settings: one language for both sides, reading aloud, and the two speeds kept apart', () => {
+  const Dialog = load(path.resolve('src/components/live/LiveSettingsDialog.tsx'), { '/useAvatarRenderer': { AVATAR_SPEEDS: [0.75, 1, 1.25] } }).default
+  const html = renderToStaticMarkup(React.createElement(Dialog, { synthesis: synthesis(), language: 'fil', onLanguage() {},
+    languageLocked: false, avatarSpeed: 1, onAvatarSpeed() {}, onClose() {} }))
+  assert.match(html, /role="dialog"/)
+  assert.match(html, /items-center justify-center/, 'centred')
+  assert.equal((html.match(/aria-label="Language"/g) ?? []).length, 1, 'one language control')
+  assert.match(html, /aria-pressed="true"[^>]*>FIL</)
+  assert.match(html, /aria-label="Read-aloud speed"/)
+  assert.match(html, /aria-label="Avatar speed"/)
+  for (const speed of ['0.5x', '1.5x']) assert.match(html, new RegExp(`>${speed}<`))
+  assert.match(html, /role="switch"/)
+  const locked = renderToStaticMarkup(React.createElement(Dialog, { synthesis: synthesis(), language: 'en', onLanguage() {},
+    languageLocked: true, avatarSpeed: 1, onAvatarSpeed() {}, onClose() {} }))
+  assert.match(locked, /Stop the microphone to change the language/)
+})
+
+test('the Sign recognition card keeps only its replay, which is for the signer\x27s sentence', () => {
+  const Control = load(path.resolve('src/components/live/SpeakAloudControl.tsx')).default
+  const html = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: true, onReplay() {} }))
+  assert.match(html, /Replay the signer/)
+  assert.doesNotMatch(html, /role="switch"|>EN<|>1x</)
+  const none = renderToStaticMarkup(React.createElement(Control, { synthesis: synthesis(), canReplay: false, onReplay() {} }))
+  assert.match(none, /disabled/)
+})

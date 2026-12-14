@@ -2,8 +2,6 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { Mic, Send, Square } from 'lucide-react'
 import Button from '../shared/Button'
 import type { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
-import { SPEECH_LANGUAGES } from '../../services/speech/speechOutputSettings'
-import { Segmented } from './LiveControls'
 import { t } from '../../i18n'
 
 interface ReplyComposerProps {
@@ -16,7 +14,7 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, transcript, confidence, start, stop, reset, inputLanguage, setInputLanguage } = speech
+  const { isListening, isPaused, transcript, confidence, start, stop, reset } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
 
@@ -67,10 +65,6 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
       />
       <div className="mt-2 flex items-center gap-2">
-        {/* Both languages in view, like the speech language in Sign recognition. */}
-        <Segmented label={t("Microphone language")} value={inputLanguage} onChange={setInputLanguage} disabled={isListening}
-          options={SPEECH_LANGUAGES.map(language => ({ value: language.value, label: language.short,
-            title: isListening ? t("Stop the microphone to change its language") : t("Microphone listens in {language}", { language: t(language.label) }) }))} />
         <Button
           variant={isListening ? 'danger-solid' : 'default'}
           onClick={toggleMic}
