@@ -75,7 +75,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         >
           {isListening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
         </Button>
-        <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn ml-auto shrink-0"
+        <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn shrink-0"
           aria-label={t("Send")} title={t("Send")}>
           <Send aria-hidden="true" />
         </Button>

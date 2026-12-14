@@ -71,7 +71,8 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
         {extra}
         {onSettings && (
           <Button size="sm" className="icon-btn" onClick={onSettings} aria-haspopup="dialog" aria-label={t("Live settings")} title={t("Live settings")}>
-            <Settings size={16} aria-hidden="true" />
+            {/* A touch lighter than the other Live icons (2.25). */}
+            <Settings size={16} aria-hidden="true" style={{ strokeWidth: 2 }} />
           </Button>
         )}
         <Button size="sm" className="icon-btn" onClick={toggleStageFullscreen} aria-pressed={fullscreen}
