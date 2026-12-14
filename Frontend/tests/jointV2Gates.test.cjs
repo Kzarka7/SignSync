@@ -94,9 +94,9 @@ test('withdrawal: the wrist ending .15 below its highest point', () => {
 test('joint v2 modes get the 100-sign motion checks; only All gets the letter gate', () => {
   const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
   assert.deepEqual(options('lab-joint-v2-signs'),
-    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true })
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, poss3Check: true })
   assert.deepEqual(options('lab-joint-v2-all'),
-    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, letterHoldGate: true })
+    { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, poss3Check: true, letterHoldGate: true })
   assert.deepEqual(options('lab-joint-v2-letters'), { motionProfile: 'motion-e' })
   assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
 })
@@ -229,4 +229,26 @@ test('POSS-1 check runs in the joint Signs and All modes, not Fingerspelling', (
     assert.equal(jointV2SessionOptions(`lab-joint-${v}-letters`).poss1Check, undefined)
   }
   assert.equal(jointV2SessionOptions('lab-signs100-motion-e-v1').poss1Check, undefined)
+})
+
+test('POSS-3 check: a short push is POSS-3, a sideways sweep is POSS-3pl', () => {
+  const { applyPoss3Check, POSS3_SETTINGS } = load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+  const withShoulders = frames => frames.map(f => { const features = [...f.features]; features[4] = .6; features[8] = .4; return { ...f, features } })
+  const push = withShoulders(window(t => [t / 30000, -t / 3000]))   // 0.03 sideways = 0.15 shoulder widths
+  const sweep = withShoulders(window(t => [t / 4000, 0]))           // 0.22 sideways = 1.1 shoulder widths
+  const plural = { requestId: 'r', label: 'POSS-3pl', score: .95, accepted: true, top3: [] }
+  const a = applyPoss3Check(push, plural)
+  assert.equal(a.prediction.label, 'POSS-3'); assert.equal(a.prediction.score, .95); assert.equal(a.poss3.resolvedTo, 'POSS-3')
+  assert.ok(a.poss3.sideways <= POSS3_SETTINGS.maxSideways)
+  assert.equal(applyPoss3Check(sweep, plural).prediction.label, 'POSS-3pl')
+  assert.equal(applyPoss3Check(sweep, { ...plural, label: 'POSS-3' }).prediction.label, 'POSS-3pl')
+  assert.equal(applyPoss3Check(push, { ...plural, label: 'POSS-2' }).poss3, null)
+})
+
+test('POSS-3 check runs in the joint Signs and All modes, not Fingerspelling', () => {
+  for (const v of ['v2', 'v3']) {
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-signs`).poss3Check, true)
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-all`).poss3Check, true)
+    assert.equal(jointV2SessionOptions(`lab-joint-${v}-letters`).poss3Check, undefined)
+  }
 })

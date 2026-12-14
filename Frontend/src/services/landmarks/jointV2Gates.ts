@@ -109,8 +109,8 @@ export const isWithdrawing = (frames: FeatureFrame[]) => (withdrawalDrop(frames)
 export const POSS1_SETTINGS = { tailMs: 300, maxTailPath: .158 } as const
 const SHOULDER_X = [4, 8] as const
 
-/** Path of the dominant hand's wrist (the hand slot tracked most) over the last `ms`, in shoulder widths. */
-export function tailWristPath(frames: FeatureFrame[], ms: number): number | null {
+// The dominant hand (the slot tracked most, at least 3 frames) and the median shoulder width, as the Python measure.
+function wristTrack(frames: FeatureFrame[]): { track: FeatureFrame[]; offset: number; span: number } | null {
   const valid = frames.filter(frame => frame.valid)
   let track: FeatureFrame[] = []
   let offset = 36
@@ -121,6 +121,14 @@ export function tailWristPath(frames: FeatureFrame[], ms: number): number | null
   if (!track.length) return null
   const spans = valid.map(frame => Math.abs(frame.features[SHOULDER_X[0]] - frame.features[SHOULDER_X[1]])).sort((a, b) => a - b)
   const span = (spans.length % 2 ? spans[(spans.length - 1) / 2] : (spans[spans.length / 2 - 1] + spans[spans.length / 2]) / 2) || 1
+  return { track, offset, span }
+}
+
+/** Path of the dominant hand's wrist over the last `ms`, in shoulder widths. */
+export function tailWristPath(frames: FeatureFrame[], ms: number): number | null {
+  const found = wristTrack(frames)
+  if (!found) return null
+  const { track, offset, span } = found
   const end = track[track.length - 1].timestamp
   let path = 0
   for (let i = 1; i < track.length; i++) {
@@ -149,6 +157,35 @@ export function applyPoss1Check(frames: FeatureFrame[], prediction: SignPredicti
   return { prediction: { ...prediction, label }, poss1: { ...evidence, resolvedTo: label } }
 }
 
+// POSS-3 (palm pushed out to one side) vs POSS-3pl (palm sweeping sideways across): every model, the standalone IX/POSS
+// one included, reads the owner's POSS-3 as POSS-3pl. Measured 2026-12-14 (experiments/poss_motion_check): the dominant
+// wrist's sideways range over the window, in shoulder widths, at most .38 = POSS-3, above = POSS-3pl. Owner camera
+// windows 16/17, but only 91/120 training live crops across people (one batch's POSS-3pl clips barely sweep), so this
+// is EXPERIMENTAL and fitted to the owner's signing.
+export const POSS3_SETTINGS = { maxSideways: .38 } as const
+
+/** Sideways range of the dominant hand's wrist over the window, in shoulder widths. */
+export function wristSidewaysRange(frames: FeatureFrame[]): number | null {
+  const found = wristTrack(frames)
+  if (!found) return null
+  const xs = found.track.map(frame => frame.features[found.offset + 1])
+  return (Math.max(...xs) - Math.min(...xs)) / found.span
+}
+
+export type Poss3Evidence = { modelLabel: string; sideways: number | null; resolvedTo?: string }
+
+/** POSS-3pl with little sideways sweep becomes POSS-3; POSS-3 with a wide sweep becomes POSS-3pl. Label only. */
+export function applyPoss3Check(frames: FeatureFrame[], prediction: SignPrediction):
+  { prediction: SignPrediction; poss3: Poss3Evidence | null } {
+  if (prediction.rejectionReason || (prediction.label !== 'POSS-3' && prediction.label !== 'POSS-3pl')) return { prediction, poss3: null }
+  const sideways = wristSidewaysRange(frames)
+  const evidence: Poss3Evidence = { modelLabel: prediction.label, sideways }
+  if (sideways === null) return { prediction, poss3: evidence }
+  const label = sideways <= POSS3_SETTINGS.maxSideways ? 'POSS-3' : 'POSS-3pl'
+  if (label === prediction.label) return { prediction, poss3: evidence }
+  return { prediction: { ...prediction, label }, poss3: { ...evidence, resolvedTo: label } }
+}
+
 export const JOINT_V2_MODES = { signs: 'lab-joint-v2-signs', letters: 'lab-joint-v2-letters', all: 'lab-joint-v2-all' } as const
 export const JOINT_V3_MODES = { signs: 'lab-joint-v3-signs', letters: 'lab-joint-v3-letters', all: 'lab-joint-v3-all' } as const
 const JOINT_SIGNS: ReadonlySet<string> = new Set([JOINT_V2_MODES.signs, JOINT_V3_MODES.signs])
@@ -166,10 +203,10 @@ export const isJointAllMode = (mode: string) => JOINT_ALL.has(mode)
  * Fingerspelling keeps Alphabet v3's path (motion profile, fingerspelling holds) and chains letters in one segment.
  */
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
-  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean } {
+  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean; poss3Check?: boolean } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
-  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true,
+  return { staticMotionCheck: true, motionProfile: 'motion-e', noReemitWhileWithdrawing: true, poss1Check: true, poss3Check: true,
     ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
     // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
     // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
