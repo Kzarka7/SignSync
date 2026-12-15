@@ -38,6 +38,7 @@ export default {
         border: token('border'),
         'border-strong': token('border-strong'),
         'text-2': token('text-2'),
+        placeholder: token('placeholder'),
         'on-trust': token('on-trust'),
         'on-trust-soft': token('on-trust-soft'),
         'on-trust-nav': token('on-trust-nav'),

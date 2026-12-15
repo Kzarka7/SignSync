@@ -7,11 +7,13 @@ import { t } from '../../i18n'
 interface SessionReadyCardProps {
   devicesBlocked: boolean
   devicesChecking: boolean
+  // Begin waits for a session name (owner, 2026-12-15).
+  nameMissing: boolean
   onBegin: () => void
 }
 
 // The page's one main action, last in the order (as in the first version of the app).
-export default function SessionReadyCard({ devicesBlocked, devicesChecking, onBegin }: SessionReadyCardProps) {
+export default function SessionReadyCard({ devicesBlocked, devicesChecking, nameMissing, onBegin }: SessionReadyCardProps) {
   return (
     <Card className="tint-card p-4 sm:p-5">
       <div className="flex items-center gap-3">
@@ -23,7 +25,9 @@ export default function SessionReadyCard({ devicesBlocked, devicesChecking, onBe
           ? t("The camera and microphone need to work before you can begin. See Devices above.")
           : devicesChecking
             ? t("Checking your camera and microphone. This only takes a moment.")
-            : t("In the conversation, turn on the camera, then press Start recognition when the signer is ready.")}
+            : nameMissing
+              ? t("Name the session above to begin.")
+              : t("In the conversation, turn on the camera, then press Start recognition when the signer is ready.")}
       </p>
         </div>
       </div>
@@ -31,7 +35,7 @@ export default function SessionReadyCard({ devicesBlocked, devicesChecking, onBe
         variant="primary"
         size="lg"
         className="mt-4 w-full justify-center text-lg"
-        disabled={devicesBlocked || devicesChecking}
+        disabled={devicesBlocked || devicesChecking || nameMissing}
         loading={devicesChecking}
         onClick={onBegin}
       >

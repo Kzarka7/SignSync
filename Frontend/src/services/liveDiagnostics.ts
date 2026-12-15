@@ -7,11 +7,13 @@ export interface DiagnosticLine {
   time: string
   prediction: string
   decision: string
+  // The recognizer accepted (printed) a sign on this window.
+  confirmed: boolean
 }
 
 export const DIAGNOSTIC_LOG_ROWS = 60
 
-type Row = { endMs: number; decisionMs?: number; reason: string; prediction?: { label: string; score: number } | null }
+type Row = { endMs: number; decisionMs?: number; reason: string; emit?: boolean; prediction?: { label: string; score: number } | null }
 
 // Newest first, at most DIAGNOSTIC_LOG_ROWS.
 export function diagnosticLines(rows: readonly Row[]): DiagnosticLine[] {
@@ -22,6 +24,7 @@ export function diagnosticLines(rows: readonly Row[]): DiagnosticLine[] {
       time: `${(at / 1000).toFixed(2)} s`,
       prediction: row.prediction ? `${displayActivity(row.prediction.label)} ${(row.prediction.score * 100).toFixed(1)}%` : '—',
       decision: row.reason.replace(/_/g, ' '),
+      confirmed: row.emit === true,
     }
   })
 }

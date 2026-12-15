@@ -26,10 +26,11 @@ export default function SessionSetupPage() {
   const devicesBlocked = readiness.camera === 'error' || readiness.microphone === 'error'
   const devicesChecking = readiness.camera === 'checking' || readiness.microphone === 'checking'
 
-  // Left empty, the session is saved as "Untitled session" (Live does that
-  // when it saves); History still tells them apart by date and time.
+  // The session needs a name before it can begin (owner, 2026-12-15); spaces alone are not a name.
+  const nameMissing = sessionName.trim() === ''
 
   function handleBegin() {
+    if (nameMissing) return
     // Stamps a fresh session id + start time for this conversation, so
     // the elapsed timer and the eventual History record both start
     // counting from "Begin conversation", not from whenever the app
@@ -43,7 +44,7 @@ export default function SessionSetupPage() {
     <Page>
       <PageHeader
         title={t("Session setup")}
-        description={t("Name the session if you like, check your devices, then begin.")}
+        description={t("Name the session, check your devices, then begin.")}
         actions={
           <ol className="flex items-center gap-2 text-base" aria-label={t("Steps")}>
             <li aria-current="step" className="rounded-full bg-signal-light px-4 py-1 font-bold text-signal">{t("1. Setup")}</li>
@@ -58,7 +59,6 @@ export default function SessionSetupPage() {
           <SessionDetails
             sessionName={sessionName}
             onSessionNameChange={setSessionName}
-            defaultName={t("Untitled session")}
           />
           <CameraCheckCard result={cameraCheck} onResult={setCameraCheck} cameraBlocked={readiness.camera === 'error'} />
         </section>
@@ -66,7 +66,7 @@ export default function SessionSetupPage() {
         <aside className="flex min-w-0 flex-col gap-4" aria-label={t("Devices and start")}>
           {/* Order of the first version: 1 name, 2 camera check, 3 devices, 4 begin. */}
           <DeviceReadinessCard readiness={readiness} />
-          <SessionReadyCard devicesBlocked={devicesBlocked} devicesChecking={devicesChecking} onBegin={handleBegin} />
+          <SessionReadyCard devicesBlocked={devicesBlocked} devicesChecking={devicesChecking} nameMissing={nameMissing} onBegin={handleBegin} />
         </aside>
       </div>
     </Page>

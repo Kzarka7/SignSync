@@ -45,6 +45,7 @@
   --slate-200: 220 228 236; /* #DCE4EC */
   --slate-300: 203 208 214; /* #CBD0D6 */
   --slate-350: 166 170 176; /* #A6AAB0 */
+  --slate-500: 104 119 137; /* #687789 */
   --slate-600: 91 107 130; /* #5B6B82 */
   --slate-700: 74 85 102; /* #4A5566 */
   --slate-800: 31 42 58; /* #1F2A3A */
@@ -81,6 +82,7 @@
   /* 2. Semantic ---------------------------------------------------- */
   --color-ink: var(--navy-900); /* headings, main text, modal overlay */
   --color-text-2: var(--slate-600); /* secondary text */
+  --color-placeholder: var(--slate-500); /* placeholder text: lighter than text-2, still 4.5:1 on surface */
   --color-surface: var(--white); /* cards, dialogs, default buttons */
   --color-surface-tint: var(--blue-25); /* a faintly blue panel inside a card */
   --color-sky: var(--sky-150); /* page background, default-button hover; a clear step below Paper so cards stand off it */
@@ -148,6 +150,7 @@
 */
 html.high-contrast {
   --color-text-2: var(--slate-800);
+  --color-placeholder: var(--slate-700);
   --color-border: var(--slate-700);
   --color-border-strong: var(--slate-700);
   --color-signal: var(--blue-750);
