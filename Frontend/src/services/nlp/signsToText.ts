@@ -112,7 +112,7 @@ function parseClause(signed: readonly string[]): Clause | null {
   const raw = signed.length >= 3 && pos(last) === 'pron' && firstPredicate > 0 && firstPredicate < signed.length - 1
     && signed.slice(0, firstPredicate).filter(label => pos(label) === 'pron')[0] === last ? signed.slice(0, -1) : signed
   const clause: Clause = { neg: false, please: false, maybe: false, modal: false, adjs: [], adverbs: [], imperative: false }
-  const phrases: { np: NounPhrase; afterPredicate: boolean; prep?: string }[] = []
+  const phrases: { np: NounPhrase; afterPredicate: boolean; beforeVerb: boolean; prep?: string }[] = []
   let np: NounPhrase | null = null
   let pendingPrep: string | undefined
   let predicateSeen = false
@@ -120,7 +120,7 @@ function parseClause(signed: readonly string[]): Clause | null {
   const flush = () => {
     if (!np) return
     if (pendingPrep) { clause.extra = { prep: pendingPrep, np }; pendingPrep = undefined }
-    else phrases.push({ np, afterPredicate: predicateSeen })
+    else phrases.push({ np, afterPredicate: predicateSeen, beforeVerb: !clause.verb && !clause.verb2 })
     np = null
   }
 
@@ -188,7 +188,7 @@ function parseClause(signed: readonly string[]): Clause | null {
   // NEED/WANT + HELP with nothing after it: "I need help".
   if (clause.verb && as(clause.verb, 'verb').control && clause.verb2 === 'HELP' && !phrases.some(p => p.afterPredicate)) {
     clause.verb2 = undefined
-    phrases.push({ np: { noun: 'HELP_NOUN' }, afterPredicate: true })
+    phrases.push({ np: { noun: 'HELP_NOUN' }, afterPredicate: true, beforeVerb: false })
   }
 
   const before = phrases.filter(p => !p.afterPredicate).map(p => p.np)
@@ -199,6 +199,11 @@ function parseClause(signed: readonly string[]): Clause | null {
   if (hasVerb && clause.adjs.length) return null
 
   if (hasVerb) {
+    // HOW CAN IX-1 HELP IX-2: a pointing sign signed between the modal and its verb is the subject (owner 2026-12-15).
+    if (!before.length && clause.modal && (clause.verb || clause.verb2)) {
+      const between = phrases.find(p => p.afterPredicate && p.beforeVerb && p.np.pron)
+      if (between) { before.push(between.np); after.splice(after.indexOf(between.np), 1) }
+    }
     // Subject: a pointing sign before the verb if there is one, else the first phrase before it.
     const subjectIndex = Math.max(0, before.findIndex(p => p.pron))
     clause.subject = before.splice(subjectIndex, 1)[0]
@@ -248,6 +253,8 @@ function parseClause(signed: readonly string[]): Clause | null {
   // WHERE asks for the place a movement goes to, so it cannot also name it ("IX-2 GO STUDENT WHERE" is not "Where are
   // you going to the student?"): said word for word, which lets the decoder leave out a doubtful sign instead.
   if (clause.wh === 'WHERE' && clause.object && clause.verb && as(clause.verb, 'verb').prep) return null
+  // A bare number is not what a question asks about ("HOW TEN" is not "How are ten?").
+  if (clause.wh && clause.subject && !clause.subject.pron && !clause.subject.noun && !clause.subject.poss) return null
   // "WRONG WHAT" has no clear question reading.
   if (clause.wh === 'WHAT' && clause.adjs.length) return null
   return clause

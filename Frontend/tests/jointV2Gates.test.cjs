@@ -110,7 +110,7 @@ test('joint v3 modes get the joint v2 options without the withdrawal rule', () =
   // window restart + follow-on span (continuousSigning.test.cjs); v2 All does not.
   // Owner 2026-12-15: no withdrawal veto on joint v3 (Live's model).
   assert.deepEqual(options('lab-joint-v3-all'), { ...withoutWithdrawal(options('lab-joint-v2-all')), raisedHandRestart: true,
-    reanchorAfterNonSign: true, followOnConfirmationMs: 250 })
+    reanchorAfterNonSign: true, followOnConfirmationMs: 250, handshapeChecks: true })
   assert.equal(options('lab-joint-v3-all').noReemitWhileWithdrawing, undefined)
 })
 

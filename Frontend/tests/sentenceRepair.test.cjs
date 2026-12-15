@@ -159,3 +159,19 @@ test('KNOW/SICK and DONT_KNOW/SICK are confusion pairs (owner 2026-12-15: SICK n
   assert.ok(confusablePartners('SICK').includes('DONT_KNOW'))
   assert.ok(confusablePartners('KNOW').includes('SICK'))
 })
+
+test('HOW CAN I HELP YOU (owner 2026-12-15): the subject after CAN, HELP read as TEN repaired in the finished sentence', () => {
+  assert.equal(say('HOW CAN IX-1 HELP IX-2'), 'How can I help you?')
+  assert.equal(say('HOW CAN IX-1 HELP IX-2', 'fil'), 'Paano ko kayang tumulong sa iyo?')
+  assert.equal(say('IX-1 CAN HELP IX-2'), 'I can help you.')
+  assert.deepEqual(final('GOOD_MORNING HOW:.995 CAN:.976 IX-1 TEN:.9948 IX-2'), { text: 'Good morning. How can I help you?', left: [] })
+  // A bare number is not what HOW asks about, and a swap never invents a time ("How will you be tomorrow?").
+  assert.notEqual(say('HOW TEN'), 'How are ten?')
+  assert.doesNotMatch(final('GOOD_MORNING HOW TEN:.9936 IX-2:.9937').text, /tomorrow/i)
+})
+
+test('question words, negation and time are never left out', () => {
+  assert.deepEqual(final('HEARING:.999 WHY:.96'), { text: 'Hearing why?', left: [] })
+  assert.deepEqual(final('IX-1 NO:.9 GOOD:.9').left, [])
+  assert.deepEqual(final('IX-2 SAD YESTERDAY:.8').left, [])
+})

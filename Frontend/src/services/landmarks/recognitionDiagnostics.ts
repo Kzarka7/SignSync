@@ -6,6 +6,7 @@ import { MOTION_E_SETTINGS, resolveSignByMotion, resolveStillWordAfterWord, SIGN
   type SignMotionEvidence } from './signMotionEvidence'
 import { applyLetterHoldGate, LETTER_HOLD_SETTINGS, WITHDRAWAL_SETTINGS, checkWithdrawal, type LetterHoldEvidence,
   type LetterHoldSettings, isHeldSign, HELD_REPEAT_DEPARTURE, applyPoss1Check, POSS1_SETTINGS, type Poss1Evidence,
+  applyHandshapeChecks, HANDSHAPE_CHECK_SETTINGS,
   applyPoss3Check, POSS3_SETTINGS, type Poss3Evidence } from './jointV2Gates'
 import { createContinuousSignCapture } from './continuousSignCapture'
 import { appendComposed, type ComposableEntry } from './composedSigns'
@@ -130,6 +131,8 @@ export function createDiagnosticSession(options: {
   reanchorAfterNonSign?: boolean
   // A4: a sign that follows another sign in the same movement needs its confirming readings to span at least this long.
   followOnConfirmationMs?: number
+  // Joint v3 All: HELP vs TEN and NO vs V/TWO by handshape (jointV2Gates.ts applyHandshapeChecks).
+  handshapeChecks?: boolean
   // (A5, keeping readings through short hand losses, was tried and left out: in the 12-15 replay the readings it kept
   // were wrong ones, DONT_KNOW and TOMORROW where SICK was signed.)
 }) {
@@ -304,6 +307,10 @@ export function createDiagnosticSession(options: {
     const poss3Checked = options.poss3Check && prediction ? applyPoss3Check(modelFrames,prediction) : null
     if (poss3Checked) prediction = poss3Checked.prediction
     const poss3 = poss3Checked?.poss3 ?? null
+    // Joint v3 All: TEN with both hands up is HELP; V/TWO with the fingers closing onto the thumb is NO (the window's own frames).
+    const shapeChecked = options.handshapeChecks && prediction ? applyHandshapeChecks(window.frames,prediction) : null
+    if (shapeChecked) prediction = shapeChecked.prediction
+    const handshape = shapeChecked?.handshape ?? null
     // Motion picks between a static number and its paired moving word, and may relabel the prediction.
     const byMotion = options.staticMotionCheck && prediction ? resolveSignByMotion(window.frames,prediction,motionProfile) : null
     // motion-e: after an accepted moving word, the same word with none of its motion on a steady hold is its number.
@@ -475,6 +482,7 @@ export function createDiagnosticSession(options: {
       ...(options.letterHoldGate ? { letterHold } : {}),
       ...(options.poss1Check ? { poss1 } : {}),
       ...(options.poss3Check ? { poss3 } : {}),
+      ...(options.handshapeChecks ? { handshape } : {}),
       ...(options.noReemitWhileWithdrawing ? { withdrawalDrop: rowWithdrawalDrop, withdrawalTail: rowWithdrawalTail } : {}) }
     if (storeModelInput && requestId && prediction) {
       if (storedModelInputs < MODEL_INPUT_EXPORT.maxRows) {
@@ -630,6 +638,7 @@ export function createDiagnosticSession(options: {
         withdrawalSettings: options.noReemitWhileWithdrawing ? WITHDRAWAL_SETTINGS : null,
         poss1Settings: options.poss1Check ? POSS1_SETTINGS : null,
         poss3Settings: options.poss3Check ? POSS3_SETTINGS : null,
+        handshapeCheckSettings: options.handshapeChecks ? HANDSHAPE_CHECK_SETTINGS : null,
         raisedHandRestartSettings: options.raisedHandRestart ? RAISED_HAND_RESTART : null,
         heldSignRepeat: options.heldSignRepeat === true,
         stage2Confirmation: stage2 ? { ...STAGE2_FAST_CONFIRMATION, allowsCompletionVote: recognitionMode === 'segmented' } : null,

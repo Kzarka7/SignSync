@@ -1,5 +1,5 @@
 import { confusablePartners } from './confusablePairs'
-import { infoOf } from './signLexicon'
+import { infoOf, NEGATIVE_SIGNS } from './signLexicon'
 import { translateSigns } from './signsToText'
 import { SPELLED_PREFIX, SPELLED_WORDS } from './signWords'
 import type { ConversationMessage } from '../../types/message'
@@ -73,6 +73,9 @@ export const DECODER_SETTINGS = {
   fit: { grammar: 3, partial: 1 },
   // Leaving out a doubtful sign costs this (a grammatical sentence gains fit.grammar), at most maxDrops per sentence.
   dropPenalty: 1.2,
+  // In the finished sentence a confusion partner costs at most this (the model's leftover score undersells a known
+  // confusion: HELP read as TEN at 99.4%, HELP 0.2%). Above dropPenalty, so leaving a sign out still comes first.
+  pairFloor: 1.8,
   maxDrops: 2,
 } as const
 
@@ -83,6 +86,9 @@ const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
 const isLetter = (label: string) => /^[A-Z]$/.test(label)
 const isNumber = (label: string) => infoOf(label)?.pos === 'number'
 const isNoun = (label: string) => infoOf(label)?.pos === 'noun'
+// Question words, negation and time carry the sentence's kind and time: never left out, and a cheap confusion swap
+// never turns a sign into one ("HOW TEN" must not become "How will you be tomorrow?", HEARING WHY not "Hearing.").
+const carriesMeaning = (label: string) => !!NEGATIVE_SIGNS[label] || ['wh', 'neg', 'time'].includes(infoOf(label)?.pos ?? '')
 const isIdentifier = (label: string) => { const entry = infoOf(label); return entry?.pos === 'noun' && !!entry.identifier }
 
 interface Candidate { reading: string; logp: number; decodedBy: DecodedBy }
@@ -113,11 +119,12 @@ export function candidatesFor(sign: DecoderSign, allowDrops = false): Candidate[
     const close = !!listed && sign.score - listed.score <= DECODER_SETTINGS.altMargin
     if (sign.score >= DECODER_SETTINGS.doubtScore && !close) continue
     const score = Math.max(listed?.score ?? 0, 1 - sign.score)
+    const logp = logOf(score) - DECODER_SETTINGS.altPenalty
     for (const reading of readingsOf(partner)) {
-      add({ reading, logp: logOf(score) - DECODER_SETTINGS.altPenalty, decodedBy: 'context' })
+      add({ reading, logp: allowDrops && !carriesMeaning(reading) ? Math.max(logp, -DECODER_SETTINGS.pairFloor) : logp, decodedBy: 'context' })
     }
   }
-  if (allowDrops && sign.score < DECODER_SETTINGS.doubtScore && !isLetter(sign.label) && !isNumber(sign.label))
+  if (allowDrops && sign.score < DECODER_SETTINGS.doubtScore && !isLetter(sign.label) && !isNumber(sign.label) && !carriesMeaning(sign.label))
     add({ reading: DROPPED, logp: -DECODER_SETTINGS.dropPenalty, decodedBy: 'dropped' })
   return [...found.values()]
 }
