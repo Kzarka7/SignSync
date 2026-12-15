@@ -16,7 +16,7 @@ export default function DiagnosticLog({ lines, running, className = '' }: { line
               <tr><th scope="col" className="p-2 pl-4">{t("Time")}</th><th scope="col" className="p-2">{t("Prediction")}</th><th scope="col" className="p-2 pr-4">{t("Decision")}</th></tr>
             </thead>
             <tbody>{lines.map(line => (
-              <tr key={line.key} className="border-t border-border/60 align-top">
+              <tr key={line.key} className={`border-t border-border/60 align-top${line.confirmed ? ' font-bold text-success-dark' : ''}`}>
                 <td className="whitespace-nowrap p-2 pl-4 tabular-nums">{line.time}</td>
                 <td className="p-2">{line.prediction}</td>
                 <td className="p-2 pr-4">{line.decision}</td>

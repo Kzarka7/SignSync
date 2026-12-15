@@ -108,3 +108,33 @@ test('Live settings shows acceptance speed as a slider and its value, without th
   assert.match(html, /type="range"/)
   assert.match(html, /\d+ ms</)
 })
+
+test('diagnostic log: a confirmed sign (emit) is marked for the green, bold row in Live and the Lab', () => {
+  const { diagnosticLines } = load(path.resolve('src/services/liveDiagnostics.ts'))
+  const lines = diagnosticLines([
+    { endMs: 10830, reason: 'confirming', emit: false, prediction: { label: 'GO', score: 0.97 } },
+    { endMs: 11000, reason: 'gesture_accepted_on_confirmation', emit: true, prediction: { label: 'GO', score: 0.999 } },
+    { endMs: 11200, reason: 'waiting_for_new_sign', prediction: null },
+  ])
+  assert.deepEqual(lines.map(l => l.confirmed), [false, true, false])
+  const Log = load(path.resolve('src/components/live/DiagnosticLog.tsx')).default
+  const html = renderToStaticMarkup(React.createElement(Log, { lines, running: true }))
+  assert.equal((html.match(/font-bold text-success-dark/g) ?? []).length, 1)
+  const lab = fs.readFileSync(path.resolve('src/pages/RecognitionLabPage.tsx'), 'utf8')
+  assert.match(lab, /row\.emit \? ' font-bold text-success-dark'/)
+})
+
+test('session setup: the name is required, Begin waits for it, and the field says nothing about optional', () => {
+  const Details = load(path.resolve('src/components/session-setup/SessionDetails.tsx')).default
+  const field = renderToStaticMarkup(React.createElement(Details, { sessionName: '', onSessionNameChange() {} }))
+  assert.doesNotMatch(field, /optional|mandatory|Left empty/i)
+  assert.match(field, /required=""/)
+  assert.match(field, /placeholder:text-placeholder/)
+  const Ready = load(path.resolve('src/components/session-setup/SessionReadyCard.tsx')).default
+  const card = props => renderToStaticMarkup(React.createElement(Ready, { devicesBlocked: false, devicesChecking: false, onBegin() {}, ...props }))
+  assert.match(card({ nameMissing: true }), /disabled=""/)
+  assert.match(card({ nameMissing: true }), /Name the session above to begin/)
+  assert.doesNotMatch(card({ nameMissing: false }), /disabled=""/)
+  const page = fs.readFileSync(path.resolve('src/pages/SessionSetupPage.tsx'), 'utf8')
+  assert.match(page, /const nameMissing = sessionName\.trim\(\) === ''/)
+})

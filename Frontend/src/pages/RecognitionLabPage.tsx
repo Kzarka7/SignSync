@@ -1138,7 +1138,7 @@ export default function RecognitionLabPage() {
               <thead className="sticky top-0 bg-sky text-text-2">
                 <tr><th scope="col" className="p-2">Time</th><th scope="col" className="p-2">Prediction</th><th scope="col" className="p-2">Decision</th></tr>
               </thead>
-              <tbody>{rows.slice(-40).reverse().map((row, index) => <tr key={row.endMs + '-' + index} className="border-t border-border/60 align-top">
+              <tbody>{rows.slice(-40).reverse().map((row, index) => <tr key={row.endMs + '-' + index} className={`border-t border-border/60 align-top${row.emit ? ' font-bold text-success-dark' : ''}`}>
                 <td className="whitespace-nowrap p-2 tabular-nums">{((row.decisionMs ?? row.endMs) / 1000).toFixed(2)} s</td>
                 <td className="p-2">{row.prediction ? displayActivity(row.prediction.label) + ' ' + (row.prediction.score * 100).toFixed(1) + '%' : '—'}</td>
                 <td className="p-2">{row.reason.replace(/_/g, ' ')}

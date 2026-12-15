@@ -45,7 +45,8 @@ for (const highContrast of [false, true]) {
     // Text on tinted surfaces and white text on the primary and destructive buttons.
     for (const [fg, bg] of [['signal-ink', 'signal-light'], ['signal-ink', 'signal-light-hover'], ['success-dark', 'success-light'],
       ['amber-dark', 'amber-light'], ['danger-ink', 'danger-light'], ['surface', 'signal'], ['surface', 'signal-hover'],
-      ['surface', 'danger'], ['surface', 'danger-hover'], ['on-trust', 'trust'], ['on-trust-muted', 'trust'], ['on-trust-soft', 'trust-deep']]) {
+      ['surface', 'danger'], ['surface', 'danger-hover'], ['on-trust', 'trust'], ['on-trust-muted', 'trust'], ['on-trust-soft', 'trust-deep'],
+      ['placeholder', 'surface']]) {
       assert.ok(contrast(c[fg], c[bg]) >= 4.5, `${fg} on ${bg}: ${contrast(c[fg], c[bg]).toFixed(2)}`)
     }
   })
