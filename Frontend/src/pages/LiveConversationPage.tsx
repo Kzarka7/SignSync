@@ -60,7 +60,7 @@ export default function LiveConversationPage() {
   }, [isReadyToBegin, navigate])
 
   const stream = useTranslationStream(true)
-  const { messages, endSession, exportSession, submitFingerspelling, correctMessage, correctGloss } = stream
+  const { messages, endSession, exportSession, submitFingerspelling, correctMessage, correctGloss, chooseMeaning } = stream
   const [recognitionMode, setRecognitionMode] = useState<'signs' | 'fingerspelling'>('signs')
   const [draft, setDraft] = useState('')
   const currentDraft = useRef<{ text: string; letterScores: number[] }>({ text: '', letterScores: [] })
@@ -682,6 +682,7 @@ export default function LiveConversationPage() {
           className="min-h-[20rem] md:h-full"
           messages={messages}
           onCorrect={handleCorrect}
+          onChooseMeaning={(message, meaning) => chooseMeaning(message.id, meaning)}
           onReplay={replayMessage}
         />
         {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}

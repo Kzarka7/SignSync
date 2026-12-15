@@ -233,6 +233,7 @@ export const FIL: Record<string, string> = {
   'Phrase': 'Parirala',
   'Corrected · recognized as': 'Itinama · nakilala bilang',
   'Which sign was wrong?': 'Aling senyas ang mali?',
+  'Other meanings': 'Iba pang kahulugan',
   'Corrected · recognized as {sign}': 'Itinama · nakilala bilang {sign}',
   '(corrected)': '(itinama)',
   '(left out)': '(hindi isinama)',

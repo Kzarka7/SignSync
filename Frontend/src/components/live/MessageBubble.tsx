@@ -6,7 +6,7 @@ import ConfidenceBar from '../shared/ConfidenceBar'
 import { useSessionStore } from '../../store/sessionStore'
 import { formatElapsedTime, elapsedSecondsBetween } from '../../utils/time'
 import { CONFIDENCE_BAND_TONE, CONFIDENCE_BAND_WORD, CONFIDENCE_CATEGORY_LABELS, confidenceBand } from '../../utils/confidence'
-import { labelToText, textToLabel } from '../../services/signCorrections'
+import { labelToText, otherMeanings, textToLabel } from '../../services/signCorrections'
 import { DEFAULT_SIGN_LABELS } from '../../services/dataset/signLabelSearch'
 import LabelPicker from '../collector/LabelPicker'
 import Button from '../shared/Button'
@@ -29,13 +29,15 @@ interface MessageBubbleProps {
   // Receives the corrected model label (e.g. THANK_YOU) and, for a signed
   // sentence (message.glosses), which of its signs was corrected.
   onCorrect?: (message: ConversationMessage, correctedLabel: string, glossIndex?: number) => void
+  // Live: the signer picks another meaning their signs allow (Correct -> Other meanings).
+  onChooseMeaning?: (message: ConversationMessage, meaning: { en: string; spoken?: string }) => void
   // Reads the message aloud again. Without it the Replay button is hidden.
   onReplay?: (message: ConversationMessage) => void
   // The newest message on Live is set larger, for reading across the counter.
   emphasis?: boolean
 }
 
-export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onReplay, emphasis = false }: MessageBubbleProps) {
+export default function MessageBubble({ message, sessionStartedAt, showConfidenceBreakdown = false, onCorrect, onChooseMeaning, onReplay, emphasis = false }: MessageBubbleProps) {
   const [correcting, setCorrecting] = useState(false)
   const [correctionLabel, setCorrectionLabel] = useState('')
   // A signed sentence: which of its signs is being corrected.
@@ -55,6 +57,7 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
   const hasConfidence = typeof message.confidence === 'number'
   const canCorrect = !!onCorrect && message.source === 'sign'
   const glosses = message.glosses ?? []
+  const meanings = correcting && onChooseMeaning ? otherMeanings(message) : []
   // Several signs: staff first pick which one was wrong.
   const pickSign = glosses.length > 1
   function chooseGloss(index: number) {
@@ -161,6 +164,20 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
             onCorrect?.(message, correctionLabel, glosses.length > 0 ? glossIndex ?? undefined : undefined)
             setCorrecting(false)
           }}>
+          {/* The signs were right but the sentence means something else: the other readings the signs allow. */}
+          {meanings.length > 0 && (
+            <fieldset className="w-full">
+              <legend className="mb-1.5 text-base font-semibold text-ink">{t("Other meanings")}</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {meanings.map(meaning => (
+                  <Button key={meaning.en} type="button" className="min-h-11"
+                    onClick={() => { onChooseMeaning?.(message, meaning); setCorrecting(false) }}>
+                    {meaning.en}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {/* A sentence of several signs: pick the wrong one first; the sentence is rebuilt after saving. */}
           {pickSign && (
             <fieldset className="w-full">
