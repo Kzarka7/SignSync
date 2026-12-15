@@ -1,5 +1,6 @@
 import type { ConversationMessage, SignedGloss } from '../types/message'
 import { joinLetters } from './nlp/contextDecoder'
+import { sentenceMeanings } from './nlp/signsToText'
 import { signsToSentenceDetailed } from './speech/signSpeech'
 
 // Sign corrections made in Live Conversation: the model's guess and the sign
@@ -124,6 +125,29 @@ export function applyGlossCorrection(messages: ConversationMessage[], messageId:
     const keep = spoken ? { spoken } : {}
     const restored = !!back.decodedBy
     return anyCorrected || restored ? { ...rest, ...keep, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, ...keep, glosses, text: firstText ?? text }
+  })
+}
+
+// The other meanings a signed sentence allows ("Where did you go?" for "Where are you going?"), in English and in the
+// language it was spoken in; the one shown now is left out. Signs left out of the sentence stay out.
+export function otherMeanings(message: ConversationMessage): { en: string; spoken?: string }[] {
+  const used = (message.glosses ?? []).filter(g => g.decodedBy !== 'dropped')
+  if (message.source !== 'sign' || used.length < 2) return []
+  const labels = joinLetters(used.map(g => g.label), used.map(() => 0))
+  const english = sentenceMeanings(labels, 'en')
+  const spokenLanguage = message.spoken?.language
+  const spoken = spokenLanguage && spokenLanguage !== 'en' ? sentenceMeanings(labels, spokenLanguage) : []
+  return english.filter(reading => reading.text !== message.text)
+    .map(reading => ({ en: reading.text, spoken: spokenLanguage === 'en' ? reading.text : spoken.find(s => s.tense === reading.tense)?.text }))
+}
+
+// The signer picked another meaning of their sentence: it replaces the text (and the spoken wording); the first
+// wording is kept as correctedFrom, as for a corrected sign.
+export function applyMeaning(messages: ConversationMessage[], messageId: string, meaning: { en: string; spoken?: string }): ConversationMessage[] {
+  return messages.map(message => {
+    if (message.id !== messageId || message.source !== 'sign') return message
+    const spoken = message.spoken && meaning.spoken ? { spoken: { ...message.spoken, text: meaning.spoken } } : {}
+    return { ...message, ...spoken, text: meaning.en, correctedFrom: message.correctedFrom ?? message.text }
   })
 }
 

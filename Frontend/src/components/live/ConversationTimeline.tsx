@@ -10,6 +10,7 @@ import { t } from '../../i18n'
 export default function ConversationTimeline({
   messages,
   onCorrect,
+  onChooseMeaning,
   onReplay,
   headerActions,
   footer,
@@ -17,6 +18,7 @@ export default function ConversationTimeline({
 }: {
   messages: ConversationMessage[];
   onCorrect?: (message: ConversationMessage, correctedLabel: string, glossIndex?: number) => void;
+  onChooseMeaning?: (message: ConversationMessage, meaning: { en: string; spoken?: string }) => void;
   onReplay?: (message: ConversationMessage) => void;
   headerActions?: ReactNode;
   footer?: ReactNode;
@@ -75,7 +77,7 @@ export default function ConversationTimeline({
         )}
         {messages.map((m, index) => (
           <div key={m.id} data-message-id={m.id} tabIndex={-1} className="rounded-xl outline-none ring-amber transition-shadow duration-300 data-[flash]:ring-4">
-            <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onReplay={onReplay}
+            <MessageBubble message={m} showConfidenceBreakdown onCorrect={onCorrect} onChooseMeaning={onChooseMeaning} onReplay={onReplay}
               emphasis={index === messages.length - 1} />
           </div>
         ))}

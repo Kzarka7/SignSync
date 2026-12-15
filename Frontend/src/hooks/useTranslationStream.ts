@@ -3,7 +3,7 @@ import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, 
 import { createTranslationSocket, ITranslationSocket } from '../services/ws/translationSocket'
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
-import { applyCorrection, applyGlossCorrection } from '../services/signCorrections'
+import { applyCorrection, applyGlossCorrection, applyMeaning } from '../services/signCorrections'
 import { replaceOrAppend } from '../services/landmarks/transcriptDelivery'
 import { liveConversation } from '../services/liveConversation'
 
@@ -115,6 +115,11 @@ export function useTranslationStream(externalRecognition = false) {
     setMessages(prev => applyCorrection(prev, messageId, correctedLabel))
   }, [setMessages])
 
+  // Correct -> Other meanings: the signer's sentence read another way the signs allow.
+  const chooseMeaning = useCallback((messageId: string, meaning: { en: string; spoken?: string }) => {
+    setMessages(prev => applyMeaning(prev, messageId, meaning))
+  }, [setMessages])
+
   const submitFingerspelling = (draft: string, letterScores: readonly number[]) => {
     const text = draft.trim()
     if (!text) return false
@@ -201,6 +206,6 @@ export function useTranslationStream(externalRecognition = false) {
     setError(null)
     setMode(next)
   }
-  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage, correctGloss,
+  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage, correctGloss, chooseMeaning,
     prediction, busy, sendSign, addPrediction, reconnect: () => setAttempt(a => a + 1) }
 }

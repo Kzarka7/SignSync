@@ -264,8 +264,14 @@ function agreement(np: NounPhrase | undefined): Agreement {
   return { person: 3, plural: !!noun?.pluralOnly || (np.count ?? 1) > 1 }
 }
 
+// Set only while sentenceMeanings() asks for another reading of a sentence with no time sign.
+let tenseReading: Tense | null = null
+
 function tenseOf(clause: Clause): Tense {
   if (clause.time) { const t = as(clause.time, 'time').tense; if (t) return t }
+  // The future reading only for an action ("Where will you go?"), not for being or having ("What will your name be?").
+  if (tenseReading === 'future' && (!clause.verb || as(clause.verb, 'verb').stative || comingFrom(clause))) return 'present'
+  if (tenseReading) return tenseReading
   return clause.wh === 'WHEN' && clause.verb && !as(clause.verb, 'verb').stative ? 'future' : 'present'
 }
 
@@ -701,6 +707,23 @@ export function translateSigns(labels: readonly string[], language: NlpLanguage,
   }
   if (!parsed) return null
   return { text: sentences.filter(Boolean).join(' '), kind: parsed === segments.length ? 'grammar' : 'partial', sentences }
+}
+
+// The readings a sentence allows when no time sign says when (owner 2026-12-15 Q4, "Other meanings" under Correct):
+// FSL marks time with a time sign, so IX-2 GO WHERE may be "Where are you going?", "Where did you go?" or "Where will
+// you go?". Only the tense changes; nothing else is added. Empty unless the whole sentence parses and the readings
+// differ. The first entry is the usual (present) reading.
+export function sentenceMeanings(labels: readonly string[], language: NlpLanguage): { tense: Tense; text: string }[] {
+  if (translateSigns(labels, language, () => '')?.kind !== 'grammar') return []
+  const readings: { tense: Tense; text: string }[] = []
+  for (const tense of ['present', 'past', 'future'] as const) {
+    tenseReading = tense
+    try {
+      const text = translateSigns(labels, language, () => '')?.text
+      if (text && !readings.some(reading => reading.text === text)) readings.push({ tense, text })
+    } finally { tenseReading = null }
+  }
+  return readings.length > 1 ? readings : []
 }
 
 // ---------- 5. is the utterance finished? ----------

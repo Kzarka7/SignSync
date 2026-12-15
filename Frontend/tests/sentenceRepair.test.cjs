@@ -125,3 +125,30 @@ test('Correct on a left-out sign puts it back in the sentence', () => {
   assert.equal(other.glosses[2].decodedBy, 'dropped')
   assert.equal(other.text, 'Where are you coming from?')
 })
+
+test('Other meanings (Q4): only the tense changes, only when no time sign was signed', () => {
+  const { sentenceMeanings } = load('src/services/nlp/signsToText.ts')
+  const texts = (run, language = 'en') => [...sentenceMeanings(run.split(' '), language).map(m => m.text)]
+  assert.deepEqual(texts('IX-2 GO WHERE'), ['Where are you going?', 'Where did you go?', 'Where will you go?'])
+  assert.deepEqual(texts('IX-2 GO WHERE', 'fil'), ['Saan ka pumupunta?', 'Saan ka pumunta?', 'Saan ka pupunta?'])
+  // Being or wanting: no future reading.
+  assert.deepEqual(texts('POSS-2 NAME WHAT'), ['What is your name?', 'What was your name?'])
+  // A time sign already says when; a single interjection has nothing to choose.
+  assert.deepEqual(texts('YESTERDAY IX-1 GO SCHOOL'), [])
+  assert.deepEqual(texts('HELLO'), [])
+})
+
+test('Correct -> Other meanings lists the readings not shown, and choosing one replaces the text and the spoken wording', () => {
+  const { otherMeanings, applyMeaning } = load('src/services/signCorrections.ts')
+  const message = { id: 'm1', sessionId: 's', source: 'sign', text: 'Where are you going?', timestamp: '2026-12-15T00:00:00Z',
+    spoken: { text: 'Saan ka pumupunta?', language: 'fil' },
+    glosses: [{ label: 'IX-2', recognized: 'IX-2', score: 1, decodedBy: 'model' }, { label: 'GO', recognized: 'GO', score: 1, decodedBy: 'model' },
+      { label: 'STUDENT', recognized: 'STUDENT', score: .87, decodedBy: 'dropped' }, { label: 'WHERE', recognized: 'WHERE', score: 1, decodedBy: 'model' }] }
+  const options = JSON.parse(JSON.stringify(otherMeanings(message)))
+  assert.deepEqual(options, [{ en: 'Where did you go?', spoken: 'Saan ka pumunta?' }, { en: 'Where will you go?', spoken: 'Saan ka pupunta?' }])
+  const [chosen] = applyMeaning([message], 'm1', options[0])
+  assert.equal(chosen.text, 'Where did you go?')
+  assert.equal(chosen.spoken.text, 'Saan ka pumunta?')
+  assert.equal(chosen.correctedFrom, 'Where are you going?')
+  assert.deepEqual(JSON.parse(JSON.stringify(otherMeanings({ ...message, glosses: message.glosses.slice(0, 1) }))), [], 'one sign: nothing to choose')
+})
