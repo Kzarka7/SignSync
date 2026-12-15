@@ -169,11 +169,13 @@ export default function MessageBubble({ message, sessionStartedAt, showConfidenc
                 {glosses.map((gloss, index) => (
                   <Button key={gloss.requestId ?? index} type="button" aria-pressed={glossIndex === index}
                     variant={glossIndex === index ? 'primary-ghost' : 'default'} className="min-h-11"
-                    title={gloss.correctedFrom ? t("Corrected · recognized as {sign}", { sign: labelToText(gloss.correctedFrom) }) : undefined}
+                    title={gloss.correctedFrom ? t("Corrected · recognized as {sign}", { sign: labelToText(gloss.correctedFrom) })
+                      : gloss.decodedBy === 'dropped' ? t("Left out of the sentence. Choose it to put it back.") : undefined}
                     onClick={() => chooseGloss(index)}>
                     {gloss.correctedFrom && <Pencil size={14} aria-hidden="true" />}
-                    {labelToText(gloss.label)}
+                    <span className={gloss.decodedBy === 'dropped' ? 'line-through decoration-2' : undefined}>{labelToText(gloss.label)}</span>
                     {gloss.correctedFrom && <span className="sr-only">{t("(corrected)")}</span>}
+                    {gloss.decodedBy === 'dropped' && <span className="sr-only">{t("(left out)")}</span>}
                   </Button>
                 ))}
               </div>

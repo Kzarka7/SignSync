@@ -1,0 +1,127 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const load = require('../scripts/loadTypeScript.cjs')
+
+// Sentence building, owner decisions of 2026-12-15 ("2026-12-15 Continuous Signing and Sentence Plan"):
+// Q2 a doubtful sign the sentence cannot use is left out (struck through, Correct puts it back), Q3 pronoun copy,
+// Q5 a single sign waits for the rest of a sentence signed with rests, Q6 "Where are you coming from?".
+const { decodeSigns, DECODER_SETTINGS } = load('src/services/nlp/contextDecoder.ts')
+const { signsToSentenceDetailed } = load('src/services/speech/signSpeech.ts')
+const { createUtteranceEndDetector, UTTERANCE_END_SETTINGS: S } = load('src/services/nlp/utteranceEnd.ts')
+const { parseState } = load('src/services/nlp/signsToText.ts')
+const { applyGlossCorrection } = load('src/services/signCorrections.ts')
+
+const signs = run => run.split(' ').map((s, i) => { const [label, score = '1'] = s.split(':'); return { requestId: 'r' + i, label, score: Number(score), decisionMs: i * 900 } })
+const final = (run, language = 'en') => {
+  const decoded = decodeSigns(signs(run), {}, { allowDrops: true })
+  return { text: signsToSentenceDetailed(decoded.labels, language).text, left: decoded.signs.filter(s => s.decodedBy === 'dropped').map(s => s.label) }
+}
+const say = (run, language = 'en') => signsToSentenceDetailed(run.split(' '), language).text
+
+test('the owner\'s 12-15 sentences: doubtful signs the sentence cannot use are left out', () => {
+  assert.deepEqual(final('IX-2:.977 COME:.968 GO:.999 STUDENT:.869 WHERE:.999'), { text: 'Where are you going?', left: ['COME', 'STUDENT'] })
+  assert.deepEqual(final('IX-2:.977 GO:.97 COME:.968 WHERE:.999'), { text: 'Where are you going?', left: ['COME'] })
+  assert.deepEqual(final('IX-1 GO STUDENT:.993 SCHOOL'), { text: 'I am going to school.', left: ['STUDENT'] })
+  assert.equal(final('IX-2:.977 COME:.968 GO:.999 STUDENT:.869 WHERE:.999', 'fil').text, 'Saan ka pumupunta?')
+})
+
+test('nothing is left out when the sentence already works, the signs are sure, or the signer is still signing', () => {
+  assert.deepEqual(final('IX-1:.982 NO:.997 GOOD:.947'), { text: 'I am not good.', left: [] })
+  assert.deepEqual(final('IX-1 NO LEARN:.999 DONT_KNOW').left, [], 'confident signs stay, even word for word')
+  // Letters and numbers are never left out.
+  assert.deepEqual(final('J:.9 O:.9 H:.9 N:.9'), { text: 'John.', left: [] })
+  // While signing (no allowDrops) every sign is kept.
+  const live = decodeSigns(signs('IX-2:.977 COME:.968 GO:.999 STUDENT:.869 WHERE:.999'))
+  assert.equal(live.signs.filter(s => s.decodedBy === 'dropped').length, 0)
+  assert.deepEqual([...live.labels], ['IX-2', 'COME', 'GO', 'STUDENT', 'WHERE'])
+})
+
+test('at most two signs are left out of one sentence, and never all of them', () => {
+  assert.equal(DECODER_SETTINGS.maxDrops, 2)
+  const three = final('IX-2:.9 COME:.9 GO:.9 STUDENT:.9 TEACHER:.9 WHERE:.9')
+  assert.ok(three.left.length <= 2)
+  assert.ok(final('COME:.9 GO:.9').text.length > 0)
+})
+
+test('WHERE cannot also name the place: no "Where are you going to the student?"', () => {
+  assert.notEqual(say('IX-2 GO STUDENT WHERE'), 'Where are you going to the student?')
+  assert.equal(say('IX-2 GO WHERE'), 'Where are you going?')
+})
+
+test('pronoun copy: the subject\'s pointing sign repeated at the end is the same person (Q3)', () => {
+  assert.equal(say('IX-1 DRINK IX-1'), 'I am drinking.')
+  assert.equal(say('IX-1 DRINK IX-1', 'fil'), 'Umiinom ako.')
+  assert.equal(say('IX-2 SAD IX-2'), 'You are sad.')
+  // A different person at the end is still the object.
+  assert.equal(say('IX-1 HELP IX-2'), signsToSentenceDetailed(['IX-1', 'HELP', 'IX-2'], 'en').text)
+  assert.notEqual(say('IX-1 HELP IX-2'), 'I am helping.')
+})
+
+test('WHERE + COME: "Where are you coming from?" / "Saan ka galing?" (Q6, a grammar word only)', () => {
+  assert.equal(say('IX-2 COME WHERE'), 'Where are you coming from?')
+  assert.equal(say('IX-2 COME WHERE', 'fil'), 'Saan ka galing?')
+  // Anything else signed in the question: no "from" added.
+  assert.doesNotMatch(say('YESTERDAY IX-2 COME WHERE'), /from/)
+  assert.equal(say('IX-2 GO WHERE'), 'Where are you going?')
+})
+
+function fakeClock() {
+  let now = 0, id = 0
+  const timers = new Map()
+  return {
+    timers: { setTimeout: (callback, ms) => { timers.set(++id, { at: now + ms, callback }); return id }, clearTimeout: handle => timers.delete(handle) },
+    advance(ms) {
+      const end = now + ms
+      for (;;) {
+        const next = [...timers.entries()].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0]
+        if (!next) break
+        timers.delete(next[0]); now = next[1].at; next[1].callback()
+      }
+      now = end
+    },
+  }
+}
+
+test('a single sign waits for the rest of a sentence signed with rests (Q5); a whole answer does not', () => {
+  const run = first => {
+    const clock = fakeClock(), ends = [], labels = [first]
+    const detector = createUtteranceEndDetector({ onEnd: reason => ends.push(reason), classify: () => parseState(labels), timers: clock.timers })
+    detector.signAdded(); detector.setHandsDown(true)
+    return { clock, ends, detector, labels }
+  }
+  // IX-2 ... hands down ... GO: still one sentence.
+  const you = run('IX-2')
+  you.clock.advance(S.handsDownMs + 100)
+  assert.deepEqual(you.ends, [])
+  you.detector.setHandsDown(false); you.labels.push('GO'); you.detector.signAdded()
+  you.detector.setHandsDown(true); you.clock.advance(S.handsDownMs)
+  assert.deepEqual(you.ends, ['hands-down'], 'two signs: the usual hands-down end')
+  // A lone IX-2 still ends, after the longer wait.
+  const alone = run('IX-2')
+  alone.clock.advance(S.singleSignWaitMs)
+  assert.equal(alone.ends.length, 1)
+  // YES is a whole answer: ends as before.
+  const yes = run('YES')
+  yes.clock.advance(S.handsDownMs)
+  assert.deepEqual(yes.ends, ['hands-down'])
+})
+
+test('Correct on a left-out sign puts it back in the sentence', () => {
+  const message = { id: 'm1', sessionId: 's', source: 'sign', text: 'Where are you going?', timestamp: '2026-12-15T00:00:00Z', confidence: 87,
+    glosses: [
+      { label: 'IX-2', recognized: 'IX-2', score: .977, decodedBy: 'model' },
+      { label: 'GO', recognized: 'GO', score: .999, decodedBy: 'model' },
+      { label: 'SCHOOL', recognized: 'SCHOOL', score: .9, decodedBy: 'dropped' },
+      { label: 'WHERE', recognized: 'WHERE', score: .999, decodedBy: 'model' },
+    ] }
+  const [restored] = applyGlossCorrection([message], 'm1', 2, 'SCHOOL')
+  assert.equal(restored.glosses[2].decodedBy, 'model')
+  assert.notEqual(restored.text, 'Where are you going?')
+  const [changed] = applyGlossCorrection([message], 'm1', 2, 'DRINK')
+  assert.equal(changed.glosses[2].label, 'DRINK')
+  assert.equal(changed.glosses[2].decodedBy, 'model')
+  // Correcting another sign keeps the left-out one out.
+  const [other] = applyGlossCorrection([message], 'm1', 1, 'COME')
+  assert.equal(other.glosses[2].decodedBy, 'dropped')
+  assert.equal(other.text, 'Where are you coming from?')
+})

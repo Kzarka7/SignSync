@@ -57,7 +57,8 @@ export function useSignedUtterance({ speak, onFinal, context }: {
   detector.current ??= createUtteranceEndDetector({
     classify: () => parseState(decoded.current.labels),
     onEnd: reason => {
-      const final = decoded.current
+      // The finished sentence may leave out doubtful signs it cannot use (contextDecoder.ts, owner Q2).
+      const final = signs.current.length ? decodeSigns(signs.current, contextRef.current(), { allowDrops: true }) : decoded.current
       signs.current = []
       decoded.current = { signs: [], labels: [] }
       if (!final.signs.length) return

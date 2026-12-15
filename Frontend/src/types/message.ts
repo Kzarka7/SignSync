@@ -63,7 +63,8 @@ export interface SignedGloss {
   recognized: string
   // 0-1, the model's score for the recognized label.
   score: number
-  decodedBy: 'model' | 'class' | 'context'
+  // 'dropped': left out of the sentence as a doubtful sign it could not use (shown struck through).
+  decodedBy: 'model' | 'class' | 'context' | 'dropped'
   // Set when the user corrected this sign: what it was read as before.
   correctedFrom?: string
 }

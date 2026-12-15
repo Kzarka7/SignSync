@@ -105,7 +105,12 @@ const endsWithControl = (labels: string[]) => {
 
 // ---------- 2. parsing ----------
 
-function parseClause(raw: readonly string[]): Clause | null {
+function parseClause(signed: readonly string[]): Clause | null {
+  // FSL pronoun copy (owner 2026-12-15 Q3): the subject's pointing sign repeated at the end of the clause is the same
+  // person, said once: IX-1 DRINK IX-1 -> "I am drinking." (not "I am drinking me.").
+  const last = signed[signed.length - 1], firstPredicate = signed.findIndex(isPredicateLabel)
+  const raw = signed.length >= 3 && pos(last) === 'pron' && firstPredicate > 0 && firstPredicate < signed.length - 1
+    && signed.slice(0, firstPredicate).filter(label => pos(label) === 'pron')[0] === last ? signed.slice(0, -1) : signed
   const clause: Clause = { neg: false, please: false, maybe: false, modal: false, adjs: [], adverbs: [], imperative: false }
   const phrases: { np: NounPhrase; afterPredicate: boolean; prep?: string }[] = []
   let np: NounPhrase | null = null
@@ -240,6 +245,9 @@ function parseClause(raw: readonly string[]): Clause | null {
     clause.subject = undefined
   }
   if (clause.wh === 'WHICH' && (hasVerb || clause.adjs.length || !clause.subject?.noun)) return null
+  // WHERE asks for the place a movement goes to, so it cannot also name it ("IX-2 GO STUDENT WHERE" is not "Where are
+  // you going to the student?"): said word for word, which lets the decoder leave out a doubtful sign instead.
+  if (clause.wh === 'WHERE' && clause.object && clause.verb && as(clause.verb, 'verb').prep) return null
   // "WRONG WHAT" has no clear question reading.
   if (clause.wh === 'WHAT' && clause.adjs.length) return null
   return clause
@@ -442,7 +450,7 @@ function englishClause(clause: Clause): string {
     // WHAT/WHERE stand in for the object: "What do you want?", "Where are you going?"
     let group = englishVerbGroup(clause, agr, tense)
     if (clause.verb || clause.modal) group = englishQuestionAux(clause, agr, tense, group)
-    return finish([maybe, wh, ...group.aux, subject, ...group.rest], true)
+    return finish([maybe, wh, ...group.aux, subject, ...group.rest, comingFrom(clause) && 'from'], true)
   }
 
   if (!hasPredicate) {
@@ -454,6 +462,13 @@ function englishClause(clause: Clause): string {
   const subject = englishNp(clause.subject!, 'subject')
   const politeEnd = clause.please ? [','] : []
   return finish([maybe, subject, ...group.aux, ...group.rest, ...politeEnd, clause.please && 'please'], false)
+}
+
+// WHERE + COME asks where someone comes from: "Where are you coming from?" / "Saan ka galing?" (owner 2026-12-15 Q6:
+// a grammar word may be added when it keeps the signed meaning). Only the plain question, nothing else signed.
+function comingFrom(clause: Clause) {
+  return clause.wh === 'WHERE' && clause.verb === 'COME' && !clause.verb2 && !clause.modal && !clause.object && !clause.extra
+    && !clause.time && !clause.neg && !clause.adverbs.length && !clause.adjs.length && !!clause.subject
 }
 
 // ---------- 3b. Filipino ----------
@@ -574,6 +589,7 @@ function filipinoClause(clause: Clause): string | null {
       if (!word || !subject) return null
       return finish(['ano ang', word, subject.pron ? FIL_NG[subject.pron] : filipinoNp(subject, 'ng'), ...filipinoTail(clause, null)], true)
     }
+    if (comingFrom(clause)) return finish(subject!.pron ? ['saan', FIL_ANG[subject!.pron], 'galing'] : ['saan galing', filipinoNp(subject!, 'ang')], true)
     whHead.push({ WHERE: 'saan', WHEN: 'kailan', WHY: 'bakit', HOW: 'paano' }[wh as 'WHERE'] ?? as(wh, 'wh').fil)
   }
   const heads = [...(maybe ? [maybe] : []), ...whHead, ...negHead]
