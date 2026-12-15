@@ -187,6 +187,49 @@ export function applyPoss1Check(frames: FeatureFrame[], prediction: SignPredicti
   return { prediction: { ...prediction, label }, poss1: { ...evidence, resolvedTo: label } }
 }
 
+// Handshape checks (joint v3 All, owner 2026-12-15, "2026-12-15 Continuous Signing and Sentence Plan"), measured on the
+// accepted signs of the 7 drill runs of 2026-12-13 (raw window frames, hand sizes = wrist to middle knuckle):
+//   - HELP (fist resting on the other, flat hand: both hands up) vs TEN (one hand): HELP had both hands in 58-92% of its
+//     frames, TEN in 0-14%. Live 12-15: HOW CAN I HELP YOU read HELP as TEN (99.4%) every time.
+//   - NO (index and middle together, closing onto the thumb) vs V/TWO (index and middle spread, thumb away): NO's
+//     index-middle gap .13-.18 with the thumb touching the index (closest .09-.17); V's gap .35-.47, thumb >= .45.
+//     Live 12-15: IX-1 NO OKAY read NO as V (TWO).
+// Label only, like the POSS checks.
+export const HANDSHAPE_CHECK_SETTINGS = { helpBothHands: .4, noFingerGap: .25, noThumbTouch: .22 } as const
+
+export type HandshapeEvidence = { modelLabel: string; bothHands?: number; fingerGap?: number | null; thumbTouch?: number | null;
+  resolvedTo?: string }
+
+const median = (values: number[]) => values.length ? [...values].sort((a, b) => a - b)[values.length >> 1] : null
+
+/** TEN with both hands up becomes HELP; V or TWO with the fingers together and closing onto the thumb becomes NO. */
+export function applyHandshapeChecks(frames: FeatureFrame[], prediction: SignPrediction):
+  { prediction: SignPrediction; handshape: HandshapeEvidence | null } {
+  if (prediction.rejectionReason || !['TEN', 'V', 'TWO'].includes(prediction.label)) return { prediction, handshape: null }
+  const valid = frames.filter(frame => frame.valid)
+  if (!valid.length) return { prediction, handshape: null }
+  const relabel = (label: string, evidence: HandshapeEvidence) => label === prediction.label ? { prediction, handshape: evidence }
+    : { prediction: { ...prediction, label }, handshape: { ...evidence, resolvedTo: label } }
+  if (prediction.label === 'TEN') {
+    const bothHands = valid.filter(frame => frame.features[36] === 1 && frame.features[100] === 1).length / valid.length
+    return relabel(bothHands >= HANDSHAPE_CHECK_SETTINGS.helpBothHands ? 'HELP' : 'TEN', { modelLabel: 'TEN', bothHands })
+  }
+  // The signing hand: the one in view in more frames.
+  const right = valid.filter(frame => frame.features[100] === 1).length, left = valid.filter(frame => frame.features[36] === 1).length
+  const offset = right >= left ? 101 : 37
+  const joint = (frame: FeatureFrame, j: number) => [frame.features[offset + j * 3], frame.features[offset + j * 3 + 1]]
+  const gap = (frame: FeatureFrame, a: number, b: number) => {
+    const [ax, ay] = joint(frame, a), [bx, by] = joint(frame, b), [wx, wy] = joint(frame, 0), [mx, my] = joint(frame, 9)
+    return Math.hypot(ax - bx, ay - by) / Math.max(1e-3, Math.hypot(wx - mx, wy - my))
+  }
+  const hand = valid.filter(frame => frame.features[offset - 1] === 1)
+  if (!hand.length) return { prediction, handshape: null }
+  const fingerGap = median(hand.map(frame => gap(frame, 8, 12)))
+  const thumbTouch = Math.min(...hand.map(frame => gap(frame, 4, 8)))
+  const no = fingerGap !== null && fingerGap < HANDSHAPE_CHECK_SETTINGS.noFingerGap && thumbTouch < HANDSHAPE_CHECK_SETTINGS.noThumbTouch
+  return relabel(no ? 'NO' : prediction.label, { modelLabel: prediction.label, fingerGap, thumbTouch })
+}
+
 // POSS-3 (palm pushed out to one side) vs POSS-3pl (palm sweeping sideways across): every model, the standalone IX/POSS
 // one included, reads the owner's POSS-3 as POSS-3pl. Measured 2026-12-14 (experiments/poss_motion_check): the dominant
 // wrist's sideways range over the window, in shoulder widths, at most .38 = POSS-3, above = POSS-3pl. Owner camera
@@ -236,7 +279,7 @@ export const FOLLOW_ON_CONFIRMATION_MS = 250
 
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
   letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean; poss3Check?: boolean;
-  reanchorAfterNonSign?: boolean; followOnConfirmationMs?: number } {
+  reanchorAfterNonSign?: boolean; followOnConfirmationMs?: number; handshapeChecks?: boolean } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
   // No re-emit on withdrawal: joint v2 only. Off for joint v3 (Live) by the owner 2026-12-15: on joint v3 it only ever
@@ -250,6 +293,8 @@ export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boole
     // reading restarts the next sign after it, and a sign that follows another in the same movement needs its two
     // readings 250 ms apart. Replay: removes COMMUNICATION from IX-2 SAD WHY and 3 wrong signs from the 12-13 drills,
     // loses no correct one. Each alone made things worse (SAD read as SCHOOL).
-    ...(mode === JOINT_V3_MODES.all ? { raisedHandRestart: true, reanchorAfterNonSign: true, followOnConfirmationMs: FOLLOW_ON_CONFIRMATION_MS } : {}) }
+    ...(mode === JOINT_V3_MODES.all ? { raisedHandRestart: true, reanchorAfterNonSign: true, followOnConfirmationMs: FOLLOW_ON_CONFIRMATION_MS,
+      // HELP vs TEN by two hands, NO vs V/TWO by the fingers closing onto the thumb (applyHandshapeChecks).
+      handshapeChecks: true } : {}) }
 }
 

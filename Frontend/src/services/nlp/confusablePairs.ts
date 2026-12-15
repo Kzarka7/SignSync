@@ -32,6 +32,8 @@ export const CONFUSABLE_PAIRS: readonly (readonly [string, string])[] = [
   // Owner 2026-12-15 ("2026-12-15 Continuous Signing and Sentence Plan"): in the 12-15 camera run of IX-1 NO GOOD SICK,
   // SICK near the forehead was read as KNOW (95%) and as DONT_KNOW (82-100%).
   ['KNOW', 'SICK'], ['DONT_KNOW', 'SICK'],
+  // Live 12-15: HOW CAN I HELP YOU read HELP as TEN (99.4%) every time; the 12-13 drills read TOMORROW and TUESDAY as TEN.
+  ['HELP', 'TEN'],
 ]
 
 const partners = new Map<string, Set<string>>()

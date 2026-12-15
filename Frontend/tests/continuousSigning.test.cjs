@@ -41,3 +41,43 @@ test('joint v3 All (Lab and Live) turns on the window restart and the follow-on 
     assert.equal(options.followOnConfirmationMs, undefined, mode)
   }
 })
+
+// A frame with the right hand (and optionally the left) in view; `shape` places the thumb, index and middle tips
+// in hand sizes (wrist to middle knuckle = .1).
+function handFrame(t, { both = false, indexMiddle = .4, thumbIndex = .8 } = {}) {
+  const features = Array(164).fill(0)
+  const put = (offset, j, x, y) => { features[offset + j * 3] = x; features[offset + j * 3 + 1] = y }
+  for (const [flag, offset, x0] of [[100, 101, .6], ...(both ? [[36, 37, .4]] : [])]) {
+    features[flag] = 1
+    for (let j = 0; j < 21; j++) put(offset, j, x0, .5 - j * .005)
+    put(offset, 0, x0, .5); put(offset, 9, x0, .4) // hand size .1
+    put(offset, 8, x0, .3); put(offset, 12, x0 + indexMiddle * .1, .3); put(offset, 4, x0 + thumbIndex * .1, .3)
+  }
+  return { timestamp: t, valid: true, features }
+}
+const reading = label => ({ requestId: 'r', label, score: .99, accepted: true, top3: [{ label, score: .99 }] })
+
+test('handshape checks: TEN with both hands up is HELP; TEN with one hand stays TEN', () => {
+  const { applyHandshapeChecks } = load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+  const twoHands = Array.from({ length: 12 }, (_, i) => handFrame(i * 50, { both: i < 8 }))
+  const help = applyHandshapeChecks(twoHands, reading('TEN'))
+  assert.equal(help.prediction.label, 'HELP')
+  assert.equal(help.handshape.resolvedTo, 'HELP')
+  const oneHand = Array.from({ length: 12 }, (_, i) => handFrame(i * 50, { both: i < 2 }))
+  assert.equal(applyHandshapeChecks(oneHand, reading('TEN')).prediction.label, 'TEN')
+})
+
+test('handshape checks: V/TWO with the fingers together closing onto the thumb is NO; a spread V stays V', () => {
+  const { applyHandshapeChecks } = load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
+  const no = Array.from({ length: 12 }, (_, i) => handFrame(i * 50, { indexMiddle: .15, thumbIndex: i === 6 ? .1 : .5 }))
+  assert.equal(applyHandshapeChecks(no, reading('V')).prediction.label, 'NO')
+  assert.equal(applyHandshapeChecks(no, reading('TWO')).prediction.label, 'NO')
+  const v = Array.from({ length: 12 }, (_, i) => handFrame(i * 50, { indexMiddle: .42, thumbIndex: .7 }))
+  assert.equal(applyHandshapeChecks(v, reading('V')).prediction.label, 'V')
+  // Fingers together but the thumb never touches (U-like): not NO.
+  const apart = Array.from({ length: 12 }, (_, i) => handFrame(i * 50, { indexMiddle: .15, thumbIndex: .6 }))
+  assert.equal(applyHandshapeChecks(apart, reading('V')).prediction.label, 'V')
+  // Other labels are untouched.
+  assert.equal(applyHandshapeChecks(no, reading('GOOD')).handshape, null)
+  assert.equal(jointV2SessionOptions(JOINT_V3_MODES.all).handshapeChecks, true)
+})
