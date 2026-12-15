@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { SpeechSynthesisState } from '../../hooks/useSpeechSynthesis'
 import { ReplayButton } from './LiveControls'
 import { t } from '../../i18n'
@@ -6,8 +7,10 @@ import { t } from '../../i18n'
 // (and the page prints it on the subtitle). Shows Stop while it plays and is
 // disabled while Avatar and reply's replay plays (LiveControls.replayStates).
 // Reading aloud, its speed and language are in Live settings.
-export default function SpeakAloudControl({ synthesis, onReplay, onStop, canReplay, playing = false, locked = false }: {
+export default function SpeakAloudControl({ synthesis, onReplay, onStop, canReplay, playing = false, locked = false, beside }: {
   synthesis: SpeechSynthesisState; onReplay: () => void; onStop: () => void; canReplay: boolean; playing?: boolean; locked?: boolean
+  // Controls right of Replay in the same row (Rephrase).
+  beside?: ReactNode
 }) {
   const { supported, settings } = synthesis
   const missingVoice = supported && synthesis.voices.length > 0 && !synthesis.hasVoiceFor(settings.language)
@@ -22,6 +25,7 @@ export default function SpeakAloudControl({ synthesis, onReplay, onStop, canRepl
           onClick={playing ? onStop : onReplay}
           label={t("Replay the signer's last sentence")} stopLabel={t("Stop speaking")}
           text={playing ? t("Stop") : t("Replay")} />
+        {beside}
       </div>
       {problem && <p role="status" className="w-full text-left text-sm text-amber-dark">{problem}</p>}
     </div>

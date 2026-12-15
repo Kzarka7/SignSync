@@ -149,3 +149,21 @@ test('diagnostic log: the export button shows with Developer mode rows and a han
   const hook = fs.readFileSync(path.resolve('src/hooks/useContinuousLiveRecognition.ts'), 'utf8')
   assert.match(hook, /lastSession\.current\?\.report\(\)/)
 })
+
+test('Sign recognition card: Rephrase sits right of Replay, disabled when the sentence has no other meaning', () => {
+  // The sentence modules import each other; the shared loader (with a module cache) provides them.
+  const corrections = require('../scripts/loadTypeScript.cjs')('src/services/signCorrections.ts')
+  const Rephrase = load(path.resolve('src/components/live/RephraseControl.tsx'), { 'services/signCorrections': corrections }).default
+  const sentence = glosses => ({ id: 'm', sessionId: 's', source: 'sign', text: 'Where are you going?', timestamp: '2026-12-15T00:00:00Z',
+    glosses: glosses.map(label => ({ label, recognized: label, score: 1, decodedBy: 'model' })) })
+  const enabled = renderToStaticMarkup(React.createElement(Rephrase, { message: sentence(['IX-2', 'GO', 'WHERE']), onChoose() {} }))
+  assert.match(enabled, /Rephrase/)
+  assert.doesNotMatch(enabled, /disabled=""/)
+  assert.match(enabled, /aria-expanded="false"/)
+  const none = renderToStaticMarkup(React.createElement(Rephrase, { message: sentence(['HELLO']), onChoose() {} }))
+  assert.match(none, /disabled=""/)
+  assert.match(none, /No other meaning for this sentence/)
+  assert.match(renderToStaticMarkup(React.createElement(Rephrase, { onChoose() {} })), /disabled=""/)
+  const page = fs.readFileSync(path.resolve('src/pages/LiveConversationPage.tsx'), 'utf8')
+  assert.match(page, /beside=\{<RephraseControl message=\{lastSign\}/)
+})

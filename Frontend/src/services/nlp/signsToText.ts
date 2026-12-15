@@ -468,6 +468,8 @@ function englishClause(clause: Clause): string {
 
   if (!hasPredicate) {
     if (!clause.subject) return finish([...englishTail(clause, undefined)], false)
+    // IX-1 NO: "Not me." (it read "I." and lost the NO; Filipino already says "Hindi ako.").
+    if (clause.neg) return finish([maybe, 'not', englishNp(clause.subject, 'object'), ...englishTail(clause, undefined)], false)
     return finish([maybe, englishNp(clause.subject, 'bare'), ...englishTail(clause, undefined)], false)
   }
   if (!clause.subject) return finish([maybe, ...englishBare(clause)], false)
@@ -694,6 +696,22 @@ function interjection(label: string, language: NlpLanguage) {
   return (language === 'fil' ? entry.fil : entry.en) + '.'
 }
 
+// NO covers only the describing word right after it: IX-1 NO GOOD SICK is "I am not good. I am sick." (owner
+// 2026-12-15), not "I am not good and sick". The clause is split after that word and the subject said again.
+function splitNegatedDescriptions(segments: Segment[]) {
+  for (let i = 0; i < segments.length; i++) {
+    const part = segments[i]
+    if (!('clause' in part)) continue
+    const labels = part.clause
+    if (labels.some(label => ['verb', 'modal'].includes(pos(NEGATIVE_SIGNS[label] ?? label) ?? ''))) continue
+    const no = labels.findIndex((label, index) => label === 'NO' && index + 2 < labels.length
+      && pos(labels[index + 1]) === 'adj' && pos(labels[index + 2]) === 'adj')
+    if (no < 0) continue
+    const subject = labels.slice(0, no)
+    segments.splice(i, 1, { clause: labels.slice(0, no + 2) }, { clause: [...subject, ...labels.slice(no + 2)] })
+  }
+}
+
 // Grammatical sentences for a run of signs, or null when nothing fits.
 export function translateSigns(labels: readonly string[], language: NlpLanguage,
   fallback: (labels: readonly string[]) => string): SignTranslation | null {
@@ -701,6 +719,7 @@ export function translateSigns(labels: readonly string[], language: NlpLanguage,
   if (!spoken.length) return null
   const segments = segment(spoken)
   if (!segments) return null
+  splitNegatedDescriptions(segments)
   const sentences: string[] = []
   let parsed = 0
   for (const part of segments) {

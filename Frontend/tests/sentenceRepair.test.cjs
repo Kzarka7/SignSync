@@ -175,3 +175,12 @@ test('question words, negation and time are never left out', () => {
   assert.deepEqual(final('IX-1 NO:.9 GOOD:.9').left, [])
   assert.deepEqual(final('IX-2 SAD YESTERDAY:.8').left, [])
 })
+
+test('NO covers only the describing word after it: two sentences (owner 2026-12-15); IX-1 NO keeps its NO', () => {
+  assert.equal(say('IX-1 NO GOOD SICK'), 'I am not good. I am sick.')
+  assert.equal(say('IX-1 NO GOOD SICK', 'fil'), 'Hindi ako mabuti. May sakit ako.')
+  assert.equal(say('IX-1 NO GOOD'), 'I am not good.')
+  assert.equal(say('IX-1 GOOD SICK'), 'I am good and sick.')
+  assert.equal(say('IX-1 NO'), 'Not me.')
+  assert.equal(say('NO'), 'No.')
+})
