@@ -163,7 +163,10 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
       } else if (observation.state !== 'visible') { repeatStart = null; breakEvidence(observation.state) }
       else if (was && was !== 'visible') breakEvidence('tracking_recovered')
     },
-    update(prediction: SignPrediction | null, endMs: number, blocked?: string, startMs?: number, confirmationBlocked?: string): ActivityDecision {
+    // minSpanMs: the confirming readings must also span at least this long (a sign that follows another one in the same
+    // movement, continuous signing plan A4), whatever the acceptance setting.
+    update(prediction: SignPrediction | null, endMs: number, blocked?: string, startMs?: number, confirmationBlocked?: string,
+      minSpanMs = 0): ActivityDecision {
       // Keep the observation clock monotonic when a camera result arrives late.
       timeMs = Math.max(timeMs, endMs)
       if (tracking?.state === 'no-hands') return decision('IDLE', 'no_hands_idle_rule')
@@ -210,7 +213,8 @@ export function createActivityPolicy(overrides: Partial<ContinuousSettings> = {}
         && prediction.score >= STAGE2_FAST_CONFIRMATION.minScore && previous?.label === prediction.label
         && previous.score >= STAGE2_FAST_CONFIRMATION.minScore && endMs - previous.endMs >= STAGE2_FAST_CONFIRMATION.minVoteSpanMs
       if (confirmationBlocked) return decision('UNCERTAIN', confirmationBlocked)
-      if (!fastConfirmation && (supporting.length < settings.confirmationWindows || endMs - supporting[0].endMs < settings.confirmationMs)) {
+      if (!fastConfirmation && (supporting.length < settings.confirmationWindows
+        || endMs - supporting[0].endMs < Math.max(settings.confirmationMs, minSpanMs))) {
         return decision(`POSSIBLE ${displayActivity(prediction.label)}`, 'confirming')
       }
       // Consume evidence: each new entry needs fresh supporting predictions.

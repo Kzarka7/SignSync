@@ -124,6 +124,14 @@ export function createDiagnosticSession(options: {
   fingerspelling?: boolean
   wallClockWindows?: boolean
   poseGuidedOcclusion?: boolean
+  // Continuous signing ("2026-12-15 Continuous Signing and Sentence Plan"), joint v3 All:
+  // A3: while collecting the next sign, a not-a-sign reading (IDLE_MOVEMENT) moves the start of that sign past it, so
+  // the movement between two signs is not read as part of the next one.
+  reanchorAfterNonSign?: boolean
+  // A4: a sign that follows another sign in the same movement needs its confirming readings to span at least this long.
+  followOnConfirmationMs?: number
+  // (A5, keeping readings through short hand losses, was tried and left out: in the 12-15 replay the readings it kept
+  // were wrong ones, DONT_KNOW and TOMORROW where SICK was signed.)
 }) {
   const now = options.now ?? (() => performance.now())
   const id = options.id ?? (() => crypto.randomUUID())
@@ -322,7 +330,8 @@ export function createDiagnosticSession(options: {
       const sid = window.segmentId
       let currentPolicy = segmentPolicies.get(sid)
       if (!currentPolicy) { currentPolicy = createActivityPolicy(settings, stage2); segmentPolicies.set(sid,currentPolicy) }
-      decision = currentPolicy.update(prediction,decisionMs,blocked ?? undefined,undefined,motionBlocked)
+      const followOn = followingSign && transitionStart !== null && options.followOnConfirmationMs ? options.followOnConfirmationMs : 0
+      decision = currentPolicy.update(prediction,decisionMs,blocked ?? undefined,undefined,motionBlocked,followOn)
       if (blocked) proposals.delete(sid)
       if (decision.emit && prediction) proposals.set(sid,{label:prediction.label,timestampMs:decisionMs})
       const prior = proposals.get(sid)
@@ -405,6 +414,12 @@ export function createDiagnosticSession(options: {
         rowWithdrawalTail = withdrawal ? { tailDescent: withdrawal.tailDescent, endY: withdrawal.endY } : null
         const withdrawing = withdrawal?.withdrawing === true
         if (duplicate && motionProfile === 'motion-e' && SETTLING_WORDS_E.has(lastSegmentLabel ?? '')) reanchorToSettle = true
+        // A3: the stretch read as not-a-sign is the movement between signs; the next sign starts after it.
+        if (options.reanchorAfterNonSign && followingSign && transitionStart !== null && !blocked
+          && (decision.reason === 'non_sign' || decision.reason === 'non_sign_rearming')) {
+          const next = window.endMs - GESTURE_SETTINGS.preRollMs
+          if (next > transitionStart) { transitionStart = next; segmenter.collectNextSign(lastAcceptedSegment!,next) }
+        }
         const emit = decision.emit && (!window.complete || stage2 || continuousSignTransitions) && !duplicate && !withdrawing
         // A withdrawal veto prints nothing, so the segment's policy must not keep the sign latched (acceptance plan step 3).
         if (decision.emit && withdrawing && !duplicate) currentPolicy.vetoAcceptance('withdrawal_reemit_suppressed')
