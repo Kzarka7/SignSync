@@ -92,7 +92,8 @@ export function useTranslationStream(externalRecognition = false) {
   // its signs kept as glosses. Confidence is the weakest sign's: a sentence is
   // only as sure as its least sure sign.
   const appendSignedUtterance = useCallback((utterance: { sentence: string; spoken?: string; spokenLanguage?: 'en' | 'fil'
-    signs: { requestId: string; label: string; score: number; reading: string; decodedBy: SignedGloss['decodedBy'] }[] }) => {
+    signs: { requestId: string; label: string; score: number; reading: string; decodedBy: SignedGloss['decodedBy']
+      decisionMs?: number; alternatives?: readonly { label: string; score: number }[] }[] }) => {
     const first = utterance.signs[0]
     if (!externalRecognition || !first || !utterance.sentence.trim() || added.current.has(first.requestId)) return
     added.current.add(first.requestId)
@@ -102,7 +103,9 @@ export function useTranslationStream(externalRecognition = false) {
       confidence, confidenceBreakdown: { handSignRecognition: confidence },
       // A left-out sign keeps its recognized label (shown struck through; Correct puts it back).
       glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.decodedBy === 'dropped' ? sign.label : sign.reading,
-        recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })),
+        recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy,
+        ...(sign.alternatives?.length ? { alternatives: sign.alternatives.map(({ label, score }) => ({ label, score })) } : {}),
+        ...(sign.decisionMs !== undefined ? { decisionMs: Math.round(sign.decisionMs) } : {}) })),
       ...(utterance.spoken?.trim() && utterance.spokenLanguage ? { spoken: { text: utterance.spoken, language: utterance.spokenLanguage } } : {}) }
     setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
   }, [externalRecognition, setMessages])

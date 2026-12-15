@@ -234,6 +234,7 @@ export const FIL: Record<string, string> = {
   'Corrected · recognized as': 'Itinama · nakilala bilang',
   'Which sign was wrong?': 'Aling senyas ang mali?',
   'Other meanings': 'Iba pang kahulugan',
+  'Export diagnostics JSON': 'I-export ang diagnostics JSON',
   'Corrected · recognized as {sign}': 'Itinama · nakilala bilang {sign}',
   '(corrected)': '(itinama)',
   '(left out)': '(hindi isinama)',
