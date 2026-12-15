@@ -152,3 +152,10 @@ test('Correct -> Other meanings lists the readings not shown, and choosing one r
   assert.equal(chosen.correctedFrom, 'Where are you going?')
   assert.deepEqual(JSON.parse(JSON.stringify(otherMeanings({ ...message, glosses: message.glosses.slice(0, 1) }))), [], 'one sign: nothing to choose')
 })
+
+test('KNOW/SICK and DONT_KNOW/SICK are confusion pairs (owner 2026-12-15: SICK near the forehead read as KNOW, DONT_KNOW)', () => {
+  const { confusablePartners } = load('src/services/nlp/confusablePairs.ts')
+  assert.ok(confusablePartners('SICK').includes('KNOW'))
+  assert.ok(confusablePartners('SICK').includes('DONT_KNOW'))
+  assert.ok(confusablePartners('KNOW').includes('SICK'))
+})
