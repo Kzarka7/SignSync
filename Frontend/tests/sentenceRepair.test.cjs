@@ -184,3 +184,15 @@ test('NO covers only the describing word after it: two sentences (owner 2026-12-
   assert.equal(say('IX-1 NO'), 'Not me.')
   assert.equal(say('NO'), 'No.')
 })
+
+test('B6 (owner 2026-12-15): THANK_YOU HELP and the yes/no question with the modal first', () => {
+  assert.equal(say('THANK_YOU HELP'), 'Thank you for your help.')
+  assert.equal(say('THANK_YOU HELP', 'fil'), 'Salamat sa tulong mo.')
+  assert.equal(say('THANK_YOU'), 'Thank you.')
+  assert.equal(say('CAN IX-1 HELP IX-2'), 'Can I help you?')
+  assert.equal(say('CAN IX-1 HELP IX-2', 'fil'), 'Kaya ko bang tumulong sa iyo?')
+  assert.equal(say('CAN IX-2 HELP IX-1'), 'Can you help me?')
+  // Subject first stays a statement; a question word keeps its own question.
+  assert.equal(say('IX-1 CAN HELP IX-2'), 'I can help you.')
+  assert.equal(say('HOW CAN IX-1 HELP IX-2'), 'How can I help you?')
+})
