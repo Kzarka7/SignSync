@@ -48,6 +48,7 @@ interface Clause {
   adverbs: string[]
   imperative: boolean
   addressed?: boolean // a command with the signed IX-2 ("IX-2 HELP IX-1 PLEASE")
+  yesNo?: boolean     // CAN IX-1 HELP IX-2: the modal signed before the subject asks ("Can I help you?")
 }
 
 type Info<P extends SignInfo['pos']> = Extract<SignInfo, { pos: P }>
@@ -202,7 +203,11 @@ function parseClause(signed: readonly string[]): Clause | null {
     // HOW CAN IX-1 HELP IX-2: a pointing sign signed between the modal and its verb is the subject (owner 2026-12-15).
     if (!before.length && clause.modal && (clause.verb || clause.verb2)) {
       const between = phrases.find(p => p.afterPredicate && p.beforeVerb && p.np.pron)
-      if (between) { before.push(between.np); after.splice(after.indexOf(between.np), 1) }
+      if (between) {
+        before.push(between.np); after.splice(after.indexOf(between.np), 1)
+        // Modal first with no question word: a yes/no question, as in English word order (owner 2026-12-15).
+        if (!clause.wh) clause.yesNo = true
+      }
     }
     // Subject: a pointing sign before the verb if there is one, else the first phrase before it.
     const subjectIndex = Math.max(0, before.findIndex(p => p.pron))
@@ -476,6 +481,7 @@ function englishClause(clause: Clause): string {
   const group = englishVerbGroup(clause, agr, tense)
   const subject = englishNp(clause.subject!, 'subject')
   const politeEnd = clause.please ? [','] : []
+  if (clause.yesNo) return finish([maybe, ...group.aux, subject, ...group.rest, ...politeEnd, clause.please && 'please'], true)
   return finish([maybe, subject, ...group.aux, ...group.rest, ...politeEnd, clause.please && 'please'], false)
 }
 
@@ -722,12 +728,20 @@ export function translateSigns(labels: readonly string[], language: NlpLanguage,
   splitNegatedDescriptions(segments)
   const sentences: string[] = []
   let parsed = 0
-  for (const part of segments) {
+  for (let index = 0; index < segments.length; index++) {
+    const part = segments[index], next = segments[index + 1]
+    // THANK_YOU HELP: "Thank you for your help." / "Salamat sa tulong mo." (owner 2026-12-15; adds "for your" only).
+    if ('interj' in part && part.interj === 'THANK_YOU' && next && 'clause' in next && next.clause.length === 1 && next.clause[0] === 'HELP') {
+      sentences.push(language === 'fil' ? 'Salamat sa tulong mo.' : 'Thank you for your help.'); parsed += 2; index++; continue
+    }
     if ('interj' in part) { sentences.push(interjection(part.interj, language)); parsed++; continue }
     // PLEASE on its own.
     if (part.clause.length === 1 && part.clause[0] === 'PLEASE') { sentences.push(language === 'fil' ? 'Pakiusap.' : 'Please.'); parsed++; continue }
     const clause = parseClause(part.clause)
-    const sentence = clause ? (language === 'fil' ? filipinoClause(clause) : englishClause(clause)) : null
+    let sentence = clause ? (language === 'fil' ? filipinoClause(clause) : englishClause(clause)) : null
+    // Filipino yes/no question: "ba" after the pronoun ("Kaya ko bang tumulong sa iyo?").
+    if (sentence && clause?.yesNo && language === 'fil')
+      sentence = sentence.replace(/\b(ko|mo|ka|ako|siya|tayo|kayo|sila|niya|natin|ninyo|nila)ng\b/, '$1 bang').replace(/\.$/, '?')
     if (sentence) { sentences.push(sentence); parsed++ }
     else sentences.push(fallback(part.clause))
   }
