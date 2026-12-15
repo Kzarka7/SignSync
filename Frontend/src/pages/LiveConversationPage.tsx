@@ -25,6 +25,7 @@ import QuickPhraseRow from '../components/live/QuickPhraseRow'
 import AvatarPanel from '../components/live/AvatarPanel'
 import ReplyComposer from '../components/live/ReplyComposer'
 import SpeakAloudControl from '../components/live/SpeakAloudControl'
+import RephraseControl from '../components/live/RephraseControl'
 import { replayStates, type ActiveReplay } from '../components/live/LiveControls'
 import DiagnosticLog from '../components/live/DiagnosticLog'
 import LiveSettingsDialog from '../components/live/LiveSettingsDialog'
@@ -641,7 +642,8 @@ export default function LiveConversationPage() {
             {/* Sign -> speech output belongs with the signer's side. */}
             {/* Replays the signer's last sentence; Avatar and reply's replay is staff's side. */}
             <SpeakAloudControl synthesis={synthesis} canReplay={!!lastSign} playing={replay.signer.playing} locked={replay.signer.locked}
-              onStop={stopReplay} onReplay={() => { if (lastSign) { setActiveReplay('signer'); replayMessage(lastSign) } }} />
+              onStop={stopReplay} onReplay={() => { if (lastSign) { setActiveReplay('signer'); replayMessage(lastSign) } }}
+              beside={<RephraseControl message={lastSign} onChoose={meaning => { if (lastSign) chooseMeaning(lastSign.id, meaning) }} />} />
             {/* The camera is turned on and off here only; Start recognition sits right under it. */}
             <Button variant="primary-ghost" onClick={feed.toggleCamera} disabled={feed.enabled && captureActive}
               aria-label={feed.enabled ? t("Turn off the camera") : t("Turn on the camera")}
