@@ -29,7 +29,7 @@ export default function SignerCard({ phase, lastSign, pendingGlosses = [] }: {
 }) {
   const reading = phase === 'reading'
   const confidence = !reading && typeof lastSign?.confidence === 'number' ? lastSign.confidence : null
-  const finalGlosses = reading ? [] : glossList(lastSign)
+  const finalGlosses = reading ? [] : (lastSign?.glosses ?? []).map(g => ({ text: glossText(g.label), left: g.decodedBy === 'dropped' }))
   const sentence = lastSign?.spoken?.text ?? lastSign?.text
   return (
     <div className="tint-card rounded-lg px-3 py-2.5" data-phase={phase}>
@@ -62,7 +62,11 @@ export default function SignerCard({ phase, lastSign, pendingGlosses = [] }: {
       {finalGlosses.length > 0 && (
         <ol className="mt-2 flex flex-wrap gap-1.5" aria-label={t("Signs in this sentence")} data-glosses>
           {finalGlosses.map((gloss, index) => (
-            <li key={index} className={`${SIGN_CHIP} border-border bg-transparent text-text-2`}>{gloss}</li>
+            // A sign left out of the sentence stays visible, struck through (Correct puts it back).
+            <li key={index} className={`${SIGN_CHIP} border-border bg-transparent text-text-2${gloss.left ? ' line-through decoration-2' : ''}`}
+              title={gloss.left ? t("Left out of the sentence. Use Correct to put it back.") : undefined}>
+              {gloss.text}{gloss.left && <span className="sr-only"> {t("(left out)")}</span>}
+            </li>
           ))}
         </ol>
       )}

@@ -232,8 +232,11 @@ export const isJointAllMode = (mode: string) => JOINT_ALL.has(mode)
  * word-settle transitions) plus the no-re-emit-on-withdrawal rule; All also gets the letter hold gate.
  * Fingerspelling keeps Alphabet v3's path (motion profile, fingerspelling holds) and chains letters in one segment.
  */
+export const FOLLOW_ON_CONFIRMATION_MS = 250
+
 export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boolean; motionProfile?: MotionProfile;
-  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean; poss3Check?: boolean } {
+  letterHoldGate?: boolean; noReemitWhileWithdrawing?: boolean; raisedHandRestart?: boolean; poss1Check?: boolean; poss3Check?: boolean;
+  reanchorAfterNonSign?: boolean; followOnConfirmationMs?: number } {
   if (JOINT_LETTERS.has(mode)) return { motionProfile: 'motion-e' }
   if (!JOINT_SIGNS.has(mode) && !JOINT_ALL.has(mode)) return {}
   // No re-emit on withdrawal: joint v2 only. Off for joint v3 (Live) by the owner 2026-12-15: on joint v3 it only ever
@@ -243,6 +246,10 @@ export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boole
     ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
     // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
     // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
-    ...(mode === JOINT_V3_MODES.all ? { raisedHandRestart: true } : {}) }
+    // Continuous signing (owner 2026-12-15, "2026-12-15 Continuous Signing and Sentence Plan" A3 + A4, Q1): a not-a-sign
+    // reading restarts the next sign after it, and a sign that follows another in the same movement needs its two
+    // readings 250 ms apart. Replay: removes COMMUNICATION from IX-2 SAD WHY and 3 wrong signs from the 12-13 drills,
+    // loses no correct one. Each alone made things worse (SAD read as SCHOOL).
+    ...(mode === JOINT_V3_MODES.all ? { raisedHandRestart: true, reanchorAfterNonSign: true, followOnConfirmationMs: FOLLOW_ON_CONFIRMATION_MS } : {}) }
 }
 

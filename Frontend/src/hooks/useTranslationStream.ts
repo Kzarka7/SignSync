@@ -100,7 +100,9 @@ export function useTranslationStream(externalRecognition = false) {
     const message: ConversationMessage = { id: first.requestId, sessionId: useSessionStore.getState().sessionId ?? 'live',
       source: 'sign', text: utterance.sentence, timestamp: new Date().toISOString(),
       confidence, confidenceBreakdown: { handSignRecognition: confidence },
-      glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.reading, recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })),
+      // A left-out sign keeps its recognized label (shown struck through; Correct puts it back).
+      glosses: utterance.signs.map(sign => ({ requestId: sign.requestId, label: sign.decodedBy === 'dropped' ? sign.label : sign.reading,
+        recognized: sign.label, score: sign.score, decodedBy: sign.decodedBy })),
       ...(utterance.spoken?.trim() && utterance.spokenLanguage ? { spoken: { text: utterance.spoken, language: utterance.spokenLanguage } } : {}) }
     setMessages(prev => prev.some(existing => existing.id === message.id) ? prev : [...prev, message])
   }, [externalRecognition, setMessages])

@@ -18,6 +18,9 @@ export const UTTERANCE_END_SETTINGS = {
   pauseTerminalMs: 800,
   pauseCompleteMs: 1200,
   pauseIncompleteMs: 2500,
+  // A single sign that is not a whole answer (not YES/NO/THANK_YOU...) may be the start of a sentence signed with rests:
+  // hands down or a pause ends it only after this long (owner 2026-12-15 Q5; "You." / "Go." / "Where?" were one sentence).
+  singleSignWaitMs: 2000,
   maxSigns: 12,
   // Longest wait while a sign is being made, in case its segment never closes.
   maxSigningHoldMs: 6000,
@@ -59,15 +62,19 @@ export function createUtteranceEndDetector({ onEnd, classify, timers, settings =
     signs = 0
     onEnd(reason)
   }
+  // One sign so far that is complete but not terminal: wait for the rest of a sentence signed with rests.
+  const opening = () => signs === 1 && classify() === 'complete'
   function armHands() {
     cancel(handsTimer); handsTimer = null
-    if (handsDown && signs && classify() !== 'incomplete') handsTimer = clock.setTimeout(() => finish('hands-down'), settings.handsDownMs)
+    if (handsDown && signs && classify() !== 'incomplete')
+      handsTimer = clock.setTimeout(() => finish('hands-down'), opening() ? settings.singleSignWaitMs : settings.handsDownMs)
   }
   // The pause counts only while no sign is being made; during a sign only the
   // long safety limit runs, in case a segment never closes.
   function armPause() {
     cancel(pauseTimer); pauseTimer = null
-    if (signs) pauseTimer = clock.setTimeout(() => finish('pause'), signing ? settings.maxSigningHoldMs : pauseFor(classify(), settings))
+    if (signs) pauseTimer = clock.setTimeout(() => finish('pause'), signing ? settings.maxSigningHoldMs
+      : opening() ? Math.max(settings.singleSignWaitMs, pauseFor(classify(), settings)) : pauseFor(classify(), settings))
   }
 
   return {

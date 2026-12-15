@@ -14,6 +14,12 @@ import type { ConversationMessage } from '../../types/message'
 //     close behind in the top 3) may be read as a sign it is often confused
 //     with (confusablePairs.ts), at a cost, so it changes only when the
 //     sentence clearly prefers it. A confident sign is never changed.
+//   - Left out (final sentence only, owner 2026-12-15 Q2): a doubtful sign
+//     that the sentence cannot use (often the movement between two signs read
+//     as a sign: IX-2 COME GO STUDENT WHERE) may be left out, at most
+//     maxDrops per sentence and at a cost, so only when the sentence without
+//     it is grammatical and with it is not. It stays in the message, struck
+//     through, and Correct puts it back. Letters and numbers are never left out.
 // Every combination is scored: recognition (log score) + patterns (letters
 // come in runs, numbers follow NUMBER/ROOM or come before a noun, greeting
 // position) + how well the grammar parses it. The best one is the reading.
@@ -27,7 +33,7 @@ export interface DecoderSign {
   alternatives?: readonly { label: string; score: number }[]
 }
 
-export type DecodedBy = 'model' | 'class' | 'context'
+export type DecodedBy = 'model' | 'class' | 'context' | 'dropped'
 export interface DecodedSign extends DecoderSign {
   reading: string
   decodedBy: DecodedBy
@@ -65,7 +71,13 @@ export const DECODER_SETTINGS = {
   // 2.4 s apart (median), 4.3 s at the 90th percentile; hands down already ends the utterance.
   letterWordGapMs: 4500,
   fit: { grammar: 3, partial: 1 },
+  // Leaving out a doubtful sign costs this (a grammatical sentence gains fit.grammar), at most maxDrops per sentence.
+  dropPenalty: 1.2,
+  maxDrops: 2,
 } as const
+
+// The reading of a left-out sign.
+const DROPPED = ''
 
 const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
 const isLetter = (label: string) => /^[A-Z]$/.test(label)
@@ -79,7 +91,7 @@ const logOf = (score: number) => Math.log(Math.max(score, 1e-3))
 const readingsOf = (label: string) => SIGN_READINGS[label] ?? [label]
 const formsOf = (label: string) => SAME_FORM_CLASSES.find(forms => forms.includes(label)) ?? [label]
 
-export function candidatesFor(sign: DecoderSign): Candidate[] {
+export function candidatesFor(sign: DecoderSign, allowDrops = false): Candidate[] {
   const found = new Map<string, Candidate>()
   const add = (candidate: Candidate) => {
     const previous = found.get(candidate.reading)
@@ -105,6 +117,8 @@ export function candidatesFor(sign: DecoderSign): Candidate[] {
       add({ reading, logp: logOf(score) - DECODER_SETTINGS.altPenalty, decodedBy: 'context' })
     }
   }
+  if (allowDrops && sign.score < DECODER_SETTINGS.doubtScore && !isLetter(sign.label) && !isNumber(sign.label))
+    add({ reading: DROPPED, logp: -DECODER_SETTINGS.dropPenalty, decodedBy: 'dropped' })
   return [...found.values()]
 }
 
@@ -184,10 +198,17 @@ function fitScore(labels: readonly string[]) {
   return result?.kind === 'grammar' ? DECODER_SETTINGS.fit.grammar : result?.kind === 'partial' ? DECODER_SETTINGS.fit.partial : 0
 }
 
-export function decodeSigns(input: readonly DecoderSign[], context: DecoderContext = {}): Decoded {
+// allowDrops: the finished sentence may leave out doubtful signs (see the top); off while the signer is still signing,
+// so the chips do not come and go.
+export function decodeSigns(input: readonly DecoderSign[], context: DecoderContext = {}, { allowDrops = false } = {}): Decoded {
   const signs = input.filter(sign => !SILENT.has(sign.label))
   if (!signs.length) return { signs: [], labels: [] }
-  const options = signs.map(candidatesFor)
+  const options = signs.map(sign => candidatesFor(sign, allowDrops))
+  // The signs a path keeps, with their readings.
+  const kept = (picks: readonly Candidate[], upTo: readonly DecoderSign[]) => {
+    const at = picks.map((pick, index) => index).filter(index => picks[index].decodedBy !== 'dropped')
+    return { readings: at.map(index => picks[index].reading), signs: at.map(index => upTo[index]) }
+  }
   type Path = { picks: Candidate[]; logp: number }
   let beam: Path[] = [{ picks: [], logp: 0 }]
   options.forEach((candidates, index) => {
@@ -195,20 +216,21 @@ export function decodeSigns(input: readonly DecoderSign[], context: DecoderConte
     for (const path of beam) {
       for (const candidate of candidates) {
         const picks = [...path.picks, candidate]
+        if (picks.filter(pick => pick.decodedBy === 'dropped').length > DECODER_SETTINGS.maxDrops) continue
         const logp = path.logp + candidate.logp
-        const prefix = picks.map(pick => pick.reading)
-        next.push({ picks, logp, score: logp + patternScore(prefix, signs.slice(0, index + 1), context, false) })
+        const prefix = kept(picks, signs.slice(0, index + 1))
+        next.push({ picks, logp, score: logp + patternScore(prefix.readings, prefix.signs, context, false) })
       }
     }
     beam = next.sort((a, b) => b.score - a.score).slice(0, DECODER_SETTINGS.beamWidth)
   })
-  const times = signs.map(sign => sign.decisionMs)
   let best: { path: Path; labels: string[]; score: number } | null = null
   for (const path of beam) {
-    const readings = path.picks.map(pick => pick.reading)
-    const labels = joinLetters(readings, times)
-    const kept = path.picks.filter(pick => pick.decodedBy === 'model').length * .01 // ties keep the model's pick
-    const score = path.logp + patternScore(readings, signs, context, true) + fitScore(labels) + kept
+    const left = kept(path.picks, signs)
+    if (!left.readings.length) continue // never leave out every sign
+    const labels = joinLetters(left.readings, left.signs.map(sign => sign.decisionMs))
+    const modelPicks = path.picks.filter(pick => pick.decodedBy === 'model').length * .01 // ties keep the model's pick
+    const score = path.logp + patternScore(left.readings, left.signs, context, true) + fitScore(labels) + modelPicks
     if (!best || score > best.score) best = { path, labels, score }
   }
   return {

@@ -28,7 +28,7 @@ export interface SignCorrection {
   // 'model': the model's label was used; 'class' / 'context': the decoder
   // changed it. With predictedLabel this tells a model error (predicted is
   // wrong) from a decoder error (predicted right, reading wrong).
-  decodedBy?: 'model' | 'class' | 'context'
+  decodedBy?: 'model' | 'class' | 'context' | 'dropped'
 }
 
 // A correction back to what was shown is no correction: it removes any earlier one.
@@ -109,17 +109,21 @@ export function applyGlossCorrection(messages: ConversationMessage[], messageId:
     if (message.id !== messageId || message.source !== 'sign' || !gloss) return message
     const original = gloss.correctedFrom ?? gloss.label
     const { correctedFrom: _previous, ...plain } = gloss
-    const corrected: SignedGloss = correctedLabel === original ? { ...plain, label: original } : { ...plain, label: correctedLabel, correctedFrom: original }
+    // Correcting a left-out sign puts it back in the sentence (as the label chosen).
+    const back = gloss.decodedBy === 'dropped' ? { decodedBy: 'model' as const } : {}
+    const corrected: SignedGloss = correctedLabel === original ? { ...plain, ...back, label: original } : { ...plain, ...back, label: correctedLabel, correctedFrom: original }
     const glosses = message.glosses!.map((existing, index) => index === glossIndex ? corrected : existing)
-    const labels = joinLetters(glosses.map(g => g.label), glosses.map(() => 0))
+    const used = glosses.filter(g => g.decodedBy !== 'dropped')
+    const labels = joinLetters(used.map(g => g.label), used.map(() => 0))
     const text = signsToSentenceDetailed(labels, 'en').text || message.text
     // The subtitle wording follows the correction, in the language it was spoken in.
     const spoken = message.spoken && { language: message.spoken.language,
       text: message.spoken.language === 'en' ? text : signsToSentenceDetailed(labels, message.spoken.language).text || message.spoken.text }
     const { correctedFrom: firstText, spoken: _spoken, ...rest } = message
     const anyCorrected = glosses.some(g => g.correctedFrom)
-    const back = spoken ? { spoken } : {}
-    return anyCorrected ? { ...rest, ...back, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, ...back, glosses, text: firstText ?? text }
+    const keep = spoken ? { spoken } : {}
+    const restored = !!back.decodedBy
+    return anyCorrected || restored ? { ...rest, ...keep, glosses, text, correctedFrom: firstText ?? message.text } : { ...rest, ...keep, glosses, text: firstText ?? text }
   })
 }
 
