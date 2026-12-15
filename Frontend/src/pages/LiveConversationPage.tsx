@@ -309,6 +309,19 @@ export default function LiveConversationPage() {
     }
   }, [messages, speak, staffLanguage])
 
+  // Developer mode (plan E1): the latest recognition run as the Recognition Lab's camera export, with this conversation's
+  // messages, so Live sentences can be replayed (scripts/replayCameraDiagnostics.cjs) without signing them again.
+  function exportDiagnostics() {
+    const report = capture.diagnosticsReport()
+    if (!report) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...report, liveMessages: messages })], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `signsync-camera-diagnostics-live-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   function replayMessage(message: ConversationMessage) {
     const said = messageSpeech(message, staffLanguage)
     synthesis.cancel()
@@ -689,7 +702,7 @@ export default function LiveConversationPage() {
         <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
         {/* Developer mode: the recognizer's decisions, right of Statistics (Live settings turns it on). */}
-        {diagnosticsOn && <DiagnosticLog lines={capture.diagnosticLog} running={capture.running} className="min-h-[20rem] lg:col-span-2 xl:col-span-1 md:h-full" />}
+        {diagnosticsOn && <DiagnosticLog lines={capture.diagnosticLog} running={capture.running} onExport={exportDiagnostics} className="min-h-[20rem] lg:col-span-2 xl:col-span-1 md:h-full" />}
       </div>
 
     </div>

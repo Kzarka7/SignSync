@@ -126,3 +126,20 @@ test('Live messages live in the conversation store: leaving the page and coming 
   assert.equal(back.harness.render().messages.length, 2)
   back.harness.unmount()
 })
+
+test('a signed sentence keeps each sign\'s top 3 and decision time, and a left-out sign keeps its label (plan E2, B1)', () => {
+  const { createLiveConversationStore } = require('../scripts/loadTypeScript.cjs')('src/services/liveConversation.ts')
+  const { harness } = setup(true, createLiveConversationStore(null))
+  harness.render().appendSignedUtterance({ sentence: 'Where are you going?', signs: [
+    { requestId: 'g1', label: 'IX-2', score: .977, reading: 'IX-2', decodedBy: 'model', decisionMs: 1604.3, alternatives: [{ label: 'IX-2', score: .977 }, { label: 'IX-3', score: .02 }] },
+    { requestId: 'g2', label: 'STUDENT', score: .869, reading: '', decodedBy: 'dropped', decisionMs: 3030 },
+    { requestId: 'g3', label: 'GO', score: .999, reading: 'GO', decodedBy: 'model' },
+  ] })
+  const glosses = JSON.parse(JSON.stringify(harness.render().messages[0].glosses))
+  assert.deepEqual(glosses[0], { requestId: 'g1', label: 'IX-2', recognized: 'IX-2', score: .977, decodedBy: 'model', decisionMs: 1604,
+    alternatives: [{ label: 'IX-2', score: .977 }, { label: 'IX-3', score: .02 }] })
+  assert.equal(glosses[1].label, 'STUDENT')
+  assert.equal(glosses[1].decodedBy, 'dropped')
+  assert.equal('alternatives' in glosses[2] || 'decisionMs' in glosses[2], false)
+  harness.unmount()
+})

@@ -138,3 +138,14 @@ test('session setup: the name is required, Begin waits for it, and the field say
   const page = fs.readFileSync(path.resolve('src/pages/SessionSetupPage.tsx'), 'utf8')
   assert.match(page, /const nameMissing = sessionName\.trim\(\) === ''/)
 })
+
+test('diagnostic log: the export button shows with Developer mode rows and a handler (plan E1)', () => {
+  const { diagnosticLines } = load(path.resolve('src/services/liveDiagnostics.ts'))
+  const Log = load(path.resolve('src/components/live/DiagnosticLog.tsx')).default
+  const lines = diagnosticLines([{ endMs: 1000, reason: 'confirming', prediction: { label: 'GO', score: .9 } }])
+  assert.match(renderToStaticMarkup(React.createElement(Log, { lines, running: true, onExport() {} })), /Export diagnostics JSON/)
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Log, { lines, running: true })), /Export diagnostics JSON/)
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Log, { lines: [], running: true, onExport() {} })), /Export diagnostics JSON/)
+  const hook = fs.readFileSync(path.resolve('src/hooks/useContinuousLiveRecognition.ts'), 'utf8')
+  assert.match(hook, /lastSession\.current\?\.report\(\)/)
+})

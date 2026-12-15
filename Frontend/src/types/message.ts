@@ -67,6 +67,10 @@ export interface SignedGloss {
   decodedBy: 'model' | 'class' | 'context' | 'dropped'
   // Set when the user corrected this sign: what it was read as before.
   correctedFrom?: string
+  // The model's top 3 for this sign and when it was accepted (ms into the recognition run), kept so saved
+  // conversations can be replayed through the sentence layer (plan E2).
+  alternatives?: { label: string; score: number }[]
+  decisionMs?: number
 }
 
 // The envelope the future WebSocket stream will emit. Kept separate from

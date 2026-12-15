@@ -20,6 +20,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   diagnostics = false,
 }: { mode?: 'signs' | 'fingerspelling'; onWordBoundary?: () => void; diagnostics?: boolean } = {}) {
   const session = useRef<ReturnType<typeof createDiagnosticSession> | null>(null)
+  // The latest recognition run, kept after it stops, for the Developer mode diagnostics export (plan E1).
+  const lastSession = useRef<ReturnType<typeof createDiagnosticSession> | null>(null)
   const predictor = useRef<ReturnType<typeof createDiagnosticPredictor> | null>(null)
   const generation = useRef(0)
   const accepted = useRef(onAccepted)
@@ -124,7 +126,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
           else statusTimer.current??=setTimeout(publishStatus,wait)
           if (!current.active) { const failure=state.failure; const message=state.status; stop(); setStatus(message); setError(failure) }
         }})
-      session.current=current; setLoading(false); setRunning(true); setStatus('Observing')
+      session.current=current; lastSession.current=current; setLoading(false); setRunning(true); setStatus('Observing')
       }
       let remaining=countdownSeconds
       if (remaining===0) { begin(); return }
@@ -158,6 +160,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   }, [stop,start])
-  return {feed,running,loading,status,error,signing,confirming,diagnosticLog,start,stop,countdown,countdownSeconds,
+  // The same JSON as the Recognition Lab's camera export (scripts/replayCameraDiagnostics.cjs replays it), or null.
+  const diagnosticsReport = useCallback(() => lastSession.current?.report() ?? null, [])
+  return {feed,running,loading,status,error,signing,confirming,diagnosticLog,diagnosticsReport,start,stop,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}
 }
