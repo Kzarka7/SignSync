@@ -2,6 +2,7 @@ import { diagnosticLines, type DiagnosticLine } from '../services/liveDiagnostic
 import { isConfirmingReason } from '../services/liveReading'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
+import { useLiveCameraSettings } from './useLiveCameraSettings'
 
 // Same UI refresh interval as the Recognition Lab camera (CAMERA_SNAPSHOT_INTERVAL_MS).
 const STATUS_INTERVAL_MS = 125
@@ -64,7 +65,9 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     void session.current.observe(sample).catch(() => { stop(); setError('Recognition interrupted. Start again.') })
   }, [stop])
   // Same camera pipeline as the Recognition Lab's defaults (detection size, pose striding, one-hand mode).
-  const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, onFrame })
+  // Live settings can change the hand model processor and the landmark mode (as in the Recognition Lab).
+  const cameraSettings = useLiveCameraSettings()
+  const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, ...cameraSettings, onFrame })
   useEffect(() => {
     if (!feed.enabled || feed.error || feed.modelError) stop()
   }, [feed.enabled,feed.error,feed.modelError,stop])

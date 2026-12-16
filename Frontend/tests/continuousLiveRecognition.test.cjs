@@ -23,6 +23,7 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
     if(name.endsWith('/liveReading'))return load(path.resolve('src/services/liveReading.ts'))
     if(name.endsWith('/jointV2Gates'))return load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}
+    if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({})}
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
       let resolve
       const transport={modelMode,connect:()=>new Promise(done=>{resolve=done}),ready:()=>resolve({}),predict:async()=>{},close(){this.closed=true}}

@@ -10,13 +10,17 @@ import Button from '../shared/Button'
 import Toggle from '../settings/Toggle'
 import RecognitionSettingsFields from '../settings/RecognitionSettingsFields'
 import { t } from '../../i18n'
+import { updateLiveCameraSettings } from '../../services/liveCameraSettings'
+import { useLiveCameraSettings } from '../../hooks/useLiveCameraSettings'
 
 // Live's settings, in one centred overlay opened from the topbar, so the
 // stage cards keep only the controls used mid-conversation (camera,
 // recognition, replay, microphone, send). One language serves both sides:
 // the microphone listens in it, quick phrases show in it and messages are
 // read aloud in it.
-export default function LiveSettingsDialog({ synthesis, language, onLanguage, languageLocked, avatarSpeed, onAvatarSpeed, onClose, developerMode = false, diagnostics = false, onDiagnostics }: {
+export default function LiveSettingsDialog({ synthesis, language, onLanguage, languageLocked, avatarSpeed, onAvatarSpeed, onClose, developerMode = false, diagnostics = false, onDiagnostics, recognitionActive = false }: {
+  // Recognition is running or starting: camera settings can't change until it stops (as in the Recognition Lab).
+  recognitionActive?: boolean
   // Developer mode only: the diagnostic log beside Statistics (off by default).
   developerMode?: boolean
   diagnostics?: boolean
@@ -54,6 +58,7 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
   }, [])
 
   const { settings, supported } = synthesis
+  const camera = useLiveCameraSettings()
   const aloud = settings.autoSpeak
   const row = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3'
   return createPortal(
@@ -104,6 +109,29 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
             <p className="font-semibold text-ink">{t("Recognition")}</p>
             <p className="mb-2 text-sm text-text-2">{t("Applies when recognition next starts.")}</p>
             <RecognitionSettingsFields idPrefix="live-recognition" numberInput={false} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Landmark mode")}</p>
+              <p className="text-sm text-text-2">{recognitionActive ? t("Stop recognition to change this.")
+                : camera.landmarkMode === 'both' ? t("Hands and body are tracked.")
+                : t("Sign recognition needs Hands + pose.")}</p>
+            </div>
+            <Segmented label={t("Landmark mode")} value={camera.landmarkMode} disabled={recognitionActive}
+              onChange={landmarkMode => updateLiveCameraSettings({ landmarkMode })}
+              options={[{ value: 'both' as const, label: t("Hands + pose") }, { value: 'hands' as const, label: t("Hands only") },
+                { value: 'pose' as const, label: t("Pose only") }]} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Hand model processor")}</p>
+              <p className="text-sm text-text-2">{recognitionActive ? t("Stop recognition to change this.")
+                : t("Use CPU if hand tracking fails on this computer.")}</p>
+            </div>
+            <Segmented label={t("Hand model processor")} value={camera.handDelegate}
+              disabled={recognitionActive || camera.landmarkMode === 'pose'}
+              onChange={handDelegate => updateLiveCameraSettings({ handDelegate })}
+              options={[{ value: 'GPU' as const, label: 'GPU' }, { value: 'CPU' as const, label: 'CPU' }]} />
           </div>
           {developerMode && onDiagnostics && (
             <div className={row}>
