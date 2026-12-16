@@ -67,7 +67,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   // Same camera pipeline as the Recognition Lab's defaults (detection size, pose striding, one-hand mode).
   // Live settings can change the hand model processor and the landmark mode (as in the Recognition Lab).
   const cameraSettings = useLiveCameraSettings()
-  const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, ...cameraSettings, onFrame })
+  const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, handDelegate: cameraSettings.handDelegate,
+    landmarkMode: cameraSettings.landmarkMode, onFrame })
   useEffect(() => {
     if (!feed.enabled || feed.error || feed.modelError) stop()
   }, [feed.enabled,feed.error,feed.modelError,stop])

@@ -9,8 +9,14 @@ test('live camera settings default to the Lab defaults, save, and reject unknown
   global.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
   const { getLiveCameraSettings, updateLiveCameraSettings, DEFAULT_LIVE_CAMERA_SETTINGS } =
     load(path.resolve('src/services/liveCameraSettings.ts'))
-  assert.deepEqual({ ...getLiveCameraSettings() }, { handDelegate: 'GPU', landmarkMode: 'both' })
-  assert.deepEqual({ ...updateLiveCameraSettings({ handDelegate: 'CPU', landmarkMode: 'hands' }) }, { handDelegate: 'CPU', landmarkMode: 'hands' })
-  assert.deepEqual({ ...updateLiveCameraSettings({ handDelegate: 'TPU' }) }, { handDelegate: 'GPU', landmarkMode: 'hands' })
+  assert.deepEqual({ ...getLiveCameraSettings() }, { handDelegate: 'GPU', landmarkMode: 'both', mirror: false })
+  assert.deepEqual({ ...updateLiveCameraSettings({ handDelegate: 'CPU', landmarkMode: 'hands', mirror: false }) }, { handDelegate: 'CPU', landmarkMode: 'hands', mirror: false })
+  assert.deepEqual({ ...updateLiveCameraSettings({ handDelegate: 'TPU' }) }, { handDelegate: 'GPU', landmarkMode: 'hands', mirror: false })
   delete global.localStorage
+})
+
+test('mirror camera is a saved display setting, off by default', () => {
+  const { updateLiveCameraSettings } = load(path.resolve('src/services/liveCameraSettings.ts'))
+  assert.equal(updateLiveCameraSettings({ mirror: true }).mirror, true)
+  assert.equal(updateLiveCameraSettings({ mirror: 'yes' }).mirror, false)
 })

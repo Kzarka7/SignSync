@@ -112,6 +112,13 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           </div>
           <div className={row}>
             <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Mirror camera")}</p>
+              <p className="text-sm text-text-2">{t("Shows the camera picture flipped, like a mirror. Recognition is not affected.")}</p>
+            </div>
+            <Toggle checked={camera.mirror} onChange={mirror => updateLiveCameraSettings({ mirror })} label={t("Mirror camera")} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
               <p className="font-semibold text-ink">{t("Landmark mode")}</p>
               <p className="text-sm text-text-2">{recognitionActive ? t("Stop recognition to change this.")
                 : camera.landmarkMode === 'both' ? t("Hands and body are tracked.")

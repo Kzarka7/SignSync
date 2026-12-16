@@ -29,6 +29,7 @@ import RephraseControl from '../components/live/RephraseControl'
 import { replayStates, type ActiveReplay } from '../components/live/LiveControls'
 import DiagnosticLog from '../components/live/DiagnosticLog'
 import LiveSettingsDialog from '../components/live/LiveSettingsDialog'
+import { useLiveCameraSettings } from '../hooks/useLiveCameraSettings'
 import type { SpeechLanguage } from '../services/speech/speechOutputSettings'
 import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
@@ -331,6 +332,7 @@ export default function LiveConversationPage() {
   }
   // Live settings overlay. One language for both sides: reading aloud and the microphone (and so quick phrases).
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const { mirror } = useLiveCameraSettings()
   function setConversationLanguage(language: SpeechLanguage) {
     synthesis.setLanguage(language)
     speech.setInputLanguage(language)
@@ -682,7 +684,7 @@ export default function LiveConversationPage() {
             {/* Padding inside the clip leaves room for the camera's shadow. */}
             <div className={`-mx-4 min-h-0 overflow-hidden px-4 ${feed.enabled ? '-mb-4 pb-4' : ''}`}>
               <section aria-label={t("Camera")} className="overflow-hidden rounded-xl border border-border shadow-lg">
-                <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} />
+                <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} mirror={mirror} />
               </section>
             </div>
           </div>

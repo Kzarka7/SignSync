@@ -634,6 +634,8 @@ export const FIL: Record<string, string> = {
   'Both sides: the microphone, quick phrases and reading aloud.': 'Para sa magkabilang panig: mikropono, mabilisang parirala at pagbasa nang malakas.',
   'Stop the microphone to change the language.': 'Itigil ang mikropono para palitan ang wika.',
   'Landmark mode': 'Mode ng landmark',
+  'Mirror camera': 'Salaming camera',
+  'Shows the camera picture flipped, like a mirror. Recognition is not affected.': 'Ipinapakita ang larawan ng camera nang baligtad, parang salamin. Hindi apektado ang pagkilala.',
   'Hands + pose': 'Kamay + katawan',
   'Hands only': 'Kamay lang',
   'Pose only': 'Katawan lang',

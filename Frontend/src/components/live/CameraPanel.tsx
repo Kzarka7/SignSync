@@ -36,7 +36,9 @@ export function CameraNotices({ feed, className = '' }: { feed: NoticeFeed; clas
   )
 }
 
-export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false, showGuide = true, showNotices = true, showControls = true, offContent }: {
+export default function CameraPanel({ feed, countdown = null, showHandsWarning = true, topRightContent, showTiming = true, compact = false, showGuide = true, showNotices = true, showControls = true, offContent, mirror = false }: {
+  // Show the picture flipped like a mirror (display only; landmarks use the unmirrored frames).
+  mirror?: boolean
   feed: CameraFeedState
   countdown?: number | null
   showHandsWarning?: boolean
@@ -77,8 +79,8 @@ export default function CameraPanel({ feed, countdown = null, showHandsWarning =
           </div>
         ) : (
           <>
-            <video ref={feed.videoRef} muted playsInline className="absolute inset-0 w-full h-full" />
-            <canvas ref={feed.canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+            <video ref={feed.videoRef} muted playsInline className={`absolute inset-0 w-full h-full${mirror ? ' -scale-x-100' : ''}`} />
+            <canvas ref={feed.canvasRef} className={`absolute inset-0 w-full h-full pointer-events-none${mirror ? ' -scale-x-100' : ''}`} />
             {showGuide && <div className="absolute border-[1.5px] border-dashed border-white/35 rounded-2xl pointer-events-none" style={{ inset: '14%' }} />}
             {!feed.cameraReady && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-camera/95 text-white/70">
