@@ -3,8 +3,10 @@ import type { HandDelegatePreference } from './landmarks/visionRuntime'
 
 // Live's camera settings taken from the Recognition Lab (owner 2026-12-16): the hand model processor and the
 // landmark mode. The defaults match LIVE_RECOGNITION_CAMERA_OPTIONS. Recognition needs Hands + pose.
-export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode }
-export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both' }
+// mirror (owner 2026-12-16): shows the camera picture flipped like a mirror. Display only: landmarks and
+// recognition use the unmirrored frames.
+export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode; mirror: boolean }
+export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both', mirror: false }
 const storageKey = 'signsync.liveCameraSettings'
 const delegates: readonly HandDelegatePreference[] = ['GPU', 'CPU']
 const modes: readonly LandmarkMode[] = ['both', 'hands', 'pose']
@@ -15,6 +17,7 @@ function valid(saved: Partial<LiveCameraSettings> | null | undefined): LiveCamer
   return {
     handDelegate: delegates.includes(saved?.handDelegate as HandDelegatePreference) ? saved!.handDelegate! : DEFAULT_LIVE_CAMERA_SETTINGS.handDelegate,
     landmarkMode: modes.includes(saved?.landmarkMode as LandmarkMode) ? saved!.landmarkMode! : DEFAULT_LIVE_CAMERA_SETTINGS.landmarkMode,
+    mirror: typeof saved?.mirror === 'boolean' ? saved.mirror : DEFAULT_LIVE_CAMERA_SETTINGS.mirror,
   }
 }
 

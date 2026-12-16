@@ -4,7 +4,7 @@ const {hookHarness}=require('./helpers/hookHarness.cjs')
 const load=require('../scripts/loadTypeScript.cjs'),path=require('node:path')
 
 // Stand-in for the Recognition Lab's default camera options (the real module needs MediaPipe).
-const LAB_CAMERA={landmarkMode:'both',trackLiveTiming:true,reviewHandTracking:true,detectionInputWidth:640,deferPose:true,adaptiveHandCapacity:true}
+const LAB_CAMERA={landmarkMode:'both',trackLiveTiming:true,reviewHandTracking:true,detectionInputWidth:640,deferPose:true,adaptiveHandCapacity:true,handDelegate:'GPU'}
 // profile 'legacy' (the default here): 100 Signs v1 + Alphabet v3 with the Signs / Fingerspelling buttons, as before
 // 2026-12-14, so these tests keep proving the rollback works. 'joint-v3': the real policy (Live's only model).
 function policyFor(profile, globals) {
@@ -23,7 +23,7 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
     if(name.endsWith('/liveReading'))return load(path.resolve('src/services/liveReading.ts'))
     if(name.endsWith('/jointV2Gates'))return load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}
-    if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({})}
+    if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false})}
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
       let resolve
       const transport={modelMode,connect:()=>new Promise(done=>{resolve=done}),ready:()=>resolve({}),predict:async()=>{},close(){this.closed=true}}
