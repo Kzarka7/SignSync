@@ -522,7 +522,7 @@ export default function LiveConversationPage() {
         <LiveSettingsDialog synthesis={synthesis} language={synthesis.settings.language} onLanguage={setConversationLanguage}
           languageLocked={speech.isListening} avatarSpeed={avatar.speed} onAvatarSpeed={avatar.setSpeed}
           developerMode={developerMode} diagnostics={diagnosticsOn} onDiagnostics={setDiagnostics}
-          onClose={() => setSettingsOpen(false)} />
+          recognitionActive={captureActive} onClose={() => setSettingsOpen(false)} />
       )}
       {leave.state === 'blocked' && createPortal(
         <ConfirmDialog title={t("End this conversation?")} confirmLabel={t("End conversation")} cancelLabel={t("Keep talking")}
