@@ -62,8 +62,8 @@ test('live recognition forwards only confirmed entries once and ignores callback
   assert.equal(h.render().running,true)
   const s=sessions[0]
   assert.equal(transports[0].modelMode,'lab-signs100-motion-e-v1')
-  assert.equal(s.options.minimumConfidence,.75)
-  assert.equal(s.options.settings.confirmationMs,300)
+  assert.equal(s.options.minimumConfidence,.9)
+  assert.equal(s.options.settings.confirmationMs,50)
   assert.equal(s.options.onWordBoundary,undefined)
   s.notify();assert.equal(entries.length,0)
   s.state.transcript.push({requestId:'one',label:'YES',score:.99});s.notify();s.notify()
@@ -80,8 +80,8 @@ test('100 Signs v1 uses saved settings and sends confirmed signs to the conversa
   const s=sessions[0]
   assert.equal(transports[0].modelMode,'lab-signs100-motion-e-v1')
   assert.equal(s.options.modelMode,'lab-signs100-motion-e-v1')
-  assert.equal(s.options.minimumConfidence,.75)
-  assert.equal(s.options.settings.confirmationMs,300)
+  assert.equal(s.options.minimumConfidence,.9)
+  assert.equal(s.options.settings.confirmationMs,50)
   assert.equal(s.options.settings.strideMs,150)
   assert.equal(s.options.settings.confirmationWindows,2)
   assert.equal(s.options.settings.confirmationHistory,4)
@@ -98,7 +98,7 @@ test('100 Signs v1 uses saved settings and sends confirmed signs to the conversa
 })
 
 test('fingerspelling uses saved timing and stops delivering letters and word boundaries when stopped',async()=>{
-  const localStorage = { getItem: () => JSON.stringify({ minimumConfidence: 85, acceptanceMs: 100 }) }
+  const localStorage = { getItem: () => JSON.stringify({ minimumConfidence: 85, acceptanceMs: 100, version: 2 }) }
   const {h,entries,sessions,transports,wordBoundaries}=setup('fingerspelling',{localStorage})
   const start=h.render().start();transports[0].ready();await start
   const s=sessions[0]
@@ -134,8 +134,8 @@ test('each new recognition run reads the latest saved settings', async () => {
   preferences.updateRecognitionSettings({ minimumConfidence: 100, acceptanceMs: 1000 })
   transports[0].ready()
   await first
-  assert.equal(sessions[0].options.minimumConfidence,.75)
-  assert.equal(sessions[0].options.settings.confirmationMs,300)
+  assert.equal(sessions[0].options.minimumConfidence,.9)
+  assert.equal(sessions[0].options.settings.confirmationMs,50)
   h.render().stop()
   const second = h.render().start()
   transports[1].ready()
@@ -147,6 +147,14 @@ test('each new recognition run reads the latest saved settings', async () => {
   assert.equal(preferences.getRecognitionSettings().minimumConfidence,50)
   assert.equal(preferences.getRecognitionSettings().acceptanceMs,1000)
   h.unmount()
+})
+test('settings saved before the 90% / 50 ms defaults are dropped once, later ones are kept', () => {
+  const stored = new Map([['signsync.recognitionSettings', JSON.stringify({ minimumConfidence: 75, acceptanceMs: 1 })]])
+  const localStorage = { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) }
+  const preferences = load(path.resolve('src/services/recognitionSettings.ts'), { localStorage })
+  assert.deepEqual({ ...preferences.getRecognitionSettings() }, { minimumConfidence: 90, acceptanceMs: 50 })
+  preferences.updateRecognitionSettings({ acceptanceMs: 300 })
+  assert.deepEqual({ ...preferences.getRecognitionSettings() }, { minimumConfidence: 90, acceptanceMs: 300 })
 })
 test('cancel during model loading cannot start a session later',async()=>{
   const {h,sessions,transports}=setup()

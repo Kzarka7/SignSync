@@ -49,7 +49,11 @@ async def translate_socket(websocket: WebSocket):
                 'lab-joint-v2-all': 'Joint v2 experimental (all, unmasked)',
                 'lab-joint-v3-signs': 'Joint v3 experimental (signs)',
                 'lab-joint-v3-letters': 'Joint v3 experimental (fingerspelling)',
-                'lab-joint-v3-all': 'Joint v3 experimental (all, unmasked)'}[mode]
+                'lab-joint-v3-all': 'Joint v3 experimental (all, unmasked)',
+                'lab-joint-v3-all-heldout-p1': 'Joint v3 All, held-out P1 (scoring only)',
+                'lab-joint-v3-all-heldout-p2': 'Joint v3 All, held-out P2 (scoring only)',
+                'lab-joint-v3-all-heldout-p3': 'Joint v3 All, held-out P3 (scoring only)',
+                'lab-joint-v3-all-heldout-p4': 'Joint v3 All, held-out P4 (scoring only)'}[mode]
         diagnostics = websocket.query_params.get('diagnostics', '0')
         if (diagnostics not in ('0', '1') or (diagnostics == '1' and mode == 'v5') or
                 (mode in LAB_EXPERIMENTS and diagnostics != '1')):

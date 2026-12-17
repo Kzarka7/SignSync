@@ -4,7 +4,12 @@ export const RECOGNITION_SETTING_LIMITS = {
 } as const
 
 type RecognitionSettings = { minimumConfidence: number; acceptanceMs: number }
-export const DEFAULT_RECOGNITION_SETTINGS = { minimumConfidence: 75, acceptanceMs: 300 } as const
+// Owner 2026-12-17 ("2026-12-17 Sign Recognition Improvement Plan" 1.1): 90% and 50 ms by default, still adjustable.
+// The 250 ms follow-on rule (jointV2Gates FOLLOW_ON_CONFIRMATION_MS) keeps transitions out at this fast acceptance.
+export const DEFAULT_RECOGNITION_SETTINGS = { minimumConfidence: 90, acceptanceMs: 50 } as const
+// Bumped when the defaults change: values saved under an older version are dropped once, so every browser starts on
+// the new defaults; anything the user sets afterwards is kept.
+export const RECOGNITION_SETTINGS_VERSION = 2
 const storageKey = 'signsync.recognitionSettings'
 let unsavedSettings: RecognitionSettings | undefined
 
@@ -17,7 +22,8 @@ export function getRecognitionSettings(): RecognitionSettings {
   if (unsavedSettings) return unsavedSettings
   try {
     const raw = localStorage.getItem(storageKey)
-    const saved = raw ? JSON.parse(raw) as Partial<RecognitionSettings> | null : null
+    const parsed = raw ? JSON.parse(raw) as (Partial<RecognitionSettings> & { version?: number }) | null : null
+    const saved = parsed?.version === RECOGNITION_SETTINGS_VERSION ? parsed : null
     return {
       minimumConfidence: validValue('minimumConfidence', saved?.minimumConfidence),
       acceptanceMs: validValue('acceptanceMs', saved?.acceptanceMs),
@@ -34,7 +40,7 @@ export function updateRecognitionSettings(partial: Partial<RecognitionSettings>)
     acceptanceMs: validValue('acceptanceMs', settings.acceptanceMs),
   }
   try {
-    localStorage.setItem(storageKey, JSON.stringify(next))
+    localStorage.setItem(storageKey, JSON.stringify({ ...next, version: RECOGNITION_SETTINGS_VERSION }))
     unsavedSettings = undefined
   } catch {
     unsavedSettings = next

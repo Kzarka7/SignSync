@@ -3,12 +3,16 @@
 //
 //   node --max-old-space-size=8192 scripts/replayCameraDiagnostics.cjs <export.json | folder> [...]
 //        [--expect "<file-substring>=IX-2 SAD WHY|IX-2 SAD WHY"] [--variant name=json ...] [--cache cache.json]
-//        [--endpoint ws://localhost:8000/ws/translate] [--latency 50] [--out report.json]
+//        [--endpoint ws://localhost:8000/ws/translate | --local] [--latency 50] [--out report.json]
+//        [--model lab-joint-v3-all-heldout-p1] [--settings 90/50]
 //
 // - Frames are fed in recorded order. A reading arrives `latency` ms of recorded time after its window was sent
 //   (the 12-15 camera runs: median round trip 46 ms), so windows replaced while a reading is in flight, and
 //   readings discarded because tracking changed meanwhile, happen as on camera.
-// - Each export's own recognition settings (acceptance time, minimum confidence) are used.
+// - Each export's own recognition settings (acceptance time, minimum confidence) are used, unless --settings gives a
+//   minimum confidence (%) and acceptance (ms) to replay every export with, e.g. --settings 90/50 (the defaults).
+// - --local reads the models in-process through Backend/scripts/predict_worker.py (no dev server; works in a worktree).
+// - --model sends the readings to another model (e.g. a held-out fold) while the session keeps the export's own rules.
 // - --variant runs the same exports again with extra session options (e.g. --variant a3='{"reanchorAfterNonSign":true}').
 //   Every variant is compared with the baseline (current code, no extra options).
 // - --expect gives what was meant to be signed in a run (signs separated by spaces, sentences by |); the accepted
@@ -24,7 +28,8 @@ const { createDiagnosticSession } = load(path.join(root, 'src/services/landmarks
 const { jointV2SessionOptions } = load(path.join(root, 'src/services/landmarks/jointV2Gates.ts'))
 
 function parseArgs(argv) {
-  const args = { inputs: [], expect: [], variants: [], endpoint: 'ws://localhost:8000/ws/translate', latency: 50, cache: null, out: null }
+  const args = { inputs: [], expect: [], variants: [], endpoint: 'ws://localhost:8000/ws/translate', latency: 50, cache: null, out: null,
+    local: false, model: null, settings: null }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--expect') { const [k, v] = argv[++i].split('='); args.expect.push([k, v.split('|').map(s => s.trim().split(/\s+/))]) }
@@ -33,10 +38,30 @@ function parseArgs(argv) {
     else if (a === '--latency') args.latency = Number(argv[++i])
     else if (a === '--cache') args.cache = argv[++i]
     else if (a === '--out') args.out = argv[++i]
+    else if (a === '--local') args.local = true
+    else if (a === '--model') args.model = argv[++i]
+    else if (a === '--settings') args.settings = parseSettings(argv[++i])
     else if (a === '--dump') { const [v, r] = argv[++i].split(':'); const [from, to] = r.split('-').map(Number); args.dump = { variant: v, from, to } }
     else args.inputs.push(a)
   }
   return args
+}
+
+// '90/50' -> minimum confidence 90%, acceptance 50 ms.
+function parseSettings(text) {
+  const [confidence, acceptanceMs] = String(text).split('/').map(Number)
+  if (!(confidence >= 50 && confidence <= 100) || !(acceptanceMs >= 1 && acceptanceMs <= 1000)) throw Error('--settings expects <confidence %>/<acceptance ms>, e.g. 90/50')
+  return { minimumConfidence: confidence / 100, acceptanceMs }
+}
+
+// The export's recognition settings with another minimum confidence and acceptance, built as the app builds them
+// (liveRecognitionPolicy.ts getRecognitionConfirmation: 150 ms stride, at least 2 confirming readings).
+function withSettings(data, override) {
+  if (!override) return { settings: data.settings, minimumConfidence: data.minimumConfidence }
+  const strideMs = data.settings.strideMs ?? 150
+  const confirmationWindows = Math.max(2, Math.ceil(override.acceptanceMs / strideMs))
+  return { minimumConfidence: override.minimumConfidence, settings: { ...data.settings, strideMs,
+    confirmationMs: override.acceptanceMs, confirmationWindows, confirmationHistory: confirmationWindows + 2 } }
 }
 
 function exportFiles(inputs) {
@@ -89,19 +114,65 @@ function createPredictor(endpoint, cache) {
   }
 }
 
+// The same readings without a web server: one Python process (Backend/scripts/predict_worker.py) loads the models from
+// this checkout's Backend code. Cached the same way as the socket predictor.
+function createLocalPredictor(cache) {
+  const { spawn } = require('node:child_process')
+  const backend = path.resolve(root, '..', 'Backend')
+  const python = process.env.SIGNSYNC_PYTHON ?? [path.resolve(root, '..', '.venv-gru', 'Scripts', 'python.exe'),
+    path.resolve(root, '..', '..', '..', '..', '.venv-gru', 'Scripts', 'python.exe')].find(p => fs.existsSync(p)) ?? 'python'
+  const worker = spawn(python, [path.join(backend, 'scripts', 'predict_worker.py')], { stdio: ['pipe', 'pipe', 'pipe'] })
+  let errorTail = ''
+  worker.stderr.on('data', chunk => { errorTail = (errorTail + chunk).slice(-4000) })
+  const waiting = new Map()
+  let buffered = '', nextId = 0, calls = 0, hits = 0, failed = null
+  worker.on('exit', code => { failed = Error('Prediction worker stopped (exit ' + code + '): ' + errorTail.trim().split('\n').slice(-3).join(' | ')); for (const w of waiting.values()) w.reject(failed); waiting.clear() })
+  worker.stdout.setEncoding('utf8')
+  worker.stdout.on('data', chunk => {
+    buffered += chunk
+    for (let at = buffered.indexOf('\n'); at >= 0; at = buffered.indexOf('\n')) {
+      const line = buffered.slice(0, at); buffered = buffered.slice(at + 1)
+      if (!line.trim()) continue
+      const message = JSON.parse(line), w = waiting.get(message.id)
+      if (!w) continue
+      waiting.delete(message.id)
+      if (message.error) w.reject(Error(message.error)); else w.resolve(message.payload)
+    }
+  })
+  return {
+    async predict(model, request) {
+      const key = model + ':' + createHash('sha1').update(JSON.stringify(request.frames)).digest('hex')
+      if (cache.has(key)) { hits++; return { ...cache.get(key), requestId: request.requestId } }
+      if (failed) throw failed
+      const id = nextId++
+      const payload = await new Promise((resolve, reject) => {
+        waiting.set(id, { resolve, reject })
+        worker.stdin.write(JSON.stringify({ id, model, request }) + '\n')
+      })
+      calls++
+      const { requestId, ...kept } = payload
+      cache.set(key, kept)
+      return { ...kept, requestId: request.requestId }
+    },
+    stats: () => ({ calls, hits }),
+    close() { worker.stdin.end() },
+  }
+}
+
 // Request ids must be unique on one backend connection, across exports and variants.
 let requestCounter = 0
-async function replay(data, predictor, latency, extra) {
+async function replay(data, predictor, latency, extra, { predictModel = data.modelMode, override = null } = {}) {
+  const chosen = withSettings(data, override)
   let clock = 0
   const outstanding = []
   const options = {
     source: 'camera', name: 'replay', recognitionMode: 'segmented', segmentAcceptance: 'confirmation',
-    modelMode: data.modelMode, minimumConfidence: data.minimumConfidence, waitForConfirmation: true,
-    settings: data.settings, wallClockWindows: true, poseGuidedOcclusion: true,
+    modelMode: data.modelMode, minimumConfidence: chosen.minimumConfidence, waitForConfirmation: true,
+    settings: chosen.settings, wallClockWindows: true, poseGuidedOcclusion: true,
     ...jointV2SessionOptions(data.modelMode), ...extra,
     now: () => clock, id: () => 'replay-' + (requestCounter++),
     predict: request => new Promise((resolve, reject) => {
-      outstanding.push({ at: clock + latency, fetch: predictor.predict(data.modelMode, request), resolve, reject })
+      outstanding.push({ at: clock + latency, fetch: predictor.predict(predictModel, request), resolve, reject })
     }),
     onChange() {},
   }
@@ -156,9 +227,9 @@ function reasons(rows) {
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (!args.inputs.length) throw Error('Usage: node scripts/replayCameraDiagnostics.cjs <export.json | folder> [...] (see the header)')
-  if (typeof WebSocket === 'undefined') throw Error('Use Node.js 22 or newer for the built-in WebSocket client.')
+  if (!args.local && typeof WebSocket === 'undefined') throw Error('Use Node.js 22 or newer for the built-in WebSocket client.')
   const cache = new Map(args.cache && fs.existsSync(args.cache) ? Object.entries(JSON.parse(fs.readFileSync(args.cache, 'utf8'))) : [])
-  const predictor = createPredictor(args.endpoint, cache)
+  const predictor = args.local ? createLocalPredictor(cache) : createPredictor(args.endpoint, cache)
   const variants = [['baseline', {}], ...args.variants]
   const report = []
   try {
@@ -174,7 +245,7 @@ async function main() {
       const entry = { file: name, recorded: data.transcript.map(t => t.label), intended: expected ?? null, variants: {} }
       let baseline = null
       for (const [variant, extra] of variants) {
-        const result = await replay(data, predictor, args.latency, extra)
+        const result = await replay(data, predictor, args.latency, extra, { predictModel: args.model ?? data.modelMode, override: args.settings })
         const labels = result.transcript.map(t => t.label)
         const summary = { labels, reasons: reasons(result.rows) }
         if (expected) summary.score = align(labels, expected.flat())
@@ -206,5 +277,5 @@ async function main() {
   if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 1))
 }
 
-module.exports = { replay, align, createPredictor, exportFiles }
+module.exports = { replay, align, exportFiles, createPredictor, createLocalPredictor, parseSettings, withSettings }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })

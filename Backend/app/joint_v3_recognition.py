@@ -178,16 +178,61 @@ class JointV3Recognizer:
                           accepted=score >= self.confidence_threshold and result.get('rejectionReason') is None)
 
 
+class JointV3HeldOutModel:
+    """A joint v3 person-fold checkpoint: the same recipe trained without one person (fold k = person P(k+1): P1 owner,
+    P2 Joem, P3 Almari, P4 reference). Used only to score recordings as a signer the model never saw ("2026-12-17 Sign
+    Recognition Improvement Plan", the new-signer scoreboard); never in Live. Its own scalers come from the fold's
+    predictions file; the acceptance threshold is the deployed model's, so both scoreboards use the same bar."""
+
+    def __init__(self, dataset_root: Path, fold: int, threshold: float):
+        import tensorflow as tf
+        folder = dataset_root / 'experiments' / 'joint_v3_matched_p1' / 'results' / 'v3m'
+        record = json.loads((folder / f'seed42_fold{fold}.json').read_text(encoding='utf-8'))
+        if record['labelNames'] != LABELS or record['fold'] != fold:
+            raise ValueError('Joint v3 held-out fold metadata mismatch.')
+        if (folder.parent.parent / 'features.py').read_bytes().replace(b'\r\n', b'\n') != \
+                _source(Path(sign_motion_cues_features.__file__).read_bytes()):
+            raise ValueError('Joint v3 held-out feature code differs from the deployed feature code.')
+        with np.load(folder / f'seed42_fold{fold}_predictions.npz', allow_pickle=False) as arrays:
+            self.mean, self.std = arrays['mean'].astype(np.float64), arrays['std'].astype(np.float64)
+        if self.mean.shape != (WIDTH,) or self.std.shape != (WIDTH,) or np.any(self.std <= 0):
+            raise ValueError('Invalid joint v3 held-out scalers.')
+        model = tf.keras.models.load_model(folder / f'seed42_fold{fold}.keras', compile=False)
+        if tuple(model.input_shape[1:]) != (40, WIDTH) or model.output_shape[-1] != len(LABELS):
+            raise ValueError('Joint v3 held-out checkpoint shape mismatch.')
+        self.infer = tf.function(lambda features: model(features, training=False),
+                                 input_signature=[tf.TensorSpec((1, 40, WIDTH), tf.float32)], autograph=False)
+        self.model = model
+        self.threshold = threshold
+        self.lock = Lock()
+
+    probabilities = JointV3Model.probabilities
+
+
+# Hidden Lab modes for the new-signer scoreboard: All mode on the fold that left that person out.
+HELD_OUT_MODES = {'lab-joint-v3-all-heldout-p1': 0, 'lab-joint-v3-all-heldout-p2': 1,
+                  'lab-joint-v3-all-heldout-p3': 2, 'lab-joint-v3-all-heldout-p4': 3}
+
 _model = None
 _model_lock = Lock()
+_held_out = {}
 
 
 def joint_v3_recognizer(dataset_root: Path, mode: str) -> JointV3Recognizer:
-    """All three modes share one loaded model."""
+    """All three modes share one loaded model; each held-out mode loads its fold once."""
     global _model
-    if mode not in MODES:
+    if mode not in MODES and mode not in HELD_OUT_MODES:
         raise ValueError('Unknown joint v3 mode.')
     with _model_lock:
         if _model is None:
             _model = JointV3Model(dataset_root)
-    return JointV3Recognizer(_model, mode)
+        if mode in MODES:
+            return JointV3Recognizer(_model, mode)
+        fold = HELD_OUT_MODES[mode]
+        if fold not in _held_out:
+            _held_out[fold] = JointV3HeldOutModel(dataset_root, fold, _model.threshold)
+    recognizer = JointV3Recognizer(_held_out[fold], 'lab-joint-v3-all')
+    recognizer.model_id = mode + '-seed42-graph-diagnostics'
+    recognizer.members = [(f'joint_v3_matched_fold{fold}_seed42', _held_out[fold].model, _held_out[fold].mean,
+                           _held_out[fold].std)]
+    return recognizer
