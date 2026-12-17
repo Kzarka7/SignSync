@@ -46,7 +46,8 @@ function referenceLabels(signs) {
 }
 
 // holdWhileSigning false = the first version (pause counted from each confirmation).
-function simulate(run, settings, holdWhileSigning = true) {
+// allowDrops: the finished sentence may leave out doubtful signs, as Live does (useSignedUtterance.ts).
+function simulate(run, settings, holdWhileSigning = true, { allowDrops = false } = {}) {
   let now = 0, id = 0
   const timers = new Map()
   const clock = { setTimeout: (callback, ms) => { timers.set(++id, { at: now + ms, callback }); return id }, clearTimeout: handle => timers.delete(handle) }
@@ -62,8 +63,10 @@ function simulate(run, settings, holdWhileSigning = true) {
   let current = [], decoded = { signs: [], labels: [] }, greeted = false
   const detector = createUtteranceEndDetector({ settings, timers: clock, classify: () => parseState(decoded.labels),
     onEnd: reason => {
-      const final = decoded
-      utterances.push({ signs: final.signs, labels: final.labels, reason, lastSignMs: final.signs.at(-1).decisionMs, endMs: now,
+      const final = allowDrops && current.length ? decodeSigns(current, { signerGreeted: greeted }, { allowDrops: true }) : decoded
+      const lastSignMs = current.at(-1)?.decisionMs ?? now
+      if (!final.signs.length) { current = []; decoded = { signs: [], labels: [] }; return }
+      utterances.push({ signs: final.signs, labels: final.labels, reason, lastSignMs, endMs: now, confirmed: current.map(sign => sign.label),
         sentence: signsToSentenceDetailed(final.labels, 'en').text })
       if (GREETING_SIGNS.has(final.signs[0]?.reading)) greeted = true
       current = []; decoded = { signs: [], labels: [] }
@@ -197,4 +200,5 @@ function main() {
   console.log(JSON.stringify({ ...result, decoder: { ...result.decoder, changes: undefined } }, null, 2))
 }
 
-main()
+module.exports = { simulate, readRun }
+if (require.main === module) main()

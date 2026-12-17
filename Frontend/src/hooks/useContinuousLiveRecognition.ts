@@ -58,6 +58,7 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     const current = session.current
     session.current = null
     current?.stop()
+    if (current) feedRef.current?.stopPerformanceProfile()
     predictor.current?.close(); predictor.current = null
     setRunning(false); setLoading(false); setSigning(false); setConfirming(false); setStatus('Stopped')
   }, [clearStatusTimer])
@@ -71,6 +72,9 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, handDelegate: cameraSettings.handDelegate,
     landmarkMode: cameraSettings.landmarkMode, mirrorHandSides: cameraSettings.mirror,
     minShoulderWidth: MAX_DISTANCE_SHOULDER_WIDTH[cameraSettings.maxDistance], onFrame })
+  // stop() is declared before the feed; it reaches the feed through this ref.
+  const feedRef = useRef(feed)
+  feedRef.current = feed
   useEffect(() => {
     if (!feed.enabled || feed.error || feed.modelError) stop()
   }, [feed.enabled,feed.error,feed.modelError,stop])
@@ -132,6 +136,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
           else statusTimer.current??=setTimeout(publishStatus,wait)
           if (!current.active) { const failure=state.failure; const message=state.status; stop(); setStatus(message); setError(failure) }
         }})
+      // Camera timing for this run, in the diagnostics export (plan C1/C2), as the Recognition Lab records it.
+      feed.startPerformanceProfile()
       session.current=current; lastSession.current=current; setLoading(false); setRunning(true); setStatus('Observing')
       }
       let remaining=countdownSeconds
@@ -167,7 +173,11 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     return ()=>window.removeEventListener('keydown',key)
   }, [stop,start])
   // The same JSON as the Recognition Lab's camera export (scripts/replayCameraDiagnostics.cjs replays it), or null.
-  const diagnosticsReport = useCallback(() => lastSession.current?.report() ?? null, [])
+  // With the camera timing of that run (cameraPerformance, as in the Lab export; read by scripts/reportCameraPerformance.cjs).
+  const diagnosticsReport = useCallback(() => {
+    const report = lastSession.current?.report()
+    return report ? { ...report, cameraPerformance: JSON.parse(feedRef.current.getPerformanceReport()) } : null
+  }, [])
   return {feed,running,loading,status,error,signing,confirming,diagnosticLog,diagnosticsReport,start,stop,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}
 }

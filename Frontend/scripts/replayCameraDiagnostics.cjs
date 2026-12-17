@@ -196,7 +196,11 @@ async function replay(data, predictor, latency, extra, { predictModel = data.mod
   await settle(Infinity)
   const state = session.state
   if (state.failure) throw Error('Recognizer stopped: ' + state.failure)
-  return { transcript: state.transcript.map(t => ({ label: t.label, score: t.score, decisionMs: t.decisionMs })), rows: state.rows }
+  const transcript = state.transcript.map(t => ({ requestId: t.requestId, label: t.label, score: t.score, decisionMs: t.decisionMs, alternatives: t.alternatives }))
+  // The replayed tracking and gesture events, for the sentence path (replaySet.cjs). Stopping only closes open segments.
+  session.stop('Complete')
+  const { trackingEvents, segmentationEvents } = session.report()
+  return { transcript, rows: state.rows, trackingEvents, segmentationEvents, durationMs: data.frames.at(-1)?.timestamp ?? 0 }
 }
 
 // Edit-distance alignment of accepted labels to the intended ones.
@@ -207,7 +211,7 @@ function align(got, want) {
   let i = n, j = m, correct = 0, extra = [], missed = [], wrong = []
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + (got[i - 1] === want[j - 1] ? 0 : 1)) {
-      if (got[i - 1] === want[j - 1]) correct++; else wrong.push(`${want[j - 1]}→${got[i - 1]}`); i--; j--
+      if (got[i - 1] === want[j - 1]) correct++; else wrong.push(`${want[j - 1]}â†’${got[i - 1]}`); i--; j--
     } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) { extra.push(got[i - 1]); i-- }
     else { missed.push(want[j - 1]); j-- }
   }
@@ -230,7 +234,7 @@ async function main() {
   const report = []
   try {
     for (const file of exportFiles(args.inputs)) {
-      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''))
+      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^ï»¿/, ''))
       if (data.format !== 'signsync-continuous-diagnostics' || data.recognitionMode !== 'segmented' || !Array.isArray(data.frames))
         throw Error(file + ': expected a segmented camera diagnostics export')
       const name = path.basename(file)
