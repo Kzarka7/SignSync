@@ -24,7 +24,11 @@ class Settings(BaseSettings):
 
     # Offline speech-to-text (app/speech.py): faster-whisper model name or folder, its precision on the CPU, and
     # where downloaded models live (default: the Hugging Face cache). See scripts/install-offline-speech.ps1.
+    # Live words while talking (fast) and the final pass when the mic stops (accurate; "auto" = small if downloaded).
     whisper_model: str = "base"
+    whisper_final_model: str = "auto"
+    # "auto" uses an NVIDIA GPU (CUDA) when CTranslate2 finds one, else the CPU; or "cpu" / "cuda".
+    whisper_device: str = "auto"
     whisper_compute_type: str = "int8"
     whisper_dir: str | None = None
 
