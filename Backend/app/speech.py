@@ -1,28 +1,42 @@
 """Offline speech-to-text on this computer (owner 2026-12-17, plan step 2).
 
-The Live microphone normally uses the browser's speech recognition. When there is no internet, or the owner
-chooses "On this computer", the browser records the audio and sends it here, and a local Whisper model
+The Live microphone normally uses the browser's speech recognition. When the owner turns on Whisper (Settings >
+Speech output), or there is no internet, the browser records the audio and sends it here, and a local Whisper model
 (faster-whisper) turns it into text. Nothing leaves the PC.
 
-faster-whisper is optional: without it (or without the model files) `status()` says why, and the frontend
-falls back to the browser. The model loads on first use and stays loaded.
+Two models (owner 2026-12-17, option A): a fast one for the live words while the person talks, and a more
+accurate one for the final pass when the mic stops, which is the text that gets sent. On a laptop CPU "small" is
+about real time (6 s per 5 s of speech), too slow for live updates but fine for one final read. With an NVIDIA GPU
+(CUDA) both run several times faster.
+
+faster-whisper is optional: without it (or without the model files) `status()` says why. Models load on first use
+and stay loaded.
 """
 
 from __future__ import annotations
 
 import io
+import logging
 import math
 import threading
 from dataclasses import dataclass
 
 from app.core.config import settings
 
+log = logging.getLogger(__name__)
+
 # Microphone language (speechOutputSettings.inputLanguage) -> Whisper language code. Filipino is Tagalog ("tl").
 WHISPER_LANGUAGES = {"en": "en", "fil": "tl"}
 
+# whisper_final_model "auto": the most accurate of these that is downloaded, else the live model.
+AUTO_FINAL_MODELS = ("small",)
+
 _lock = threading.Lock()
+_models: dict[str, object] = {}
+_missing: set[str] = set()
+_device: str | None = None
+# Kept for tests and older callers: the live model once loaded.
 _model = None
-_load_error: str | None = None
 
 
 @dataclass
@@ -41,43 +55,93 @@ def _engine_installed() -> bool:
     return True
 
 
-def _load():
-    """The Whisper model, loaded once. Raises RuntimeError with a readable reason."""
-    global _model, _load_error
+def _pick_device() -> str:
+    """'cuda' when settings ask for it, or 'auto' and CTranslate2 sees an NVIDIA GPU; otherwise 'cpu'."""
+    if settings.whisper_device != "auto":
+        return settings.whisper_device
+    try:
+        import ctranslate2
+
+        return "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+    except Exception:
+        return "cpu"
+
+
+def _open(name: str):
+    """One Whisper model, loaded once (caller holds _lock). Raises with a readable reason if it is missing."""
+    global _device
+    if name in _models:
+        return _models[name]
+    from faster_whisper import WhisperModel
+
+    device = _device or _pick_device()
+    options = dict(compute_type=settings.whisper_compute_type, download_root=settings.whisper_dir,
+                   # Offline: only model files already on disk (scripts/install-offline-speech.ps1 downloads them).
+                   local_files_only=True)
+    try:
+        model = WhisperModel(name, device=device, **options)
+    except Exception as error:
+        if device != "cuda":
+            raise
+        # GPU found but its CUDA libraries are missing or too old: the CPU still works.
+        log.warning("Whisper could not use the GPU (%s); using the CPU.", error)
+        device = "cpu"
+        model = WhisperModel(name, device=device, **options)
+    _device = device
+    _models[name] = model
+    return model
+
+
+def _final_name() -> str:
+    if settings.whisper_final_model != "auto":
+        return settings.whisper_final_model
+    for name in AUTO_FINAL_MODELS:
+        if name in _models:
+            return name
+        if name in _missing:
+            continue
+        try:
+            _open(name)
+            return name
+        except Exception:
+            _missing.add(name)
+    return settings.whisper_model
+
+
+def _load(final: bool = False):
+    """The live model, or the final-pass model. Raises RuntimeError with a readable reason."""
+    global _model
     with _lock:
-        if _model is not None:
+        if not _models and _model is not None:  # a stand-in set directly (tests)
             return _model
         if not _engine_installed():
             raise RuntimeError("faster-whisper is not installed on the SignSync server.")
-        from faster_whisper import WhisperModel
-
         try:
-            _model = WhisperModel(
-                settings.whisper_model,
-                device="cpu",
-                compute_type=settings.whisper_compute_type,
-                download_root=settings.whisper_dir,
-                # Offline: only use model files already on disk (scripts/install-offline-speech.ps1 downloads them).
-                local_files_only=True,
-            )
+            live = _open(settings.whisper_model)
         except Exception as error:  # missing files, bad path
-            _load_error = f"The Whisper model '{settings.whisper_model}' is not on this computer yet ({error})."
-            raise RuntimeError(_load_error) from error
-        _load_error = None
-        return _model
+            raise RuntimeError(
+                f"The Whisper model '{settings.whisper_model}' is not on this computer yet ({error}).") from error
+        _model = live
+        if not final:
+            return live
+        try:
+            return _open(_final_name())
+        except Exception:
+            return live
 
 
 def status() -> dict:
-    if not _engine_installed():
+    if not _engine_installed() and _model is None:
         return {"available": False, "model": settings.whisper_model,
                 "reason": "faster-whisper is not installed on the SignSync server."}
-    if _model is not None:
-        return {"available": True, "model": settings.whisper_model, "loaded": True}
     try:
-        _load()
+        _load(final=True)
     except RuntimeError as error:
         return {"available": False, "model": settings.whisper_model, "reason": str(error)}
-    return {"available": True, "model": settings.whisper_model, "loaded": True}
+    with _lock:
+        final = _final_name() if _models else settings.whisper_model
+    return {"available": True, "model": settings.whisper_model, "final_model": final,
+            "device": _device or "cpu", "loaded": True}
 
 
 def confidence_from(avg_logprobs: list[float]) -> float | None:
@@ -90,10 +154,10 @@ def confidence_from(avg_logprobs: list[float]) -> float | None:
 def transcribe(audio: bytes, language: str, final: bool = False) -> Transcript:
     """Audio as the browser recorded it (webm/opus or wav); faster-whisper decodes it with PyAV.
 
-    Partial passes (while the person talks) use greedy decoding to keep up; the final pass, when the mic stops,
-    uses beam search, which is slower but more accurate, and is the text that gets sent.
+    Partial passes (while the person talks) use the live model with greedy decoding to keep up; the final pass,
+    when the mic stops, uses the final model with beam search, and is the text that gets sent.
     """
-    model = _load()
+    model = _load(final=final)
     code = WHISPER_LANGUAGES.get(language, "en")
     segments, _info = model.transcribe(
         io.BytesIO(audio),

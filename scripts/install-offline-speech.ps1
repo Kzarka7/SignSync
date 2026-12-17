@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1            # base (~145 MB)
 #   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Model small  # better Filipino (~480 MB)
 #
-# With -Model small, also set SIGNSYNC_WHISPER_MODEL=small in Backend\.env. Restart the backend after installing.
+# The backend uses the most accurate model downloaded (small, then base). Restart the backend after installing.
 param([ValidateSet('base', 'small')][string]$Model = 'base', [string]$Python = '')
 $ErrorActionPreference = 'Stop'
 $backend = Join-Path $PSScriptRoot '..\Backend'

@@ -36,6 +36,9 @@ class FakeRequest:
 class SpeechTests(unittest.TestCase):
     def tearDown(self):
         speech._model = None
+        speech._models.clear()
+        speech._missing.clear()
+        speech._device = None
 
     def test_filipino_uses_tagalog_and_joins_segments(self):
         model = FakeModel()
@@ -72,6 +75,29 @@ class SpeechTests(unittest.TestCase):
 
     def test_no_segments_means_no_confidence(self):
         self.assertIsNone(speech.confidence_from([]))
+
+
+    def test_final_pass_uses_small_when_downloaded_else_the_live_model(self):
+        tried = []
+
+        def fake_model(name, **options):
+            tried.append(name)
+            if name == "small":
+                raise OSError("not downloaded")
+            return FakeModel()
+
+        fake_module = SimpleNamespace(WhisperModel=fake_model)
+        with mock.patch.dict("sys.modules", {"faster_whisper": fake_module}), \
+                mock.patch.object(speech.settings, "whisper_device", "cpu"):
+            body = speech.status()
+            self.assertEqual((body["model"], body["final_model"]), ("base", "base"))
+            speech._model = None
+            speech._models.clear()
+            speech._missing.clear()
+            tried.clear()
+            fake_module.WhisperModel = lambda name, **options: (tried.append(name), FakeModel())[1]
+            self.assertEqual(speech.status()["final_model"], "small")
+        self.assertEqual(tried, ["base", "small"])
 
 
 if __name__ == "__main__":
