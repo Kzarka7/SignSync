@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 
 logging.basicConfig(level=logging.INFO)
-from app.routers import sessions, corrections, phrases, device, privacy
+from app.routers import sessions, corrections, phrases, device, privacy, speech
 from app.ws import translate
 
 logger = logging.getLogger("signsync")
@@ -52,6 +52,7 @@ app.include_router(corrections.router, prefix="/api")
 app.include_router(phrases.router, prefix="/api")
 app.include_router(device.router, prefix="/api")
 app.include_router(privacy.router, prefix="/api")
+app.include_router(speech.router, prefix="/api")
 
 # Mounted at the root, not under /api, matching VITE_WS_URL =
 # ws://localhost:8000/ws/translate.

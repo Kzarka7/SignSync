@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     serve_frontend: bool = False
     frontend_dist: str | None = None
 
+    # Offline speech-to-text (app/speech.py): faster-whisper model name or folder, its precision on the CPU, and
+    # where downloaded models live (default: the Hugging Face cache). See scripts/install-offline-speech.ps1.
+    whisper_model: str = "base"
+    whisper_compute_type: str = "int8"
+    whisper_dir: str | None = None
+
     class Config:
         env_file = ".env"
         env_prefix = "SIGNSYNC_"

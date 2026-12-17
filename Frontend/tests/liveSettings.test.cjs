@@ -17,6 +17,8 @@ function load(file, stubs = {}) {
   vm.runInNewContext(code, { exports, localStorage: undefined, document: { body: {} }, require: name => {
     const stub = Object.keys(stubs).find(end => name.endsWith(end))
     if (stub) return stubs[stub]
+    // Offline speech status (speechEngine.ts) reads Vite's import.meta through the API client; static renders never call it.
+    if (name.endsWith('/speechEngine')) return { onDeviceStatus: async () => 'unsupported', serverSpeechStatus: async () => ({ available: false }), installOnDevice: async () => false }
     if (name === 'react-dom') return { createPortal: node => node }
     if (!name.startsWith('.')) return require(name)
     if (name.endsWith('.json')) return JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), name), 'utf8'))

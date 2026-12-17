@@ -17,7 +17,11 @@ export interface SpeechOutputSettings {
   // Microphone replies are sent on their own once the words stop changing for this long (ms); 0 = off, Send by hand.
   // Owner 2026-12-17. The microphone keeps listening for the next reply.
   autoSendMs: AutoSendMs
+  // Where the microphone's speech is turned into text (owner 2026-12-17, offline speech). 'auto': the browser's
+  // online recognition while there is internet, this computer when there isn't. 'local': always this computer.
+  speechEngine: SpeechEngine
 }
+export type SpeechEngine = 'auto' | 'local'
 export type AutoSendMs = 0 | 1500 | 2500 | 4000
 export const AUTO_SEND_DELAYS: readonly AutoSendMs[] = [0, 1500, 2500, 4000]
 
@@ -38,6 +42,7 @@ export const DEFAULT_SPEECH_OUTPUT_SETTINGS: SpeechOutputSettings = {
   voiceFil: null,
   inputLanguage: 'en',
   autoSendMs: 2500,
+  speechEngine: 'auto',
 }
 
 const storageKey = 'signsync.speechOutputSettings'
@@ -54,6 +59,7 @@ function sanitize(saved: Partial<SpeechOutputSettings> | null | undefined): Spee
     voiceFil: typeof saved?.voiceFil === 'string' ? saved.voiceFil : null,
     inputLanguage: saved?.inputLanguage === 'en' || saved?.inputLanguage === 'fil' ? saved.inputLanguage : d.inputLanguage,
     autoSendMs: AUTO_SEND_DELAYS.includes(saved?.autoSendMs as AutoSendMs) ? saved!.autoSendMs as AutoSendMs : d.autoSendMs,
+    speechEngine: saved?.speechEngine === 'local' ? 'local' : d.speechEngine,
   }
 }
 

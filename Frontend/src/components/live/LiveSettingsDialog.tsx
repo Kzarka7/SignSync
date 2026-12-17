@@ -8,6 +8,7 @@ import { AUTO_SEND_DELAYS, SPEECH_LANGUAGES, SPEECH_RATES, updateSpeechOutputSet
 import { Segmented, speedOptions } from './LiveControls'
 import Button from '../shared/Button'
 import Toggle from '../settings/Toggle'
+import SpeechEngineSetting from './SpeechEngineSetting'
 import RecognitionSettingsFields from '../settings/RecognitionSettingsFields'
 import { t } from '../../i18n'
 import { updateLiveCameraSettings } from '../../services/liveCameraSettings'
@@ -108,11 +109,12 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           <div className={row}>
             <div className="min-w-0">
               <p className="font-semibold text-ink">{t("Auto-send speech")}</p>
-              <p className="text-sm text-text-2">{t("Sends what the microphone heard after this long without new words. The microphone stays on.")}</p>
+              <p className="text-sm text-text-2">{t("Sends what the microphone heard after this long without new words, then turns the microphone off.")}</p>
             </div>
             <Segmented label={t("Auto-send speech")} value={settings.autoSendMs} onChange={autoSendMs => updateSpeechOutputSettings({ autoSendMs })}
               options={AUTO_SEND_DELAYS.map(ms => ({ value: ms, label: ms ? `${ms / 1000} s` : t("Off") }))} />
           </div>
+          <SpeechEngineSetting engine={settings.speechEngine} language={settings.inputLanguage} row={row} />
           <div className="py-3">
             <p className="font-semibold text-ink">{t("Recognition")}</p>
             <p className="mb-2 text-sm text-text-2">{t("Applies when recognition next starts.")}</p>

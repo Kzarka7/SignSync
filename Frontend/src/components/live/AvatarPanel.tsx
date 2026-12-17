@@ -40,44 +40,50 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
 
   return (
     <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 !pb-0 [@media(max-height:760px)]:gap-2">
-      {tokens.length > 0 ? (
-        <div className="tint-card rounded-lg px-3 py-2.5">
-          <ol className="flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
-            {tokens.map((token, index) => {
-              if (token.kind === 'word') {
-                return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2.5 py-1 text-base text-text-2">{token.text}</li>
-              }
-              if (token.kind === 'fingerspell') {
-                const spelling = letter?.token === index
+      {/* The last reply's final words above its signs, in the same card, size and type as Sign recognition's
+          sentence and sign chips (owner 2026-12-17). Spoken, typed and quick-phrase replies alike. */}
+      <div className="tint-card rounded-lg px-3 py-2.5">
+        <p className={`flex min-h-11 items-center font-display font-extrabold leading-tight [overflow-wrap:anywhere] ${lastText ? 'text-2xl text-ink lg:text-3xl' : 'text-base font-normal text-text-2'}`}
+          aria-label={lastText ? t("Last reply: {reply}", { reply: lastText }) : undefined}>
+          <span className="line-clamp-3">{lastText ?? t("When staff speak or type, the avatar signs it.")}</span>
+        </p>
+        {tokens.length > 0 && (
+          <>
+            <ol className="mt-2 flex max-w-full flex-wrap gap-1.5" aria-label={t("Signs for the last message")}>
+              {tokens.map((token, index) => {
+                if (token.kind === 'word') {
+                  return <li key={index} title={t("No sign for this word yet")} className="rounded-md border border-dashed border-border px-2.5 py-1 text-base text-text-2">{token.text}</li>
+                }
+                if (token.kind === 'fingerspell') {
+                  const spelling = letter?.token === index
+                  return (
+                    <li key={index} title={t("Fingerspell this name")} aria-current={spelling ? 'step' : undefined}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-base ${spelling ? 'border-signal bg-signal-light text-signal' : 'border-border bg-transparent text-text-2'}`}>
+                      {token.text.split('').map((ch, i) => (
+                        <span key={i}>
+                          {i > 0 ? '-' : ''}
+                          <span className={spelling && letter.index === i ? 'rounded bg-signal px-0.5 font-bold text-white' : undefined}>{ch}</span>
+                        </span>
+                      ))}
+                    </li>
+                  )
+                }
+                const signIndex = tokens.slice(0, index).filter(t => t.kind === 'sign').length
+                const playing = signIndex === current
                 return (
-                  <li key={index} title={t("Fingerspell this name")} aria-current={spelling ? 'step' : undefined}
-                    className={`rounded-md border px-2.5 py-1 font-mono text-base ${spelling ? 'border-signal bg-signal-light text-signal' : 'border-border bg-surface text-trust'}`}>
-                    {token.text.split('').map((ch, i) => (
-                      <span key={i}>
-                        {i > 0 ? '-' : ''}
-                        <span className={spelling && letter.index === i ? 'rounded bg-signal px-0.5 font-bold text-white' : undefined}>{ch}</span>
-                      </span>
-                    ))}
+                  <li key={index} aria-current={playing ? 'step' : undefined}
+                    className={`${SIGN_CHIP} ${playing ? 'border-signal bg-signal text-white' : 'border-border bg-transparent text-text-2'}`}>
+                    {token.label.replace(/_/g, ' ')}
                   </li>
                 )
-              }
-              const signIndex = tokens.slice(0, index).filter(t => t.kind === 'sign').length
-              const playing = signIndex === current
-              return (
-                <li key={index} aria-current={playing ? 'step' : undefined}
-                  className={`${SIGN_CHIP} ${playing ? 'border-signal bg-signal text-white' : 'border-border bg-surface text-trust'}`}>
-                  {token.label.replace(/_/g, ' ')}
-                </li>
-              )
-            })}
-          </ol>
-          {tokens.some(t => t.kind === 'word') && (
-            <p className="mt-1.5 text-sm text-text-2">{t("Dashed words have no sign yet.")}</p>
-          )}
-        </div>
-      ) : (
-        <p className="text-base text-text-2">{t("When staff speak or type, the avatar signs it.")}</p>
-      )}
+              })}
+            </ol>
+            {tokens.some(t => t.kind === 'word') && (
+              <p className="mt-1.5 text-sm text-text-2">{t("Dashed words have no sign yet.")}</p>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Replay sits under the signs it plays again. */}
       <div>

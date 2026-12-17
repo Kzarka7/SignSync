@@ -19,6 +19,8 @@ interface SpeechRecognitionLike extends EventTarget {
   continuous: boolean
   interimResults: boolean
   lang: string
+  // On-device recognition (Chrome/Edge 139+): audio stays on this computer. Needs the language pack installed.
+  processLocally?: boolean
   start(): void
   stop(): void
   abort(): void
@@ -27,7 +29,15 @@ interface SpeechRecognitionLike extends EventTarget {
   onend: (() => void) | null
 }
 
+// The static on-device helpers (SpeechRecognition.available / install); absent in older browsers.
+type OnDeviceAvailability = 'available' | 'downloadable' | 'downloading' | 'unavailable'
+interface SpeechRecognitionConstructorLike {
+  new (): SpeechRecognitionLike
+  available?: (options: { langs: string[]; processLocally: boolean }) => Promise<OnDeviceAvailability>
+  install?: (options: { langs: string[]; processLocally: boolean }) => Promise<boolean>
+}
+
 interface Window {
-  SpeechRecognition?: new () => SpeechRecognitionLike
-  webkitSpeechRecognition?: new () => SpeechRecognitionLike
+  SpeechRecognition?: SpeechRecognitionConstructorLike
+  webkitSpeechRecognition?: SpeechRecognitionConstructorLike
 }

@@ -216,7 +216,7 @@ test('without the 3D avatar, signs show as cards and letters on timers', async (
   assert.equal(state.current, 0, 'replay starts again from the first sign')
 })
 
-// Auto-send (owner 2026-12-17): a microphone reply is sent after a pause, and the microphone keeps listening.
+// Auto-send (owner 2026-12-17): a microphone reply is sent after a pause, and the microphone turns off.
 test('auto-send delay defaults to 2.5 s, is saved, and rejects bad values', () => {
   const storage = memoryStorage()
   const settings = load('src/services/speech/speechOutputSettings.ts', { localStorage: storage })
@@ -225,23 +225,49 @@ test('auto-send delay defaults to 2.5 s, is saved, and rejects bad values', () =
   assert.equal(settings.updateSpeechOutputSettings({ autoSendMs: 1234 }).autoSendMs, 2500)
 })
 
-test('clear() forgets the words already heard and keeps listening', () => {
-  const made = []
-  class Recognition { constructor() { made.push(this) } start() {} stop() { this.stopped = true } }
-  const source = fs.readFileSync('src/services/speech/speechRecognitionService.ts', 'utf8').replaceAll('import.meta.env', '({})')
+// Offline speech (owner 2026-12-17): which engine turns the microphone into text.
+function loadSpeechEngine(made) {
+  const source = fs.readFileSync('src/services/speech/speechEngine.ts', 'utf8')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
-  const context = { exports: {}, window: { SpeechRecognition: Recognition },
-    require: name => name.endsWith('/speechConfidence') ? load('src/services/speech/speechConfidence.ts') : ({}) }
+  const context = { exports: {}, setInterval, clearInterval, Promise,
+    require: name => {
+      if (name.endsWith('/client')) return { API_BASE_URL: 'http://api' }
+      if (name.endsWith('/speechOutputSettings')) return { getSpeechOutputSettings: () => ({ speechEngine: 'auto' }), SPEECH_INPUT_TAGS: { en: 'en-US', fil: 'fil-PH' } }
+      if (name.endsWith('/speechRecognitionService')) return { createSpeechRecognitionService: (lang, options) => {
+        const service = { lang, options, start(onUpdate, onError) { this.onError = onError }, stop() { this.stopped = true }, pause() {}, resume() {} }
+        made.push(service); return service
+      } }
+      return {}
+    } }
   vm.runInNewContext(code, context)
-  const updates = []
-  const service = context.exports.createSpeechRecognitionService()
-  service.start(update => updates.push(update.text))
-  const result = (text, isFinal) => Object.assign([{ transcript: text, confidence: .9 }], { isFinal })
-  const results = [result('hello there', true)]
-  made[0].onresult({ resultIndex: 0, results })
-  service.clear()
-  results.push(result('next one', false))
-  made[0].onresult({ resultIndex: 1, results })
-  same(updates, ['hello there', 'next one'])
-  assert.equal(made[0].stopped, undefined, 'still listening')
+  return context.exports
+}
+
+test('auto uses online speech with internet; offline it uses the browser pack, then this PC, else says why', async () => {
+  const { chooseEngine } = loadSpeechEngine([])
+  const ready = async () => ({ available: true }), missing = async () => ({ available: false, reason: 'faster-whisper is not installed.' })
+  const pack = status => async () => status
+  same(await chooseEngine('en', { engine: 'auto', online: true, onDevice: pack('available'), server: ready }), { kind: 'online' })
+  same(await chooseEngine('en', { engine: 'auto', online: false, onDevice: pack('available'), server: ready }), { kind: 'on-device' })
+  same(await chooseEngine('fil', { engine: 'auto', online: false, onDevice: pack('unavailable'), server: ready }), { kind: 'server' })
+  same(await chooseEngine('en', { engine: 'local', online: true, onDevice: pack('downloadable'), server: ready }), { kind: 'server' }, 'local never goes online')
+  same(await chooseEngine('en', { engine: 'local', online: true, onDevice: pack('unsupported'), server: missing }), { kind: null, reason: 'faster-whisper is not installed.' })
+})
+
+test('an online network failure moves the microphone to the offline engine once', async () => {
+  const made = []
+  const { AutoSpeechRecognitionService } = loadSpeechEngine(made)
+  const choices = []
+  const choose = async (language, options = {}) => { choices.push(options.online); return { kind: options.online === false ? 'on-device' : 'online' } }
+  const errors = []
+  const service = new AutoSpeechRecognitionService('en', choose)
+  service.start(() => {}, message => errors.push(message))
+  await new Promise(resolve => setTimeout(resolve, 0))
+  made[0].onError('Speech recognition error: network')
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.equal(made[0].stopped, true)
+  assert.equal(made[1].options.processLocally, true)
+  same(errors, [], 'the fallback is silent')
+  made[1].onError('Speech recognition error: network')
+  same(errors, ['Speech recognition error: network'], 'no second fallback')
 })
