@@ -250,8 +250,8 @@ test('auto uses online speech with internet; offline it uses the browser pack, t
   same(await chooseEngine('en', { engine: 'auto', online: true, onDevice: pack('available'), server: ready }), { kind: 'online' })
   same(await chooseEngine('en', { engine: 'auto', online: false, onDevice: pack('available'), server: ready }), { kind: 'on-device' })
   same(await chooseEngine('fil', { engine: 'auto', online: false, onDevice: pack('unavailable'), server: ready }), { kind: 'server' })
-  same(await chooseEngine('en', { engine: 'local', online: true, onDevice: pack('downloadable'), server: ready }), { kind: 'server' }, 'local never goes online')
-  same(await chooseEngine('en', { engine: 'local', online: true, onDevice: pack('unsupported'), server: missing }), { kind: null, reason: 'faster-whisper is not installed.' })
+  same(await chooseEngine('en', { engine: 'whisper', online: true, onDevice: pack('available'), server: ready }), { kind: 'server' }, 'whisper never goes online or on-device')
+  same(await chooseEngine('en', { engine: 'whisper', online: true, onDevice: pack('unsupported'), server: missing }), { kind: null, reason: 'faster-whisper is not installed.' })
 })
 
 test('an online network failure moves the microphone to the offline engine once', async () => {

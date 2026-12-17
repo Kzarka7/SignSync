@@ -29,6 +29,7 @@ export default function SpeechEngineSetting({ engine, language, row }: { engine:
 
   const languageName = language === 'fil' ? t('Filipino') : t('English')
   const status = browser === null || server === null ? t('Checking offline speech…')
+    : engine === 'whisper' ? (server.available ? t('Whisper is ready on this computer.') : t('Whisper is not set up on the SignSync server.'))
     : browser === 'available' ? t('Works offline: the browser has the {language} speech pack.', { language: languageName })
     : server.available ? t('Works offline: the SignSync server on this computer turns speech into text.')
     : browser === 'downloading' ? t('The browser is downloading the {language} speech pack.', { language: languageName })
@@ -38,18 +39,18 @@ export default function SpeechEngineSetting({ engine, language, row }: { engine:
     <div className={row}>
       <div className="min-w-0">
         <p className="font-semibold text-ink">{t('Speech recognition')}</p>
-        <p className="text-sm text-text-2">{engine === 'local'
-          ? t('Always on this computer: the audio never leaves it.')
+        <p className="text-sm text-text-2">{engine === 'whisper'
+          ? t('Whisper on this computer: works offline and the audio never leaves it.')
           : t('Online while there is internet, on this computer when there is not.')}</p>
         <p className="mt-1 text-sm text-text-2" role="status">{status}</p>
-        {browser === 'downloadable' && (
+        {engine === 'auto' && browser === 'downloadable' && (
           <Button size="sm" className="mt-2" onClick={install} disabled={installing}>
             {installing ? t('Downloading…') : t('Download the {language} speech pack', { language: languageName })}
           </Button>
         )}
       </div>
       <Segmented label={t('Speech recognition')} value={engine} onChange={speechEngine => updateSpeechOutputSettings({ speechEngine })}
-        options={[{ value: 'auto', label: t('Auto') }, { value: 'local', label: t('This computer') }]} />
+        options={[{ value: 'auto', label: t('Browser') }, { value: 'whisper', label: 'Whisper' }]} />
     </div>
   )
 }
