@@ -5,8 +5,14 @@ import type { HandDelegatePreference } from './landmarks/visionRuntime'
 // landmark mode. The defaults match LIVE_RECOGNITION_CAMERA_OPTIONS. Recognition needs Hands + pose.
 // mirror (owner 2026-12-16): shows the camera picture flipped like a mirror. Display only: landmarks and
 // recognition use the unmirrored frames.
-export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode; mirror: boolean }
-export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both', mirror: false }
+// maxDistance (owner 2026-12-17): people further away than this are ignored, so someone walking past behind
+// the signer is not tracked. Measured from shoulder width in the picture, so the metres are approximate
+// (a typical laptop webcam, about 65° wide).
+export type MaxDistance = 'near' | 'normal' | 'far' | 'off'
+export const MAX_DISTANCE_SHOULDER_WIDTH: Record<MaxDistance, number> = { near: .2, normal: .15, far: .1, off: 0 }
+export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode; mirror: boolean; maxDistance: MaxDistance }
+export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both', mirror: false, maxDistance: 'normal' }
+const distances: readonly MaxDistance[] = ['near', 'normal', 'far', 'off']
 const storageKey = 'signsync.liveCameraSettings'
 const delegates: readonly HandDelegatePreference[] = ['GPU', 'CPU']
 const modes: readonly LandmarkMode[] = ['both', 'hands', 'pose']
@@ -18,6 +24,7 @@ function valid(saved: Partial<LiveCameraSettings> | null | undefined): LiveCamer
     handDelegate: delegates.includes(saved?.handDelegate as HandDelegatePreference) ? saved!.handDelegate! : DEFAULT_LIVE_CAMERA_SETTINGS.handDelegate,
     landmarkMode: modes.includes(saved?.landmarkMode as LandmarkMode) ? saved!.landmarkMode! : DEFAULT_LIVE_CAMERA_SETTINGS.landmarkMode,
     mirror: typeof saved?.mirror === 'boolean' ? saved.mirror : DEFAULT_LIVE_CAMERA_SETTINGS.mirror,
+    maxDistance: distances.includes(saved?.maxDistance as MaxDistance) ? saved!.maxDistance! : DEFAULT_LIVE_CAMERA_SETTINGS.maxDistance,
   }
 }
 

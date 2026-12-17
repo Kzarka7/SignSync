@@ -683,7 +683,12 @@ export default function LiveConversationPage() {
               feed.enabled ? 'grid-rows-[1fr] translate-y-0 opacity-100' : '-mt-3 grid-rows-[0fr] translate-y-6 opacity-0'}`}>
             {/* Padding inside the clip leaves room for the camera's shadow. */}
             <div className={`-mx-4 min-h-0 overflow-hidden px-4 ${feed.enabled ? '-mb-4 pb-4' : ''}`}>
-              <section aria-label={t("Camera")} className="overflow-hidden rounded-xl border border-border shadow-lg">
+              <section aria-label={t("Camera")} className="relative overflow-hidden rounded-xl border border-border shadow-lg">
+                {feed.personTooFar && (
+                  <p role="status" className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-ink/80 px-3 py-1 text-sm font-semibold text-white">
+                    {t("Move closer to the camera")}
+                  </p>
+                )}
                 <CameraPanel feed={feed} countdown={capture.countdown} showTiming={developerMode} compact showGuide={false} showNotices={false} showControls={false} mirror={mirror} />
               </section>
             </div>

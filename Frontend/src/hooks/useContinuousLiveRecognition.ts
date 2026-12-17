@@ -3,6 +3,7 @@ import { isConfirmingReason } from '../services/liveReading'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LIVE_RECOGNITION_CAMERA_OPTIONS, useCameraFeed } from './useCameraFeed'
 import { useLiveCameraSettings } from './useLiveCameraSettings'
+import { MAX_DISTANCE_SHOULDER_WIDTH } from '../services/liveCameraSettings'
 
 // Same UI refresh interval as the Recognition Lab camera (CAMERA_SNAPSHOT_INTERVAL_MS).
 const STATUS_INTERVAL_MS = 125
@@ -68,7 +69,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   // Live settings can change the hand model processor and the landmark mode (as in the Recognition Lab).
   const cameraSettings = useLiveCameraSettings()
   const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, handDelegate: cameraSettings.handDelegate,
-    landmarkMode: cameraSettings.landmarkMode, onFrame })
+    landmarkMode: cameraSettings.landmarkMode, mirrorHandSides: cameraSettings.mirror,
+    minShoulderWidth: MAX_DISTANCE_SHOULDER_WIDTH[cameraSettings.maxDistance], onFrame })
   useEffect(() => {
     if (!feed.enabled || feed.error || feed.modelError) stop()
   }, [feed.enabled,feed.error,feed.modelError,stop])

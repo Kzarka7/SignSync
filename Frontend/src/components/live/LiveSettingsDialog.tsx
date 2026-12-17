@@ -119,6 +119,14 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           </div>
           <div className={row}>
             <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Detection distance")}</p>
+              <p className="text-sm text-text-2">{t("People further away than this are ignored. Distances are approximate.")}</p>
+            </div>
+            <Segmented label={t("Detection distance")} value={camera.maxDistance} onChange={maxDistance => updateLiveCameraSettings({ maxDistance })}
+              options={[{ value: 'near', label: '1.5 m' }, { value: 'normal', label: '2 m' }, { value: 'far', label: '3 m' }, { value: 'off', label: t('No limit') }]} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
               <p className="font-semibold text-ink">{t("Landmark mode")}</p>
               <p className="text-sm text-text-2">{recognitionActive ? t("Stop recognition to change this.")
                 : camera.landmarkMode === 'both' ? t("Hands and body are tracked.")
