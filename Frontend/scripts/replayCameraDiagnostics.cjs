@@ -211,7 +211,7 @@ function align(got, want) {
   let i = n, j = m, correct = 0, extra = [], missed = [], wrong = []
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + (got[i - 1] === want[j - 1] ? 0 : 1)) {
-      if (got[i - 1] === want[j - 1]) correct++; else wrong.push(`${want[j - 1]}â†’${got[i - 1]}`); i--; j--
+      if (got[i - 1] === want[j - 1]) correct++; else wrong.push(`${want[j - 1]}→${got[i - 1]}`); i--; j--
     } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) { extra.push(got[i - 1]); i-- }
     else { missed.push(want[j - 1]); j-- }
   }
@@ -234,7 +234,7 @@ async function main() {
   const report = []
   try {
     for (const file of exportFiles(args.inputs)) {
-      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^ï»¿/, ''))
+      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''))
       if (data.format !== 'signsync-continuous-diagnostics' || data.recognitionMode !== 'segmented' || !Array.isArray(data.frames))
         throw Error(file + ': expected a segmented camera diagnostics export')
       const name = path.basename(file)
