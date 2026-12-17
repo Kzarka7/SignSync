@@ -56,6 +56,8 @@ export function createCameraProfile() {
   let totals = { handMs: 0, poseMs: 0, overlayMs: 0, resizeMs: 0, otherMs: 0, totalMs: 0 }
   let maxTotalMs = 0
   let gapMs = 0
+  // Frames run with the one-hand or the two-hand model (one-hand mode, handCapacity.ts), and their hand time.
+  let capacity = { one: 0, two: 0, oneMs: 0, twoMs: 0 }
   const round = (value: number) => Math.round(value * 100) / 100
   return {
     isActive: () => active,
@@ -64,6 +66,7 @@ export function createCameraProfile() {
       detailed = includeDetails
       samples.length = 0
       count = hiddenFrames = maxTotalMs = gapMs = 0
+      capacity = { one: 0, two: 0, oneMs: 0, twoMs: 0 }
       first = last = null
       totals = { handMs: 0, poseMs: 0, overlayMs: 0, resizeMs: 0, otherMs: 0, totalMs: 0 }
     },
@@ -78,6 +81,8 @@ export function createCameraProfile() {
       if (sample.hidden) hiddenFrames++
       for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] += sample[key]
       maxTotalMs = Math.max(maxTotalMs, sample.totalMs)
+      if (sample.handCapacity === 1) { capacity.one++; capacity.oneMs += sample.handMs }
+      else if (sample.handCapacity === 2) { capacity.two++; capacity.twoMs += sample.handMs }
     },
     snapshot() {
       const elapsed = first && last ? last.completedAt - first.completedAt : 0
@@ -92,6 +97,9 @@ export function createCameraProfile() {
           ? round(presentedDelta * 1000 / elapsed) : null,
         averageMs: Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, count ? round(value / count) : null])),
         maxProcessingMs: count ? round(maxTotalMs) : null,
+        handCapacityFrames: capacity.one || capacity.two ? { oneHand: capacity.one, twoHands: capacity.two,
+          oneHandMs: capacity.one ? round(capacity.oneMs / capacity.one) : null,
+          twoHandsMs: capacity.two ? round(capacity.twoMs / capacity.two) : null } : null,
         ...(detailed && { benchmark: summarizeBenchmark(samples, round) }),
       }
     },

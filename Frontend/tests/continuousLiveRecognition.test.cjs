@@ -16,7 +16,10 @@ function policyFor(profile, globals) {
 function setup(mode = 'signs', globals = {}, profile = 'legacy'){
   const entries=[], sessions=[], transports=[], wordBoundaries=[]
   let feedOptions
-  const feed={enabled:true,cameraReady:true,poseDetected:true,error:null,modelError:null}
+  const profileCalls=[]
+  const feed={enabled:true,cameraReady:true,poseDetected:true,error:null,modelError:null,profile:profileCalls,
+    startPerformanceProfile:()=>profileCalls.push('start'),stopPerformanceProfile:()=>profileCalls.push('stop'),
+    getPerformanceReport:()=>JSON.stringify({version:2,processedFps:20.4,battery:{atStart:null,atEnd:null},gpuRenderer:'test GPU'})}
   const h=hookHarness('src/hooks/useContinuousLiveRecognition.ts','useContinuousLiveRecognition',name=>{
     if(name.endsWith('/liveRecognitionPolicy'))return policyFor(profile, globals)
     if(name.endsWith('/liveDiagnostics'))return load(path.resolve('src/services/liveDiagnostics.ts'))
@@ -206,4 +209,19 @@ test('Live runs joint v3 All only: one model, the Lab joint options, no fingersp
     assert.equal(o.fingerspelling,undefined); assert.equal(o.onWordBoundary,undefined)
     h.unmount()
   }
+})
+
+test('Live records camera timing for each run and exports it with the diagnostics (plan C1)',async()=>{
+  const {h,sessions,transports,feed}=setup()
+  assert.equal(h.render().diagnosticsReport(),null)
+  const start=h.render().start();transports[0].ready();await start
+  assert.deepEqual(feed.profile,['start'])
+  sessions[0].report=()=>({format:'signsync-continuous-diagnostics',frames:[]})
+  h.render().stop()
+  assert.deepEqual(feed.profile,['start','stop'])
+  const report=h.render().diagnosticsReport()
+  assert.equal(report.format,'signsync-continuous-diagnostics')
+  assert.equal(report.cameraPerformance.processedFps,20.4)
+  assert.equal(report.cameraPerformance.gpuRenderer,'test GPU')
+  h.unmount()
 })
