@@ -43,6 +43,13 @@ node --max-old-space-size=12288 scripts\scoreRecognition.cjs scripts\recognition
   - **sign error rate:** (wrong + missed + extra) / signs meant, for sentences with pauses and for fluent sentences.
   - **Top confusions:** meant → read, with counts.
 
+## Shortcuts
+- **Manifest for runs A–D:** copy `Frontend/scripts/recognition-tests/test-list-v1-template.json`, set `root` to the day's folder and fill in each run's `files` in recording order.
+- **Saved readings:** `--cache "C:/Users/johng/Documents/Softwares/SignSync Dataset/experiments/recognition_scoring/score-cache.json"` already holds the baseline recordings, so re-scoring them takes about 2 minutes.
+- **Try a rule switched off:** `--options '{"poss3Check":false}'` (others: `letterHoldGate`, `poss1Check`, `handshapeChecks`).
+- **Confusion list:** `node scripts/recognition-tests/buildConfusionPairs.cjs <report.json> src/services/nlp/confusablePairs.ts "../Recognition Tests/confusion-pairs.json"` (the report is the scorer's `--out` file). It lists every pair misread 4+ times and whether the sentence decoder knows it; add the missing ones to `confusablePairs.ts`.
+- **Earlier results:** `Recognition Tests/results/`.
+
 ## Other tools
 - **`scripts/replayCameraDiagnostics.cjs`:** one export, with window-by-window detail (`--dump`) and `--variant` to try options. Add `--local` to run without the dev server.
 - **`scripts/reportHandPresence.cjs`:** how often the hand is lost at forehead, chest and low height.

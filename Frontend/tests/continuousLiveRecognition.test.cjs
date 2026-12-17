@@ -213,7 +213,7 @@ test('Live runs joint v3 All only: one model, the Lab joint options, no fingersp
     assert.equal(transports[0].modelMode,'lab-joint-v3-all')
     const o=sessions[0].options
     assert.equal(o.staticMotionCheck,true); assert.equal(o.motionProfile,'motion-e')
-    assert.equal(o.letterHoldGate,true); assert.equal(o.poss1Check,true); assert.equal(o.poss3Check,true)
+    assert.equal(o.letterHoldGate,true); assert.equal(o.poss1Check,true); assert.equal(o.poss3Check,false)
     assert.equal(o.fingerspelling,undefined); assert.equal(o.onWordBoundary,undefined)
     h.unmount()
   }

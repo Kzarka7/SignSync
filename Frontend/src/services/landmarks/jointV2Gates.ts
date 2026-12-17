@@ -285,7 +285,10 @@ export function jointV2SessionOptions(mode: string): { staticMotionCheck?: boole
   // No re-emit on withdrawal: joint v2 only. Off for joint v3 (Live) by the owner 2026-12-15: on joint v3 it only ever
   // blocked good signs (Live: POSS-1, IX-1, GO; 12-13 Lab: NOT_FINE, PERSON, PLEASE, LEARN) and caught no wrong one.
   const v3 = (Object.values(JOINT_V3_MODES) as string[]).includes(mode)
-  return { staticMotionCheck: true, motionProfile: 'motion-e', ...(v3 ? {} : { noReemitWhileWithdrawing: true }), poss1Check: true, poss3Check: true,
+  // POSS-3 check: joint v2 only. Off for joint v3 (Live) 2026-12-17 ("2026-12-17 Sign Recognition Improvement Plan" 2.2):
+  // fitted to the owner, it sorts other signers' POSS-3pl training crops right only 8-17 of 20 per person and Almari's
+  // POSS-3 11 of 20; replaying the owner's 19 recordings without it: deployed -1, held-out fold 0 +1.
+  return { staticMotionCheck: true, motionProfile: 'motion-e', ...(v3 ? {} : { noReemitWhileWithdrawing: true }), poss1Check: true, poss3Check: !v3,
     ...(JOINT_ALL.has(mode) ? { letterHoldGate: true } : {}),
     // Joint v3 All only (owner 2026-12-13): after a switch or a repeat with the hand still up, the next sign starts a
     // segment without shaking the hand (gestureSegmentation.ts RAISED_HAND_RESTART).
