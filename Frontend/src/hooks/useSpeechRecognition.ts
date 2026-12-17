@@ -12,6 +12,8 @@ export function useSpeechRecognition() {
   const [confidence, setConfidence] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
+  // True while the final pass runs after the mic stops (Whisper), so the reply waits for the full text.
+  const [isFinishing, setIsFinishing] = useState(false)
   const serviceRef = useRef<ISpeechRecognitionService | null>(null)
   const [inputLanguage, setInputLanguageState] = useState<SpeechLanguage>(() => getSpeechOutputSettings().inputLanguage)
   useEffect(() => subscribeSpeechOutputSettings(settings => setInputLanguageState(settings.inputLanguage)), [])
@@ -50,6 +52,24 @@ export function useSpeechRecognition() {
     setIsPaused(false)
   }
 
+  // Stops the mic and returns the best text for everything heard, or null to keep the current transcript.
+  async function finish(): Promise<{ text: string; confidence: number | null } | null> {
+    const service = serviceRef.current
+    setIsListening(false)
+    setIsPaused(false)
+    if (!service?.finish) { service?.stop(); return null }
+    setIsFinishing(true)
+    try {
+      const final = await service.finish()
+      if (!final?.text) return null
+      setTranscript(final.text)
+      setConfidence(final.confidence ?? null)
+      return { text: final.text, confidence: final.confidence ?? null }
+    } finally {
+      setIsFinishing(false)
+    }
+  }
+
   function reset() {
     setTranscript('')
     setConfidence(null)
@@ -73,5 +93,5 @@ export function useSpeechRecognition() {
     setInputLanguageState(updateSpeechOutputSettings({ inputLanguage: language }).inputLanguage)
   }
 
-  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume, inputLanguage, setInputLanguage }
+  return { isListening, isPaused, isFinishing, transcript, confidence, error, start, stop, finish, reset, pause, resume, inputLanguage, setInputLanguage }
 }

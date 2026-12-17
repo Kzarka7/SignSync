@@ -17,6 +17,9 @@ export interface ISpeechRecognitionService {
   // already recognized are kept.
   pause(): void
   resume(): void
+  // Optional: stop and return the best text for everything heard, including the words after the last update
+  // (Whisper transcribes the whole recording once more). Services without it are simply stopped.
+  finish?(): Promise<TranscriptUpdate | null>
 }
 
 const MOCK_WORDS = ['Please', 'follow', 'me', 'to', 'the', 'triage', 'room.']

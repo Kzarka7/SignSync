@@ -17,14 +17,14 @@ def get_status():
 
 # The request body is the recorded audio itself (webm/opus from MediaRecorder), not a form upload.
 @router.post("/transcribe")
-async def transcribe(request: Request, language: str = Query("en", pattern="^(en|fil)$")):
+async def transcribe(request: Request, language: str = Query("en", pattern="^(en|fil)$"), final: bool = Query(False)):
     audio = await request.body()
     if not audio:
         raise HTTPException(status_code=400, detail="No audio.")
     if len(audio) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio too long.")
     try:
-        result = await run_in_threadpool(speech.transcribe, audio, language)
+        result = await run_in_threadpool(speech.transcribe, audio, language, final)
     except RuntimeError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"text": result.text, "language": result.language, "confidence": result.confidence}

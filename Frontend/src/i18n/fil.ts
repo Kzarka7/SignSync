@@ -618,6 +618,7 @@ export const FIL: Record<string, string> = {
   'Last reply: {reply}': 'Huling sagot: {reply}',
   'Whisper on this computer: works offline and the audio never leaves it.': 'Whisper sa computer na ito: gumagana offline at hindi lumalabas dito ang audio.',
   'Whisper is ready on this computer.': 'Handa na ang Whisper sa computer na ito.',
+  'Finishing the last words…': 'Tinatapos ang huling mga salita…',
   'Whisper is not set up on the SignSync server.': 'Hindi pa naka-set up ang Whisper sa SignSync server.',
   'Browser': 'Browser',
   'Use Whisper for speech to text': 'Gamitin ang Whisper para sa speech to text',

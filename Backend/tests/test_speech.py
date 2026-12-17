@@ -45,6 +45,13 @@ class SpeechTests(unittest.TestCase):
         self.assertEqual(model.calls[0]["language"], "tl")
         self.assertTrue(model.calls[0]["vad_filter"], "silence must not become invented words")
         self.assertAlmostEqual(result.confidence, 81.9, places=1)
+        self.assertEqual(model.calls[0]["beam_size"], 1, "partial passes stay fast")
+
+    def test_final_pass_uses_beam_search(self):
+        model = FakeModel()
+        speech._model = model
+        speech.transcribe(b"audio", "en", final=True)
+        self.assertEqual(model.calls[0]["beam_size"], 5)
 
     def test_route_returns_text_and_rejects_empty_audio(self):
         speech._model = FakeModel()

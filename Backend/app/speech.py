@@ -87,8 +87,12 @@ def confidence_from(avg_logprobs: list[float]) -> float | None:
     return round(max(0.0, min(1.0, math.exp(mean))) * 100, 1)
 
 
-def transcribe(audio: bytes, language: str) -> Transcript:
-    """Audio as the browser recorded it (webm/opus or wav); faster-whisper decodes it with PyAV."""
+def transcribe(audio: bytes, language: str, final: bool = False) -> Transcript:
+    """Audio as the browser recorded it (webm/opus or wav); faster-whisper decodes it with PyAV.
+
+    Partial passes (while the person talks) use greedy decoding to keep up; the final pass, when the mic stops,
+    uses beam search, which is slower but more accurate, and is the text that gets sent.
+    """
     model = _load()
     code = WHISPER_LANGUAGES.get(language, "en")
     segments, _info = model.transcribe(
@@ -96,7 +100,7 @@ def transcribe(audio: bytes, language: str) -> Transcript:
         language=code,
         # Silence and room noise make Whisper invent words ("Thank you."); the built-in voice detector drops them.
         vad_filter=True,
-        beam_size=1,
+        beam_size=5 if final else 1,
         condition_on_previous_text=False,
     )
     parts, logprobs = [], []

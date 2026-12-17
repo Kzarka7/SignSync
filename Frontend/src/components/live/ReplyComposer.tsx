@@ -16,7 +16,7 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, transcript, confidence, start, stop, reset } = speech
+  const { isListening, isPaused, isFinishing, transcript, confidence, start, stop, finish, reset } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
   const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
@@ -25,18 +25,20 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   // Auto-send (owner 2026-12-17): once the words stop changing for autoSendMs, they are sent exactly as Send would
   // send them, and the microphone turns off (keeping it on re-sent the same words in a loop). Not while SignSync
   // speaks (the mic is paused then).
-  const latest = useRef({ confidence, onSubmit, stop, reset })
-  latest.current = { confidence, onSubmit, stop, reset }
+  const latest = useRef({ confidence, onSubmit, finish, reset })
+  latest.current = { confidence, onSubmit, finish, reset }
   useEffect(() => {
     const value = transcript.trim()
     if (!isListening || isPaused || !autoSendMs || !value) return
     const timer = setTimeout(() => {
-      const { confidence: score, onSubmit: send, stop: stopMic, reset: clear } = latest.current
-      stopMic()
-      clear()
-      heard.current = ''
-      setText('')
-      send(value, score, false)
+      const { confidence: score, onSubmit: send, finish: finishMic, reset: clear } = latest.current
+      // Whisper's final pass adds the last words and re-reads the whole reply more carefully.
+      void finishMic().then(final => {
+        clear()
+        heard.current = ''
+        setText('')
+        send(final?.text.trim() || value, final ? final.confidence : score, false)
+      })
     }, autoSendMs)
     return () => clearTimeout(timer)
   }, [isListening, isPaused, transcript, autoSendMs])
@@ -50,29 +52,30 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   }, [isListening, transcript])
 
   function toggleMic() {
-    if (isListening) stop()
+    if (isListening) void finish().then(final => { if (final) { heard.current = final.text; setText(final.text) } })
     else {
       reset()
       start()
     }
   }
 
-  function submit(event?: FormEvent) {
+  async function submit(event?: FormEvent) {
     event?.preventDefault()
     const value = text.trim()
-    if (!value) return
+    if (!value || isFinishing) return
     // Only an unedited transcript keeps the speech score; edited or typed
     // text never claims a recognition confidence it didn't get.
     const spoken = value === heard.current.trim()
-    if (isListening) stop()
+    // Sending while the mic listens: let Whisper's final pass finish the words first.
+    const final = isListening && spoken ? await finish() : (isListening ? (stop(), null) : null)
     reset()
     heard.current = ''
     setText('')
-    onSubmit(value, spoken ? confidence : null, !spoken)
+    onSubmit(final?.text.trim() || value, spoken ? (final ? final.confidence : confidence) : null, !spoken)
   }
 
   // Mic errors are shown with the other warnings at the stage's top left.
-  const status = (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
+  const status = isFinishing ? t('Finishing the last words…') : (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
