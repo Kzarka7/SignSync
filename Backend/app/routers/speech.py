@@ -1,0 +1,30 @@
+from fastapi import APIRouter, HTTPException, Query, Request
+from starlette.concurrency import run_in_threadpool
+
+from app import speech
+
+router = APIRouter(prefix="/speech", tags=["speech"])
+
+# A Live reply is a few seconds; this caps a stuck recorder (about 2 minutes of opus audio).
+MAX_AUDIO_BYTES = 4 * 1024 * 1024
+
+
+# Whether offline speech-to-text works on this computer (frontend: localSpeechRecognition.ts).
+@router.get("/status")
+def get_status():
+    return speech.status()
+
+
+# The request body is the recorded audio itself (webm/opus from MediaRecorder), not a form upload.
+@router.post("/transcribe")
+async def transcribe(request: Request, language: str = Query("en", pattern="^(en|fil)$")):
+    audio = await request.body()
+    if not audio:
+        raise HTTPException(status_code=400, detail="No audio.")
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too long.")
+    try:
+        result = await run_in_threadpool(speech.transcribe, audio, language)
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {"text": result.text, "language": result.language, "confidence": result.confidence}

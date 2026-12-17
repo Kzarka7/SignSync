@@ -1,0 +1,3 @@
+# Optional: offline speech-to-text for the Live microphone (app/speech.py).
+# Install with scripts/install-offline-speech.ps1, which also downloads the Whisper model once.
+faster-whisper>=1.1,<2

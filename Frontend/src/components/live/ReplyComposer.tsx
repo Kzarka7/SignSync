@@ -16,24 +16,27 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, transcript, confidence, start, stop, reset, clearHeard } = speech
+  const { isListening, isPaused, transcript, confidence, start, stop, reset } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
   const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
   useEffect(() => subscribeSpeechOutputSettings(settings => setAutoSendMs(settings.autoSendMs)), [])
 
-  // Auto-send (owner 2026-12-17): once the words stop changing for autoSendMs, they are sent as heard and the
-  // microphone keeps listening for the next reply. Not while SignSync speaks (the mic is paused then).
-  const latest = useRef({ confidence, onSubmit, clearHeard })
-  latest.current = { confidence, onSubmit, clearHeard }
+  // Auto-send (owner 2026-12-17): once the words stop changing for autoSendMs, they are sent exactly as Send would
+  // send them, and the microphone turns off (keeping it on re-sent the same words in a loop). Not while SignSync
+  // speaks (the mic is paused then).
+  const latest = useRef({ confidence, onSubmit, stop, reset })
+  latest.current = { confidence, onSubmit, stop, reset }
   useEffect(() => {
     const value = transcript.trim()
     if (!isListening || isPaused || !autoSendMs || !value) return
     const timer = setTimeout(() => {
-      latest.current.clearHeard()
+      const { confidence: score, onSubmit: send, stop: stopMic, reset: clear } = latest.current
+      stopMic()
+      clear()
       heard.current = ''
       setText('')
-      latest.current.onSubmit(value, latest.current.confidence, false)
+      send(value, score, false)
     }, autoSendMs)
     return () => clearTimeout(timer)
   }, [isListening, isPaused, transcript, autoSendMs])

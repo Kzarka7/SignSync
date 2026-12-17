@@ -17,8 +17,6 @@ export interface ISpeechRecognitionService {
   // already recognized are kept.
   pause(): void
   resume(): void
-  // Forgets the words heard so far and keeps listening (a reply was sent while the microphone stays on).
-  clear(): void
 }
 
 const MOCK_WORDS = ['Please', 'follow', 'me', 'to', 'the', 'triage', 'room.']
@@ -52,7 +50,6 @@ class MockSpeechRecognitionService implements ISpeechRecognitionService {
 
   pause() { this.paused = true }
   resume() { this.paused = false }
-  clear() { this.accumulated = '' }
 }
 
 // Real implementation: wraps the browser's native Web Speech API
@@ -65,11 +62,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private finalConfidences: number[] = []
   private manuallyStopped = false
   private paused = false
-  // Results before this index were already sent (clear); the engine's result list restarts with the engine.
-  private resultsSeen = 0
-  private skipBefore = 0
 
-  constructor(private readonly lang: string) {}
+  constructor(private readonly lang: string, private readonly processLocally = false) {}
 
   start(onUpdate: (update: TranscriptUpdate) => void, onError?: (message: string) => void) {
     const SpeechRecognitionCtor = window.SpeechRecognition ?? window.webkitSpeechRecognition
@@ -90,6 +84,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     // 'en-US' or 'fil-PH' from the microphone language setting. Chrome and
     // Edge both recognize Filipino; textToGlosses handles either language.
     recognition.lang = this.lang
+    // Offline (owner 2026-12-17): the browser's on-device model, chosen by speechEngine.ts when its pack is installed.
+    if (this.processLocally) recognition.processLocally = true
 
     recognition.onresult = (event) => {
       // The engine can fire one more "final" result asynchronously after
@@ -104,9 +100,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       if (this.paused) return
 
       let interimTranscript = ''
-      this.resultsSeen = event.results.length
 
-      for (let i = Math.max(event.resultIndex, this.skipBefore); i < event.results.length; i++) {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i]
         if (result.isFinal) {
           this.finalTranscript += `${result[0].transcript} `
@@ -135,8 +130,6 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // continuous = true. Restart automatically unless the user
       // actually pressed stop.
       if (!this.manuallyStopped) {
-        this.resultsSeen = 0
-        this.skipBefore = 0
         recognition.start()
       }
     }
@@ -153,15 +146,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
 
   pause() { this.paused = true }
   resume() { this.paused = false }
-
-  clear() {
-    this.finalTranscript = ''
-    this.finalConfidences = []
-    this.skipBefore = this.resultsSeen
-  }
 }
 
 // `lang` is a BCP-47 tag: 'en-US' (default) or 'fil-PH' (see SPEECH_INPUT_TAGS).
-export function createSpeechRecognitionService(lang = 'en-US'): ISpeechRecognitionService {
-  return USE_MOCK_SPEECH ? new MockSpeechRecognitionService() : new RealSpeechRecognitionService(lang)
+export function createSpeechRecognitionService(lang = 'en-US', { processLocally = false } = {}): ISpeechRecognitionService {
+  return USE_MOCK_SPEECH ? new MockSpeechRecognitionService() : new RealSpeechRecognitionService(lang, processLocally)
 }

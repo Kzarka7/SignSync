@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { createSpeechRecognitionService, ISpeechRecognitionService } from '../services/speech/speechRecognitionService'
+import type { ISpeechRecognitionService } from '../services/speech/speechRecognitionService'
+import { AutoSpeechRecognitionService } from '../services/speech/speechEngine'
 import {
   getSpeechOutputSettings, SPEECH_INPUT_TAGS, subscribeSpeechOutputSettings, updateSpeechOutputSettings, type SpeechLanguage,
 } from '../services/speech/speechOutputSettings'
@@ -26,7 +27,8 @@ export function useSpeechRecognition() {
   }, [])
 
   function start() {
-    const service = createSpeechRecognitionService(SPEECH_INPUT_TAGS[getSpeechOutputSettings().inputLanguage])
+    // Online, on-device or this PC's server, per Live settings › Speech recognition (speechEngine.ts).
+    const service = new AutoSpeechRecognitionService(getSpeechOutputSettings().inputLanguage)
     serviceRef.current = service
     setTranscript('')
     setConfidence(null)
@@ -54,12 +56,6 @@ export function useSpeechRecognition() {
     setError(null)
   }
 
-  // A reply was sent while the microphone stays on: start the next one empty.
-  function clearHeard() {
-    serviceRef.current?.clear()
-    reset()
-  }
-
   // Echo guard for sign -> speech: see ISpeechRecognitionService.pause.
   function pause() {
     serviceRef.current?.pause()
@@ -77,5 +73,5 @@ export function useSpeechRecognition() {
     setInputLanguageState(updateSpeechOutputSettings({ inputLanguage: language }).inputLanguage)
   }
 
-  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, clearHeard, pause, resume, inputLanguage, setInputLanguage }
+  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume, inputLanguage, setInputLanguage }
 }
