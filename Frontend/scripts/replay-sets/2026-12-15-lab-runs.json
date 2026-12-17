@@ -1,0 +1,10 @@
+{
+  "about": "Starter set for scripts/replaySet.cjs: the two 2026-12-15 Recognition Lab runs, with what the owner said was signed ('2026-12-15 Continuous Signing and Sentence Plan', A1). Run 02:29 is only labelled for its first sentence; what came after is unknown, so its later signs count as extra. Run with --folder pointing to the exports (Downloads/Live conversation).",
+  "folder": ".",
+  "items": [
+    { "file": "2026-12-15T02-19-45", "signer": "P1", "style": "paused",
+      "expect": "IX-2 SAD WHY | IX-2 SAD WHY | IX-2 SAD WHY | IX-2 SAD WHY" },
+    { "file": "2026-12-15T02-29-20", "signer": "P1", "style": "paused",
+      "expect": "IX-1 NO GOOD SICK" }
+  ]
+}

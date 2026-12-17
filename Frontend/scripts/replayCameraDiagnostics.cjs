@@ -125,7 +125,11 @@ async function replay(data, predictor, latency, extra) {
   await settle(Infinity)
   const state = session.state
   if (state.failure) throw Error('Recognizer stopped: ' + state.failure)
-  return { transcript: state.transcript.map(t => ({ label: t.label, score: t.score, decisionMs: t.decisionMs })), rows: state.rows }
+  const transcript = state.transcript.map(t => ({ requestId: t.requestId, label: t.label, score: t.score, decisionMs: t.decisionMs, alternatives: t.alternatives }))
+  // The replayed tracking and gesture events, for the sentence path (replaySet.cjs). Stopping only closes open segments.
+  session.stop('Complete')
+  const { trackingEvents, segmentationEvents } = session.report()
+  return { transcript, rows: state.rows, trackingEvents, segmentationEvents, durationMs: data.frames.at(-1)?.timestamp ?? 0 }
 }
 
 // Edit-distance alignment of accepted labels to the intended ones.
@@ -202,4 +206,5 @@ async function main() {
   if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 1))
 }
 
-main().catch(error => { console.error(error.message); process.exitCode = 1 })
+module.exports = { replay, align, createPredictor, exportFiles }
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
