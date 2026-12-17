@@ -6,7 +6,9 @@
 // From the export's cameraPerformance block: capture, detection input, delegates, thread, processed and browser fps,
 // hand ms per frame, pose ms per run (pose runs on every poseStride-th frame), slowest frame processing.
 // From the recorded frames: fps with 0, 1 and 2 hands detected, fps while signing (inside a gesture segment) and at
-// rest, and the longest gaps between processed frames. Battery and GPU name are shown when the export has them (C1).
+// rest, and the longest gaps between processed frames. Battery (start → end of run), GPU name and frames run with the
+// one-hand vs two-hand model are shown when the export has them (C1, from 2026-12-17; Live exports have camera timing
+// from then on too).
 // Local developer tooling: reads exports, changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -24,6 +26,14 @@ function fpsWhere(frames, pick) {
     count++; ms += frames[i].timestamp - frames[i - 1].timestamp
   }
   return ms > 0 ? +(count / (ms / 1000)).toFixed(1) : null
+}
+
+// Battery at the start and end of the run (C1): "plugged in 80% → battery 72%".
+function batteryText(battery) {
+  if (!battery) return null
+  const one = b => b ? `${b.charging ? 'plugged in' : 'battery'} ${Math.round(b.level * 100)}%` : '?'
+  if (!battery.atStart && !battery.atEnd) return 'not available'
+  return `${one(battery.atStart)} → ${one(battery.atEnd)}`
 }
 
 // Measures one export (pure; tested in tests/reportCameraPerformance.test.cjs).
@@ -46,9 +56,9 @@ function measure(data) {
     delegates: camera.handDelegate || camera.poseDelegate ? `hand ${camera.handDelegate ?? '?'}, pose ${camera.poseDelegate ?? '?'}` : null,
     thread: camera.inferenceThread ?? null,
     landmarkMode: camera.landmarkMode ?? null,
-    battery: camera.battery ?? data.battery ?? null,
-    gpu: camera.gpuRenderer ?? camera.gpu ?? data.gpuRenderer ?? null,
-    handCapacity: camera.handCapacity ?? null,
+    battery: batteryText(camera.battery),
+    gpu: camera.gpuRenderer ?? null,
+    handCapacity: camera.handCapacityFrames ?? null,
     frames: frames.length,
     durationS: +(durationMs / 1000).toFixed(1),
     browserFps: camera.browserPresentedFps ?? null,
@@ -77,6 +87,8 @@ function table(runs) {
     ['Browser fps', r => r.browserFps],
     ['Processed fps', r => r.processedFps],
     ['Hand model ms/frame', r => r.handMs],
+    ['Frames 1-hand / 2-hand model', r => r.handCapacity ? `${r.handCapacity.oneHand} / ${r.handCapacity.twoHands}` : null],
+    ['Hand ms 1-hand / 2-hand', r => r.handCapacity ? `${r.handCapacity.oneHandMs ?? '–'} / ${r.handCapacity.twoHandsMs ?? '–'}` : null],
     ['Pose ms per run', r => r.posePerRunMs],
     ['Slowest frame ms', r => r.slowestProcessingMs],
     ['fps 0 / 1 / 2 hands', r => r.fpsByHands.map(show).join(' / ')],

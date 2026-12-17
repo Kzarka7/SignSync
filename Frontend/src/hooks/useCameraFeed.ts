@@ -12,6 +12,7 @@ import { HAND_OVERLAY_COLORS } from "../services/landmarks/handOverlayColors";
 import { createStreamingHandAssignment } from "../services/dataset/videoHandAssignment";
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
 import { createHandCapacityController, type HandCapacity } from "../services/landmarks/handCapacity";
+import { batteryNow, gpuRenderer, loadBattery, type BatteryReading } from "../services/deviceInfo";
 import {
   FilesetResolver,
   HandLandmarker,
@@ -273,11 +274,20 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     ...(info.landmarkMode === "pose" && { handDelegate: "disabled", handFallback: "" }),
     ...(info.landmarkMode === "hands" && { poseDelegate: "disabled", poseFallback: "" }),
   }), []);
+  // Battery at the start and end of the profiled run (plan C1); null where the browser has no Battery API.
+  const batteryAtStartRef = useRef<BatteryReading | null>(null);
+  const batteryAtEndRef = useRef<BatteryReading | null>(null);
   const startPerformanceProfile = useCallback(() => {
     recordedProfileInfoRef.current = null;
     profileRef.current.start();
+    batteryAtStartRef.current = batteryNow();
+    batteryAtEndRef.current = null;
+    if (!batteryAtStartRef.current) void loadBattery().then(() => { batteryAtStartRef.current ??= batteryNow(); });
   }, []);
-  const stopPerformanceProfile = useCallback(() => profileRef.current.stop(), []);
+  const stopPerformanceProfile = useCallback(() => {
+    if (profileRef.current.isActive()) batteryAtEndRef.current = batteryNow();
+    profileRef.current.stop();
+  }, []);
   const startLandmarkBenchmark = useCallback(() => {
     benchmarkInfoRef.current = null;
     benchmarkRef.current.start(true);
@@ -308,12 +318,16 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     version: 2,
     ...reportMode(recordedProfileInfoRef.current ?? profileInfoRef.current),
     ...profileRef.current.snapshot(),
+    // Plan C1: was the laptop plugged in, and which GPU does the browser use.
+    battery: { atStart: batteryAtStartRef.current, atEnd: profileRef.current.isActive() ? batteryNow() : batteryAtEndRef.current },
+    gpuRenderer: gpuRenderer(),
     notes: [
       "Timings are wall-clock API-call durations, not GPU utilization or GPU-only execution times.",
       "GPU means the GPU delegate initialized; this does not identify the physical adapter or rule out software rendering.",
       "Configured FPS is a track setting. Browser-presented FPS is compositor cadence, not proof of distinct phone images or camera delivery rate.",
       "Processing totals exclude waiting between callbacks and deferred painting.",
       "Hidden-tab runs are not comparable.",
+      "gpuRenderer is the WebGL renderer the browser reports; MediaPipe's GPU delegate normally runs on the same adapter. Battery is null where the browser has no Battery API.",
     ],
   }, null, 2), [reportMode]);
   const videoRef = useRef<HTMLVideoElement>(null);
