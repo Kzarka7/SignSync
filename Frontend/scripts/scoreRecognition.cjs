@@ -2,6 +2,7 @@
 //
 //   node --max-old-space-size=8192 scripts/scoreRecognition.cjs <manifest.json> [--root <folder>] [--settings 90/50]
 //        [--boards deployed,heldout] [--cache cache.json] [--out report.json] [--markdown report.md] [--endpoint ws://...]
+//        [--options '{"poss3Check":false}']
 //
 // Every run in the manifest is replayed through the CURRENT recognizer code (createDiagnosticSession, Live's joint v3
 // All session options), with readings from:
@@ -11,6 +12,7 @@
 // Readings come from the models in-process (Backend/scripts/predict_worker.py, no dev server) unless --endpoint is given.
 // --settings replays every run at one minimum confidence / acceptance (default: the app defaults, 90/50); "export"
 // keeps each recording's own.
+// --options adds session options on top of Live's (e.g. switch one rule off to see what it does on both boards).
 //
 // Manifest: { "root": "<folder the files are relative to>", "groups": [ { "name", "signer": "P1", "kind":
 //   "drill" | "sentences", "files": [...], "intended": "<signs, sentences split by |>" | { "list": "letters" |
@@ -41,7 +43,7 @@ const BOARDS = { deployed: () => JOINT_V3_MODES.all, heldout: signer => HELD_OUT
 
 function parseArgs(argv) {
   const args = { manifest: null, root: null, settings: 'default', boards: ['deployed', 'heldout'], cache: null, out: null,
-    markdown: null, endpoint: null, latency: 50 }
+    markdown: null, endpoint: null, latency: 50, options: {} }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--root') args.root = argv[++i]
@@ -52,6 +54,7 @@ function parseArgs(argv) {
     else if (a === '--markdown') args.markdown = argv[++i]
     else if (a === '--endpoint') args.endpoint = argv[++i]
     else if (a === '--latency') args.latency = Number(argv[++i])
+    else if (a === '--options') args.options = JSON.parse(argv[++i])
     else args.manifest = a
   }
   if (!args.manifest) throw Error('Usage: node scripts/scoreRecognition.cjs <manifest.json> (see the header)')
@@ -108,7 +111,7 @@ async function main() {
       ? `${DEFAULT_RECOGNITION_SETTINGS.minimumConfidence}/${DEFAULT_RECOGNITION_SETTINGS.acceptanceMs}` : args.settings)
   const cache = new Map(args.cache && fs.existsSync(args.cache) ? Object.entries(JSON.parse(fs.readFileSync(args.cache, 'utf8'))) : [])
   const predictor = args.endpoint ? createPredictor(args.endpoint, cache) : createLocalPredictor(cache)
-  const report = { manifest: path.resolve(args.manifest), settings: override ?? 'each export', boards: {} }
+  const report = { manifest: path.resolve(args.manifest), settings: override ?? 'each export', options: args.options, boards: {} }
   try {
     for (const board of args.boards) {
       const perLabel = {}, confusions = {}, groups = [], continuous = { pauses: [], fluent: [] }
@@ -120,7 +123,7 @@ async function main() {
           const data = JSON.parse(fs.readFileSync(path.resolve(base, file), 'utf8').replace(/^﻿/, ''))
           // Every run is scored as Live runs today: joint v3 All with its session options, whatever it was recorded with.
           data.modelMode = JOINT_V3_MODES.all
-          const result = await replay(data, predictor, args.latency, {}, { predictModel: model, override })
+          const result = await replay(data, predictor, args.latency, args.options, { predictModel: model, override })
           accepted.push(...result.transcript.map(t => t.label))
         }
         const intended = intendedSigns(group, vocabulary).flat()
@@ -145,7 +148,8 @@ async function main() {
       if (args.cache) fs.writeFileSync(args.cache, JSON.stringify(Object.fromEntries(cache)))
     }
   } finally { predictor.close() }
-  const lines = [`Settings: ${override ? `${override.minimumConfidence * 100}% / ${override.acceptanceMs} ms` : 'each export'}`, '',
+  const lines = [`Settings: ${override ? `${override.minimumConfidence * 100}% / ${override.acceptanceMs} ms` : 'each export'}`
+    + (Object.keys(args.options).length ? `, options ${JSON.stringify(args.options)}` : ''), '',
     `| | ${args.boards.join(' | ')} |`, `|---|${args.boards.map(() => '---').join('|')}|`]
   for (const [key, title] of [['signs', 'Signs (100)'], ['ixposs', 'IX/POSS (12)'], ['letters', 'Letters (A–Z)'], ['all', 'All']]) {
     lines.push(`| ${title}: correct | ${args.boards.map(b => { const f = report.boards[b].families[key]; return f ? `${f.correct}/${f.intended} (${pct(f.correct, f.intended)})` : '-' }).join(' | ')} |`)

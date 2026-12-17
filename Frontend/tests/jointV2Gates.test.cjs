@@ -101,9 +101,9 @@ test('joint v2 modes get the 100-sign motion checks; only All gets the letter ga
   assert.deepEqual(options('lab-signs100-motion-e-v1'), {})
 })
 
-test('joint v3 modes get the joint v2 options without the withdrawal rule', () => {
+test('joint v3 modes get the joint v2 options without the withdrawal rule or the POSS-3 check', () => {
   const options = mode => JSON.parse(JSON.stringify(jointV2SessionOptions(mode)))
-  const withoutWithdrawal = ({ noReemitWhileWithdrawing, ...rest }) => rest
+  const withoutWithdrawal = ({ noReemitWhileWithdrawing, ...rest }) => ({ ...rest, poss3Check: false })
   assert.deepEqual(options('lab-joint-v3-signs'), withoutWithdrawal(options('lab-joint-v2-signs')))
   assert.deepEqual(options('lab-joint-v3-letters'), options('lab-joint-v2-letters'))
   // v3 All adds the raised-hand restart (gestureSegmentation.ts RAISED_HAND_RESTART) and the continuous-signing
@@ -258,10 +258,10 @@ test('POSS-3 check: a short push is POSS-3, a sideways sweep is POSS-3pl', () =>
   assert.equal(applyPoss3Check(push, { ...plural, label: 'POSS-2' }).poss3, null)
 })
 
-test('POSS-3 check runs in the joint Signs and All modes, not Fingerspelling', () => {
-  for (const v of ['v2', 'v3']) {
-    assert.equal(jointV2SessionOptions(`lab-joint-${v}-signs`).poss3Check, true)
-    assert.equal(jointV2SessionOptions(`lab-joint-${v}-all`).poss3Check, true)
-    assert.equal(jointV2SessionOptions(`lab-joint-${v}-letters`).poss3Check, undefined)
-  }
+test('POSS-3 check runs in the joint v2 Signs and All modes only (off for joint v3: fitted to the owner)', () => {
+  assert.equal(jointV2SessionOptions('lab-joint-v2-signs').poss3Check, true)
+  assert.equal(jointV2SessionOptions('lab-joint-v2-all').poss3Check, true)
+  for (const v of ['v2', 'v3']) assert.equal(jointV2SessionOptions(`lab-joint-${v}-letters`).poss3Check, undefined)
+  assert.equal(jointV2SessionOptions('lab-joint-v3-signs').poss3Check, false)
+  assert.equal(jointV2SessionOptions('lab-joint-v3-all').poss3Check, false)
 })
