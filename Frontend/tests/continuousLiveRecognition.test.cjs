@@ -23,7 +23,8 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
     if(name.endsWith('/liveReading'))return load(path.resolve('src/services/liveReading.ts'))
     if(name.endsWith('/jointV2Gates'))return load(path.resolve('src/services/landmarks/jointV2Gates.ts'))
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}
-    if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false})}
+    if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false,maxDistance:'normal'})}
+    if(name.endsWith('/liveCameraSettings'))return load(path.resolve('src/services/liveCameraSettings.ts'))
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
       let resolve
       const transport={modelMode,connect:()=>new Promise(done=>{resolve=done}),ready:()=>resolve({}),predict:async()=>{},close(){this.closed=true}}
@@ -42,8 +43,11 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
 }
 test('live camera uses the Recognition Lab camera options unchanged',()=>{
   const {h,feedOptions}=setup()
-  const {onFrame,...camera}=feedOptions
+  // Display mirroring and the distance limit are Live settings on top of the Lab options (owner 2026-12-17).
+  const {onFrame,mirrorHandSides,minShoulderWidth,...camera}=feedOptions
   assert.deepEqual(camera,LAB_CAMERA)
+  assert.equal(mirrorHandSides,false)
+  assert.equal(minShoulderWidth,.15)
   assert.equal(typeof onFrame,'function')
   h.unmount()
 })

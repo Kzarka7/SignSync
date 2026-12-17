@@ -3,6 +3,7 @@ import { Mic, Send, Square } from 'lucide-react'
 import Button from '../shared/Button'
 import type { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { t } from '../../i18n'
+import ReadingDots from './ReadingDots'
 
 interface ReplyComposerProps {
   speech: ReturnType<typeof useSpeechRecognition>
@@ -54,16 +55,27 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
       <label htmlFor="live-reply" className="mb-1.5 block text-base font-semibold text-ink">{t("Reply to the signer")}</label>
-      {/* The text box gets the full width; its controls sit on one row under it,
-          Send at the right, so Send never ends up alone on a wrapped line. */}
-      <input
-        id="live-reply"
-        value={text}
-        onChange={event => setText(event.target.value)}
-        placeholder={t("Type a reply")}
-        autoComplete="off"
-        className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
-      />
+      {/* While the microphone is on, the text box gives way to a large box that shows
+          what is heard, the same size and type as the Sign recognition sentence (owner
+          2026-12-17), without a confidence bar. Stopping brings the text box back with
+          the words in it, to check or fix before Send. */}
+      {isListening ? (
+        <div className="heard-in tint-card rounded-lg px-3 py-2.5" data-heard>
+          <p className={`flex min-h-11 items-center font-display font-extrabold leading-tight [overflow-wrap:anywhere] ${text ? 'text-2xl text-ink lg:text-3xl' : 'gap-2 text-base font-normal text-text-2'}`}>
+            {text ? <span className="line-clamp-3">{text}</span>
+              : <>{isPaused ? t("Paused while SignSync speaks…") : t("Listening…")}{!isPaused && <ReadingDots />}</>}
+          </p>
+        </div>
+      ) : (
+        <input
+          id="live-reply"
+          value={text}
+          onChange={event => setText(event.target.value)}
+          placeholder={t("Type a reply")}
+          autoComplete="off"
+          className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"
+        />
+      )}
       <div className="mt-2 flex items-center gap-2">
         <Button
           variant={isListening ? 'danger-solid' : 'default'}

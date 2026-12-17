@@ -33,6 +33,12 @@ export function toggleStageFullscreen() {
   }
 }
 
+// Session setup's Begin conversation opens Live in full screen (owner 2026-12-17). Called from the click,
+// so the browser allows it; where it refuses, the stage still hides the sidebar.
+export function enterStageFullscreen() {
+  if (!on) toggleStageFullscreen()
+}
+
 export function exitStageFullscreen() {
   if (on) toggleStageFullscreen()
 }

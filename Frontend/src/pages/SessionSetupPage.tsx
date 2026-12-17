@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import { enterStageFullscreen } from '../hooks/useStageFullscreen'
 import Card from '../components/shared/Card'
 import PageHeader from '../components/layout/PageHeader'
 import Page from '../components/layout/Page'
@@ -37,6 +38,7 @@ export default function SessionSetupPage() {
     // happened to load.
     startSession()
     beginConversation()
+    enterStageFullscreen()
     navigate('/live')
   }
 

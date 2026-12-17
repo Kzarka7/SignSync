@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createCameraProfile, createRecentCameraTiming, type DetectionTiming } from "../services/cameraProfile";
 import { createDetectionInput, type DetectionInputWidth } from "../services/detectionInput";
+import { isPersonTooFar } from "../services/landmarks/personDistance";
 import { HAND_OVERLAY_COLORS } from "../services/landmarks/handOverlayColors";
 import { createStreamingHandAssignment } from "../services/dataset/videoHandAssignment";
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
@@ -94,6 +95,8 @@ export interface CameraFeedState {
   // but a hand briefly occluded, or vice versa.
   poseDetected: boolean;
   lightLevel: "ready" | "warning";
+  // A person was found but is further away than minShoulderWidth allows.
+  personTooFar: boolean;
   // True while the detectors receive a brightened copy of dark frames.
   lowLightAssistActive: boolean;
   error: string | null;
@@ -175,6 +178,11 @@ export interface UseCameraFeedOptions {
   // the per-frame search for a second hand, with a two-hand search every few
   // frames. See services/landmarks/handCapacity.
   adaptiveHandCapacity?: boolean;
+  // Display only: swap the Left/Right hand colours and labels to match a mirrored picture.
+  mirrorHandSides?: boolean;
+  // Ignore a person whose shoulders span less than this share of the frame width
+  // (too far from the camera): their hands and pose are dropped. Needs pose landmarks.
+  minShoulderWidth?: number;
   // Delivers every processed frame, including cached pose when striding is enabled.
   onFrame?: (sample: LandmarkFrameSample) => void;
 }
@@ -348,7 +356,10 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   // restarting the camera/model setup on every render.
   const onFrameRef = useRef(options?.onFrame);
   onFrameRef.current = options?.onFrame;
-  const overlayOptionsRef = useRef({ hands: true, pose: true });
+  const overlayOptionsRef = useRef({ hands: true, pose: true, mirrorSides: false });
+  overlayOptionsRef.current.mirrorSides = options?.mirrorHandSides ?? false;
+  const minShoulderWidthRef = useRef(options?.minShoulderWidth ?? 0);
+  minShoulderWidthRef.current = options?.minShoulderWidth ?? 0;
   overlayOptionsRef.current.hands = useHands && (options?.showHandLandmarks ?? true);
   overlayOptionsRef.current.pose = usePose && (options?.showPoseLandmarks ?? true);
   const reviewHandTracking = options?.reviewHandTracking ?? false;
@@ -362,6 +373,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const [cameraReady, setCameraReady] = useState(false);
   const [handsDetected, setHandsDetected] = useState(false);
   const [poseDetected, setPoseDetected] = useState(false);
+  const [personTooFar, setPersonTooFar] = useState(false);
   const [lightLevel, setLightLevel] = useState<"ready" | "warning">("ready");
   const [lowLightAssistActive, setLowLightAssistActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -811,6 +823,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     ) {
       const video = videoRef.current;
       if (!video) return;
+      const tooFar = isPersonTooFar(poseResult, frame.aspectRatio, minShoulderWidthRef.current);
+      setPersonTooFar(tooFar);
+      if (tooFar) { handResult = null; poseResult = null; }
       // With striding, the pose in this sample is cached from the frame it ran
       // on; its age lets the assignment use it on every frame, with less weight.
       const poseAge = poseStride > 1 && Number.isFinite(cachedPoseAt) ? Math.max(0, frame.timestamp - cachedPoseAt) : hasFreshPose;
@@ -851,7 +866,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         handCount,
         handCapacity: useHands && landmarkerRef.current ? frame.handCapacity ?? 2 : undefined,
         singleHandSide: handCount === 1
-          ? assignHands ? (sample.leftHand ? "Right" : "Left") : displayHandSide(handResult?.handedness?.[0]?.[0]?.categoryName)
+          ? mirrorSide(assignHands ? (sample.leftHand ? "Right" : "Left") : displayHandSide(handResult?.handedness?.[0]?.[0]?.categoryName), overlayOptionsRef.current.mirrorSides)
           : undefined,
       };
       profileRef.current.add(timing);
@@ -925,8 +940,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       if (!hands) return;
       // Review swaps the display colors. Recognition uses the assigned
       // anatomical slots expected by the current checkpoints.
-      const leftColor = assigned ? HAND_OVERLAY_COLORS.left : "#1F77B4";
-      const rightColor = assigned ? HAND_OVERLAY_COLORS.right : "#FF7F0E";
+      // Mirrored picture: swap the side colours so each hand keeps the colour of the side it appears on.
+      const palette = assigned ? HAND_OVERLAY_COLORS : { left: "#1F77B4", right: "#FF7F0E" };
+      const swap = overlayOptionsRef.current.mirrorSides;
+      const leftColor = swap ? palette.right : palette.left;
+      const rightColor = swap ? palette.left : palette.right;
       if (assigned) dropHeldCopies([assigned.rightHand, assigned.leftHand], video.videoWidth / video.videoHeight);
       const displayHands = assigned
         ? [[holdRenderedHand(0, assigned.rightHand, renderedAt), "Left"],
@@ -1080,6 +1098,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     cameraReady,
     handsDetected,
     poseDetected,
+    personTooFar,
     lightLevel,
     lowLightAssistActive,
     error,
@@ -1119,6 +1138,11 @@ function displayHandSide(category: string | undefined) {
   if (category === "Left") return "Right";
   if (category === "Right") return "Left";
   return undefined;
+}
+
+function mirrorSide(side: "Left" | "Right" | undefined, mirrored: boolean) {
+  if (!mirrored || !side) return side;
+  return side === "Left" ? "Right" : "Left";
 }
 
 // Wrist to middle-finger base, in frame-height units; at least 0.02.
