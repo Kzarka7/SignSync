@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { createCameraProfile, createRecentCameraTiming, type DetectionTiming } from "../services/cameraProfile";
 import { createDetectionInput, type DetectionInputWidth } from "../services/detectionInput";
 import { isPersonTooFar } from "../services/landmarks/personDistance";
+import { followHandsForOverlay } from "../services/landmarks/poseOverlayFollow";
 import { HAND_OVERLAY_COLORS } from "../services/landmarks/handOverlayColors";
 import { createStreamingHandAssignment } from "../services/dataset/videoHandAssignment";
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
@@ -908,7 +909,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       ctx.lineJoin = "round";
       ctx.imageSmoothingEnabled = true;
 
-      const pose = showPose ? poseResult?.landmarks[0] : undefined;
+      // Pose is detected on every 4th frame; between detections the drawn arms follow the hands (display only).
+      const detectedPose = showPose ? poseResult?.landmarks[0] : undefined;
+      const pose = assigned ? followHandsForOverlay(detectedPose, assigned, video.videoWidth / video.videoHeight) : detectedPose;
       if (pose) {
         ctx.strokeStyle = "#00D9FF";
         ctx.lineWidth = 3;
