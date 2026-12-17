@@ -110,14 +110,14 @@ test('long text is split on word boundaries for Chrome', () => {
 test('speech output settings default to English and reject bad values', () => {
   const storage = memoryStorage()
   const settings = load('src/services/speech/speechOutputSettings.ts', { localStorage: storage })
-  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en' })
+  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en', autoSendMs: 2500 })
   const seen = []
   settings.subscribeSpeechOutputSettings(next => seen.push(next.language))
   assert.equal(settings.updateSpeechOutputSettings({ language: 'fil' }).language, 'fil')
   assert.equal(settings.getSpeechOutputSettings().language, 'fil')
   same(seen, ['fil'])
   storage.setItem('signsync.speechOutputSettings', JSON.stringify({ language: 'jp', rate: 3, autoSpeak: 'yes' }))
-  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en' })
+  same(settings.getSpeechOutputSettings(), { language: 'en', autoSpeak: true, rate: 1, voiceEn: null, voiceFil: null, inputLanguage: 'en', autoSendMs: 2500 })
 })
 
 function synthesisHarness() {

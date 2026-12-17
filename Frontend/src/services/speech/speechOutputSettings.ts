@@ -14,7 +14,12 @@ export interface SpeechOutputSettings {
   // Language the microphone listens in (speech -> sign). Separate from
   // `language`, which is the language signed messages are spoken in.
   inputLanguage: SpeechLanguage
+  // Microphone replies are sent on their own once the words stop changing for this long (ms); 0 = off, Send by hand.
+  // Owner 2026-12-17. The microphone keeps listening for the next reply.
+  autoSendMs: AutoSendMs
 }
+export type AutoSendMs = 0 | 1500 | 2500 | 4000
+export const AUTO_SEND_DELAYS: readonly AutoSendMs[] = [0, 1500, 2500, 4000]
 
 // BCP-47 tags the browser's speech recognition is started with.
 export const SPEECH_INPUT_TAGS: Record<SpeechLanguage, string> = { en: 'en-US', fil: 'fil-PH' }
@@ -32,6 +37,7 @@ export const DEFAULT_SPEECH_OUTPUT_SETTINGS: SpeechOutputSettings = {
   voiceEn: null,
   voiceFil: null,
   inputLanguage: 'en',
+  autoSendMs: 2500,
 }
 
 const storageKey = 'signsync.speechOutputSettings'
@@ -47,6 +53,7 @@ function sanitize(saved: Partial<SpeechOutputSettings> | null | undefined): Spee
     voiceEn: typeof saved?.voiceEn === 'string' ? saved.voiceEn : null,
     voiceFil: typeof saved?.voiceFil === 'string' ? saved.voiceFil : null,
     inputLanguage: saved?.inputLanguage === 'en' || saved?.inputLanguage === 'fil' ? saved.inputLanguage : d.inputLanguage,
+    autoSendMs: AUTO_SEND_DELAYS.includes(saved?.autoSendMs as AutoSendMs) ? saved!.autoSendMs as AutoSendMs : d.autoSendMs,
   }
 }
 

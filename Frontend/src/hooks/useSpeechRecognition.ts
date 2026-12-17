@@ -54,6 +54,12 @@ export function useSpeechRecognition() {
     setError(null)
   }
 
+  // A reply was sent while the microphone stays on: start the next one empty.
+  function clearHeard() {
+    serviceRef.current?.clear()
+    reset()
+  }
+
   // Echo guard for sign -> speech: see ISpeechRecognitionService.pause.
   function pause() {
     serviceRef.current?.pause()
@@ -71,5 +77,5 @@ export function useSpeechRecognition() {
     setInputLanguageState(updateSpeechOutputSettings({ inputLanguage: language }).inputLanguage)
   }
 
-  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, pause, resume, inputLanguage, setInputLanguage }
+  return { isListening, isPaused, transcript, confidence, error, start, stop, reset, clearHeard, pause, resume, inputLanguage, setInputLanguage }
 }

@@ -4,6 +4,7 @@ import Button from '../shared/Button'
 import type { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { t } from '../../i18n'
 import ReadingDots from './ReadingDots'
+import { getSpeechOutputSettings, subscribeSpeechOutputSettings } from '../../services/speech/speechOutputSettings'
 
 interface ReplyComposerProps {
   speech: ReturnType<typeof useSpeechRecognition>
@@ -15,9 +16,27 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, transcript, confidence, start, stop, reset } = speech
+  const { isListening, isPaused, transcript, confidence, start, stop, reset, clearHeard } = speech
   const [text, setText] = useState('')
   const heard = useRef('')
+  const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
+  useEffect(() => subscribeSpeechOutputSettings(settings => setAutoSendMs(settings.autoSendMs)), [])
+
+  // Auto-send (owner 2026-12-17): once the words stop changing for autoSendMs, they are sent as heard and the
+  // microphone keeps listening for the next reply. Not while SignSync speaks (the mic is paused then).
+  const latest = useRef({ confidence, onSubmit, clearHeard })
+  latest.current = { confidence, onSubmit, clearHeard }
+  useEffect(() => {
+    const value = transcript.trim()
+    if (!isListening || isPaused || !autoSendMs || !value) return
+    const timer = setTimeout(() => {
+      latest.current.clearHeard()
+      heard.current = ''
+      setText('')
+      latest.current.onSubmit(value, latest.current.confidence, false)
+    }, autoSendMs)
+    return () => clearTimeout(timer)
+  }, [isListening, isPaused, transcript, autoSendMs])
 
   // While the microphone listens, the field shows what it hears.
   useEffect(() => {
@@ -65,6 +84,9 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
             {text ? <span className="line-clamp-3">{text}</span>
               : <>{isPaused ? t("Paused while SignSync speaks…") : t("Listening…")}{!isPaused && <ReadingDots />}</>}
           </p>
+          {text && autoSendMs > 0 && !isPaused && (
+            <p className="mt-1 text-sm text-text-2">{t("Sends after a {seconds} s pause", { seconds: String(autoSendMs / 1000) })}</p>
+          )}
         </div>
       ) : (
         <input

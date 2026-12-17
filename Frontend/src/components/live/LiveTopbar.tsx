@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ConfirmDialog from '../shared/ConfirmDialog'
-import { exitStageFullscreen, toggleStageFullscreen, useStageFullscreen } from '../../hooks/useStageFullscreen'
+import { exitStageFullscreen, toggleStageFullscreen, useExitStageFullscreenOnLeave, useStageFullscreen } from '../../hooks/useStageFullscreen'
 import { Clock, Download, LogOut, Maximize, Minimize, Settings } from 'lucide-react'
 import Button from '../shared/Button'
 import { useSessionStore } from '../../store/sessionStore'
@@ -38,7 +38,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
   const fullscreen = useStageFullscreen()
   const [confirmEnd, setConfirmEnd] = useState(false)
   // Leaving Live ends full screen, so other pages get their sidebar back.
-  useEffect(() => exitStageFullscreen, [])
+  useExitStageFullscreenOnLeave()
 
   function handleEnd() {
     exitStageFullscreen()

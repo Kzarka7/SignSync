@@ -150,3 +150,12 @@ test('fingerspelled words: OK reads "Okay"; letters at signing pace stay one wor
   assert.deepEqual([...decode('B A Y O T', {}, 2400).labels], ['FS:BAYOT'])
   assert.equal(sentence('POSS-1 NAME V I C'), 'My name is Vic.')
 })
+
+// Owner camera test 2026-12-14: H inside a spelled name was read as THURSDAY, HOW alone became "How are you?",
+// and O K stayed two letters. The H case is covered above (doubtful THURSDAY between letters).
+test('O K reads as okay and HOW alone stays a question word', () => {
+  const finished = text => decodeSigns(signs(text, 2400), {}, { allowDrops: true }).labels.join(' ')
+  assert.equal(finished('O@.9987 K@.9445'), 'FS:OK')
+  assert.equal(finished('IX-1pl@1 NO@.9949 O@.9907 K@.9918'), 'IX-1pl NO FS:OK')
+  assert.equal(finished('HOW@.9999'), 'HOW')
+})

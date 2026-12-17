@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 // Live's full screen: the stage takes the whole window (App.tsx hides the
 // sidebar) and the browser goes full screen when it allows it. The app-side
@@ -41,6 +41,17 @@ export function enterStageFullscreen() {
 
 export function exitStageFullscreen() {
   if (on) toggleStageFullscreen()
+}
+
+// Leaving Live ends full screen, so other pages get their sidebar back. The exit waits a tick: React's
+// StrictMode (development) unmounts and remounts Live straight away, and an immediate exit there undid the full
+// screen that Begin conversation had just turned on (owner 2026-12-17). A remount cancels the pending exit.
+let pendingExit: ReturnType<typeof setTimeout> | null = null
+export function useExitStageFullscreenOnLeave() {
+  useEffect(() => {
+    if (pendingExit) { clearTimeout(pendingExit); pendingExit = null }
+    return () => { pendingExit = setTimeout(() => { pendingExit = null; exitStageFullscreen() }, 0) }
+  }, [])
 }
 
 export function useStageFullscreen() {
