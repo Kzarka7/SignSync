@@ -6,6 +6,7 @@ import Dropdown from '../shared/Dropdown'
 import SettingRow from './SettingRow'
 import Toggle from './Toggle'
 import { getSpeechSynthesisService } from '../../services/speech/speechSynthesisService'
+import { serverSpeechStatus, type ServerSpeechStatus } from '../../services/speech/speechEngine'
 import { pickVoice, SPEECH_LANG_TAGS, voicesForLanguage } from '../../services/speech/speechVoices'
 import {
   getSpeechOutputSettings, SPEECH_LANGUAGES, SpeechLanguage,
@@ -33,6 +34,15 @@ export default function SpeechOutputSettings() {
     return service.onVoicesChanged(refresh)
   }, [service])
   useEffect(() => () => service.cancel(), [service])
+
+  const whisper = settings.speechEngine === 'whisper'
+  const [server, setServer] = useState<ServerSpeechStatus | null>(null)
+  useEffect(() => {
+    if (!whisper) return
+    let live = true
+    void serverSpeechStatus().then(status => { if (live) setServer(status) })
+    return () => { live = false }
+  }, [whisper])
 
   const language = settings.language
   const key = voiceSettingKey(language)
@@ -104,6 +114,15 @@ export default function SpeechOutputSettings() {
               options={SPEECH_LANGUAGES.map((l) => ({ label: t(l.label), value: l.value }))}
             />
           }
+        />
+        <SettingRow
+          label={t('Use Whisper for speech to text')}
+          description={!whisper ? t("Off: the browser's speech recognition, online while there is internet.")
+            : server === null ? t('Checking Whisper…')
+            : server.available ? t('On: Whisper on this computer turns speech into text. Works offline; the audio never leaves it.')
+            : t('On, but Whisper is not set up on the SignSync server. Run scripts/install-offline-speech.ps1.')}
+          control={<Toggle label={t('Use Whisper for speech to text')} checked={whisper}
+            onChange={(v) => setSettings(updateSpeechOutputSettings({ speechEngine: v ? 'whisper' : 'auto' }))} />}
         />
         <div className="pt-4">
           <Button type="button" size="sm" onClick={test} disabled={!supported}>

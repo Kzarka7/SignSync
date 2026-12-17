@@ -1,7 +1,7 @@
 import type { TranscriptUpdate } from '../../types/speech'
 import { API_BASE_URL } from '../api/client'
 import { createSpeechRecognitionService, type ISpeechRecognitionService } from './speechRecognitionService'
-import { getSpeechOutputSettings, SPEECH_INPUT_TAGS, type SpeechLanguage } from './speechOutputSettings'
+import { getSpeechOutputSettings, SPEECH_INPUT_TAGS, type SpeechEngine, type SpeechLanguage } from './speechOutputSettings'
 
 // Offline speech-to-text (owner 2026-12-17, "2026-12-17 Live reply, mirror, full screen, distance").
 // Which engine turns the Live microphone into text:
@@ -128,13 +128,17 @@ export interface EngineChoice { kind: EngineKind | null; reason?: string }
 
 // The engine for this start. Pure apart from the two status checks, so it can be tested.
 export async function chooseEngine(language: SpeechLanguage, options: {
-  engine?: 'auto' | 'local'; online?: boolean
+  engine?: SpeechEngine; online?: boolean
   onDevice?: (language: SpeechLanguage) => Promise<OnDeviceStatus>
   server?: () => Promise<ServerSpeechStatus>
 } = {}): Promise<EngineChoice> {
   const engine = options.engine ?? getSpeechOutputSettings().speechEngine
   const online = options.online ?? (typeof navigator === 'undefined' || navigator.onLine !== false)
-  if (engine === 'auto' && online) return { kind: 'online' }
+  if (engine === 'whisper') {
+    const server = await (options.server ?? serverSpeechStatus)()
+    return server.available ? { kind: 'server' } : { kind: null, reason: server.reason }
+  }
+  if (online) return { kind: 'online' }
   if ((await (options.onDevice ?? onDeviceStatus)(language)) === 'available') return { kind: 'on-device' }
   const server = await (options.server ?? serverSpeechStatus)()
   if (server.available) return { kind: 'server' }

@@ -21,7 +21,9 @@ export interface SpeechOutputSettings {
   // online recognition while there is internet, this computer when there isn't. 'local': always this computer.
   speechEngine: SpeechEngine
 }
-export type SpeechEngine = 'auto' | 'local'
+// auto: the browser's speech recognition (online, or on-device / Whisper when offline). whisper: always Whisper
+// on the SignSync server (owner 2026-12-17, Settings toggle).
+export type SpeechEngine = 'auto' | 'whisper'
 export type AutoSendMs = 0 | 1500 | 2500 | 4000
 export const AUTO_SEND_DELAYS: readonly AutoSendMs[] = [0, 1500, 2500, 4000]
 
@@ -59,7 +61,8 @@ function sanitize(saved: Partial<SpeechOutputSettings> | null | undefined): Spee
     voiceFil: typeof saved?.voiceFil === 'string' ? saved.voiceFil : null,
     inputLanguage: saved?.inputLanguage === 'en' || saved?.inputLanguage === 'fil' ? saved.inputLanguage : d.inputLanguage,
     autoSendMs: AUTO_SEND_DELAYS.includes(saved?.autoSendMs as AutoSendMs) ? saved!.autoSendMs as AutoSendMs : d.autoSendMs,
-    speechEngine: saved?.speechEngine === 'local' ? 'local' : d.speechEngine,
+    // 'local' (on this computer) was the earlier name for the offline choice.
+    speechEngine: saved?.speechEngine === 'whisper' || (saved?.speechEngine as string) === 'local' ? 'whisper' : d.speechEngine,
   }
 }
 
