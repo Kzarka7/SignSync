@@ -215,3 +215,33 @@ test('without the 3D avatar, signs show as cards and letters on timers', async (
   state = harness.render()
   assert.equal(state.current, 0, 'replay starts again from the first sign')
 })
+
+// Auto-send (owner 2026-12-17): a microphone reply is sent after a pause, and the microphone keeps listening.
+test('auto-send delay defaults to 2.5 s, is saved, and rejects bad values', () => {
+  const storage = memoryStorage()
+  const settings = load('src/services/speech/speechOutputSettings.ts', { localStorage: storage })
+  assert.equal(settings.getSpeechOutputSettings().autoSendMs, 2500)
+  assert.equal(settings.updateSpeechOutputSettings({ autoSendMs: 0 }).autoSendMs, 0)
+  assert.equal(settings.updateSpeechOutputSettings({ autoSendMs: 1234 }).autoSendMs, 2500)
+})
+
+test('clear() forgets the words already heard and keeps listening', () => {
+  const made = []
+  class Recognition { constructor() { made.push(this) } start() {} stop() { this.stopped = true } }
+  const source = fs.readFileSync('src/services/speech/speechRecognitionService.ts', 'utf8').replaceAll('import.meta.env', '({})')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+  const context = { exports: {}, window: { SpeechRecognition: Recognition },
+    require: name => name.endsWith('/speechConfidence') ? load('src/services/speech/speechConfidence.ts') : ({}) }
+  vm.runInNewContext(code, context)
+  const updates = []
+  const service = context.exports.createSpeechRecognitionService()
+  service.start(update => updates.push(update.text))
+  const result = (text, isFinal) => Object.assign([{ transcript: text, confidence: .9 }], { isFinal })
+  const results = [result('hello there', true)]
+  made[0].onresult({ resultIndex: 0, results })
+  service.clear()
+  results.push(result('next one', false))
+  made[0].onresult({ resultIndex: 1, results })
+  same(updates, ['hello there', 'next one'])
+  assert.equal(made[0].stopped, undefined, 'still listening')
+})

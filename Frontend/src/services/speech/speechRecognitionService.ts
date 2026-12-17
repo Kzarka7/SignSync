@@ -17,6 +17,8 @@ export interface ISpeechRecognitionService {
   // already recognized are kept.
   pause(): void
   resume(): void
+  // Forgets the words heard so far and keeps listening (a reply was sent while the microphone stays on).
+  clear(): void
 }
 
 const MOCK_WORDS = ['Please', 'follow', 'me', 'to', 'the', 'triage', 'room.']
@@ -50,6 +52,7 @@ class MockSpeechRecognitionService implements ISpeechRecognitionService {
 
   pause() { this.paused = true }
   resume() { this.paused = false }
+  clear() { this.accumulated = '' }
 }
 
 // Real implementation: wraps the browser's native Web Speech API
@@ -62,6 +65,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private finalConfidences: number[] = []
   private manuallyStopped = false
   private paused = false
+  // Results before this index were already sent (clear); the engine's result list restarts with the engine.
+  private resultsSeen = 0
+  private skipBefore = 0
 
   constructor(private readonly lang: string) {}
 
@@ -98,8 +104,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       if (this.paused) return
 
       let interimTranscript = ''
+      this.resultsSeen = event.results.length
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i = Math.max(event.resultIndex, this.skipBefore); i < event.results.length; i++) {
         const result = event.results[i]
         if (result.isFinal) {
           this.finalTranscript += `${result[0].transcript} `
@@ -128,6 +135,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // continuous = true. Restart automatically unless the user
       // actually pressed stop.
       if (!this.manuallyStopped) {
+        this.resultsSeen = 0
+        this.skipBefore = 0
         recognition.start()
       }
     }
@@ -144,6 +153,12 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
 
   pause() { this.paused = true }
   resume() { this.paused = false }
+
+  clear() {
+    this.finalTranscript = ''
+    this.finalConfidences = []
+    this.skipBefore = this.resultsSeen
+  }
 }
 
 // `lang` is a BCP-47 tag: 'en-US' (default) or 'fil-PH' (see SPEECH_INPUT_TAGS).

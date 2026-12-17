@@ -4,7 +4,7 @@ import { Volume2, VolumeX, X } from 'lucide-react'
 import type { SpeechSynthesisState } from '../../hooks/useSpeechSynthesis'
 import type { AvatarSpeedSetting } from '../../services/appPreferences'
 import { AVATAR_SPEEDS } from '../../hooks/useAvatarRenderer'
-import { SPEECH_LANGUAGES, SPEECH_RATES, type SpeechLanguage } from '../../services/speech/speechOutputSettings'
+import { AUTO_SEND_DELAYS, SPEECH_LANGUAGES, SPEECH_RATES, updateSpeechOutputSettings, type SpeechLanguage } from '../../services/speech/speechOutputSettings'
 import { Segmented, speedOptions } from './LiveControls'
 import Button from '../shared/Button'
 import Toggle from '../settings/Toggle'
@@ -104,6 +104,14 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           <div className={row}>
             <p className="font-semibold text-ink">{t("Avatar speed")}</p>
             <Segmented label={t("Avatar speed")} options={speedOptions(AVATAR_SPEEDS)} value={avatarSpeed} onChange={onAvatarSpeed} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Auto-send speech")}</p>
+              <p className="text-sm text-text-2">{t("Sends what the microphone heard after this long without new words. The microphone stays on.")}</p>
+            </div>
+            <Segmented label={t("Auto-send speech")} value={settings.autoSendMs} onChange={autoSendMs => updateSpeechOutputSettings({ autoSendMs })}
+              options={AUTO_SEND_DELAYS.map(ms => ({ value: ms, label: ms ? `${ms / 1000} s` : t("Off") }))} />
           </div>
           <div className="py-3">
             <p className="font-semibold text-ink">{t("Recognition")}</p>
