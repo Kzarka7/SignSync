@@ -1,0 +1,18 @@
+{
+  "about": "Manifest for one recording of Recognition Tests/test-list-v1.md (runs A-D). Copy it, set root to that day's folder, and list each run's export files in recording order. Then: node --max-old-space-size=12288 scripts/scoreRecognition.cjs scripts/recognition-tests/<copy>.json --markdown result.md",
+  "root": "C:/Users/johng/Downloads/Recognition Tests/YYYY-MM-DD",
+  "groups": [
+    { "name": "Run A single signs", "signer": "P1", "kind": "drill",
+      "intended": { "list": ["IX-3","IX-2pl","IX-3pl","POSS-3","POSS-3pl","POSS-2pl","IX-1","IX-1pl","SORRY","POSS-2","GOOD_MORNING","COMMUNICATION","NUMBER","DRINK","LEARN","SLOW","TWO","V","R","U","RIGHT","X","W","Y","LEFT","L","CANT","CORRECT","GOOD","MONEY","THANK_YOU","MAYBE","SATURDAY","PERSON","WHY","STUDENT","SICK"], "repeat": 3 },
+      "files": [] },
+    { "name": "Run B sentences with pauses", "signer": "P1", "kind": "sentences", "style": "pauses",
+      "intended": "GOOD_MORNING HOW CAN IX-1 HELP IX-2 | IX-1 NEED HELP | POSS-2 NAME WHAT | IX-1 DEAF | IX-2 GO WHERE | IX-1 GO SCHOOL | IX-2 SAD WHY | IX-1 NO GOOD SICK | CAN IX-2 HELP IX-1 | IX-1 CAN HELP IX-2 | WHAT IX-2 WANT | IX-1 WANT WATER | WHEN IX-2 COME | TOMORROW IX-1 COME | IX-2 COME WHERE | IX-1 COME SCHOOL | IX-2 STUDENT | YES IX-1 STUDENT | THANK_YOU HELP | WELCOME",
+      "files": [] },
+    { "name": "Run C sentences fluent", "signer": "P1", "kind": "sentences", "style": "fluent",
+      "intended": "GOOD_MORNING HOW CAN IX-1 HELP IX-2 | IX-1 NEED HELP | POSS-2 NAME WHAT | IX-1 DEAF | IX-2 GO WHERE | IX-1 GO SCHOOL | IX-2 SAD WHY | IX-1 NO GOOD SICK | CAN IX-2 HELP IX-1 | IX-1 CAN HELP IX-2 | WHAT IX-2 WANT | IX-1 WANT WATER | WHEN IX-2 COME | TOMORROW IX-1 COME | IX-2 COME WHERE | IX-1 COME SCHOOL | IX-2 STUDENT | YES IX-1 STUDENT | THANK_YOU HELP | WELCOME",
+      "files": [] },
+    { "name": "Run D repeats and fingerspelling", "signer": "P1", "kind": "sentences", "style": "fluent",
+      "intended": "R R | O O | FOUR FOUR | C F C | POSS-1 POSS-1 | THANK_YOU THANK_YOU | NO NO | POSS-1 NAME J O H N | IX-1 DEAF M A R I A",
+      "files": [] }
+  ]
+}

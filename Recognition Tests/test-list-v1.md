@@ -11,10 +11,31 @@ Record the same test after every update, so the scores can be compared ([[2026-1
 - **Saving:** after each run, **Stop → Export** and save the file into `Downloads/Recognition Tests/<date>/`. Put the run letter at the start of the name, e.g. `A signsync-camera-diagnostics-….json`.
 - **Mistakes:** if you sign something by mistake, keep going. Note it in the file name, e.g. `A (signed GO twice) signsync-….json`.
 
-## Run A: single signs (~8 min)
-Each sign **3 times**, hands down between each try, in this order:
+## Run A: single signs (~9 min)
+The 37 signs most often misread in the 12-10 to 12-15 recordings, on either scoreboard (see [[2026-12-17 Sign Recognition Improvement Plan]], Baseline). Look-alikes sit next to each other.
 
-RUN_A_LIST
+Sign each one **3 times in a row** (hands down between tries), then go to the next. Read across each line, top to bottom:
+
+1. IX-3 · IX-2pl · IX-3pl
+2. POSS-3 · POSS-3pl · POSS-2pl
+3. IX-1 · IX-1pl · SORRY
+4. POSS-2 · GOOD_MORNING
+5. COMMUNICATION · NUMBER · DRINK
+6. LEARN · SLOW
+7. TWO · V
+8. R · U · RIGHT
+9. X · W · Y
+10. LEFT · L
+11. CANT · CORRECT
+12. GOOD · MONEY
+13. THANK_YOU · MAYBE
+14. SATURDAY · PERSON
+15. WHY · STUDENT · SICK
+
+So it starts IX-3, IX-3, IX-3, IX-2pl, IX-2pl, IX-2pl, IX-3pl … Split it into two exports if you need a break (export after line 8, then go on).
+
+The same list in scorer form, for the manifest's `intended`:
+`{ "list": ["IX-3","IX-2pl","IX-3pl","POSS-3","POSS-3pl","POSS-2pl","IX-1","IX-1pl","SORRY","POSS-2","GOOD_MORNING","COMMUNICATION","NUMBER","DRINK","LEARN","SLOW","TWO","V","R","U","RIGHT","X","W","Y","LEFT","L","CANT","CORRECT","GOOD","MONEY","THANK_YOU","MAYBE","SATURDAY","PERSON","WHY","STUDENT","SICK"], "repeat": 3 }`
 
 ## Run B: sentences with pauses (~5 min)
 Each line once, with a short rest between signs and hands down between lines:

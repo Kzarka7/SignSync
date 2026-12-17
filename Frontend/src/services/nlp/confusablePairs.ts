@@ -34,6 +34,13 @@ export const CONFUSABLE_PAIRS: readonly (readonly [string, string])[] = [
   ['KNOW', 'SICK'], ['DONT_KNOW', 'SICK'],
   // Live 12-15: HOW CAN I HELP YOU read HELP as TEN (99.4%) every time; the 12-13 drills read TOMORROW and TUESDAY as TEN.
   ['HELP', 'TEN'],
+  // Phase 2.1 confusion audit ("2026-12-17 Sign Recognition Improvement Plan", Recognition Tests/confusion-pairs.json):
+  // the owner's 19 recordings 12-10..12-15 replayed at 90%/50 ms on the deployed model and on fold 0 (never saw the
+  // owner). Pairs misread at least 4 times over both boards, or 3 on one, that were not listed yet.
+  ['IX-3', 'IX-3pl'], ['POSS-2pl', 'POSS-3pl'], ['IX-1pl', 'IX-3'], ['MAYBE', 'THANK_YOU'], ['W', 'X'], ['X', 'Y'],
+  ['PERSON', 'SATURDAY'], ['R', 'RIGHT'], ['GRANDMOTHER', 'GRANDPARENTS'], ['DRINK', 'WELCOME'], ['SLOW', 'W'],
+  ['MONDAY', 'YES'], ['IX-3pl', 'Z'], ['GOOD_MORNING', 'POSS-2'], ['COMMUNICATION', 'DRINK'], ['LEARN', 'SLOW'],
+  ['DRINK', 'NUMBER'],
 ]
 
 const partners = new Map<string, Set<string>>()

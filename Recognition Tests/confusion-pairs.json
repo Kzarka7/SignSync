@@ -1,0 +1,513 @@
+{
+ "about": "Phase 2.1 confusion audit (2026-12-17 Sign Recognition Improvement Plan). Source: Recognition Tests/results/2026-12-17 baseline 90-50.json, the owner's 19 recordings 12-10..12-15 replayed at 90%/50 ms. deployed = lab-joint-v3-all; heldout = fold 0 (never saw the owner). Pairs listed: at least 4 misreads over both boards, or 3 on one. inDecoder: listed in Frontend/src/services/nlp/confusablePairs.ts.",
+ "settings": {
+  "minimumConfidence": 0.9,
+  "acceptanceMs": 50
+ },
+ "top10": [
+  "IX-3 / IX-3pl",
+  "POSS-2pl / POSS-3pl",
+  "R / U",
+  "IX-2pl / IX-3pl",
+  "CANT / CORRECT",
+  "POSS-3 / POSS-3pl",
+  "TWO / V",
+  "IX-2pl / IX-3",
+  "L / LEFT",
+  "IX-1pl / IX-3"
+ ],
+ "pairs": [
+  {
+   "pair": [
+    "IX-3",
+    "IX-3pl"
+   ],
+   "deployed": 2,
+   "heldout": 8,
+   "directions": {
+    "IX-3→IX-3pl": 2,
+    "IX-3pl→IX-3": 8
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (second)",
+    "12-12 IX/POSS drill",
+    "12-10 IX/POSS drill (first)",
+    "12-13 IX/POSS drill"
+   ],
+   "total": 10,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "POSS-2pl",
+    "POSS-3pl"
+   ],
+   "deployed": 5,
+   "heldout": 4,
+   "directions": {
+    "POSS-3pl→POSS-2pl": 8,
+    "POSS-2pl→POSS-3pl": 1
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-10 IX/POSS drill (second)"
+   ],
+   "total": 9,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "R",
+    "U"
+   ],
+   "deployed": 2,
+   "heldout": 6,
+   "directions": {
+    "R→U": 8
+   },
+   "recordings": [
+    "12-13 letters drill",
+    "12-10 letters drill"
+   ],
+   "total": 8,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-2pl",
+    "IX-3pl"
+   ],
+   "deployed": 4,
+   "heldout": 4,
+   "directions": {
+    "IX-3pl→IX-2pl": 6,
+    "IX-2pl→IX-3pl": 2
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-10 IX/POSS drill (second)",
+    "12-12 IX/POSS drill",
+    "12-13 IX/POSS drill"
+   ],
+   "total": 8,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "CANT",
+    "CORRECT"
+   ],
+   "deployed": 2,
+   "heldout": 4,
+   "directions": {
+    "CANT→CORRECT": 6
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 6,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "POSS-3",
+    "POSS-3pl"
+   ],
+   "deployed": 3,
+   "heldout": 3,
+   "directions": {
+    "POSS-3pl→POSS-3": 5,
+    "POSS-3→POSS-3pl": 1
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (second)",
+    "12-13 IX/POSS drill"
+   ],
+   "total": 6,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "TWO",
+    "V"
+   ],
+   "deployed": 3,
+   "heldout": 3,
+   "directions": {
+    "TWO→V": 6
+   },
+   "recordings": [
+    "12-13 signs drill"
+   ],
+   "total": 6,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-2pl",
+    "IX-3"
+   ],
+   "deployed": 4,
+   "heldout": 2,
+   "directions": {
+    "IX-3→IX-2pl": 4,
+    "IX-2pl→IX-3": 2
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-10 IX/POSS drill (second)",
+    "12-13 IX/POSS drill",
+    "12-12 IX/POSS drill"
+   ],
+   "total": 6,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "L",
+    "LEFT"
+   ],
+   "deployed": 1,
+   "heldout": 4,
+   "directions": {
+    "LEFT→L": 5
+   },
+   "recordings": [
+    "12-13 signs drill",
+    "12-10 signs drill",
+    "12-12 THANK_YOU and LEFT"
+   ],
+   "total": 5,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-1pl",
+    "IX-3"
+   ],
+   "deployed": 2,
+   "heldout": 3,
+   "directions": {
+    "IX-3→IX-1pl": 2,
+    "IX-1pl→IX-3": 3
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-10 IX/POSS drill (second)",
+    "12-12 IX/POSS drill"
+   ],
+   "total": 5,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-1",
+    "IX-1pl"
+   ],
+   "deployed": 4,
+   "heldout": 1,
+   "directions": {
+    "IX-1→IX-1pl": 3,
+    "IX-1pl→IX-1": 2
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-12 IX/POSS drill",
+    "12-10 IX/POSS drill (second)"
+   ],
+   "total": 5,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-1pl",
+    "SORRY"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "IX-1pl→SORRY": 1,
+    "SORRY→IX-1pl": 3
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "GOOD",
+    "MONEY"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "GOOD→MONEY": 4
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "MAYBE",
+    "THANK_YOU"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "THANK_YOU→MAYBE": 4
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "W",
+    "X"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "X→W": 4
+   },
+   "recordings": [
+    "12-13 letters drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "X",
+    "Y"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "Y→X": 4
+   },
+   "recordings": [
+    "12-13 letters drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "PERSON",
+    "SATURDAY"
+   ],
+   "deployed": 0,
+   "heldout": 4,
+   "directions": {
+    "SATURDAY→PERSON": 4
+   },
+   "recordings": [
+    "12-13 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-2",
+    "IX-3"
+   ],
+   "deployed": 1,
+   "heldout": 3,
+   "directions": {
+    "IX-3→IX-2": 1,
+    "IX-2→IX-3": 3
+   },
+   "recordings": [
+    "12-13 IX/POSS drill",
+    "12-10 IX/POSS drill (second)"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "R",
+    "RIGHT"
+   ],
+   "deployed": 1,
+   "heldout": 3,
+   "directions": {
+    "RIGHT→R": 4
+   },
+   "recordings": [
+    "12-13 signs drill",
+    "12-10 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "GRANDMOTHER",
+    "GRANDPARENTS"
+   ],
+   "deployed": 2,
+   "heldout": 2,
+   "directions": {
+    "GRANDMOTHER→GRANDPARENTS": 4
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "DRINK",
+    "WELCOME"
+   ],
+   "deployed": 2,
+   "heldout": 2,
+   "directions": {
+    "WELCOME→DRINK": 3,
+    "DRINK→WELCOME": 1
+   },
+   "recordings": [
+    "12-10 signs drill"
+   ],
+   "total": 4,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "SLOW",
+    "W"
+   ],
+   "deployed": 0,
+   "heldout": 3,
+   "directions": {
+    "SLOW→W": 3
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "MONDAY",
+    "YES"
+   ],
+   "deployed": 0,
+   "heldout": 3,
+   "directions": {
+    "YES→MONDAY": 3
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "IX-3pl",
+    "Z"
+   ],
+   "deployed": 3,
+   "heldout": 0,
+   "directions": {
+    "IX-3pl→Z": 2,
+    "Z→IX-3pl": 1
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)",
+    "12-13 letters drill",
+    "12-13 IX/POSS drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "GOOD_MORNING",
+    "POSS-2"
+   ],
+   "deployed": 3,
+   "heldout": 0,
+   "directions": {
+    "POSS-2→GOOD_MORNING": 3
+   },
+   "recordings": [
+    "12-10 IX/POSS drill (first)"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "COMMUNICATION",
+    "DRINK"
+   ],
+   "deployed": 3,
+   "heldout": 0,
+   "directions": {
+    "COMMUNICATION→DRINK": 3
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "LEARN",
+    "SLOW"
+   ],
+   "deployed": 3,
+   "heldout": 0,
+   "directions": {
+    "LEARN→SLOW": 3
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  },
+  {
+   "pair": [
+    "DRINK",
+    "NUMBER"
+   ],
+   "deployed": 3,
+   "heldout": 0,
+   "directions": {
+    "NUMBER→DRINK": 3
+   },
+   "recordings": [
+    "12-10 signs drill",
+    "12-13 signs drill"
+   ],
+   "total": 3,
+   "inDecoder": true
+  }
+ ]
+}
