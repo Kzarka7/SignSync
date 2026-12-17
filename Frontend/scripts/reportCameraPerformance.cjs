@@ -1,0 +1,112 @@
+// Camera frame rate and timing of Live / Recognition Lab camera exports, one column per run
+// ("2026-12-17 Live Function Improvement Plan", C2).
+//
+//   node scripts/reportCameraPerformance.cjs <export.json | folder> [...] [--json report.json]
+//
+// From the export's cameraPerformance block: capture, detection input, delegates, thread, processed and browser fps,
+// hand ms per frame, pose ms per run (pose runs on every poseStride-th frame), slowest frame processing.
+// From the recorded frames: fps with 0, 1 and 2 hands detected, fps while signing (inside a gesture segment) and at
+// rest, and the longest gaps between processed frames. Battery and GPU name are shown when the export has them (C1).
+// Local developer tooling: reads exports, changes nothing.
+const fs = require('node:fs')
+const path = require('node:path')
+
+function exportFiles(inputs) {
+  return inputs.flatMap(input => fs.statSync(input).isDirectory()
+    ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
+}
+
+// fps over the frames for which `pick(frame)` holds: frames / the time each took to arrive after the one before.
+function fpsWhere(frames, pick) {
+  let count = 0, ms = 0
+  for (let i = 1; i < frames.length; i++) {
+    if (!pick(frames[i], i)) continue
+    count++; ms += frames[i].timestamp - frames[i - 1].timestamp
+  }
+  return ms > 0 ? +(count / (ms / 1000)).toFixed(1) : null
+}
+
+// Measures one export (pure; tested in tests/reportCameraPerformance.test.cjs).
+function measure(data) {
+  const camera = data.cameraPerformance ?? {}
+  const frames = data.frames ?? []
+  const order = data.featureOrder ?? []
+  const left = order.indexOf('leftHand.present'), right = order.indexOf('rightHand.present')
+  const hands = frame => (left >= 0 && frame.features?.[left] === 1 ? 1 : 0) + (right >= 0 && frame.features?.[right] === 1 ? 1 : 0)
+  const starts = (data.segmentationEvents ?? []).filter(e => e.type === 'start')
+  const spans = starts.map(s => [s.timestampMs, (data.segmentationEvents ?? []).find(e => e.type !== 'start' && e.segmentId === s.segmentId)?.timestampMs ?? Infinity])
+  const signing = frame => spans.some(([a, b]) => frame.timestamp >= a && frame.timestamp <= b)
+  const gaps = frames.slice(1).map((frame, i) => ({ atMs: Math.round(frame.timestamp), gapMs: +(frame.timestamp - frames[i].timestamp).toFixed(1) }))
+    .sort((a, b) => b.gapMs - a.gapMs).slice(0, 5)
+  const average = camera.averageMs ?? {}
+  const durationMs = frames.length > 1 ? frames.at(-1).timestamp - frames[0].timestamp : 0
+  return {
+    capture: camera.capture ? `${camera.capture.width}×${camera.capture.height} at ${camera.capture.configuredFps} fps` : null,
+    detection: camera.detectionInput ? `${camera.detectionInput.width}×${camera.detectionInput.height} (${camera.detectionInput.mode})` : null,
+    delegates: camera.handDelegate || camera.poseDelegate ? `hand ${camera.handDelegate ?? '?'}, pose ${camera.poseDelegate ?? '?'}` : null,
+    thread: camera.inferenceThread ?? null,
+    landmarkMode: camera.landmarkMode ?? null,
+    battery: camera.battery ?? data.battery ?? null,
+    gpu: camera.gpuRenderer ?? camera.gpu ?? data.gpuRenderer ?? null,
+    handCapacity: camera.handCapacity ?? null,
+    frames: frames.length,
+    durationS: +(durationMs / 1000).toFixed(1),
+    browserFps: camera.browserPresentedFps ?? null,
+    processedFps: camera.processedFps ?? (durationMs > 0 ? +((frames.length - 1) / (durationMs / 1000)).toFixed(2) : null),
+    handMs: average.handMs ?? null,
+    posePerRunMs: average.poseMs !== undefined && camera.poseStride ? +(average.poseMs * camera.poseStride).toFixed(1) : null,
+    totalMs: average.totalMs ?? null,
+    slowestProcessingMs: camera.maxProcessingMs ?? null,
+    fpsByHands: [0, 1, 2].map(n => fpsWhere(frames, frame => hands(frame) === n)),
+    framesByHands: [0, 1, 2].map(n => frames.filter(frame => hands(frame) === n).length),
+    fpsSigning: spans.length ? fpsWhere(frames, signing) : null,
+    fpsRest: spans.length ? fpsWhere(frames, frame => !signing(frame)) : null,
+    longestGaps: gaps,
+  }
+}
+
+function table(runs) {
+  const show = v => v === null || v === undefined ? '–' : typeof v === 'object' ? JSON.stringify(v) : String(v)
+  const rows = [
+    ['Camera', r => r.capture],
+    ['Detection input', r => r.detection],
+    ['Delegates / thread', r => [r.delegates, r.thread].filter(Boolean).join(', ') || null],
+    ['Battery', r => r.battery],
+    ['GPU (browser)', r => r.gpu],
+    ['Frames / seconds', r => `${r.frames} / ${r.durationS}`],
+    ['Browser fps', r => r.browserFps],
+    ['Processed fps', r => r.processedFps],
+    ['Hand model ms/frame', r => r.handMs],
+    ['Pose ms per run', r => r.posePerRunMs],
+    ['Slowest frame ms', r => r.slowestProcessingMs],
+    ['fps 0 / 1 / 2 hands', r => r.fpsByHands.map(show).join(' / ')],
+    ['frames 0 / 1 / 2 hands', r => r.framesByHands.join(' / ')],
+    ['fps signing / rest', r => `${show(r.fpsSigning)} / ${show(r.fpsRest)}`],
+    ['Longest frame gaps ms', r => r.longestGaps.slice(0, 3).map(g => `${Math.round(g.gapMs)}@${(g.atMs / 1000).toFixed(1)}s`).join(' ')],
+  ]
+  const width = 26
+  const columns = runs.map(r => r.name)
+  const colWidth = Math.max(24, ...runs.flatMap(r => rows.map(([, get]) => show(get(r)).length))) + 2
+  const lines = [''.padEnd(width) + columns.map(c => c.padEnd(colWidth)).join('')]
+  for (const [label, get] of rows) lines.push(label.padEnd(width) + runs.map(r => show(get(r)).padEnd(colWidth)).join(''))
+  return lines.join('\n')
+}
+
+function main() {
+  const argv = process.argv.slice(2)
+  const jsonAt = argv.indexOf('--json')
+  const json = jsonAt >= 0 ? argv[jsonAt + 1] : null
+  const inputs = argv.filter((_, i) => jsonAt < 0 || (i !== jsonAt && i !== jsonAt + 1))
+  const files = exportFiles(inputs)
+  if (!files.length) { console.error('Usage: node scripts/reportCameraPerformance.cjs <export.json | folder> [...] [--json report.json]'); process.exit(1) }
+  const runs = files.map(file => {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''))
+    const name = path.basename(file).replace(/^signsync-camera-diagnostics-|\.json$/g, '').replace(/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d).*/, '$1 $2:$3')
+    return { name, file: path.basename(file), ...measure(data) }
+  })
+  console.log(table(runs))
+  if (json) fs.writeFileSync(json, JSON.stringify(runs, null, 1))
+}
+
+module.exports = { measure, fpsWhere }
+if (require.main === module) main()
