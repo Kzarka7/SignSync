@@ -81,6 +81,16 @@ class JointV3ModeTests(unittest.TestCase):
         self.assertEqual(letters['label'], 'C')
         self.assertNotIn('familyBest', letters)
 
+    def test_held_out_modes_are_hidden_scoring_modes(self):
+        self.assertEqual(joint.HELD_OUT_MODES, {'lab-joint-v3-all-heldout-p1': 0, 'lab-joint-v3-all-heldout-p2': 1,
+                                                'lab-joint-v3-all-heldout-p3': 2, 'lab-joint-v3-all-heldout-p4': 3})
+        for mode in joint.HELD_OUT_MODES:
+            self.assertEqual(LAB_EXPERIMENTS[mode], joint.MODEL_GROUP)
+            self.assertNotIn(mode, HAND_SWAPPED_TRAINING)
+        frontend = Path(__file__).resolve().parents[2] / 'Frontend' / 'src'
+        shown = [p for p in frontend.rglob('*.ts*') if 'heldout' in p.read_text(encoding='utf-8')]
+        self.assertEqual(shown, [])  # never offered in the Lab's or Live's model lists
+
     def test_no_hands_is_idle(self):
         frames = [{**f, 'features': [0.] * 164} for f in FRAMES]
         result = joint.JointV3Recognizer(shared(np.full(139, 1 / 139)), 'lab-joint-v3-signs').predict(
@@ -114,6 +124,22 @@ class JointV3ArtifactTests(unittest.TestCase):
         frames = helper.letter_clip('B')
         self.assertEqual(self.letters.predict(request_for(frames, 'letter-b'))['label'], 'B')
         self.assertEqual(self.all.predict(request_for(frames, 'letter-b-all'))['label'], 'B')
+
+    def test_held_out_fold_scores_like_all_mode(self):
+        held = joint.joint_v3_recognizer(self.root, 'lab-joint-v3-all-heldout-p1')
+        self.assertIsNot(held.shared, self.all.shared)
+        self.assertEqual(held.family, 'all')
+        self.assertAlmostEqual(held.confidence_threshold, self.all.confidence_threshold)
+        self.assertEqual(held.model_id, 'lab-joint-v3-all-heldout-p1-seed42-graph-diagnostics')
+        from test_joint_v2_recognition import JointV2ArtifactTests
+        helper = JointV2ArtifactTests.__new__(JointV2ArtifactTests)
+        helper.root = self.root
+        folder = self.root / 'models' / 'candidates' / joint.MODEL_GROUP / joint.MODEL_NAME
+        helper.metadata = json.loads((folder / 'metadata.json').read_text(encoding='utf-8'))
+        result = held.predict(request_for(helper.letter_clip('B'), 'held-letter-b'))
+        json.dumps(result)
+        self.assertIn('familyBest', result)
+        self.assertIs(joint.joint_v3_recognizer(self.root, 'lab-joint-v3-all-heldout-p1').shared, held.shared)
 
 
 if __name__ == '__main__':
