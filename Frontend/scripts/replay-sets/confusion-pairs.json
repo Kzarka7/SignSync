@@ -1,0 +1,5274 @@
+{
+ "generated": "2026-12-17T14:45:04.820Z",
+ "manifest": "confusion-audit-2026-12.json",
+ "model": "lab-joint-v3-all",
+ "settings": "each export's own minimum confidence and acceptance",
+ "groups": [
+  {
+   "name": "12-10 letters drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+    "signsync-camera-diagnostics-2026-12-10T15-30-46-687Z.json"
+   ],
+   "correct": 122,
+   "wrong": 5,
+   "extra": 5,
+   "missed": 3,
+   "missedSigns": [
+    "R",
+    "R",
+    "S"
+   ],
+   "extraSigns": [
+    "DRINK",
+    "H",
+    "H",
+    "L",
+    "Z"
+   ]
+  },
+  {
+   "name": "12-10 IX/POSS drill (first)",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "correct": 42,
+   "wrong": 18,
+   "extra": 2,
+   "missed": 0,
+   "missedSigns": [],
+   "extraSigns": [
+    "IX-1pl",
+    "GOOD_MORNING"
+   ]
+  },
+  {
+   "name": "12-10 IX/POSS drill (second)",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json"
+   ],
+   "correct": 50,
+   "wrong": 3,
+   "extra": 1,
+   "missed": 7,
+   "missedSigns": [
+    "IX-2",
+    "IX-3",
+    "IX-3",
+    "IX-3",
+    "IX-3pl",
+    "IX-3pl",
+    "POSS-3pl"
+   ],
+   "extraSigns": [
+    "GOOD_MORNING"
+   ]
+  },
+  {
+   "name": "12-10 signs drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+    "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json",
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+    "signsync-camera-diagnostics-2026-12-10T16-47-16-129Z.json"
+   ],
+   "correct": 414,
+   "wrong": 31,
+   "extra": 4,
+   "missed": 55,
+   "missedSigns": [
+    "BAD",
+    "BOY",
+    "DAY",
+    "DAY",
+    "DEAF",
+    "DEAF",
+    "DEAF",
+    "DEAF",
+    "DEAF",
+    "DONT_UNDERSTAND",
+    "DOWN",
+    "GRANDFATHER",
+    "HAVE",
+    "HELLO",
+    "HOW",
+    "HOW",
+    "LEARN",
+    "LEFT",
+    "MAYBE",
+    "MAYBE",
+    "MAYBE",
+    "MAYBE",
+    "MONEY",
+    "MONEY",
+    "PERSON",
+    "RIGHT",
+    "RIGHT",
+    "RIGHT",
+    "RIGHT",
+    "ROOM",
+    "SCHOOL",
+    "SICK",
+    "SICK",
+    "SICK",
+    "SICK",
+    "SICK",
+    "SIX",
+    "SIX",
+    "STOP",
+    "STOP",
+    "STOP",
+    "STOP",
+    "STOP",
+    "TEACHER",
+    "THANK_YOU",
+    "THANK_YOU",
+    "THURSDAY",
+    "TWO",
+    "WANT",
+    "WANT",
+    "WELCOME",
+    "WHERE",
+    "WHERE",
+    "WHICH",
+    "WHY"
+   ],
+   "extraSigns": [
+    "GIRL",
+    "SLOW",
+    "GIRL",
+    "TEN"
+   ]
+  },
+  {
+   "name": "12-12 IX/POSS drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "correct": 42,
+   "wrong": 15,
+   "extra": 1,
+   "missed": 3,
+   "missedSigns": [
+    "IX-1",
+    "IX-1",
+    "POSS-3pl"
+   ],
+   "extraSigns": [
+    "IX-3"
+   ]
+  },
+  {
+   "name": "12-12 THANK_YOU and LEFT",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T13-49-51-314Z.json"
+   ],
+   "correct": 10,
+   "wrong": 0,
+   "extra": 3,
+   "missed": 0,
+   "missedSigns": [],
+   "extraSigns": [
+    "THANK_YOU",
+    "LEFT",
+    "LEFT"
+   ]
+  },
+  {
+   "name": "12-13 letters drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "correct": 120,
+   "wrong": 6,
+   "extra": 1,
+   "missed": 4,
+   "missedSigns": [
+    "Y",
+    "Y",
+    "Y",
+    "Y"
+   ],
+   "extraSigns": [
+    "NINE"
+   ]
+  },
+  {
+   "name": "12-13 IX/POSS drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "correct": 53,
+   "wrong": 6,
+   "extra": 1,
+   "missed": 1,
+   "missedSigns": [
+    "IX-1pl"
+   ],
+   "extraSigns": [
+    "GOOD_MORNING"
+   ]
+  },
+  {
+   "name": "12-13 signs drill",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "correct": 448,
+   "wrong": 41,
+   "extra": 15,
+   "missed": 11,
+   "missedSigns": [
+    "FRIEND",
+    "FRIEND",
+    "FRIEND",
+    "FRIEND",
+    "FRIEND",
+    "GRANDFATHER",
+    "STUDENT",
+    "STUDENT",
+    "STUDENT",
+    "STUDENT",
+    "STUDENT"
+   ],
+   "extraSigns": [
+    "DRINK",
+    "FATHER",
+    "HEARING",
+    "SLOW",
+    "YESTERDAY",
+    "YESTERDAY",
+    "MONDAY",
+    "STUDENT",
+    "STUDENT",
+    "STUDENT",
+    "STUDENT",
+    "YESTERDAY",
+    "W",
+    "PLEASE",
+    "WRONG"
+   ]
+  },
+  {
+   "name": "12-15 IX-2 SAD WHY (4 attempts, the last cut off by hand loss)",
+   "signer": "P1",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-15T02-19-45-526Z.json"
+   ],
+   "correct": 8,
+   "wrong": 0,
+   "extra": 0,
+   "missed": 4,
+   "missedSigns": [
+    "IX-2",
+    "WHY",
+    "SAD",
+    "WHY"
+   ],
+   "extraSigns": []
+  }
+ ],
+ "pairs": [
+  {
+   "intended": "IX-3pl",
+   "recognized": "IX-2pl",
+   "family": "ixposs",
+   "count": 4,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 79.3,
+     "windowMs": [
+      78508,
+      79275
+     ],
+     "score": 0.993,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.993
+      },
+      {
+       "label": "POSS-1pl",
+       "score": 0.007
+      },
+      {
+       "label": "IX-3",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 85.52,
+     "windowMs": [
+      84733,
+      85500
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.999
+      },
+      {
+       "label": "IX-3",
+       "score": 0.001
+      },
+      {
+       "label": "IX-1pl",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 82.64,
+     "windowMs": [
+      81853,
+      82643
+     ],
+     "score": 0.961,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.961
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0.039
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "COMMUNICATION",
+   "recognized": "DRINK",
+   "family": "signs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 118.74,
+     "windowMs": [
+      117728,
+      118703
+     ],
+     "score": 0.965,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.965
+      },
+      {
+       "label": "COMMUNICATION",
+       "score": 0.015
+      },
+      {
+       "label": "NEED",
+       "score": 0.01
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 106.63,
+     "windowMs": [
+      105860,
+      106593
+     ],
+     "score": 0.935,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.935
+      },
+      {
+       "label": "COMMUNICATION",
+       "score": 0.036
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.025
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 114.03,
+     "windowMs": [
+      113441,
+      113994
+     ],
+     "score": 0.937,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.937
+      },
+      {
+       "label": "COMMUNICATION",
+       "score": 0.061
+      },
+      {
+       "label": "GOOD_EVENING",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-1",
+   "recognized": "IX-1pl",
+   "family": "ixposs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 7.69,
+     "windowMs": [
+      6381,
+      7658
+     ],
+     "score": 0.988,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 0.988
+      },
+      {
+       "label": "IX-1",
+       "score": 0.012
+      },
+      {
+       "label": "COME",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 3.43,
+     "windowMs": [
+      2659,
+      3432
+     ],
+     "score": 0.998,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 0.998
+      },
+      {
+       "label": "IX-1",
+       "score": 0.002
+      },
+      {
+       "label": "SORRY",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 5.7,
+     "windowMs": [
+      4854,
+      5647
+     ],
+     "score": 0.989,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 0.989
+      },
+      {
+       "label": "IX-1",
+       "score": 0.011
+      },
+      {
+       "label": "SORRY",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3",
+   "recognized": "IX-1pl",
+   "family": "ixposs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 41.22,
+     "windowMs": [
+      40453,
+      41200
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 1
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 43.64,
+     "windowMs": [
+      42683,
+      43644
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 1
+      },
+      {
+       "label": "IX-1",
+       "score": 0
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 45.48,
+     "windowMs": [
+      44738,
+      45479
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 1
+      },
+      {
+       "label": "IX-1",
+       "score": 0
+      },
+      {
+       "label": "THURSDAY",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "NUMBER",
+   "recognized": "DRINK",
+   "family": "signs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json",
+     "atS": 201.97,
+     "windowMs": [
+      200752,
+      201927
+     ],
+     "score": 0.991,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.991
+      },
+      {
+       "label": "NUMBER",
+       "score": 0.009
+      },
+      {
+       "label": "GOOD_EVENING",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 114.75,
+     "windowMs": [
+      113556,
+      114704
+     ],
+     "score": 0.991,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.991
+      },
+      {
+       "label": "TIRED",
+       "score": 0.007
+      },
+      {
+       "label": "NUMBER",
+       "score": 0.001
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 121.96,
+     "windowMs": [
+      120943,
+      121921
+     ],
+     "score": 0.955,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.955
+      },
+      {
+       "label": "NUMBER",
+       "score": 0.045
+      },
+      {
+       "label": "TIRED",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-2",
+   "recognized": "GOOD_MORNING",
+   "family": "ixposs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 111.2,
+     "windowMs": [
+      110077,
+      111155
+     ],
+     "score": 0.986,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.986
+      },
+      {
+       "label": "HARD_OF_HEARING",
+       "score": 0.01
+      },
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0.002
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 114.84,
+     "windowMs": [
+      114070,
+      114793
+     ],
+     "score": 0.995,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.995
+      },
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0.004
+      },
+      {
+       "label": "POSS-2",
+       "score": 0.001
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 126.35,
+     "windowMs": [
+      125334,
+      126312
+     ],
+     "score": 0.965,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.965
+      },
+      {
+       "label": "POSS-2",
+       "score": 0.019
+      },
+      {
+       "label": "WHO",
+       "score": 0.013
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3pl",
+   "recognized": "POSS-2pl",
+   "family": "ixposs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 202.93,
+     "windowMs": [
+      202161,
+      202902
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "POSS-2pl",
+       "score": 0.999
+      },
+      {
+       "label": "WHO",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 205.79,
+     "windowMs": [
+      204699,
+      205441
+     ],
+     "score": 0.928,
+     "top3": [
+      {
+       "label": "POSS-2pl",
+       "score": 0.928
+      },
+      {
+       "label": "POSS-1pl",
+       "score": 0.043
+      },
+      {
+       "label": "WHO",
+       "score": 0.029
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 212.93,
+     "windowMs": [
+      212178,
+      212908
+     ],
+     "score": 0.998,
+     "top3": [
+      {
+       "label": "POSS-2pl",
+       "score": 0.998
+      },
+      {
+       "label": "WHO",
+       "score": 0.001
+      },
+      {
+       "label": "POSS-1pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "TWO",
+   "recognized": "V",
+   "family": "signs",
+   "count": 3,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 181.97,
+     "windowMs": [
+      181317,
+      181939
+     ],
+     "score": 0.914,
+     "top3": [
+      {
+       "label": "V",
+       "score": 0.914
+      },
+      {
+       "label": "TWO",
+       "score": 0.086
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 198.16,
+     "windowMs": [
+      197485,
+      198121
+     ],
+     "score": 0.978,
+     "top3": [
+      {
+       "label": "V",
+       "score": 0.978
+      },
+      {
+       "label": "TWO",
+       "score": 0.017
+      },
+      {
+       "label": "U",
+       "score": 0.005
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 208.43,
+     "windowMs": [
+      206574,
+      208382
+     ],
+     "score": 0.949,
+     "top3": [
+      {
+       "label": "V",
+       "score": 0.949
+      },
+      {
+       "label": "TWO",
+       "score": 0.051
+      },
+      {
+       "label": "W",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "C",
+   "recognized": "DRINK",
+   "family": "letters",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+     "atS": 39.34,
+     "windowMs": [
+      38718,
+      39336
+     ],
+     "score": 0.974,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.974
+      },
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0.025
+      },
+      {
+       "label": "GOOD_EVENING",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+     "atS": 46.44,
+     "windowMs": [
+      43410,
+      45996
+     ],
+     "score": 0.953,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.953
+      },
+      {
+       "label": "C",
+       "score": 0.047
+      },
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "CANT",
+   "recognized": "CORRECT",
+   "family": "signs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 87.65,
+     "windowMs": [
+      86394,
+      87611
+     ],
+     "score": 0.95,
+     "top3": [
+      {
+       "label": "CORRECT",
+       "score": 0.95
+      },
+      {
+       "label": "CANT",
+       "score": 0.043
+      },
+      {
+       "label": "FRIEND",
+       "score": 0.007
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 78.7,
+     "windowMs": [
+      78018,
+      78660
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "CORRECT",
+       "score": 1
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      },
+      {
+       "label": "CANT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "GRANDMOTHER",
+   "recognized": "GRANDPARENTS",
+   "family": "signs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 176.47,
+     "windowMs": [
+      175708,
+      176467
+     ],
+     "score": 0.936,
+     "top3": [
+      {
+       "label": "GRANDMOTHER",
+       "score": 0.967
+      },
+      {
+       "label": "DRINK",
+       "score": 0.033
+      },
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 145.57,
+     "windowMs": [
+      144914,
+      145531
+     ],
+     "score": 0.969,
+     "top3": [
+      {
+       "label": "GRANDMOTHER",
+       "score": 0.99
+      },
+      {
+       "label": "TIRED",
+       "score": 0.009
+      },
+      {
+       "label": "DRINK",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "HEARING",
+   "recognized": "DRINK",
+   "family": "signs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 245.27,
+     "windowMs": [
+      244325,
+      245273
+     ],
+     "score": 0.949,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.949
+      },
+      {
+       "label": "HEARING",
+       "score": 0.043
+      },
+      {
+       "label": "O",
+       "score": 0.004
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 206.4,
+     "windowMs": [
+      204725,
+      206381
+     ],
+     "score": 0.938,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.938
+      },
+      {
+       "label": "O",
+       "score": 0.025
+      },
+      {
+       "label": "HEARING",
+       "score": 0.024
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3",
+   "recognized": "IX-2pl",
+   "family": "ixposs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 31.73,
+     "windowMs": [
+      29893,
+      31686
+     ],
+     "score": 0.958,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.958
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0.032
+      },
+      {
+       "label": "IX-3",
+       "score": 0.01
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json",
+     "atS": 51.17,
+     "windowMs": [
+      50100,
+      51165
+     ],
+     "score": 0.956,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.956
+      },
+      {
+       "label": "IX-3",
+       "score": 0.024
+      },
+      {
+       "label": "IX-2",
+       "score": 0.016
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3pl",
+   "recognized": "Z",
+   "family": "ixposs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 90.25,
+     "windowMs": [
+      88861,
+      89808
+     ],
+     "score": 0.907,
+     "top3": [
+      {
+       "label": "Z",
+       "score": 0.907
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0.04
+      },
+      {
+       "label": "IX-3",
+       "score": 0.024
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json",
+     "atS": 111.79,
+     "windowMs": [
+      109999,
+      111287
+     ],
+     "score": 0.973,
+     "top3": [
+      {
+       "label": "Z",
+       "score": 0.973
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0.014
+      },
+      {
+       "label": "GO",
+       "score": 0.006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "O",
+   "recognized": "YESTERDAY",
+   "family": "letters",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+     "atS": 208.93,
+     "windowMs": [
+      207083,
+      208906
+     ],
+     "score": 0.911,
+     "top3": [
+      {
+       "label": "YESTERDAY",
+       "score": 0.911
+      },
+      {
+       "label": "O",
+       "score": 0.033
+      },
+      {
+       "label": "NOT_FINE",
+       "score": 0.033
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+     "atS": 212.62,
+     "windowMs": [
+      211582,
+      212582
+     ],
+     "score": 0.962,
+     "top3": [
+      {
+       "label": "YESTERDAY",
+       "score": 0.962
+      },
+      {
+       "label": "NOT_FINE",
+       "score": 0.013
+      },
+      {
+       "label": "O",
+       "score": 0.011
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-1",
+   "recognized": "IX-2pl",
+   "family": "ixposs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 89.66,
+     "windowMs": [
+      88695,
+      89612
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 1
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0
+      },
+      {
+       "label": "IX-3",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 91.8,
+     "windowMs": [
+      90997,
+      91795
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 1
+      },
+      {
+       "label": "HARD_OF_HEARING",
+       "score": 0
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3",
+   "recognized": "POSS-2",
+   "family": "ixposs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 129.03,
+     "windowMs": [
+      127716,
+      128999
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "POSS-2",
+       "score": 0.999
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0
+      },
+      {
+       "label": "FIVE",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 131.21,
+     "windowMs": [
+      130372,
+      131172
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "POSS-2",
+       "score": 1
+      },
+      {
+       "label": "FIVE",
+       "score": 0
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3pl",
+   "recognized": "POSS-3",
+   "family": "ixposs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 187.72,
+     "windowMs": [
+      186961,
+      187695
+     ],
+     "score": 0.995,
+     "top3": [
+      {
+       "label": "POSS-3pl",
+       "score": 0.995
+      },
+      {
+       "label": "POSS-3",
+       "score": 0.005
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json",
+     "atS": 228.91,
+     "windowMs": [
+      228280,
+      228884
+     ],
+     "score": 0.988,
+     "top3": [
+      {
+       "label": "POSS-3pl",
+       "score": 0.988
+      },
+      {
+       "label": "POSS-3",
+       "score": 0.012
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "R",
+   "recognized": "U",
+   "family": "letters",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 262.26,
+     "windowMs": [
+      261057,
+      262264
+     ],
+     "score": 0.922,
+     "top3": [
+      {
+       "label": "U",
+       "score": 0.922
+      },
+      {
+       "label": "R",
+       "score": 0.054
+      },
+      {
+       "label": "UP",
+       "score": 0.024
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 266.88,
+     "windowMs": [
+      266007,
+      266881
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "R",
+       "score": 0.916
+      },
+      {
+       "label": "U",
+       "score": 0.083
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "THANK_YOU",
+   "recognized": "TODAY",
+   "family": "signs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 276.82,
+     "windowMs": [
+      274900,
+      276412
+     ],
+     "score": 0.953,
+     "top3": [
+      {
+       "label": "TODAY",
+       "score": 0.953
+      },
+      {
+       "label": "WHERE",
+       "score": 0.023
+      },
+      {
+       "label": "THANK_YOU",
+       "score": 0.011
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 281.18,
+     "windowMs": [
+      280033,
+      281178
+     ],
+     "score": 0.934,
+     "top3": [
+      {
+       "label": "TODAY",
+       "score": 0.934
+      },
+      {
+       "label": "MAYBE",
+       "score": 0.064
+      },
+      {
+       "label": "GOOD",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "TOMORROW",
+   "recognized": "TEN",
+   "family": "signs",
+   "count": 2,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 157.5,
+     "windowMs": [
+      156717,
+      157498
+     ],
+     "score": 0.933,
+     "top3": [
+      {
+       "label": "TEN",
+       "score": 0.933
+      },
+      {
+       "label": "TOMORROW",
+       "score": 0.066
+      },
+      {
+       "label": "GIRL",
+       "score": 0
+      }
+     ]
+    },
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 159.55,
+     "windowMs": [
+      158460,
+      159546
+     ],
+     "score": 0.968,
+     "top3": [
+      {
+       "label": "TEN",
+       "score": 0.968
+      },
+      {
+       "label": "TOMORROW",
+       "score": 0.032
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "AGAIN",
+   "recognized": "IX-2pl",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 6.95,
+     "windowMs": [
+      5953,
+      6905
+     ],
+     "score": 0.97,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.97
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.021
+      },
+      {
+       "label": "AGAIN",
+       "score": 0.003
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "BAD",
+   "recognized": "THANK_YOU",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 25.33,
+     "windowMs": [
+      24311,
+      25328
+     ],
+     "score": 0.99,
+     "top3": [
+      {
+       "label": "THANK_YOU",
+       "score": 0.99
+      },
+      {
+       "label": "GOOD",
+       "score": 0.009
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "CAN",
+   "recognized": "SATURDAY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 77.37,
+     "windowMs": [
+      76688,
+      77328
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "SATURDAY",
+       "score": 1
+      },
+      {
+       "label": "CAN",
+       "score": 0
+      },
+      {
+       "label": "S",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "CANT",
+   "recognized": "CAN",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-22-23-701Z.json",
+     "atS": 78.2,
+     "windowMs": [
+      77328,
+      78156
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "CAN",
+       "score": 1
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      },
+      {
+       "label": "YES",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "DOWN",
+   "recognized": "DEAF",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 206.67,
+     "windowMs": [
+      206051,
+      206631
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "DEAF",
+       "score": 0.999
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      },
+      {
+       "label": "DOWN",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "DOWN",
+   "recognized": "UNDERSTAND",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 209.67,
+     "windowMs": [
+      208472,
+      209641
+     ],
+     "score": 0.971,
+     "top3": [
+      {
+       "label": "UNDERSTAND",
+       "score": 0.971
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.024
+      },
+      {
+       "label": "DEAF",
+       "score": 0.004
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "EAT",
+   "recognized": "WRONG",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-17-13-649Z.json",
+     "atS": 237.88,
+     "windowMs": [
+      236422,
+      237860
+     ],
+     "score": 0.993,
+     "top3": [
+      {
+       "label": "WRONG",
+       "score": 0.993
+      },
+      {
+       "label": "EAT",
+       "score": 0.007
+      },
+      {
+       "label": "UNDERSTAND",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "FIVE",
+   "recognized": "FINE",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 1.99,
+     "windowMs": [
+      1232,
+      1986
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "FINE",
+       "score": 1
+      },
+      {
+       "label": "POSS-3",
+       "score": 0
+      },
+      {
+       "label": "POSS-2pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "FOUR",
+   "recognized": "FIVE",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 21.43,
+     "windowMs": [
+      20630,
+      21407
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "FIVE",
+       "score": 1
+      },
+      {
+       "label": "WHEN",
+       "score": 0
+      },
+      {
+       "label": "POSS-2",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "GO",
+   "recognized": "GOOD",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 93.72,
+     "windowMs": [
+      92954,
+      93721
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "GOOD",
+       "score": 0.999
+      },
+      {
+       "label": "BAD",
+       "score": 0.001
+      },
+      {
+       "label": "THANK_YOU",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "GOOD_AFTERNOON",
+   "recognized": "TEN",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 120.99,
+     "windowMs": [
+      120178,
+      120939
+     ],
+     "score": 0.944,
+     "top3": [
+      {
+       "label": "TEN",
+       "score": 0.944
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.025
+      },
+      {
+       "label": "IX-3pl",
+       "score": 0.018
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "GOOD_EVENING",
+   "recognized": "GOOD_AFTERNOON",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 140,
+     "windowMs": [
+      138844,
+      139960
+     ],
+     "score": 0.922,
+     "top3": [
+      {
+       "label": "GOOD_AFTERNOON",
+       "score": 0.922
+      },
+      {
+       "label": "DRINK",
+       "score": 0.059
+      },
+      {
+       "label": "GOOD_EVENING",
+       "score": 0.018
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "HARD_OF_HEARING",
+   "recognized": "STUDENT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-27-34-117Z.json",
+     "atS": 211.36,
+     "windowMs": [
+      210170,
+      211319
+     ],
+     "score": 0.975,
+     "top3": [
+      {
+       "label": "STUDENT",
+       "score": 0.975
+      },
+      {
+       "label": "PERSON",
+       "score": 0.02
+      },
+      {
+       "label": "SUNDAY",
+       "score": 0.004
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "HEARING",
+   "recognized": "O",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 209.08,
+     "windowMs": [
+      208136,
+      209081
+     ],
+     "score": 0.946,
+     "top3": [
+      {
+       "label": "O",
+       "score": 0.946
+      },
+      {
+       "label": "HEARING",
+       "score": 0.051
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "HELP",
+   "recognized": "TOMORROW",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 244.95,
+     "windowMs": [
+      244339,
+      244946
+     ],
+     "score": 0.987,
+     "top3": [
+      {
+       "label": "TOMORROW",
+       "score": 0.987
+      },
+      {
+       "label": "HELP",
+       "score": 0.011
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "HOW",
+   "recognized": "WHICH",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 258.5,
+     "windowMs": [
+      257825,
+      258449
+     ],
+     "score": 0.962,
+     "top3": [
+      {
+       "label": "WHICH",
+       "score": 0.962
+      },
+      {
+       "label": "HOW",
+       "score": 0.037
+      },
+      {
+       "label": "SATURDAY",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-1pl",
+   "recognized": "IX-1",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 51.63,
+     "windowMs": [
+      50858,
+      51592
+     ],
+     "score": 0.996,
+     "top3": [
+      {
+       "label": "IX-1",
+       "score": 0.996
+      },
+      {
+       "label": "IX-1pl",
+       "score": 0.004
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-1pl",
+   "recognized": "IX-2pl",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 57.94,
+     "windowMs": [
+      57211,
+      57943
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "IX-2pl",
+       "score": 0.999
+      },
+      {
+       "label": "IX-1pl",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-2pl",
+   "recognized": "IX-1pl",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 51.88,
+     "windowMs": [
+      51061,
+      51837
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "IX-1pl",
+       "score": 1
+      },
+      {
+       "label": "IX-1",
+       "score": 0
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3",
+   "recognized": "IX-2",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json",
+     "atS": 36.92,
+     "windowMs": [
+      36280,
+      36921
+     ],
+     "score": 0.993,
+     "top3": [
+      {
+       "label": "IX-2",
+       "score": 0.993
+      },
+      {
+       "label": "IX-3",
+       "score": 0.006
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3pl",
+   "recognized": "IX-3",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 73.77,
+     "windowMs": [
+      72596,
+      73719
+     ],
+     "score": 0.967,
+     "top3": [
+      {
+       "label": "IX-3",
+       "score": 0.967
+      },
+      {
+       "label": "WHAT",
+       "score": 0.026
+      },
+      {
+       "label": "ONE",
+       "score": 0.005
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "IX-3pl",
+   "recognized": "POSS-1",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 94,
+     "windowMs": [
+      92818,
+      93977
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "PLEASE",
+       "score": 1
+      },
+      {
+       "label": "POSS-1",
+       "score": 0
+      },
+      {
+       "label": "DRINK",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "LEARN",
+   "recognized": "SLOW",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 278.27,
+     "windowMs": [
+      277638,
+      278232
+     ],
+     "score": 0.968,
+     "top3": [
+      {
+       "label": "SLOW",
+       "score": 0.968
+      },
+      {
+       "label": "LEARN",
+       "score": 0.028
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.003
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "LEFT",
+   "recognized": "L",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-45-51-509Z.json",
+     "atS": 297.65,
+     "windowMs": [
+      296648,
+      297655
+     ],
+     "score": 0.991,
+     "top3": [
+      {
+       "label": "L",
+       "score": 0.991
+      },
+      {
+       "label": "LEFT",
+       "score": 0.009
+      },
+      {
+       "label": "WEEK",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "M",
+   "recognized": "MONDAY",
+   "family": "letters",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 202.95,
+     "windowMs": [
+      202340,
+      202947
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "MONDAY",
+       "score": 0.999
+      },
+      {
+       "label": "M",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "MONEY",
+   "recognized": "HARD_OF_HEARING",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json",
+     "atS": 103.2,
+     "windowMs": [
+      102113,
+      102765
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "HARD_OF_HEARING",
+       "score": 0.999
+      },
+      {
+       "label": "GRANDMOTHER",
+       "score": 0.001
+      },
+      {
+       "label": "FINE",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "MONEY",
+   "recognized": "POSS-1pl",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 18.75,
+     "windowMs": [
+      18098,
+      18706
+     ],
+     "score": 0.908,
+     "top3": [
+      {
+       "label": "POSS-1pl",
+       "score": 0.908
+      },
+      {
+       "label": "EAT",
+       "score": 0.062
+      },
+      {
+       "label": "WHO",
+       "score": 0.014
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "MOTHER",
+   "recognized": "KNOW",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 34.66,
+     "windowMs": [
+      34026,
+      34620
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "KNOW",
+       "score": 0.999
+      },
+      {
+       "label": "WHY",
+       "score": 0
+      },
+      {
+       "label": "DONT_KNOW",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "N",
+   "recognized": "M",
+   "family": "letters",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 208.49,
+     "windowMs": [
+      207433,
+      208492
+     ],
+     "score": 0.997,
+     "top3": [
+      {
+       "label": "M",
+       "score": 0.997
+      },
+      {
+       "label": "MONDAY",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "NINE",
+   "recognized": "FRIDAY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 69.1,
+     "windowMs": [
+      68482,
+      69061
+     ],
+     "score": 0.934,
+     "top3": [
+      {
+       "label": "FRIDAY",
+       "score": 0.934
+      },
+      {
+       "label": "NINE",
+       "score": 0.066
+      },
+      {
+       "label": "F",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "PERSON",
+   "recognized": "STUDENT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-34-01-688Z.json",
+     "atS": 236.23,
+     "windowMs": [
+      235259,
+      236230
+     ],
+     "score": 0.958,
+     "top3": [
+      {
+       "label": "STUDENT",
+       "score": 0.958
+      },
+      {
+       "label": "PERSON",
+       "score": 0.039
+      },
+      {
+       "label": "AGAIN",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "PERSON",
+   "recognized": "WITHOUT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 152.37,
+     "windowMs": [
+      151190,
+      152329
+     ],
+     "score": 0.966,
+     "top3": [
+      {
+       "label": "WITHOUT",
+       "score": 0.966
+      },
+      {
+       "label": "PERSON",
+       "score": 0.033
+      },
+      {
+       "label": "WITH",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-1",
+   "recognized": "HARD_OF_HEARING",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 104.74,
+     "windowMs": [
+      103369,
+      104738
+     ],
+     "score": 0.988,
+     "top3": [
+      {
+       "label": "HARD_OF_HEARING",
+       "score": 0.988
+      },
+      {
+       "label": "DRINK",
+       "score": 0.006
+      },
+      {
+       "label": "FINE",
+       "score": 0.003
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-1pl",
+   "recognized": "FIVE",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 147.1,
+     "windowMs": [
+      145398,
+      147069
+     ],
+     "score": 0.998,
+     "top3": [
+      {
+       "label": "FIVE",
+       "score": 0.998
+      },
+      {
+       "label": "WAVE_GREETING",
+       "score": 0.001
+      },
+      {
+       "label": "POSS-3",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-1pl",
+   "recognized": "GOOD_MORNING",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 142.55,
+     "windowMs": [
+      141671,
+      142512
+     ],
+     "score": 0.992,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.992
+      },
+      {
+       "label": "POSS-3pl",
+       "score": 0.007
+      },
+      {
+       "label": "WHO",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-1pl",
+   "recognized": "POSS-3pl",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json",
+     "atS": 150.02,
+     "windowMs": [
+      148885,
+      149989
+     ],
+     "score": 0.993,
+     "top3": [
+      {
+       "label": "POSS-3pl",
+       "score": 0.993
+      },
+      {
+       "label": "POSS-3",
+       "score": 0.007
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-2",
+   "recognized": "POSS-3pl",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 121.2,
+     "windowMs": [
+      119908,
+      121199
+     ],
+     "score": 0.996,
+     "top3": [
+      {
+       "label": "POSS-3pl",
+       "score": 0.996
+      },
+      {
+       "label": "POSS-3",
+       "score": 0.003
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-2pl",
+   "recognized": "POSS-3pl",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json",
+     "atS": 184.39,
+     "windowMs": [
+      183572,
+      184348
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "POSS-3pl",
+       "score": 0.999
+      },
+      {
+       "label": "POSS-3",
+       "score": 0
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3",
+   "recognized": "FIVE",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-16-49-457Z.json",
+     "atS": 131.01,
+     "windowMs": [
+      129199,
+      130987
+     ],
+     "score": 0.996,
+     "top3": [
+      {
+       "label": "FIVE",
+       "score": 0.996
+      },
+      {
+       "label": "WAVE_GREETING",
+       "score": 0.004
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3",
+   "recognized": "FOUR",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-11-08-529Z.json",
+     "atS": 138.31,
+     "windowMs": [
+      137158,
+      138314
+     ],
+     "score": 0.935,
+     "top3": [
+      {
+       "label": "FOUR",
+       "score": 0.935
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.03
+      },
+      {
+       "label": "B",
+       "score": 0.019
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3",
+   "recognized": "GOOD_MORNING",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-12T12-03-24-653Z.json",
+     "atS": 138.67,
+     "windowMs": [
+      137612,
+      138628
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 1
+      },
+      {
+       "label": "FIVE",
+       "score": 0
+      },
+      {
+       "label": "WHEN",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "POSS-3pl",
+   "recognized": "GOOD_MORNING",
+   "family": "ixposs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-08-48-992Z.json",
+     "atS": 226.99,
+     "windowMs": [
+      226278,
+      226947
+     ],
+     "score": 0.976,
+     "top3": [
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.976
+      },
+      {
+       "label": "POSS-3pl",
+       "score": 0.022
+      },
+      {
+       "label": "WAVE_GREETING",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "RIGHT",
+   "recognized": "R",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 168.18,
+     "windowMs": [
+      166871,
+      168137
+     ],
+     "score": 0.996,
+     "top3": [
+      {
+       "label": "U",
+       "score": 0.993
+      },
+      {
+       "label": "R",
+       "score": 0.003
+      },
+      {
+       "label": "UP",
+       "score": 0.003
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "RIGHT",
+   "recognized": "UP",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 172.12,
+     "windowMs": [
+      171534,
+      172116
+     ],
+     "score": 0.979,
+     "top3": [
+      {
+       "label": "UP",
+       "score": 0.979
+      },
+      {
+       "label": "U",
+       "score": 0.02
+      },
+      {
+       "label": "TWO",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "ROOM",
+   "recognized": "HAPPY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 196.17,
+     "windowMs": [
+      195334,
+      196138
+     ],
+     "score": 0.978,
+     "top3": [
+      {
+       "label": "HAPPY",
+       "score": 0.978
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0.019
+      },
+      {
+       "label": "ROOM",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "ROOM",
+   "recognized": "PLEASE",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 193.7,
+     "windowMs": [
+      193079,
+      193701
+     ],
+     "score": 0.947,
+     "top3": [
+      {
+       "label": "PLEASE",
+       "score": 0.947
+      },
+      {
+       "label": "HAPPY",
+       "score": 0.026
+      },
+      {
+       "label": "MONEY",
+       "score": 0.011
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "S",
+   "recognized": "T",
+   "family": "letters",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T15-27-43-381Z.json",
+     "atS": 281.29,
+     "windowMs": [
+      280521,
+      281294
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "T",
+       "score": 0.999
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      },
+      {
+       "label": "R",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SAD",
+   "recognized": "SCHOOL",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 200.68,
+     "windowMs": [
+      199662,
+      200636
+     ],
+     "score": 0.943,
+     "top3": [
+      {
+       "label": "SCHOOL",
+       "score": 0.943
+      },
+      {
+       "label": "SAD",
+       "score": 0.056
+      },
+      {
+       "label": "STUDENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SATURDAY",
+   "recognized": "MONDAY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 23.68,
+     "windowMs": [
+      22437,
+      23676
+     ],
+     "score": 0.998,
+     "top3": [
+      {
+       "label": "MONDAY",
+       "score": 0.998
+      },
+      {
+       "label": "SATURDAY",
+       "score": 0.002
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SATURDAY",
+   "recognized": "SAD",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 13.68,
+     "windowMs": [
+      12409,
+      13681
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "SAD",
+       "score": 1
+      },
+      {
+       "label": "COMMUNICATION",
+       "score": 0
+      },
+      {
+       "label": "SCHOOL",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SATURDAY",
+   "recognized": "STUDENT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 241.15,
+     "windowMs": [
+      240229,
+      241108
+     ],
+     "score": 0.926,
+     "top3": [
+      {
+       "label": "STUDENT",
+       "score": 0.926
+      },
+      {
+       "label": "PERSON",
+       "score": 0.074
+      },
+      {
+       "label": "BAD",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SIX",
+   "recognized": "SIGN",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 86.24,
+     "windowMs": [
+      85269,
+      86196
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "SIGN",
+       "score": 1
+      },
+      {
+       "label": "GO",
+       "score": 0
+      },
+      {
+       "label": "COME",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "SIX",
+   "recognized": "W",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-52-25-921Z.json",
+     "atS": 354.58,
+     "windowMs": [
+      353959,
+      354551
+     ],
+     "score": 0.922,
+     "top3": [
+      {
+       "label": "W",
+       "score": 0.922
+      },
+      {
+       "label": "SIX",
+       "score": 0.078
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "STAY",
+   "recognized": "SATURDAY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 13.29,
+     "windowMs": [
+      12661,
+      13246
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "SATURDAY",
+       "score": 1
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      },
+      {
+       "label": "CAN",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "STOP",
+   "recognized": "MONEY",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 21.77,
+     "windowMs": [
+      21113,
+      21730
+     ],
+     "score": 0.981,
+     "top3": [
+      {
+       "label": "MONEY",
+       "score": 0.981
+      },
+      {
+       "label": "STOP",
+       "score": 0.018
+      },
+      {
+       "label": "GOOD",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "STUDENT",
+   "recognized": "AGAIN",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 209.28,
+     "windowMs": [
+      208611,
+      209275
+     ],
+     "score": 0.959,
+     "top3": [
+      {
+       "label": "AGAIN",
+       "score": 0.959
+      },
+      {
+       "label": "MONEY",
+       "score": 0.031
+      },
+      {
+       "label": "ROOM",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "TEACHER",
+   "recognized": "PERSON",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-40-03-658Z.json",
+     "atS": 243.66,
+     "windowMs": [
+      242926,
+      243662
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "PERSON",
+       "score": 1
+      },
+      {
+       "label": "WHERE",
+       "score": 0
+      },
+      {
+       "label": "ROOM",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "THURSDAY",
+   "recognized": "TIRED",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+     "atS": 24.76,
+     "windowMs": [
+      23958,
+      24742
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "TIRED",
+       "score": 1
+      },
+      {
+       "label": "GOOD_EVENING",
+       "score": 0
+      },
+      {
+       "label": "SLOW",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "TIRED",
+   "recognized": "GOOD_EVENING",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 124.3,
+     "windowMs": [
+      123306,
+      124267
+     ],
+     "score": 0.965,
+     "top3": [
+      {
+       "label": "GOOD_EVENING",
+       "score": 0.965
+      },
+      {
+       "label": "TIRED",
+       "score": 0.015
+      },
+      {
+       "label": "NOT_FINE",
+       "score": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "TOMORROW",
+   "recognized": "GIRL",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 155.63,
+     "windowMs": [
+      154517,
+      155598
+     ],
+     "score": 0.903,
+     "top3": [
+      {
+       "label": "GIRL",
+       "score": 0.903
+      },
+      {
+       "label": "TEN",
+       "score": 0.067
+      },
+      {
+       "label": "NOT_FINE",
+       "score": 0.016
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WAIT",
+   "recognized": "UP",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+     "atS": 125.93,
+     "windowMs": [
+      125180,
+      125928
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "UP",
+       "score": 0.999
+      },
+      {
+       "label": "SEVEN",
+       "score": 0.001
+      },
+      {
+       "label": "HOW",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WANT",
+   "recognized": "WAIT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+     "atS": 138.95,
+     "windowMs": [
+      138152,
+      138948
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "WAIT",
+       "score": 0.999
+      },
+      {
+       "label": "DRINK",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WATER",
+   "recognized": "FINE",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T16-57-32-026Z.json",
+     "atS": 275.42,
+     "windowMs": [
+      274815,
+      275385
+     ],
+     "score": 0.99,
+     "top3": [
+      {
+       "label": "FINE",
+       "score": 0.99
+      },
+      {
+       "label": "WATER",
+       "score": 0.008
+      },
+      {
+       "label": "WAIT",
+       "score": 0.002
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WAVE_GREETING",
+   "recognized": "WATER",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+     "atS": 166.45,
+     "windowMs": [
+      165691,
+      166448
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "WATER",
+       "score": 1
+      },
+      {
+       "label": "DEAF",
+       "score": 0
+      },
+      {
+       "label": "WAIT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WEEK",
+   "recognized": "NEED",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json",
+     "atS": 27.51,
+     "windowMs": [
+      26575,
+      27506
+     ],
+     "score": 0.954,
+     "top3": [
+      {
+       "label": "NEED",
+       "score": 0.954
+      },
+      {
+       "label": "Z",
+       "score": 0.045
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WELCOME",
+   "recognized": "DRINK",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-45-16-282Z.json",
+     "atS": 243.34,
+     "windowMs": [
+      241690,
+      243344
+     ],
+     "score": 0.961,
+     "top3": [
+      {
+       "label": "DRINK",
+       "score": 0.961
+      },
+      {
+       "label": "WELCOME",
+       "score": 0.038
+      },
+      {
+       "label": "HARD_OF_HEARING",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WHO",
+   "recognized": "EAT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json",
+     "atS": 115.59,
+     "windowMs": [
+      114809,
+      115586
+     ],
+     "score": 0.999,
+     "top3": [
+      {
+       "label": "EAT",
+       "score": 0.999
+      },
+      {
+       "label": "GOOD",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WHY",
+   "recognized": "EAT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json",
+     "atS": 151.56,
+     "windowMs": [
+      150739,
+      151507
+     ],
+     "score": 0.949,
+     "top3": [
+      {
+       "label": "EAT",
+       "score": 0.949
+      },
+      {
+       "label": "HEARING",
+       "score": 0.017
+      },
+      {
+       "label": "WHY",
+       "score": 0.013
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WHY",
+   "recognized": "WHO",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-47-16-129Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-47-16-129Z.json",
+     "atS": 18.82,
+     "windowMs": [
+      18203,
+      18824
+     ],
+     "score": 1,
+     "top3": [
+      {
+       "label": "WHO",
+       "score": 1
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0
+      },
+      {
+       "label": "NINE",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WHY",
+   "recognized": "WRONG",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-10T16-47-16-129Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-10T16-47-16-129Z.json",
+     "atS": 39.99,
+     "windowMs": [
+      38311,
+      39600
+     ],
+     "score": 0.996,
+     "top3": [
+      {
+       "label": "WRONG",
+       "score": 0.996
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.003
+      },
+      {
+       "label": "EAT",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WITHOUT",
+   "recognized": "WITH",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json",
+     "atS": 174.22,
+     "windowMs": [
+      173600,
+      174221
+     ],
+     "score": 0.986,
+     "top3": [
+      {
+       "label": "WITH",
+       "score": 0.986
+      },
+      {
+       "label": "WITHOUT",
+       "score": 0.013
+      },
+      {
+       "label": "SORRY",
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "WRONG",
+   "recognized": "EAT",
+   "family": "signs",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T17-01-21-495Z.json",
+     "atS": 185.55,
+     "windowMs": [
+      184742,
+      185506
+     ],
+     "score": 0.992,
+     "top3": [
+      {
+       "label": "EAT",
+       "score": 0.992
+      },
+      {
+       "label": "WRONG",
+       "score": 0.006
+      },
+      {
+       "label": "GOOD_MORNING",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "Y",
+   "recognized": "Z",
+   "family": "letters",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 408.03,
+     "windowMs": [
+      406809,
+      408032
+     ],
+     "score": 0.998,
+     "top3": [
+      {
+       "label": "Z",
+       "score": 0.998
+      },
+      {
+       "label": "WHAT",
+       "score": 0.001
+      },
+      {
+       "label": "IDLE_MOVEMENT",
+       "score": 0.001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intended": "Z",
+   "recognized": "IX-3pl",
+   "family": "letters",
+   "count": 1,
+   "files": [
+    "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json"
+   ],
+   "examples": [
+    {
+     "file": "signsync-camera-diagnostics-2026-12-13T15-03-49-747Z.json",
+     "atS": 415.86,
+     "windowMs": [
+      414624,
+      415858
+     ],
+     "score": 0.946,
+     "top3": [
+      {
+       "label": "IX-3pl",
+       "score": 0.946
+      },
+      {
+       "label": "IX-2pl",
+       "score": 0.034
+      },
+      {
+       "label": "Z",
+       "score": 0.019
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "unordered": [
+  {
+   "signs": [
+    "IX-1",
+    "IX-1pl"
+   ],
+   "count": 4,
+   "directions": {
+    "IX-1→IX-1pl": 3,
+    "IX-1pl→IX-1": 1
+   }
+  },
+  {
+   "signs": [
+    "IX-2pl",
+    "IX-3pl"
+   ],
+   "count": 4,
+   "directions": {
+    "IX-3pl→IX-2pl": 4
+   }
+  },
+  {
+   "signs": [
+    "POSS-2pl",
+    "POSS-3pl"
+   ],
+   "count": 4,
+   "directions": {
+    "POSS-3pl→POSS-2pl": 3,
+    "POSS-2pl→POSS-3pl": 1
+   }
+  },
+  {
+   "signs": [
+    "COMMUNICATION",
+    "DRINK"
+   ],
+   "count": 3,
+   "directions": {
+    "COMMUNICATION→DRINK": 3
+   }
+  },
+  {
+   "signs": [
+    "DRINK",
+    "NUMBER"
+   ],
+   "count": 3,
+   "directions": {
+    "NUMBER→DRINK": 3
+   }
+  },
+  {
+   "signs": [
+    "GOOD_MORNING",
+    "POSS-2"
+   ],
+   "count": 3,
+   "directions": {
+    "POSS-2→GOOD_MORNING": 3
+   }
+  },
+  {
+   "signs": [
+    "IX-1pl",
+    "IX-3"
+   ],
+   "count": 3,
+   "directions": {
+    "IX-3→IX-1pl": 3
+   }
+  },
+  {
+   "signs": [
+    "IX-3pl",
+    "Z"
+   ],
+   "count": 3,
+   "directions": {
+    "IX-3pl→Z": 2,
+    "Z→IX-3pl": 1
+   }
+  },
+  {
+   "signs": [
+    "TWO",
+    "V"
+   ],
+   "count": 3,
+   "directions": {
+    "TWO→V": 3
+   }
+  },
+  {
+   "signs": [
+    "C",
+    "DRINK"
+   ],
+   "count": 2,
+   "directions": {
+    "C→DRINK": 2
+   }
+  },
+  {
+   "signs": [
+    "CANT",
+    "CORRECT"
+   ],
+   "count": 2,
+   "directions": {
+    "CANT→CORRECT": 2
+   }
+  },
+  {
+   "signs": [
+    "DRINK",
+    "HEARING"
+   ],
+   "count": 2,
+   "directions": {
+    "HEARING→DRINK": 2
+   }
+  },
+  {
+   "signs": [
+    "EAT",
+    "WRONG"
+   ],
+   "count": 2,
+   "directions": {
+    "EAT→WRONG": 1,
+    "WRONG→EAT": 1
+   }
+  },
+  {
+   "signs": [
+    "GRANDMOTHER",
+    "GRANDPARENTS"
+   ],
+   "count": 2,
+   "directions": {
+    "GRANDMOTHER→GRANDPARENTS": 2
+   }
+  },
+  {
+   "signs": [
+    "IX-1pl",
+    "IX-2pl"
+   ],
+   "count": 2,
+   "directions": {
+    "IX-1pl→IX-2pl": 1,
+    "IX-2pl→IX-1pl": 1
+   }
+  },
+  {
+   "signs": [
+    "IX-2pl",
+    "IX-3"
+   ],
+   "count": 2,
+   "directions": {
+    "IX-3→IX-2pl": 2
+   }
+  },
+  {
+   "signs": [
+    "IX-2pl",
+    "POSS-1"
+   ],
+   "count": 2,
+   "directions": {
+    "POSS-1→IX-2pl": 2
+   }
+  },
+  {
+   "signs": [
+    "O",
+    "YESTERDAY"
+   ],
+   "count": 2,
+   "directions": {
+    "O→YESTERDAY": 2
+   }
+  },
+  {
+   "signs": [
+    "POSS-2",
+    "POSS-3"
+   ],
+   "count": 2,
+   "directions": {
+    "POSS-3→POSS-2": 2
+   }
+  },
+  {
+   "signs": [
+    "POSS-3",
+    "POSS-3pl"
+   ],
+   "count": 2,
+   "directions": {
+    "POSS-3pl→POSS-3": 2
+   }
+  },
+  {
+   "signs": [
+    "R",
+    "U"
+   ],
+   "count": 2,
+   "directions": {
+    "R→U": 2
+   }
+  },
+  {
+   "signs": [
+    "TEN",
+    "TOMORROW"
+   ],
+   "count": 2,
+   "directions": {
+    "TOMORROW→TEN": 2
+   }
+  },
+  {
+   "signs": [
+    "THANK_YOU",
+    "TODAY"
+   ],
+   "count": 2,
+   "directions": {
+    "THANK_YOU→TODAY": 2
+   }
+  },
+  {
+   "signs": [
+    "AGAIN",
+    "IX-2pl"
+   ],
+   "count": 1,
+   "directions": {
+    "AGAIN→IX-2pl": 1
+   }
+  },
+  {
+   "signs": [
+    "AGAIN",
+    "STUDENT"
+   ],
+   "count": 1,
+   "directions": {
+    "STUDENT→AGAIN": 1
+   }
+  },
+  {
+   "signs": [
+    "BAD",
+    "THANK_YOU"
+   ],
+   "count": 1,
+   "directions": {
+    "BAD→THANK_YOU": 1
+   }
+  },
+  {
+   "signs": [
+    "CAN",
+    "CANT"
+   ],
+   "count": 1,
+   "directions": {
+    "CANT→CAN": 1
+   }
+  },
+  {
+   "signs": [
+    "CAN",
+    "SATURDAY"
+   ],
+   "count": 1,
+   "directions": {
+    "CAN→SATURDAY": 1
+   }
+  },
+  {
+   "signs": [
+    "DEAF",
+    "DOWN"
+   ],
+   "count": 1,
+   "directions": {
+    "DOWN→DEAF": 1
+   }
+  },
+  {
+   "signs": [
+    "DOWN",
+    "UNDERSTAND"
+   ],
+   "count": 1,
+   "directions": {
+    "DOWN→UNDERSTAND": 1
+   }
+  },
+  {
+   "signs": [
+    "DRINK",
+    "WELCOME"
+   ],
+   "count": 1,
+   "directions": {
+    "WELCOME→DRINK": 1
+   }
+  },
+  {
+   "signs": [
+    "EAT",
+    "WHO"
+   ],
+   "count": 1,
+   "directions": {
+    "WHO→EAT": 1
+   }
+  },
+  {
+   "signs": [
+    "EAT",
+    "WHY"
+   ],
+   "count": 1,
+   "directions": {
+    "WHY→EAT": 1
+   }
+  },
+  {
+   "signs": [
+    "FINE",
+    "FIVE"
+   ],
+   "count": 1,
+   "directions": {
+    "FIVE→FINE": 1
+   }
+  },
+  {
+   "signs": [
+    "FINE",
+    "WATER"
+   ],
+   "count": 1,
+   "directions": {
+    "WATER→FINE": 1
+   }
+  },
+  {
+   "signs": [
+    "FIVE",
+    "FOUR"
+   ],
+   "count": 1,
+   "directions": {
+    "FOUR→FIVE": 1
+   }
+  },
+  {
+   "signs": [
+    "FIVE",
+    "POSS-1pl"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-1pl→FIVE": 1
+   }
+  },
+  {
+   "signs": [
+    "FIVE",
+    "POSS-3"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-3→FIVE": 1
+   }
+  },
+  {
+   "signs": [
+    "FOUR",
+    "POSS-3"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-3→FOUR": 1
+   }
+  },
+  {
+   "signs": [
+    "FRIDAY",
+    "NINE"
+   ],
+   "count": 1,
+   "directions": {
+    "NINE→FRIDAY": 1
+   }
+  },
+  {
+   "signs": [
+    "GIRL",
+    "TOMORROW"
+   ],
+   "count": 1,
+   "directions": {
+    "TOMORROW→GIRL": 1
+   }
+  },
+  {
+   "signs": [
+    "GO",
+    "GOOD"
+   ],
+   "count": 1,
+   "directions": {
+    "GO→GOOD": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_AFTERNOON",
+    "GOOD_EVENING"
+   ],
+   "count": 1,
+   "directions": {
+    "GOOD_EVENING→GOOD_AFTERNOON": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_AFTERNOON",
+    "TEN"
+   ],
+   "count": 1,
+   "directions": {
+    "GOOD_AFTERNOON→TEN": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_EVENING",
+    "TIRED"
+   ],
+   "count": 1,
+   "directions": {
+    "TIRED→GOOD_EVENING": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_MORNING",
+    "POSS-1pl"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-1pl→GOOD_MORNING": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_MORNING",
+    "POSS-3"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-3→GOOD_MORNING": 1
+   }
+  },
+  {
+   "signs": [
+    "GOOD_MORNING",
+    "POSS-3pl"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-3pl→GOOD_MORNING": 1
+   }
+  },
+  {
+   "signs": [
+    "HAPPY",
+    "ROOM"
+   ],
+   "count": 1,
+   "directions": {
+    "ROOM→HAPPY": 1
+   }
+  },
+  {
+   "signs": [
+    "HARD_OF_HEARING",
+    "MONEY"
+   ],
+   "count": 1,
+   "directions": {
+    "MONEY→HARD_OF_HEARING": 1
+   }
+  },
+  {
+   "signs": [
+    "HARD_OF_HEARING",
+    "POSS-1"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-1→HARD_OF_HEARING": 1
+   }
+  },
+  {
+   "signs": [
+    "HARD_OF_HEARING",
+    "STUDENT"
+   ],
+   "count": 1,
+   "directions": {
+    "HARD_OF_HEARING→STUDENT": 1
+   }
+  },
+  {
+   "signs": [
+    "HEARING",
+    "O"
+   ],
+   "count": 1,
+   "directions": {
+    "HEARING→O": 1
+   }
+  },
+  {
+   "signs": [
+    "HELP",
+    "TOMORROW"
+   ],
+   "count": 1,
+   "directions": {
+    "HELP→TOMORROW": 1
+   }
+  },
+  {
+   "signs": [
+    "HOW",
+    "WHICH"
+   ],
+   "count": 1,
+   "directions": {
+    "HOW→WHICH": 1
+   }
+  },
+  {
+   "signs": [
+    "IX-2",
+    "IX-3"
+   ],
+   "count": 1,
+   "directions": {
+    "IX-3→IX-2": 1
+   }
+  },
+  {
+   "signs": [
+    "IX-3",
+    "IX-3pl"
+   ],
+   "count": 1,
+   "directions": {
+    "IX-3pl→IX-3": 1
+   }
+  },
+  {
+   "signs": [
+    "IX-3pl",
+    "POSS-1"
+   ],
+   "count": 1,
+   "directions": {
+    "IX-3pl→POSS-1": 1
+   }
+  },
+  {
+   "signs": [
+    "KNOW",
+    "MOTHER"
+   ],
+   "count": 1,
+   "directions": {
+    "MOTHER→KNOW": 1
+   }
+  },
+  {
+   "signs": [
+    "L",
+    "LEFT"
+   ],
+   "count": 1,
+   "directions": {
+    "LEFT→L": 1
+   }
+  },
+  {
+   "signs": [
+    "LEARN",
+    "SLOW"
+   ],
+   "count": 1,
+   "directions": {
+    "LEARN→SLOW": 1
+   }
+  },
+  {
+   "signs": [
+    "M",
+    "MONDAY"
+   ],
+   "count": 1,
+   "directions": {
+    "M→MONDAY": 1
+   }
+  },
+  {
+   "signs": [
+    "M",
+    "N"
+   ],
+   "count": 1,
+   "directions": {
+    "N→M": 1
+   }
+  },
+  {
+   "signs": [
+    "MONDAY",
+    "SATURDAY"
+   ],
+   "count": 1,
+   "directions": {
+    "SATURDAY→MONDAY": 1
+   }
+  },
+  {
+   "signs": [
+    "MONEY",
+    "POSS-1pl"
+   ],
+   "count": 1,
+   "directions": {
+    "MONEY→POSS-1pl": 1
+   }
+  },
+  {
+   "signs": [
+    "MONEY",
+    "STOP"
+   ],
+   "count": 1,
+   "directions": {
+    "STOP→MONEY": 1
+   }
+  },
+  {
+   "signs": [
+    "NEED",
+    "WEEK"
+   ],
+   "count": 1,
+   "directions": {
+    "WEEK→NEED": 1
+   }
+  },
+  {
+   "signs": [
+    "PERSON",
+    "STUDENT"
+   ],
+   "count": 1,
+   "directions": {
+    "PERSON→STUDENT": 1
+   }
+  },
+  {
+   "signs": [
+    "PERSON",
+    "TEACHER"
+   ],
+   "count": 1,
+   "directions": {
+    "TEACHER→PERSON": 1
+   }
+  },
+  {
+   "signs": [
+    "PERSON",
+    "WITHOUT"
+   ],
+   "count": 1,
+   "directions": {
+    "PERSON→WITHOUT": 1
+   }
+  },
+  {
+   "signs": [
+    "PLEASE",
+    "ROOM"
+   ],
+   "count": 1,
+   "directions": {
+    "ROOM→PLEASE": 1
+   }
+  },
+  {
+   "signs": [
+    "POSS-1pl",
+    "POSS-3pl"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-1pl→POSS-3pl": 1
+   }
+  },
+  {
+   "signs": [
+    "POSS-2",
+    "POSS-3pl"
+   ],
+   "count": 1,
+   "directions": {
+    "POSS-2→POSS-3pl": 1
+   }
+  },
+  {
+   "signs": [
+    "R",
+    "RIGHT"
+   ],
+   "count": 1,
+   "directions": {
+    "RIGHT→R": 1
+   }
+  },
+  {
+   "signs": [
+    "RIGHT",
+    "UP"
+   ],
+   "count": 1,
+   "directions": {
+    "RIGHT→UP": 1
+   }
+  },
+  {
+   "signs": [
+    "S",
+    "T"
+   ],
+   "count": 1,
+   "directions": {
+    "S→T": 1
+   }
+  },
+  {
+   "signs": [
+    "SAD",
+    "SATURDAY"
+   ],
+   "count": 1,
+   "directions": {
+    "SATURDAY→SAD": 1
+   }
+  },
+  {
+   "signs": [
+    "SAD",
+    "SCHOOL"
+   ],
+   "count": 1,
+   "directions": {
+    "SAD→SCHOOL": 1
+   }
+  },
+  {
+   "signs": [
+    "SATURDAY",
+    "STAY"
+   ],
+   "count": 1,
+   "directions": {
+    "STAY→SATURDAY": 1
+   }
+  },
+  {
+   "signs": [
+    "SATURDAY",
+    "STUDENT"
+   ],
+   "count": 1,
+   "directions": {
+    "SATURDAY→STUDENT": 1
+   }
+  },
+  {
+   "signs": [
+    "SIGN",
+    "SIX"
+   ],
+   "count": 1,
+   "directions": {
+    "SIX→SIGN": 1
+   }
+  },
+  {
+   "signs": [
+    "SIX",
+    "W"
+   ],
+   "count": 1,
+   "directions": {
+    "SIX→W": 1
+   }
+  },
+  {
+   "signs": [
+    "THURSDAY",
+    "TIRED"
+   ],
+   "count": 1,
+   "directions": {
+    "THURSDAY→TIRED": 1
+   }
+  },
+  {
+   "signs": [
+    "UP",
+    "WAIT"
+   ],
+   "count": 1,
+   "directions": {
+    "WAIT→UP": 1
+   }
+  },
+  {
+   "signs": [
+    "WAIT",
+    "WANT"
+   ],
+   "count": 1,
+   "directions": {
+    "WANT→WAIT": 1
+   }
+  },
+  {
+   "signs": [
+    "WATER",
+    "WAVE_GREETING"
+   ],
+   "count": 1,
+   "directions": {
+    "WAVE_GREETING→WATER": 1
+   }
+  },
+  {
+   "signs": [
+    "WHO",
+    "WHY"
+   ],
+   "count": 1,
+   "directions": {
+    "WHY→WHO": 1
+   }
+  },
+  {
+   "signs": [
+    "WHY",
+    "WRONG"
+   ],
+   "count": 1,
+   "directions": {
+    "WHY→WRONG": 1
+   }
+  },
+  {
+   "signs": [
+    "WITH",
+    "WITHOUT"
+   ],
+   "count": 1,
+   "directions": {
+    "WITHOUT→WITH": 1
+   }
+  },
+  {
+   "signs": [
+    "Y",
+    "Z"
+   ],
+   "count": 1,
+   "directions": {
+    "Y→Z": 1
+   }
+  }
+ ],
+ "missed": [
+  {
+   "label": "DEAF",
+   "count": 5
+  },
+  {
+   "label": "FRIEND",
+   "count": 5
+  },
+  {
+   "label": "SICK",
+   "count": 5
+  },
+  {
+   "label": "STOP",
+   "count": 5
+  },
+  {
+   "label": "STUDENT",
+   "count": 5
+  },
+  {
+   "label": "MAYBE",
+   "count": 4
+  },
+  {
+   "label": "RIGHT",
+   "count": 4
+  },
+  {
+   "label": "Y",
+   "count": 4
+  },
+  {
+   "label": "IX-3",
+   "count": 3
+  },
+  {
+   "label": "WHY",
+   "count": 3
+  },
+  {
+   "label": "DAY",
+   "count": 2
+  },
+  {
+   "label": "GRANDFATHER",
+   "count": 2
+  },
+  {
+   "label": "HOW",
+   "count": 2
+  },
+  {
+   "label": "IX-1",
+   "count": 2
+  },
+  {
+   "label": "IX-2",
+   "count": 2
+  },
+  {
+   "label": "IX-3pl",
+   "count": 2
+  },
+  {
+   "label": "MONEY",
+   "count": 2
+  },
+  {
+   "label": "POSS-3pl",
+   "count": 2
+  },
+  {
+   "label": "R",
+   "count": 2
+  },
+  {
+   "label": "SIX",
+   "count": 2
+  },
+  {
+   "label": "THANK_YOU",
+   "count": 2
+  },
+  {
+   "label": "WANT",
+   "count": 2
+  },
+  {
+   "label": "WHERE",
+   "count": 2
+  },
+  {
+   "label": "BAD",
+   "count": 1
+  },
+  {
+   "label": "BOY",
+   "count": 1
+  },
+  {
+   "label": "DONT_UNDERSTAND",
+   "count": 1
+  },
+  {
+   "label": "DOWN",
+   "count": 1
+  },
+  {
+   "label": "HAVE",
+   "count": 1
+  },
+  {
+   "label": "HELLO",
+   "count": 1
+  },
+  {
+   "label": "IX-1pl",
+   "count": 1
+  },
+  {
+   "label": "LEARN",
+   "count": 1
+  },
+  {
+   "label": "LEFT",
+   "count": 1
+  },
+  {
+   "label": "PERSON",
+   "count": 1
+  },
+  {
+   "label": "ROOM",
+   "count": 1
+  },
+  {
+   "label": "S",
+   "count": 1
+  },
+  {
+   "label": "SAD",
+   "count": 1
+  },
+  {
+   "label": "SCHOOL",
+   "count": 1
+  },
+  {
+   "label": "TEACHER",
+   "count": 1
+  },
+  {
+   "label": "THURSDAY",
+   "count": 1
+  },
+  {
+   "label": "TWO",
+   "count": 1
+  },
+  {
+   "label": "WELCOME",
+   "count": 1
+  },
+  {
+   "label": "WHICH",
+   "count": 1
+  }
+ ]
+}
