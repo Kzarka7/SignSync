@@ -89,16 +89,7 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
     this.busy = true
     this.sentChunks = this.chunks.length
     try {
-      const response = await fetch(`${this.baseUrl}/speech/transcribe?language=${this.language}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/octet-stream' },
-        body: new Blob(this.chunks, { type: this.recorder?.mimeType || 'audio/webm' }),
-      })
-      if (!response.ok) {
-        const detail = await response.json().then(body => body?.detail, () => null)
-        throw new Error(typeof detail === 'string' ? detail : `The SignSync server answered ${response.status}.`)
-      }
-      const body = await response.json() as { text?: string; confidence?: number | null }
+      const body = await this.post(false)
       if (!this.stopped && body.text) onUpdate({ text: body.text, isFinal: false, confidence: body.confidence ?? null })
     } catch (error) {
       if (!this.stopped) {
@@ -107,6 +98,47 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
       }
     } finally {
       this.busy = false
+    }
+  }
+
+  private mimeType = 'audio/webm'
+
+  private async post(final: boolean): Promise<{ text?: string; confidence?: number | null }> {
+    const response = await fetch(`${this.baseUrl}/speech/transcribe?language=${this.language}${final ? '&final=true' : ''}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: new Blob(this.chunks, { type: this.recorder?.mimeType || this.mimeType }),
+    })
+    if (!response.ok) {
+      const detail = await response.json().then(body => body?.detail, () => null)
+      throw new Error(typeof detail === 'string' ? detail : `The SignSync server answered ${response.status}.`)
+    }
+    return await response.json() as { text?: string; confidence?: number | null }
+  }
+
+  // Stops recording, waits for the last piece of audio, and transcribes the whole recording once more with the
+  // accurate (final) pass. Without this, words said after the last 1.5 s update were never sent.
+  async finish(): Promise<TranscriptUpdate | null> {
+    if (this.stopped) return null
+    this.stopped = true
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
+    const recorder = this.recorder
+    if (recorder) this.mimeType = recorder.mimeType || this.mimeType
+    if (recorder && recorder.state !== 'inactive') {
+      // The last dataavailable fires before 'stop'.
+      await new Promise<void>(resolve => { recorder.addEventListener('stop', () => resolve(), { once: true }); recorder.stop() })
+    }
+    this.stream?.getTracks().forEach(track => track.stop())
+    this.recorder = null
+    this.stream = null
+    while (this.busy) await new Promise(resolve => setTimeout(resolve, 50))
+    if (!this.chunks.length) return null
+    try {
+      const body = await this.post(true)
+      return body.text ? { text: body.text, isFinal: true, confidence: body.confidence ?? null } : null
+    } catch {
+      return null
     }
   }
 
@@ -184,6 +216,13 @@ export class AutoSpeechRecognitionService implements ISpeechRecognitionService {
   }
 
   stop() { this.stopped = true; this.inner?.stop() }
+  async finish(): Promise<TranscriptUpdate | null> {
+    this.stopped = true
+    const inner = this.inner
+    if (inner?.finish) return inner.finish()
+    inner?.stop()
+    return null
+  }
   pause() { this.paused = true; this.inner?.pause() }
   resume() { this.paused = false; this.inner?.resume() }
 }
