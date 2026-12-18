@@ -121,7 +121,7 @@ function createLocalPredictor(cache) {
   const backend = path.resolve(root, '..', 'Backend')
   const python = process.env.SIGNSYNC_PYTHON ?? [path.resolve(root, '..', '.venv-gru', 'Scripts', 'python.exe'),
     path.resolve(root, '..', '..', '..', '..', '.venv-gru', 'Scripts', 'python.exe')].find(p => fs.existsSync(p)) ?? 'python'
-  const worker = spawn(python, [path.join(backend, 'scripts', 'predict_worker.py')], { stdio: ['pipe', 'pipe', 'pipe'] })
+  const worker = spawn(python, [path.join(backend, 'scripts', 'predict_worker.py')], { cwd: backend, stdio: ['pipe', 'pipe', 'pipe'] }) // Backend has no .env; Frontend's would break its settings
   let errorTail = ''
   worker.stderr.on('data', chunk => { errorTail = (errorTail + chunk).slice(-4000) })
   const waiting = new Map()

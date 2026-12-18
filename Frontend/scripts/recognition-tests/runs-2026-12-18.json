@@ -1,0 +1,129 @@
+{
+ "about": "Owner recordings 2026-12-18, runs A-D of test-list-v1 (no run letters in names; split by time). Phase 2 build, 90/50.",
+ "root": "C:/Users/johng/Downloads/Recognition Tests/2026-12-18",
+ "groups": [
+  {
+   "name": "Run A single signs",
+   "signer": "P1",
+   "kind": "drill",
+   "intended": {
+    "list": [
+     "IX-3",
+     "IX-2pl",
+     "IX-3pl",
+     "POSS-3",
+     "POSS-3pl",
+     "POSS-2pl",
+     "IX-1",
+     "IX-1pl",
+     "SORRY",
+     "POSS-2",
+     "GOOD_MORNING",
+     "COMMUNICATION",
+     "NUMBER",
+     "DRINK",
+     "LEARN",
+     "SLOW",
+     "TWO",
+     "V",
+     "R",
+     "U",
+     "RIGHT",
+     "X",
+     "W",
+     "Y",
+     "LEFT",
+     "L",
+     "CANT",
+     "CORRECT",
+     "GOOD",
+     "MONEY",
+     "THANK_YOU",
+     "MAYBE",
+     "SATURDAY",
+     "PERSON",
+     "WHY",
+     "STUDENT",
+     "SICK"
+    ],
+    "repeat": 3
+   },
+   "files": [
+    "signsync-camera-diagnostics-2026-12-18T05-22-29-267Z.json"
+   ]
+  },
+  {
+   "name": "Run B sentences with pauses",
+   "signer": "P1",
+   "kind": "sentences",
+   "style": "pauses",
+   "intended": "GOOD_MORNING HOW CAN IX-1 HELP IX-2 | IX-1 NEED HELP | POSS-2 NAME WHAT | IX-1 DEAF | IX-2 GO WHERE | IX-1 GO SCHOOL | IX-2 SAD WHY | IX-1 NO GOOD SICK | CAN IX-2 HELP IX-1 | IX-1 CAN HELP IX-2 | WHAT IX-2 WANT | IX-1 WANT WATER | WHEN IX-2 COME | TOMORROW IX-1 COME | IX-2 COME WHERE | IX-1 COME SCHOOL | IX-2 STUDENT | YES IX-1 STUDENT | THANK_YOU HELP | WELCOME",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-18T05-24-49-372Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-25-10-897Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-25-29-632Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-25-40-360Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-25-51-502Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-26-04-463Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-26-25-437Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-26-46-169Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-28-01-528Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-28-45-469Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-29-07-493Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-29-23-545Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-29-41-326Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-30-20-361Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-30-34-685Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-30-57-751Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-31-10-976Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-31-24-651Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-31-35-363Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-31-47-144Z.json"
+   ]
+  },
+  {
+   "name": "Run C sentences fluent",
+   "signer": "P1",
+   "kind": "sentences",
+   "style": "fluent",
+   "intended": "GOOD_MORNING HOW CAN IX-1 HELP IX-2 | IX-1 NEED HELP | POSS-2 NAME WHAT | IX-1 DEAF | IX-2 GO WHERE | IX-1 GO SCHOOL | IX-2 SAD WHY | IX-1 NO GOOD SICK | CAN IX-2 HELP IX-1 | IX-1 CAN HELP IX-2 | WHAT IX-2 WANT | IX-1 WANT WATER | WHEN IX-2 COME | TOMORROW IX-1 COME | IX-2 COME WHERE | IX-1 COME SCHOOL | IX-2 STUDENT | YES IX-1 STUDENT | THANK_YOU HELP | WELCOME",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-18T05-32-43-067Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-33-12-472Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-33-37-524Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-33-49-582Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-34-00-306Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-34-14-478Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-34-28-923Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-34-55-772Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-35-16-872Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-35-41-932Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-36-01-368Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-36-18-922Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-36-33-928Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-36-45-979Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-37-01-156Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-37-14-921Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-37-29-127Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-37-45-282Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-38-17-150Z.json"
+   ]
+  },
+  {
+   "name": "Run D repeats and fingerspelling",
+   "signer": "P1",
+   "kind": "sentences",
+   "style": "fluent",
+   "intended": "R R | O O | FOUR FOUR | C F C | POSS-1 POSS-1 | THANK_YOU THANK_YOU | NO NO | POSS-1 NAME J O H N | IX-1 DEAF M A R I A",
+   "files": [
+    "signsync-camera-diagnostics-2026-12-18T05-44-36-599Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-44-56-277Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-45-13-359Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-45-26-269Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-45-38-717Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-45-55-217Z.json",
+    "signsync-camera-diagnostics-2026-12-18T05-46-19-093Z.json"
+   ]
+  }
+ ]
+}

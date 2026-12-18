@@ -1,0 +1,2028 @@
+{
+ "manifest": "C:\\Users\\johng\\Documents\\Softwares\\SignSync\\Frontend\\scripts\\recognition-tests\\runs-2026-12-18.json",
+ "settings": {
+  "minimumConfidence": 0.9,
+  "acceptanceMs": 50
+ },
+ "options": {},
+ "boards": {
+  "deployed": {
+   "families": {
+    "ixposs": {
+     "intended": 73,
+     "correct": 64,
+     "wrong": 9,
+     "missed": 0,
+     "extra": 3,
+     "errorRate": 0.1643835616438356
+    },
+    "signs": {
+     "intended": 151,
+     "correct": 136,
+     "wrong": 15,
+     "missed": 0,
+     "extra": 12,
+     "errorRate": 0.17880794701986755
+    },
+    "letters": {
+     "intended": 37,
+     "correct": 32,
+     "wrong": 5,
+     "missed": 0,
+     "extra": 0,
+     "errorRate": 0.13513513513513514
+    },
+    "all": {
+     "intended": 261,
+     "correct": 232,
+     "wrong": 29,
+     "missed": 0,
+     "extra": 15,
+     "errorRate": 0.1685823754789272
+    }
+   },
+   "topConfusions": [
+    [
+     "POSS-3→POSS-3pl",
+     2
+    ],
+    [
+     "WHY→WRONG",
+     2
+    ],
+    [
+     "IX-3→IX-2pl",
+     1
+    ],
+    [
+     "IX-3→IX-2",
+     1
+    ],
+    [
+     "IX-3→IX-3pl",
+     1
+    ],
+    [
+     "POSS-2→GOOD_MORNING",
+     1
+    ],
+    [
+     "NUMBER→DRINK",
+     1
+    ],
+    [
+     "LEARN→AGAIN",
+     1
+    ],
+    [
+     "SLOW→TIRED",
+     1
+    ],
+    [
+     "TWO→V",
+     1
+    ],
+    [
+     "V→TWO",
+     1
+    ],
+    [
+     "RIGHT→UP",
+     1
+    ],
+    [
+     "RIGHT→R",
+     1
+    ],
+    [
+     "X→WEDNESDAY",
+     1
+    ],
+    [
+     "W→SIX",
+     1
+    ]
+   ],
+   "perLabel": {
+    "IX-3": {
+     "intended": 3,
+     "correct": 0,
+     "wrong": 3,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-2pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-3pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-3": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-3pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-2pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-1": {
+     "intended": 26,
+     "correct": 25,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 1
+    },
+    "IX-1pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "SORRY": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "POSS-2": {
+     "intended": 5,
+     "correct": 4,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "GOOD_MORNING": {
+     "intended": 5,
+     "correct": 5,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "COMMUNICATION": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "NUMBER": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "DRINK": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "LEARN": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "SLOW": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "TWO": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "V": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "R": {
+     "intended": 6,
+     "correct": 6,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "U": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "RIGHT": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "X": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "W": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "Y": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "LEFT": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "L": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "CANT": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "CORRECT": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "GOOD": {
+     "intended": 5,
+     "correct": 5,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "MONEY": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "THANK_YOU": {
+     "intended": 7,
+     "correct": 7,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "MAYBE": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "SATURDAY": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 1
+    },
+    "PERSON": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHY": {
+     "intended": 5,
+     "correct": 3,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "STUDENT": {
+     "intended": 7,
+     "correct": 6,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "SICK": {
+     "intended": 5,
+     "correct": 4,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-2": {
+     "intended": 18,
+     "correct": 16,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 1
+    },
+    "FAST": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "HARD_OF_HEARING": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "TODAY": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "HOW": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "CAN": {
+     "intended": 6,
+     "correct": 6,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "HELP": {
+     "intended": 10,
+     "correct": 10,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "NEED": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "NAME": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHAT": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "DEAF": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "GO": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHERE": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "SCHOOL": {
+     "intended": 4,
+     "correct": 2,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "SAD": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "NO": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WANT": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WATER": {
+     "intended": 2,
+     "correct": 1,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHEN": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "COME": {
+     "intended": 8,
+     "correct": 8,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "TOMORROW": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "YES": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WELCOME": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WITH": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "O": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "FOUR": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "C": {
+     "intended": 2,
+     "correct": 1,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "F": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-1": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "J": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "H": {
+     "intended": 1,
+     "correct": 0,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "N": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "M": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "A": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "I": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "THREE": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    }
+   },
+   "groups": [
+    {
+     "name": "Run A single signs",
+     "kind": "drill",
+     "style": null,
+     "scored": true,
+     "correct": 91,
+     "intended": 111,
+     "wrong": [
+      "IX-3→IX-2pl",
+      "IX-3→IX-2",
+      "IX-3→IX-3pl",
+      "POSS-3→POSS-3pl",
+      "POSS-3→POSS-3pl",
+      "POSS-2→GOOD_MORNING",
+      "NUMBER→DRINK",
+      "LEARN→AGAIN",
+      "SLOW→TIRED",
+      "TWO→V",
+      "V→TWO",
+      "RIGHT→UP",
+      "RIGHT→R",
+      "X→WEDNESDAY",
+      "W→SIX",
+      "MONEY→WEEK",
+      "SATURDAY→MONDAY",
+      "WHY→WRONG",
+      "WHY→WRONG",
+      "STUDENT→PERSON"
+     ],
+     "extra": [
+      "IX-2",
+      "COMMUNICATION",
+      "FAST",
+      "HARD_OF_HEARING",
+      "TODAY"
+     ],
+     "missed": [],
+     "accepted": [
+      "IX-2",
+      "IX-2pl",
+      "IX-2",
+      "IX-3pl",
+      "IX-2pl",
+      "IX-2pl",
+      "IX-2pl",
+      "IX-3pl",
+      "IX-3pl",
+      "IX-3pl",
+      "POSS-3pl",
+      "POSS-3",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-2pl",
+      "POSS-2pl",
+      "POSS-2pl",
+      "IX-1",
+      "IX-1",
+      "IX-1",
+      "IX-1pl",
+      "IX-1pl",
+      "IX-1pl",
+      "SORRY",
+      "SORRY",
+      "SORRY",
+      "POSS-2",
+      "POSS-2",
+      "GOOD_MORNING",
+      "GOOD_MORNING",
+      "GOOD_MORNING",
+      "GOOD_MORNING",
+      "COMMUNICATION",
+      "COMMUNICATION",
+      "COMMUNICATION",
+      "COMMUNICATION",
+      "DRINK",
+      "NUMBER",
+      "NUMBER",
+      "DRINK",
+      "DRINK",
+      "DRINK",
+      "LEARN",
+      "LEARN",
+      "AGAIN",
+      "SLOW",
+      "SLOW",
+      "TIRED",
+      "TWO",
+      "TWO",
+      "V",
+      "V",
+      "TWO",
+      "V",
+      "R",
+      "R",
+      "R",
+      "U",
+      "U",
+      "U",
+      "UP",
+      "RIGHT",
+      "R",
+      "X",
+      "X",
+      "FAST",
+      "WEDNESDAY",
+      "SIX",
+      "W",
+      "W",
+      "Y",
+      "Y",
+      "Y",
+      "LEFT",
+      "LEFT",
+      "LEFT",
+      "L",
+      "L",
+      "L",
+      "HARD_OF_HEARING",
+      "CANT",
+      "CANT",
+      "CANT",
+      "CORRECT",
+      "CORRECT",
+      "CORRECT",
+      "GOOD",
+      "GOOD",
+      "GOOD",
+      "MONEY",
+      "WEEK",
+      "MONEY",
+      "THANK_YOU",
+      "THANK_YOU",
+      "THANK_YOU",
+      "MAYBE",
+      "MAYBE",
+      "MAYBE",
+      "SATURDAY",
+      "MONDAY",
+      "SATURDAY",
+      "PERSON",
+      "PERSON",
+      "PERSON",
+      "WHY",
+      "WRONG",
+      "WRONG",
+      "PERSON",
+      "STUDENT",
+      "STUDENT",
+      "SICK",
+      "SICK",
+      "TODAY",
+      "SICK"
+     ]
+    },
+    {
+     "name": "Run B sentences with pauses",
+     "kind": "sentences",
+     "style": "pauses",
+     "scored": true,
+     "correct": 57,
+     "intended": 61,
+     "wrong": [
+      "SCHOOL→MONEY",
+      "SICK→TODAY",
+      "WATER→FINE",
+      "IX-2→IX-3"
+     ],
+     "extra": [
+      "IX-1pl",
+      "TOMORROW"
+     ],
+     "missed": [],
+     "accepted": [
+      "GOOD_MORNING",
+      "HOW",
+      "CAN",
+      "IX-1",
+      "HELP",
+      "IX-2",
+      "IX-1",
+      "NEED",
+      "HELP",
+      "POSS-2",
+      "NAME",
+      "WHAT",
+      "IX-1",
+      "DEAF",
+      "IX-2",
+      "GO",
+      "WHERE",
+      "IX-1",
+      "GO",
+      "MONEY",
+      "IX-2",
+      "SAD",
+      "WHY",
+      "IX-1",
+      "NO",
+      "GOOD",
+      "TODAY",
+      "CAN",
+      "IX-2",
+      "HELP",
+      "IX-1",
+      "IX-1",
+      "IX-1pl",
+      "CAN",
+      "HELP",
+      "IX-2",
+      "WHAT",
+      "IX-2",
+      "WANT",
+      "IX-1",
+      "WANT",
+      "FINE",
+      "WHEN",
+      "IX-3",
+      "COME",
+      "TOMORROW",
+      "TOMORROW",
+      "IX-1",
+      "COME",
+      "IX-2",
+      "COME",
+      "WHERE",
+      "IX-1",
+      "COME",
+      "SCHOOL",
+      "IX-2",
+      "STUDENT",
+      "YES",
+      "IX-1",
+      "STUDENT",
+      "THANK_YOU",
+      "HELP",
+      "WELCOME"
+     ]
+    },
+    {
+     "name": "Run C sentences fluent",
+     "kind": "sentences",
+     "style": "fluent",
+     "scored": true,
+     "correct": 58,
+     "intended": 61,
+     "wrong": [
+      "IX-1→IX-1pl",
+      "IX-2→IX-2pl",
+      "SCHOOL→CORRECT"
+     ],
+     "extra": [
+      "SATURDAY",
+      "IX-1",
+      "HELP",
+      "WITH",
+      "WHERE",
+      "SORRY"
+     ],
+     "missed": [],
+     "accepted": [
+      "GOOD_MORNING",
+      "HOW",
+      "SATURDAY",
+      "CAN",
+      "IX-1pl",
+      "HELP",
+      "IX-2",
+      "IX-1",
+      "NEED",
+      "HELP",
+      "POSS-2",
+      "NAME",
+      "WHAT",
+      "IX-1",
+      "DEAF",
+      "IX-2",
+      "GO",
+      "WHERE",
+      "IX-1",
+      "IX-1",
+      "GO",
+      "SCHOOL",
+      "IX-2",
+      "SAD",
+      "WHY",
+      "IX-1",
+      "NO",
+      "HELP",
+      "GOOD",
+      "SICK",
+      "CAN",
+      "IX-2",
+      "HELP",
+      "IX-1",
+      "IX-1",
+      "CAN",
+      "WITH",
+      "HELP",
+      "IX-2",
+      "WHAT",
+      "IX-2",
+      "WANT",
+      "IX-1",
+      "WHERE",
+      "WANT",
+      "WATER",
+      "WHEN",
+      "IX-2pl",
+      "COME",
+      "TOMORROW",
+      "IX-1",
+      "COME",
+      "IX-2",
+      "COME",
+      "WHERE",
+      "IX-1",
+      "COME",
+      "CORRECT",
+      "IX-2",
+      "STUDENT",
+      "YES",
+      "IX-1",
+      "SORRY",
+      "STUDENT",
+      "THANK_YOU",
+      "HELP",
+      "WELCOME"
+     ]
+    },
+    {
+     "name": "Run D repeats and fingerspelling",
+     "kind": "sentences",
+     "style": "fluent",
+     "scored": true,
+     "correct": 26,
+     "intended": 28,
+     "wrong": [
+      "C→O",
+      "H→THURSDAY"
+     ],
+     "extra": [
+      "GOOD",
+      "THREE"
+     ],
+     "missed": [],
+     "accepted": [
+      "R",
+      "R",
+      "O",
+      "O",
+      "FOUR",
+      "FOUR",
+      "O",
+      "F",
+      "C",
+      "POSS-1",
+      "POSS-1",
+      "THANK_YOU",
+      "GOOD",
+      "THANK_YOU",
+      "NO",
+      "THREE",
+      "NO",
+      "POSS-1",
+      "NAME",
+      "J",
+      "O",
+      "THURSDAY",
+      "N",
+      "IX-1",
+      "DEAF",
+      "M",
+      "A",
+      "R",
+      "I",
+      "A"
+     ]
+    }
+   ],
+   "sentences": {
+    "pauses": {
+     "intended": 61,
+     "errorRate": 0.09836065573770492
+    },
+    "fluent": {
+     "intended": 89,
+     "errorRate": 0.14606741573033707
+    }
+   }
+  },
+  "heldout": {
+   "families": {
+    "ixposs": {
+     "intended": 73,
+     "correct": 50,
+     "wrong": 19,
+     "missed": 4,
+     "extra": 2,
+     "errorRate": 0.3424657534246575
+    },
+    "signs": {
+     "intended": 151,
+     "correct": 90,
+     "wrong": 41,
+     "missed": 20,
+     "extra": 8,
+     "errorRate": 0.45695364238410596
+    },
+    "letters": {
+     "intended": 37,
+     "correct": 34,
+     "wrong": 2,
+     "missed": 1,
+     "extra": 3,
+     "errorRate": 0.16216216216216217
+    },
+    "all": {
+     "intended": 261,
+     "correct": 174,
+     "wrong": 62,
+     "missed": 25,
+     "extra": 13,
+     "errorRate": 0.3831417624521073
+    }
+   },
+   "topConfusions": [
+    [
+     "IX-1→IX-1pl",
+     8
+    ],
+    [
+     "POSS-3→POSS-3pl",
+     2
+    ],
+    [
+     "SLOW→AGAIN",
+     2
+    ],
+    [
+     "STUDENT→PERSON",
+     2
+    ],
+    [
+     "HELP→IX-1pl",
+     2
+    ],
+    [
+     "GOOD→MONEY",
+     2
+    ],
+    [
+     "IX-3→IX-3pl",
+     1
+    ],
+    [
+     "IX-1pl→IX-1",
+     1
+    ],
+    [
+     "SORRY→WRONG",
+     1
+    ],
+    [
+     "DRINK→WELCOME",
+     1
+    ],
+    [
+     "TWO→V",
+     1
+    ],
+    [
+     "V→TWO",
+     1
+    ],
+    [
+     "RIGHT→R",
+     1
+    ],
+    [
+     "RIGHT→UNDERSTAND",
+     1
+    ],
+    [
+     "RIGHT→X",
+     1
+    ]
+   ],
+   "perLabel": {
+    "IX-3": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-2pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-3pl": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 1,
+     "extra": 0
+    },
+    "POSS-3": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-3pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-2pl": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "IX-1": {
+     "intended": 26,
+     "correct": 13,
+     "wrong": 11,
+     "missed": 2,
+     "extra": 1
+    },
+    "IX-1pl": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 1,
+     "missed": 1,
+     "extra": 1
+    },
+    "SORRY": {
+     "intended": 3,
+     "correct": 0,
+     "wrong": 1,
+     "missed": 2,
+     "extra": 0
+    },
+    "POSS-2": {
+     "intended": 5,
+     "correct": 4,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "GOOD_MORNING": {
+     "intended": 5,
+     "correct": 5,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "COMMUNICATION": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "NUMBER": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "DRINK": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 1,
+     "missed": 1,
+     "extra": 0
+    },
+    "LEARN": {
+     "intended": 3,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 3,
+     "extra": 0
+    },
+    "SLOW": {
+     "intended": 3,
+     "correct": 1,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "TWO": {
+     "intended": 3,
+     "correct": 0,
+     "wrong": 1,
+     "missed": 2,
+     "extra": 0
+    },
+    "V": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "R": {
+     "intended": 6,
+     "correct": 6,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "U": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "RIGHT": {
+     "intended": 3,
+     "correct": 0,
+     "wrong": 3,
+     "missed": 0,
+     "extra": 0
+    },
+    "X": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "W": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "Y": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "LEFT": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "L": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "CANT": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "CORRECT": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 1
+    },
+    "GOOD": {
+     "intended": 5,
+     "correct": 0,
+     "wrong": 2,
+     "missed": 3,
+     "extra": 0
+    },
+    "MONEY": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "THANK_YOU": {
+     "intended": 7,
+     "correct": 0,
+     "wrong": 5,
+     "missed": 2,
+     "extra": 0
+    },
+    "MAYBE": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "SATURDAY": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "PERSON": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHY": {
+     "intended": 5,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 3,
+     "extra": 0
+    },
+    "STUDENT": {
+     "intended": 7,
+     "correct": 2,
+     "wrong": 4,
+     "missed": 1,
+     "extra": 2
+    },
+    "SICK": {
+     "intended": 5,
+     "correct": 4,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "HOW": {
+     "intended": 2,
+     "correct": 1,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "CAN": {
+     "intended": 6,
+     "correct": 4,
+     "wrong": 1,
+     "missed": 1,
+     "extra": 0
+    },
+    "HELP": {
+     "intended": 10,
+     "correct": 2,
+     "wrong": 7,
+     "missed": 1,
+     "extra": 0
+    },
+    "IX-2": {
+     "intended": 18,
+     "correct": 15,
+     "wrong": 3,
+     "missed": 0,
+     "extra": 0
+    },
+    "NEED": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "NAME": {
+     "intended": 3,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHAT": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "DEAF": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "GO": {
+     "intended": 4,
+     "correct": 2,
+     "wrong": 1,
+     "missed": 1,
+     "extra": 0
+    },
+    "WHERE": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 2
+    },
+    "SCHOOL": {
+     "intended": 4,
+     "correct": 3,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 1
+    },
+    "SAD": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "NO": {
+     "intended": 4,
+     "correct": 4,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WANT": {
+     "intended": 4,
+     "correct": 3,
+     "wrong": 1,
+     "missed": 0,
+     "extra": 0
+    },
+    "WATER": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WHEN": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "COME": {
+     "intended": 8,
+     "correct": 6,
+     "wrong": 2,
+     "missed": 0,
+     "extra": 0
+    },
+    "TOMORROW": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "YES": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "WELCOME": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "DONT_UNDERSTAND": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "O": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "FOUR": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "C": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "F": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "POSS-1": {
+     "intended": 3,
+     "correct": 3,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "J": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "H": {
+     "intended": 1,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 1,
+     "extra": 0
+    },
+    "N": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "M": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    },
+    "A": {
+     "intended": 2,
+     "correct": 2,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "I": {
+     "intended": 1,
+     "correct": 1,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 0
+    },
+    "S": {
+     "intended": 0,
+     "correct": 0,
+     "wrong": 0,
+     "missed": 0,
+     "extra": 1
+    }
+   },
+   "groups": [
+    {
+     "name": "Run A single signs",
+     "kind": "drill",
+     "style": null,
+     "scored": true,
+     "correct": 68,
+     "intended": 111,
+     "wrong": [
+      "IX-3→IX-3pl",
+      "POSS-3→POSS-3pl",
+      "POSS-3→POSS-3pl",
+      "IX-1→IX-1pl",
+      "IX-1pl→IX-1",
+      "SORRY→WRONG",
+      "DRINK→WELCOME",
+      "SLOW→AGAIN",
+      "SLOW→AGAIN",
+      "TWO→V",
+      "V→TWO",
+      "RIGHT→R",
+      "RIGHT→UNDERSTAND",
+      "RIGHT→X",
+      "X→SIX",
+      "CANT→CORRECT",
+      "CORRECT→CANT",
+      "MONEY→MAYBE",
+      "THANK_YOU→STOP",
+      "THANK_YOU→MONEY",
+      "MAYBE→GOOD",
+      "SATURDAY→MONDAY",
+      "PERSON→SCHOOL",
+      "STUDENT→PERSON",
+      "STUDENT→PERSON",
+      "STUDENT→NUMBER"
+     ],
+     "extra": [
+      "NUMBER",
+      "CORRECT"
+     ],
+     "missed": [
+      "IX-3pl",
+      "IX-1pl",
+      "SORRY",
+      "SORRY",
+      "DRINK",
+      "LEARN",
+      "LEARN",
+      "LEARN",
+      "TWO",
+      "TWO",
+      "GOOD",
+      "GOOD",
+      "GOOD",
+      "THANK_YOU",
+      "WHY",
+      "WHY",
+      "WHY"
+     ],
+     "accepted": [
+      "IX-3pl",
+      "IX-3",
+      "IX-3",
+      "IX-2pl",
+      "IX-2pl",
+      "IX-2pl",
+      "IX-3pl",
+      "IX-3pl",
+      "POSS-3pl",
+      "POSS-3",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-3pl",
+      "POSS-2pl",
+      "POSS-2pl",
+      "POSS-2pl",
+      "IX-1pl",
+      "IX-1",
+      "IX-1",
+      "IX-1",
+      "IX-1pl",
+      "WRONG",
+      "POSS-2",
+      "POSS-2",
+      "POSS-2",
+      "GOOD_MORNING",
+      "GOOD_MORNING",
+      "GOOD_MORNING",
+      "NUMBER",
+      "COMMUNICATION",
+      "COMMUNICATION",
+      "COMMUNICATION",
+      "NUMBER",
+      "NUMBER",
+      "NUMBER",
+      "WELCOME",
+      "DRINK",
+      "AGAIN",
+      "AGAIN",
+      "SLOW",
+      "V",
+      "V",
+      "TWO",
+      "V",
+      "R",
+      "R",
+      "R",
+      "U",
+      "U",
+      "U",
+      "R",
+      "UNDERSTAND",
+      "X",
+      "X",
+      "X",
+      "SIX",
+      "W",
+      "W",
+      "W",
+      "Y",
+      "Y",
+      "Y",
+      "LEFT",
+      "LEFT",
+      "LEFT",
+      "L",
+      "L",
+      "L",
+      "CORRECT",
+      "CORRECT",
+      "CANT",
+      "CANT",
+      "CANT",
+      "CORRECT",
+      "CORRECT",
+      "MAYBE",
+      "MONEY",
+      "MONEY",
+      "STOP",
+      "MONEY",
+      "GOOD",
+      "MAYBE",
+      "MAYBE",
+      "SATURDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SCHOOL",
+      "PERSON",
+      "PERSON",
+      "PERSON",
+      "PERSON",
+      "NUMBER",
+      "SICK",
+      "SICK",
+      "SICK"
+     ]
+    },
+    {
+     "name": "Run B sentences with pauses",
+     "kind": "sentences",
+     "style": "pauses",
+     "scored": true,
+     "correct": 39,
+     "intended": 61,
+     "wrong": [
+      "HELP→IX-1pl",
+      "HELP→POSS-2",
+      "IX-1→IX-1pl",
+      "SCHOOL→MONEY",
+      "IX-1→IX-1pl",
+      "GOOD→MONEY",
+      "SICK→MAYBE",
+      "IX-2→STOP",
+      "HELP→IX-1pl",
+      "IX-1→IX-1pl",
+      "HELP→STOP",
+      "IX-1→IX-1pl",
+      "IX-2→COME",
+      "COME→TOMORROW",
+      "IX-1→IX-1pl",
+      "COME→IX-1pl",
+      "IX-1→IX-1pl",
+      "HELP→SCHOOL"
+     ],
+     "extra": [
+      "WHERE",
+      "WHERE",
+      "SCHOOL"
+     ],
+     "missed": [
+      "IX-1",
+      "GO",
+      "IX-1",
+      "THANK_YOU"
+     ],
+     "accepted": [
+      "GOOD_MORNING",
+      "HOW",
+      "CAN",
+      "IX-1pl",
+      "IX-2",
+      "IX-1",
+      "NEED",
+      "POSS-2",
+      "POSS-2",
+      "NAME",
+      "WHAT",
+      "IX-1",
+      "DEAF",
+      "IX-2",
+      "WHERE",
+      "IX-1pl",
+      "GO",
+      "MONEY",
+      "IX-2",
+      "SAD",
+      "WHY",
+      "IX-1pl",
+      "NO",
+      "MONEY",
+      "MAYBE",
+      "CAN",
+      "STOP",
+      "IX-1pl",
+      "IX-1",
+      "IX-1pl",
+      "CAN",
+      "STOP",
+      "IX-2",
+      "WHAT",
+      "IX-2",
+      "WHERE",
+      "WHERE",
+      "WANT",
+      "IX-1pl",
+      "WANT",
+      "WATER",
+      "WHEN",
+      "COME",
+      "TOMORROW",
+      "TOMORROW",
+      "IX-1pl",
+      "COME",
+      "IX-2",
+      "COME",
+      "WHERE",
+      "IX-1pl",
+      "SCHOOL",
+      "IX-2",
+      "STUDENT",
+      "SCHOOL",
+      "YES",
+      "IX-1pl",
+      "STUDENT",
+      "SCHOOL",
+      "WELCOME"
+     ]
+    },
+    {
+     "name": "Run C sentences fluent",
+     "kind": "sentences",
+     "style": "fluent",
+     "scored": true,
+     "correct": 42,
+     "intended": 61,
+     "wrong": [
+      "HOW→TODAY",
+      "CAN→WITHOUT",
+      "IX-1→IX-1pl",
+      "POSS-2→MONEY",
+      "NAME→POSS-2",
+      "GO→HARD_OF_HEARING",
+      "IX-1→NO",
+      "GOOD→MONEY",
+      "HELP→IX-3",
+      "IX-1→HARD_OF_HEARING",
+      "WANT→WHERE",
+      "IX-2→IX-2pl",
+      "IX-1→POSS-1",
+      "STUDENT→IX-1",
+      "THANK_YOU→CORRECT",
+      "HELP→GOOD"
+     ],
+     "extra": [
+      "DONT_UNDERSTAND",
+      "IX-1",
+      "STUDENT",
+      "IX-1pl",
+      "STUDENT"
+     ],
+     "missed": [
+      "HELP",
+      "CAN",
+      "STUDENT"
+     ],
+     "accepted": [
+      "GOOD_MORNING",
+      "TODAY",
+      "WITHOUT",
+      "IX-1pl",
+      "HELP",
+      "IX-2",
+      "IX-1",
+      "DONT_UNDERSTAND",
+      "NEED",
+      "HELP",
+      "MONEY",
+      "POSS-2",
+      "WHAT",
+      "IX-1",
+      "DEAF",
+      "IX-2",
+      "HARD_OF_HEARING",
+      "WHERE",
+      "IX-1",
+      "IX-1",
+      "GO",
+      "STUDENT",
+      "SCHOOL",
+      "IX-2",
+      "SAD",
+      "WHY",
+      "IX-1pl",
+      "NO",
+      "NO",
+      "MONEY",
+      "SICK",
+      "CAN",
+      "IX-2",
+      "IX-1",
+      "IX-1",
+      "IX-3",
+      "IX-2",
+      "WHAT",
+      "IX-2",
+      "WANT",
+      "HARD_OF_HEARING",
+      "WHERE",
+      "WATER",
+      "WHEN",
+      "IX-2pl",
+      "COME",
+      "TOMORROW",
+      "POSS-1",
+      "COME",
+      "IX-2",
+      "COME",
+      "WHERE",
+      "IX-1",
+      "COME",
+      "STUDENT",
+      "SCHOOL",
+      "IX-2",
+      "YES",
+      "IX-1",
+      "IX-1",
+      "CORRECT",
+      "GOOD",
+      "WELCOME"
+     ]
+    },
+    {
+     "name": "Run D repeats and fingerspelling",
+     "kind": "sentences",
+     "style": "fluent",
+     "scored": true,
+     "correct": 25,
+     "intended": 28,
+     "wrong": [
+      "THANK_YOU→POSS-1",
+      "THANK_YOU→GOOD"
+     ],
+     "extra": [
+      "O",
+      "S",
+      "M"
+     ],
+     "missed": [
+      "H"
+     ],
+     "accepted": [
+      "R",
+      "R",
+      "O",
+      "O",
+      "FOUR",
+      "FOUR",
+      "C",
+      "O",
+      "F",
+      "C",
+      "POSS-1",
+      "POSS-1",
+      "POSS-1",
+      "GOOD",
+      "NO",
+      "NO",
+      "POSS-1",
+      "NAME",
+      "J",
+      "O",
+      "N",
+      "IX-1",
+      "DEAF",
+      "S",
+      "M",
+      "M",
+      "A",
+      "R",
+      "I",
+      "A"
+     ]
+    }
+   ],
+   "sentences": {
+    "pauses": {
+     "intended": 61,
+     "errorRate": 0.4098360655737705
+    },
+    "fluent": {
+     "intended": 89,
+     "errorRate": 0.33707865168539325
+    }
+   }
+  }
+ }
+}
