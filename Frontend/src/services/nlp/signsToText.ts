@@ -597,7 +597,7 @@ function filipinoClause(clause: Clause): string | null {
     }
     if (wh === 'WHO' && !subject) {
       // "Sino ang pagod?", "Sino ang kumakain?", "Sino ang may gusto ng tubig?"
-      const predicate = clause.adjs.length ? [clause.adjs.map(a => as(a, 'adj').fil).join(' at ')]
+      const predicate = clause.adjs.length ? [clause.adjs.map(filipinoAdj).join(' at ')]
         : clause.verb ? filipinoPredicateWords(clause, tense, true) : null
       if (!predicate) return null
       return finish(['sino ang', ...negHead, ...predicate, ...filipinoTail(clause, clause.verb ? markerOf(clause) : null)], true)
@@ -636,7 +636,7 @@ function filipinoClause(clause: Clause): string | null {
       const owner = subject ? (subject.pron ? FIL_NG[subject.pron] : 'ng ' + filipinoCore(subject)) : ''
       return finish([...heads, as(clause.adjs[0], 'adj').filTemplate!.replace('{ng}', owner).trim(), ...filipinoTail(clause, null)], question)
     }
-    const predicate = clause.adjs.length ? [clause.adjs.map(a => as(a, 'adj').fil).join(' at ')]
+    const predicate = clause.adjs.length ? [clause.adjs.map(filipinoAdj).join(' at ')]
       : clause.predicate ? [filipinoCore(clause.predicate)] : null
     if (!predicate) {
       if (!subject) return finish(filipinoTail(clause, null), question)
@@ -712,10 +712,27 @@ function splitNegatedDescriptions(segments: Segment[]) {
     if (labels.some(label => ['verb', 'modal'].includes(pos(NEGATIVE_SIGNS[label] ?? label) ?? ''))) continue
     const no = labels.findIndex((label, index) => label === 'NO' && index + 2 < labels.length
       && pos(labels[index + 1]) === 'adj' && pos(labels[index + 2]) === 'adj')
-    if (no < 0) continue
-    const subject = labels.slice(0, no)
-    segments.splice(i, 1, { clause: labels.slice(0, no + 2) }, { clause: [...subject, ...labels.slice(no + 2)] })
+    if (no >= 0) {
+      const subject = labels.slice(0, no)
+      segments.splice(i, 1, { clause: labels.slice(0, no + 2) }, { clause: [...subject, ...labels.slice(no + 2)] })
+      continue
+    }
+    // NO between two describing words covers the second one only: IX-1 GOOD NO SICK is "I am good. I am not sick."
+    const mid = labels.findIndex((label, index) => label === 'NO' && index > 0 && index + 1 < labels.length
+      && pos(labels[index - 1]) === 'adj' && pos(labels[index + 1]) === 'adj')
+    if (mid < 0) continue
+    let start = mid - 1
+    while (start > 0 && pos(labels[start - 1]) === 'adj') start--
+    if (start === 0) continue
+    const subject = labels.slice(0, start)
+    segments.splice(i, 1, { clause: labels.slice(0, mid) }, { clause: [...subject, ...labels.slice(mid)] })
   }
+}
+
+// A describing word in a Filipino list: SICK keeps its "may" ("May sakit at pagod ako", not "Sakit at pagod ako").
+function filipinoAdj(label: string) {
+  const entry = as(label, 'adj')
+  return entry.filExist ? 'may ' + entry.fil : entry.fil
 }
 
 // Grammatical sentences for a run of signs, or null when nothing fits.

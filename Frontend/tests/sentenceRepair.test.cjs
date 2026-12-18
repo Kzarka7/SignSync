@@ -185,6 +185,22 @@ test('NO covers only the describing word after it: two sentences (owner 2026-12-
   assert.equal(say('NO'), 'No.')
 })
 
+test('NO between two describing words covers only the second (D2, 2026-12-18)', () => {
+  assert.equal(say('IX-1 GOOD NO SICK'), 'I am good. I am not sick.')
+  assert.equal(say('IX-1 GOOD NO SICK', 'fil'), 'Mabuti ako. Wala akong sakit.')
+  assert.equal(say('IX-2 HAPPY NO TIRED'), 'You are happy. You aren\'t tired.')
+  assert.equal(say('IX-2 HAPPY NO TIRED', 'fil'), 'Masaya ka. Hindi ka pagod.')
+  assert.equal(say('IX-1 GOOD HAPPY NO SICK'), 'I am good and happy. I am not sick.')
+  assert.equal(say('IX-1 GOOD HAPPY NO SICK', 'fil'), 'Mabuti at masaya ako. Wala akong sakit.')
+})
+
+test('SICK keeps its "may" in a Filipino list of describing words', () => {
+  assert.equal(say('IX-1 SICK TIRED', 'fil'), 'May sakit at pagod ako.')
+  assert.equal(say('IX-1 NO GOOD SICK TIRED'), 'I am not good. I am sick and tired.')
+  assert.equal(say('IX-1 NO GOOD SICK TIRED', 'fil'), 'Hindi ako mabuti. May sakit at pagod ako.')
+  assert.equal(say('WHO SICK TIRED', 'fil'), 'Sino ang may sakit at pagod?')
+})
+
 test('B6 (owner 2026-12-15): THANK_YOU HELP and the yes/no question with the modal first', () => {
   assert.equal(say('THANK_YOU HELP'), 'Thank you for your help.')
   assert.equal(say('THANK_YOU HELP', 'fil'), 'Salamat sa tulong mo.')
