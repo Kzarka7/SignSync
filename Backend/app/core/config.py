@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     whisper_device: str = "auto"
     whisper_compute_type: str = "int8"
     whisper_dir: str | None = None
+    # Plan E2: give Whisper the sign words and quick phrases as a prompt, so it prefers words SignSync can sign.
+    # Set SIGNSYNC_WHISPER_VOCABULARY_HINT=false to compare without it (A2).
+    whisper_vocabulary_hint: bool = True
 
     class Config:
         env_file = ".env"

@@ -1,6 +1,7 @@
 import type { TranscriptUpdate } from '../../types/speech'
 import type { SpeechEngineUsed } from '../../types/message'
 import { API_BASE_URL } from '../api/client'
+import { whisperHint } from './whisperHint'
 import { createSpeechRecognitionService, type ISpeechRecognitionService } from './speechRecognitionService'
 import { getSpeechOutputSettings, SPEECH_INPUT_TAGS, type SpeechEngine, type SpeechLanguage } from './speechOutputSettings'
 
@@ -114,7 +115,7 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
   private mimeType = 'audio/webm'
 
   private async post(final: boolean): Promise<{ text?: string; confidence?: number | null; model?: string | null }> {
-    const response = await fetch(`${this.baseUrl}/speech/transcribe?language=${this.language}${final ? '&final=true' : ''}`, {
+    const response = await fetch(`${this.baseUrl}/speech/transcribe?language=${this.language}${final ? '&final=true' : ''}&hint=${encodeURIComponent(whisperHint(this.language))}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream' },
       body: new Blob(this.chunks, { type: this.recorder?.mimeType || this.mimeType }),

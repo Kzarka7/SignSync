@@ -102,6 +102,32 @@ class SpeechTests(unittest.TestCase):
             self.assertEqual(speech.transcribe(b"audio", "en").model, "base")
         self.assertEqual(tried, ["base", "small"])
 
+    # Plan E2: the vocabulary hint.
+    def test_english_prompt_has_the_quick_phrases_then_the_sign_words(self):
+        prompt = speech.vocabulary_prompt("en", ["thank you", "Teacher", "teacher", "  school  "])
+        self.assertIn("Please wait a moment.", prompt)
+        self.assertTrue(prompt.endswith("thank you, Teacher, school."), "words last, duplicates and spaces dropped")
+
+    def test_filipino_prompt_has_only_the_words(self):
+        self.assertEqual(speech.vocabulary_prompt("fil", ["salamat", "guro"]), "salamat, guro.")
+
+    def test_prompt_is_capped_and_keeps_the_end(self):
+        prompt = speech.vocabulary_prompt("fil", [f"word{i}" for i in range(400)])
+        self.assertLessEqual(len(prompt), speech.MAX_HINT_CHARS)
+        self.assertTrue(prompt.endswith("word399."))
+
+    def test_hint_can_be_turned_off(self):
+        with mock.patch.object(speech.settings, "whisper_vocabulary_hint", False):
+            self.assertIsNone(speech.vocabulary_prompt("en", ["yes"]))
+
+    def test_transcribe_passes_the_prompt_to_whisper(self):
+        model = FakeModel()
+        speech._model = model
+        asyncio.run(speech_router.transcribe(FakeRequest(b"audio"), language="fil", final=False, hint="salamat, guro"))
+        self.assertEqual(model.calls[0]["initial_prompt"], "salamat, guro.")
+        speech.transcribe(b"audio", "fil")
+        self.assertIsNone(model.calls[1]["initial_prompt"], "no words, no English phrases: no prompt")
+
 
 if __name__ == "__main__":
     unittest.main()
