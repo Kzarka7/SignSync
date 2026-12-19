@@ -8,10 +8,12 @@ import type { HandDelegatePreference } from './landmarks/visionRuntime'
 // maxDistance (owner 2026-12-17): people further away than this are ignored, so someone walking past behind
 // the signer is not tracked. Measured from shoulder width in the picture, so the metres are approximate
 // (a typical laptop webcam, about 65° wide).
+// leftHanded (plan B6): recognition reads a left-handed signer's signing mirrored, as right-handed signing.
+// The camera picture and overlay are unchanged.
 export type MaxDistance = 'near' | 'normal' | 'far' | 'off'
 export const MAX_DISTANCE_SHOULDER_WIDTH: Record<MaxDistance, number> = { near: .2, normal: .15, far: .1, off: 0 }
-export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode; mirror: boolean; maxDistance: MaxDistance }
-export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both', mirror: false, maxDistance: 'normal' }
+export type LiveCameraSettings = { handDelegate: HandDelegatePreference; landmarkMode: LandmarkMode; mirror: boolean; maxDistance: MaxDistance; leftHanded: boolean }
+export const DEFAULT_LIVE_CAMERA_SETTINGS: LiveCameraSettings = { handDelegate: 'GPU', landmarkMode: 'both', mirror: false, maxDistance: 'normal', leftHanded: false }
 const distances: readonly MaxDistance[] = ['near', 'normal', 'far', 'off']
 const storageKey = 'signsync.liveCameraSettings'
 const delegates: readonly HandDelegatePreference[] = ['GPU', 'CPU']
@@ -24,6 +26,7 @@ function valid(saved: Partial<LiveCameraSettings> | null | undefined): LiveCamer
     handDelegate: delegates.includes(saved?.handDelegate as HandDelegatePreference) ? saved!.handDelegate! : DEFAULT_LIVE_CAMERA_SETTINGS.handDelegate,
     landmarkMode: modes.includes(saved?.landmarkMode as LandmarkMode) ? saved!.landmarkMode! : DEFAULT_LIVE_CAMERA_SETTINGS.landmarkMode,
     mirror: typeof saved?.mirror === 'boolean' ? saved.mirror : DEFAULT_LIVE_CAMERA_SETTINGS.mirror,
+    leftHanded: typeof saved?.leftHanded === "boolean" ? saved.leftHanded : DEFAULT_LIVE_CAMERA_SETTINGS.leftHanded,
     maxDistance: distances.includes(saved?.maxDistance as MaxDistance) ? saved!.maxDistance! : DEFAULT_LIVE_CAMERA_SETTINGS.maxDistance,
   }
 }

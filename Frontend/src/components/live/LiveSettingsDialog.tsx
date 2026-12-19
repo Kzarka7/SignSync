@@ -129,6 +129,13 @@ export default function LiveSettingsDialog({ synthesis, language, onLanguage, la
           </div>
           <div className={row}>
             <div className="min-w-0">
+              <p className="font-semibold text-ink">{t("Left-handed signer")}</p>
+              <p className="text-sm text-text-2">{t("For a signer whose main hand is the left. Recognition reads the signing mirrored; the picture does not change.")}</p>
+            </div>
+            <Toggle checked={camera.leftHanded} onChange={leftHanded => updateLiveCameraSettings({ leftHanded })} label={t("Left-handed signer")} />
+          </div>
+          <div className={row}>
+            <div className="min-w-0">
               <p className="font-semibold text-ink">{t("Detection distance")}</p>
               <p className="text-sm text-text-2">{t("People further away than this are ignored. Distances are approximate.")}</p>
             </div>

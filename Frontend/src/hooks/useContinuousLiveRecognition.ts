@@ -14,6 +14,7 @@ import { createDiagnosticPredictor } from '../services/ws/diagnosticPredictor'
 import { getRecognitionConfirmation, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SINGLE_MODEL, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
 import { jointV2SessionOptions } from '../services/landmarks/jointV2Gates'
 import type { LandmarkFrameSample } from '../types/landmarks'
+import { mirrorSample } from '../services/landmarks/mirrorSample'
 import { nextTranscriptEvents, startCursor } from '../services/landmarks/transcriptDelivery'
 
 // `replaces`: set when the entry is a composed sign (PARENTS) that replaces
@@ -80,13 +81,16 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     setResuming(false)
     stop()
   }, [stop])
+  // Plan B6: set from the Live setting below; read per frame.
+  const leftHanded = useRef(false)
   const onFrame = useCallback((sample:LandmarkFrameSample) => {
     if (!session.current?.active) return
-    void session.current.observe(sample).catch(() => interrupt('Recognition interrupted. Start again.'))
+    void session.current.observe(leftHanded.current ? mirrorSample(sample) : sample).catch(() => interrupt('Recognition interrupted. Start again.'))
   }, [interrupt])
   // Same camera pipeline as the Recognition Lab's defaults (detection size, pose striding, one-hand mode).
   // Live settings can change the hand model processor and the landmark mode (as in the Recognition Lab).
   const cameraSettings = useLiveCameraSettings()
+  leftHanded.current = cameraSettings.leftHanded
   const feed = useCameraFeed({ ...LIVE_RECOGNITION_CAMERA_OPTIONS, handDelegate: cameraSettings.handDelegate,
     landmarkMode: cameraSettings.landmarkMode, mirrorHandSides: cameraSettings.mirror,
     minShoulderWidth: MAX_DISTANCE_SHOULDER_WIDTH[cameraSettings.maxDistance], onFrame })
@@ -207,7 +211,8 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   // With the camera timing of that run (cameraPerformance, as in the Lab export; read by scripts/reportCameraPerformance.cjs).
   const diagnosticsReport = useCallback(() => {
     const report = lastSession.current?.report()
-    return report ? { ...report, cameraPerformance: JSON.parse(feedRef.current.getPerformanceReport()) } : null
+    // leftHanded: the frames in this export were mirrored before recognition (plan B6).
+    return report ? { ...report, leftHanded: leftHanded.current, cameraPerformance: JSON.parse(feedRef.current.getPerformanceReport()) } : null
   }, [])
   return {feed,running,loading,status,error,signing,confirming,diagnosticLog,diagnosticsReport,start:()=>start(),stop:stopByUser,resuming,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}

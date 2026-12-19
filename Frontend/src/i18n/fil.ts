@@ -664,6 +664,8 @@ export const FIL: Record<string, string> = {
   'No limit': 'Walang limitasyon',
   'Listening…': 'Nakikinig…',
   'Move closer to the camera': 'Lumapit sa camera',
+  'Left-handed signer': 'Kaliwete ang nagsesenyas',
+  'For a signer whose main hand is the left. Recognition reads the signing mirrored; the picture does not change.': 'Para sa nagsesenyas na kaliwa ang pangunahing kamay. Binabasa ng pagkilala ang senyas nang baligtad; hindi nagbabago ang larawan.',
   'Shows the camera picture flipped, like a mirror. Recognition is not affected.': 'Ipinapakita ang larawan ng camera nang baligtad, parang salamin. Hindi apektado ang pagkilala.',
   'Hands + pose': 'Kamay + katawan',
   'Hands only': 'Kamay lang',
