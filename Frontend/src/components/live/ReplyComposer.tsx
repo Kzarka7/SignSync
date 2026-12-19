@@ -16,7 +16,10 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, isFinishing, transcript, confidence, start, stop, finish, reset } = speech
+  const { isListening, isPaused, isFinishing, transcript, confidence, start, stop, finish, reset, retrying } = speech
+  // Plan F2: a mic paused by a failure is still on for staff: its button stops the retries, and the words
+  // heard so far stay in the box.
+  const micOn = isListening || retrying
   const [text, setText] = useState('')
   const heard = useRef('')
   const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
@@ -53,6 +56,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
 
   function toggleMic() {
     if (isListening) void finish().then(final => { if (final) { heard.current = final.text; setText(final.text) } })
+    else if (retrying) stop()
     else {
       reset()
       start()
@@ -67,7 +71,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
     // text never claims a recognition confidence it didn't get.
     const spoken = value === heard.current.trim()
     // Sending while the mic listens: let Whisper's final pass finish the words first.
-    const final = isListening && spoken ? await finish() : (isListening ? (stop(), null) : null)
+    const final = isListening && spoken ? await finish() : (micOn ? (stop(), null) : null)
     reset()
     heard.current = ''
     setText('')
@@ -75,7 +79,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   }
 
   // Mic errors are shown with the other warnings at the stage's top left.
-  const status = isFinishing ? t('Finishing the last words…') : (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
+  const status = isFinishing ? t('Finishing the last words…') : retrying && !isListening ? t("Microphone paused. It tries again by itself.") : (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
@@ -106,14 +110,14 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
       )}
       <div className="mt-2 flex items-center gap-2">
         <Button
-          variant={isListening ? 'danger-solid' : 'default'}
+          variant={micOn ? 'danger-solid' : 'default'}
           onClick={toggleMic}
-          aria-pressed={isListening}
-          aria-label={isListening ? t("Stop microphone") : t("Start microphone")}
-          title={isListening ? t("Stop microphone") : t("Start microphone")}
+          aria-pressed={micOn}
+          aria-label={micOn ? t("Stop microphone") : t("Start microphone")}
+          title={micOn ? t("Stop microphone") : t("Start microphone")}
           className="icon-btn shrink-0"
         >
-          {isListening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
+          {micOn ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
         </Button>
         <Button type="submit" variant="primary" disabled={!text.trim()} className="icon-btn shrink-0"
           aria-label={t("Send")} title={t("Send")}>

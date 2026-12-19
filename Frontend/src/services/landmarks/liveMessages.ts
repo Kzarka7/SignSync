@@ -28,6 +28,32 @@ export function friendlyRecognitionError(raw: unknown): LiveError {
   return { kind: 'other', detail, message: detail ? t('Recognition stopped: {detail}', { detail }) : t('Recognition stopped. Press Try again to continue.') }
 }
 
+// Plan F2: the stage banner while an interrupted recognition run waits to restart by itself.
+export function recognitionPausedNotice(raw: unknown): string {
+  const { kind } = friendlyRecognitionError(raw)
+  if (kind === 'connection') return [t("Sign recognition paused: the recognition server isn't responding."), t('It restarts by itself once the backend is back.')].join(' ')
+  if (kind === 'mismatch') return [t('Sign recognition paused: the server is running a different model.'), t('Restart the backend; recognition restarts by itself.')].join(' ')
+  return t('Sign recognition paused after an error. It restarts by itself.')
+}
+
+// Plan F2: the stage banner for a microphone failure, in plain words. `retrying`: the mic tries again by itself.
+// Engine messages come from speechRecognitionService.ts (browser) and speechEngine.ts (choice, Whisper).
+export function micNotice(raw: string, retrying: boolean): string {
+  const detail = raw.replace(/^Speech recognition error:\s*/i, '').trim()
+  const parts =
+    /not-allowed|service-not-allowed|blocked the microphone|cannot record/i.test(raw)
+      ? [t('Microphone paused: the browser blocked it.'), t('Allow the microphone with the icon in the address bar.')]
+    : /audio-capture/i.test(raw) ? [t('Microphone paused: no microphone was found.'), t('Plug one in.')]
+    : /server is not running|server answered|failed to fetch|networkerror|load failed/i.test(raw)
+      ? [t("Microphone paused: the SignSync server isn't responding."), t('Start the backend.')]
+    : /whisper|offline speech/i.test(raw)
+      ? [t("Microphone paused: offline speech (Whisper) isn't available on this computer."), t('See Live settings › Speech recognition.')]
+    : /network/i.test(raw) ? [t("Microphone paused: the browser's speech service needs internet, and offline speech isn't set up.")]
+    : /not supported/i.test(raw) ? [t("Microphone paused: this browser can't turn speech into text. Use Chrome or Edge.")]
+    : [t('Microphone paused: {detail}', { detail })]
+  return [...parts, ...(retrying ? [t('It tries again by itself.')] : [])].join(' ')
+}
+
 // Status line under "Live sign recognition". Sign labels pass through.
 export function friendlyLiveStatus(status: string): string {
   const value = status.trim()

@@ -13,7 +13,7 @@ function policyFor(profile, globals) {
   return { ...real, LIVE_SINGLE_MODEL: false,
     liveModelFor: mode => mode === 'fingerspelling' ? real.LIVE_FINGERSPELLING_MODEL : real.LIVE_CONVERSATION_MODEL }
 }
-function setup(mode = 'signs', globals = {}, profile = 'legacy'){
+function setup(mode = 'signs', globals = {}, profile = 'legacy', harnessGlobals = {}){
   const entries=[], sessions=[], transports=[], wordBoundaries=[]
   let feedOptions
   const profileCalls=[]
@@ -29,8 +29,8 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
     if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false,maxDistance:'normal'})}
     if(name.endsWith('/liveCameraSettings'))return load(path.resolve('src/services/liveCameraSettings.ts'))
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
-      let resolve
-      const transport={modelMode,connect:()=>new Promise(done=>{resolve=done}),ready:()=>resolve({}),predict:async()=>{},close(){this.closed=true}}
+      let resolve,reject
+      const transport={modelMode,connect:()=>new Promise((done,fail)=>{resolve=done;reject=fail}),ready:()=>resolve({}),fail:message=>reject(Error(message)),predict:async()=>{},close(){this.closed=true}}
       transports.push(transport);return transport
     }}
     if(name.endsWith('/recognitionDiagnostics'))return {createDiagnosticSession:options=>{
@@ -41,7 +41,7 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy'){
     }}
     if(name.endsWith('/transcriptDelivery'))return load(path.resolve('src/services/landmarks/transcriptDelivery.ts'))
     throw Error(name)
-  },()=>[(entry,replaces)=>entries.push(replaces?{...entry,replaces}:entry), {mode,onWordBoundary:()=>wordBoundaries.push(entries.length)}])
+  },()=>[(entry,replaces)=>entries.push(replaces?{...entry,replaces}:entry), {mode,onWordBoundary:()=>wordBoundaries.push(entries.length)}],harnessGlobals)
   h.render();return {h,entries,sessions,transports,feed,feedOptions,wordBoundaries}
 }
 test('live camera uses the Recognition Lab camera options unchanged',()=>{
@@ -231,5 +231,72 @@ test('Live records camera timing for each run and exports it with the diagnostic
   assert.equal(report.format,'signsync-continuous-diagnostics')
   assert.equal(report.cameraPerformance.processedFps,20.4)
   assert.equal(report.cameraPerformance.gpuRenderer,'test GPU')
+  h.unmount()
+})
+
+// Plan F2: timers that only run when the test says so (clearTimeout works, unlike the harness default).
+function manualTimers(){
+  const pending=new Map();let id=0
+  return {globals:{setTimeout:fn=>{pending.set(++id,fn);return id},clearTimeout:i=>pending.delete(i)},
+    run(){const fns=[...pending.values()];pending.clear();for(const fn of fns)fn()},get size(){return pending.size}}
+}
+test('a run stopped by a lost server restarts by itself, without the countdown, until staff press Stop (plan F2)',async()=>{
+  const timers=manualTimers()
+  const {h,sessions,transports}=setup('signs',{},'legacy',timers.globals)
+  const start=h.render().start();transports[0].ready();await start
+  h.render().setCountdownSeconds(3)
+  // The server goes away mid-run.
+  Object.assign(sessions[0].state,{failure:'WebSocket closed'});sessions[0].active=false;sessions[0].notify()
+  let live=h.render()
+  assert.equal(live.running,false)
+  assert.equal(live.resuming,true)
+  assert.equal(live.error,'WebSocket closed')
+  // Still down: the retry fails and the run keeps waiting; the reason stays on screen while it retries.
+  timers.run();h.render()
+  assert.equal(transports.length,2)
+  assert.equal(h.render().error,'WebSocket closed')
+  transports[1].fail('Could not reach the server');await new Promise(r=>setImmediate(r))
+  live=h.render()
+  assert.equal(live.resuming,true)
+  assert.match(live.error,/Could not reach the server/)
+  // Back up: the next try works at once (no countdown) and clears the notice.
+  timers.run();h.render()
+  assert.equal(transports.length,3)
+  transports[2].ready();await new Promise(r=>setImmediate(r))
+  live=h.render()
+  assert.equal(live.running,true)
+  assert.equal(live.countdown,null)
+  assert.equal(live.resuming,false)
+  assert.equal(live.error,null)
+  // Lost again, then staff press Stop: no more restarts.
+  Object.assign(sessions[1].state,{failure:'WebSocket closed'});sessions[1].active=false;sessions[1].notify()
+  assert.equal(h.render().resuming,true)
+  h.render().stop()
+  assert.equal(h.render().resuming,false)
+  timers.run();h.render()
+  assert.equal(transports.length,3,'a stopped run never restarts')
+  h.unmount()
+})
+test('a lost camera pauses recognition, which restarts once the camera sees the signer again (plan F2)',async()=>{
+  const timers=manualTimers()
+  const {h,feed,transports}=setup('signs',{},'legacy',timers.globals)
+  const start=h.render().start();transports[0].ready();await start
+  Object.assign(feed,{error:'The camera was disconnected. Plug it back in; it reconnects by itself.',cameraReady:false,poseDetected:false})
+  let live=h.render()
+  assert.equal(live.running,false)
+  assert.equal(live.resuming,true)
+  timers.run();h.render()
+  assert.equal(transports.length,1,'no restart while the camera is gone')
+  Object.assign(feed,{error:null,cameraReady:true,poseDetected:true})
+  h.render();timers.run();h.render()
+  assert.equal(transports.length,2)
+  transports[1].ready();await new Promise(r=>setImmediate(r))
+  assert.equal(h.render().running,true)
+  // Turning the camera off is staff's choice: recognition then stays off.
+  Object.assign(feed,{error:'gone',cameraReady:false})
+  h.render()
+  feed.enabled=false
+  live=h.render()
+  assert.equal(live.resuming,false)
   h.unmount()
 })
