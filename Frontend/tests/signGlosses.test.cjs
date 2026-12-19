@@ -71,3 +71,14 @@ test('numbers, times, dates and money give number signs, digit by digit above te
   const zero = textToGlosses('room 204').find(t => t.kind === 'fingerspell')
   assert.deepEqual(JSON.parse(JSON.stringify(zero)), { kind: 'fingerspell', text: 'O' })
 })
+
+test('a saved reply records the avatar signs in order, fingerspelled names as fs-NAME, and words with no sign (plan F3)', () => {
+  const { avatarRecord } = load('src/services/signs/textToGlosses.ts')
+  const tokens = textToGlosses('My name is Maria, thank you')
+  const record = avatarRecord('My name is Maria, thank you')
+  assert.deepEqual(JSON.parse(JSON.stringify(record.avatarGlosses)), [...tokens].flatMap(t => t.kind === 'sign' ? [t.label] : t.kind === 'fingerspell' ? [`fs-${t.text}`] : []))
+  assert.ok(record.avatarGlosses.includes('fs-MARIA'), show('My name is Maria, thank you'))
+  const unsigned = avatarRecord('Please sign the zxqv form')
+  assert.ok(unsigned.unsignedWords.includes('zxqv'), show('Please sign the zxqv form'))
+  assert.ok(!unsigned.avatarGlosses.some(g => g.toLowerCase().includes('zxqv')))
+})

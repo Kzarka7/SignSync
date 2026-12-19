@@ -60,6 +60,7 @@ class SpeechTests(unittest.TestCase):
         speech._model = FakeModel()
         body = asyncio.run(speech_router.transcribe(FakeRequest(b"audio"), language="en"))
         self.assertEqual(body["text"], "Good morning. How can I help you?")
+        self.assertEqual(body["model"], speech.settings.whisper_model, "saved messages record which model read them")
         with self.assertRaises(HTTPException) as empty:
             asyncio.run(speech_router.transcribe(FakeRequest(b""), language="en"))
         self.assertEqual(empty.exception.status_code, 400)
@@ -97,6 +98,8 @@ class SpeechTests(unittest.TestCase):
             tried.clear()
             fake_module.WhisperModel = lambda name, **options: (tried.append(name), FakeModel())[1]
             self.assertEqual(speech.status()["final_model"], "small")
+            self.assertEqual(speech.transcribe(b"audio", "en", final=True).model, "small")
+            self.assertEqual(speech.transcribe(b"audio", "en").model, "base")
         self.assertEqual(tried, ["base", "small"])
 
 

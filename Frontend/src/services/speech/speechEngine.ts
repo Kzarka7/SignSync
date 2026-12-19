@@ -1,4 +1,5 @@
 import type { TranscriptUpdate } from '../../types/speech'
+import type { SpeechEngineUsed } from '../../types/message'
 import { API_BASE_URL } from '../api/client'
 import { createSpeechRecognitionService, type ISpeechRecognitionService } from './speechRecognitionService'
 import { getSpeechOutputSettings, SPEECH_INPUT_TAGS, type SpeechEngine, type SpeechLanguage } from './speechOutputSettings'
@@ -68,6 +69,8 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
   // Echo guard (plan E7): a pause that comes before the microphone opens is applied as soon as recording starts,
   // so SignSync's own voice never reaches the live words or the final pass.
   private paused = false
+  // The Whisper model behind the current text: the live model's name, then the final pass's (plan F3).
+  model: string | null = null
 
   constructor(private readonly language: SpeechLanguage, private readonly baseUrl = API_BASE_URL) {}
 
@@ -94,7 +97,10 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
     this.sentChunks = this.chunks.length
     try {
       const body = await this.post(false)
-      if (!this.stopped && body.text) onUpdate({ text: body.text, isFinal: false, confidence: body.confidence ?? null })
+      if (!this.stopped && body.text) {
+        this.model = body.model ?? this.model
+        onUpdate({ text: body.text, isFinal: false, confidence: body.confidence ?? null })
+      }
     } catch (error) {
       if (!this.stopped) {
         onError?.(`Offline speech failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -107,7 +113,7 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
 
   private mimeType = 'audio/webm'
 
-  private async post(final: boolean): Promise<{ text?: string; confidence?: number | null }> {
+  private async post(final: boolean): Promise<{ text?: string; confidence?: number | null; model?: string | null }> {
     const response = await fetch(`${this.baseUrl}/speech/transcribe?language=${this.language}${final ? '&final=true' : ''}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream' },
@@ -117,7 +123,7 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
       const detail = await response.json().then(body => body?.detail, () => null)
       throw new Error(typeof detail === 'string' ? detail : `The SignSync server answered ${response.status}.`)
     }
-    return await response.json() as { text?: string; confidence?: number | null }
+    return await response.json() as { text?: string; confidence?: number | null; model?: string | null }
   }
 
   // Stops recording, waits for the last piece of audio, and transcribes the whole recording once more with the
@@ -140,7 +146,9 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
     if (!this.chunks.length) return null
     try {
       const body = await this.post(true)
-      return body.text ? { text: body.text, isFinal: true, confidence: body.confidence ?? null } : null
+      if (!body.text) return null
+      this.model = body.model ?? this.model
+      return { text: body.text, isFinal: true, confidence: body.confidence ?? null }
     } catch {
       return null
     }
@@ -229,4 +237,13 @@ export class AutoSpeechRecognitionService implements ISpeechRecognitionService {
   }
   pause() { this.paused = true; this.inner?.pause() }
   resume() { this.paused = false; this.inner?.resume() }
+
+  // Plan F3: saved on the message. Null until an engine was chosen (or none could be).
+  engineUsed(): SpeechEngineUsed | null {
+    if (this.kind === 'online') return { kind: 'browser-online' }
+    if (this.kind === 'on-device') return { kind: 'browser-on-device' }
+    if (this.kind !== 'server') return null
+    const model = this.inner instanceof ServerSpeechRecognitionService ? this.inner.model : null
+    return model ? { kind: 'whisper', model } : { kind: 'whisper' }
+  }
 }

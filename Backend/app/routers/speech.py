@@ -27,4 +27,4 @@ async def transcribe(request: Request, language: str = Query("en", pattern="^(en
         result = await run_in_threadpool(speech.transcribe, audio, language, final)
     except RuntimeError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
-    return {"text": result.text, "language": result.language, "confidence": result.confidence}
+    return {"text": result.text, "language": result.language, "confidence": result.confidence, "model": result.model}

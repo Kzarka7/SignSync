@@ -325,3 +325,44 @@ test('Whisper: a pause before the microphone opens still keeps SignSync\'s voice
   same(calls, ['start', 'pause', 'resume'])
   service.stop()
 })
+
+// Plan F3: each spoken message records the engine that heard it, and for Whisper the model behind the sent text.
+test('the microphone service reports which engine and Whisper model produced the text', async () => {
+  const made = []
+  const { AutoSpeechRecognitionService } = loadSpeechEngine(made)
+  const online = new AutoSpeechRecognitionService('en', async () => ({ kind: 'online' }))
+  assert.equal(online.engineUsed(), null, 'nothing chosen before start')
+  online.start(() => {})
+  await new Promise(resolve => setTimeout(resolve, 0))
+  same(online.engineUsed(), { kind: 'browser-online' })
+  const onDevice = new AutoSpeechRecognitionService('en', async () => ({ kind: 'on-device' }))
+  onDevice.start(() => {})
+  await new Promise(resolve => setTimeout(resolve, 0))
+  same(onDevice.engineUsed(), { kind: 'browser-on-device' })
+
+  class MediaRecorder {
+    constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm' }
+    start() { this.state = 'recording'; this.ondataavailable({ data: { size: 3 } }) }
+    stop() { this.state = 'inactive'; this.listeners?.forEach(fn => fn()) }
+    addEventListener(_name, fn) { (this.listeners ??= []).push(fn) }
+  }
+  const answers = [{ text: 'good morning', model: 'base' }, { text: 'Good morning.', model: 'small' }]
+  const source = fs.readFileSync('src/services/speech/speechEngine.ts', 'utf8')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+  const context = { exports: {}, setInterval: () => 1, clearInterval() {}, setTimeout, Promise, MediaRecorder, Blob,
+    fetch: async () => ({ ok: true, json: async () => answers.shift() }),
+    navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } },
+    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' } : {} }
+  vm.runInNewContext(code, context)
+  const whisper = new context.exports.ServerSpeechRecognitionService('en')
+  whisper.start(() => {})
+  await new Promise(resolve => setImmediate(resolve))
+  await whisper.send(() => {})
+  assert.equal(whisper.model, 'base', 'live words come from the live model')
+  same(await whisper.finish(), { text: 'Good morning.', isFinal: true, confidence: null })
+  assert.equal(whisper.model, 'small', 'the sent text came from the final pass')
+  const auto = new context.exports.AutoSpeechRecognitionService('en', async () => ({ kind: 'server' }))
+  auto.kind = 'server'
+  auto.inner = whisper
+  same(auto.engineUsed(), { kind: 'whisper', model: 'small' })
+})

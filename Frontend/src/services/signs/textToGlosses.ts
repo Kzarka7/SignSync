@@ -252,3 +252,13 @@ export function textToGlosses(text: string): GlossToken[] {
 
 export const glossLabels = (tokens: GlossToken[]) =>
   tokens.flatMap(token => token.kind === 'sign' ? [token.label] : [])
+
+// What a saved speech or phrase message records about its signing (plan F3): the avatar's signs in order, with
+// fingerspelled words as fs-NAME, and the words with no sign.
+export function avatarRecord(text: string): { avatarGlosses: string[]; unsignedWords: string[] } {
+  const tokens = textToGlosses(text)
+  return {
+    avatarGlosses: tokens.flatMap(token => token.kind === 'sign' ? [token.label] : token.kind === 'fingerspell' ? [`fs-${token.text}`] : []),
+    unsignedWords: tokens.flatMap(token => token.kind === 'word' ? [token.text] : []),
+  }
+}
