@@ -313,7 +313,8 @@ test('Whisper: a pause before the microphone opens still keeps SignSync\'s voice
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
   const context = { exports: {}, setInterval, clearInterval, Promise, MediaRecorder,
     navigator: { mediaDevices: { getUserMedia: () => new Promise(resolve => { openMic = resolve }) } },
-    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' } : {} }
+    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' }
+      : name.endsWith('/whisperHint') ? { whisperHint: language => language === 'en' ? 'thank you, teacher' : '' } : {} }
   vm.runInNewContext(code, context)
   const service = new context.exports.ServerSpeechRecognitionService('en')
   service.start(() => {})
@@ -350,15 +351,18 @@ test('the microphone service reports which engine and Whisper model produced the
   const source = fs.readFileSync('src/services/speech/speechEngine.ts', 'utf8')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
   const context = { exports: {}, setInterval: () => 1, clearInterval() {}, setTimeout, Promise, MediaRecorder, Blob,
-    fetch: async () => ({ ok: true, json: async () => answers.shift() }),
+    fetch: async url => { urls.push(url); return { ok: true, json: async () => answers.shift() } },
     navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } },
-    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' } : {} }
+    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' }
+      : name.endsWith('/whisperHint') ? { whisperHint: language => language === 'en' ? 'thank you, teacher' : '' } : {} }
+  const urls = []
   vm.runInNewContext(code, context)
   const whisper = new context.exports.ServerSpeechRecognitionService('en')
   whisper.start(() => {})
   await new Promise(resolve => setImmediate(resolve))
   await whisper.send(() => {})
   assert.equal(whisper.model, 'base', 'live words come from the live model')
+  assert.match(urls[0], /&hint=thank%20you%2C%20teacher$/, 'the sign words go with each request (plan E2)')
   same(await whisper.finish(), { text: 'Good morning.', isFinal: true, confidence: null })
   assert.equal(whisper.model, 'small', 'the sent text came from the final pass')
   const auto = new context.exports.AutoSpeechRecognitionService('en', async () => ({ kind: 'server' }))

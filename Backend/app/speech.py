@@ -153,7 +153,37 @@ def confidence_from(avg_logprobs: list[float]) -> float | None:
     return round(max(0.0, min(1.0, math.exp(mean))) * 100, 1)
 
 
-def transcribe(audio: bytes, language: str, final: bool = False) -> Transcript:
+# Plan E2: Whisper reads at most about 224 prompt tokens and keeps the end; this keeps the prompt well inside that.
+MAX_HINT_CHARS = 700
+
+
+def vocabulary_prompt(language: str, words: list[str]) -> str | None:
+    """The initial prompt that nudges Whisper toward words SignSync can sign.
+
+    `words` are the sign words in the microphone language, sent by the browser (it holds the English and Filipino
+    lexicon, signWords.ts). English adds the quick phrases. The words go last, since Whisper keeps the end of a long
+    prompt. None when the hint is off or there is nothing to say.
+    """
+    if not settings.whisper_vocabulary_hint:
+        return None
+    seen: set[str] = set()
+    clean = []
+    for word in words:
+        word = " ".join(word.split())[:40]
+        if word and word.lower() not in seen:
+            seen.add(word.lower())
+            clean.append(word)
+    parts = []
+    if language == "en":
+        from app.data.phrases import PHRASES
+        parts.append(" ".join(p.text.rstrip(".?!") + "." for p in PHRASES))
+    if clean:
+        parts.append(", ".join(clean) + ".")
+    prompt = " ".join(parts)
+    return prompt[-MAX_HINT_CHARS:].lstrip(" ,.") if prompt else None
+
+
+def transcribe(audio: bytes, language: str, final: bool = False, words: list[str] | None = None) -> Transcript:
     """Audio as the browser recorded it (webm/opus or wav); faster-whisper decodes it with PyAV.
 
     Partial passes (while the person talks) use the live model with greedy decoding to keep up; the final pass,
@@ -168,6 +198,7 @@ def transcribe(audio: bytes, language: str, final: bool = False) -> Transcript:
         vad_filter=True,
         beam_size=5 if final else 1,
         condition_on_previous_text=False,
+        initial_prompt=vocabulary_prompt(language, words or []),
     )
     parts, logprobs = [], []
     for segment in segments:
