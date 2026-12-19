@@ -28,6 +28,7 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy', harnessGlobals 
     if(name.endsWith('/useCameraFeed'))return {LIVE_RECOGNITION_CAMERA_OPTIONS:LAB_CAMERA,useCameraFeed:options=>{feedOptions=options;return feed}}
     if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false,maxDistance:'normal'})}
     if(name.endsWith('/liveCameraSettings'))return load(path.resolve('src/services/liveCameraSettings.ts'))
+    if(name.endsWith('/mirrorSample'))return load(path.resolve('src/services/landmarks/mirrorSample.ts'))
     if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
       let resolve,reject
       const transport={modelMode,connect:()=>new Promise((done,fail)=>{resolve=done;reject=fail}),ready:()=>resolve({}),fail:message=>reject(Error(message)),predict:async()=>{},close(){this.closed=true}}
