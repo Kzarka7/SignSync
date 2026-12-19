@@ -103,6 +103,8 @@ export interface CameraFeedState {
   lowLightAssistActive: boolean;
   error: string | null;
   modelError: string | null;
+  // The camera was unplugged (or its track ended) while on; the feed reconnects by itself (plan F2).
+  cameraLost: boolean;
   enabled: boolean;
   toggleCamera: () => void;
   // Synchronized hand + pose landmarks from the most recently processed
@@ -151,6 +153,10 @@ const HAND_OVERLAY_MAX_SHIFT = 0.12;
 // "fast" asks for 640x360, which many laptop webcams deliver at a full
 // 30 fps when 720p is limited to 15-20 fps. Detection then needs no resize.
 export type CaptureProfile = "720p" | "fast";
+// Plan F2: an unplugged camera is retried this often (and whenever a device is plugged in).
+export const CAMERA_RETRY_MS = 3000;
+export const CAMERA_LOST_MESSAGE = "The camera was disconnected. Plug it back in; it reconnects by itself.";
+
 const CAPTURE_CONSTRAINTS: Record<CaptureProfile, MediaTrackConstraints> = {
   "720p": { width: 1280, height: 720, frameRate: { ideal: 30 } },
   fast: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 } },
@@ -399,6 +405,10 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const [lowLightAssistActive, setLowLightAssistActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
+  // Plan F2: set when the camera's track ends while on; each bump of `reconnect` sets the camera up again.
+  const [cameraLost, setCameraLost] = useState(false);
+  const cameraLostRef = useRef(false);
+  const [reconnect, setReconnect] = useState(0);
 
   const toggleCamera = () => setEnabled((prev) => !prev);
   const getLatestFrame = () => latestFrameRef.current;
@@ -414,6 +424,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       lowLightGainRef.current = 1;
       setError(null);
       setModelError(null);
+      cameraLostRef.current = false;
+      setCameraLost(false);
       latestFrameRef.current = null;
       return;
     }
@@ -487,7 +499,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       setHandsDetected(false);
       setPoseDetected(false);
       latestFrameRef.current = null;
-      setError(null);
+      // While reconnecting, the lost-camera message stays up until the camera is back (no flicker per attempt).
+      if (!cameraLostRef.current) setError(null);
       setModelError(null);
 
       // Camera acquisition only. If this fails, there's genuinely nothing
@@ -509,6 +522,18 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         }
 
         const track = stream.getVideoTracks()[0];
+        // Unplugged (or taken by the system): stop showing a frozen picture and reconnect by itself.
+        // stop() from the cleanup below does not fire "ended", so turning the camera off is not a loss.
+        track?.addEventListener?.("ended", () => {
+          if (cancelled) return;
+          cameraLostRef.current = true;
+          setCameraLost(true);
+          setCameraReady(false);
+          setHandsDetected(false);
+          setPoseDetected(false);
+          latestFrameRef.current = null;
+          setError(CAMERA_LOST_MESSAGE);
+        });
         const settings = track?.getSettings();
         profileInfoRef.current.capture = { width: settings?.width, height: settings?.height, configuredFps: settings?.frameRate };
         profileInfoRef.current.cameraExposure = readCameraExposure(track);
@@ -517,6 +542,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           await videoRef.current.play();
         }
         if (cancelled) return;
+        if (cameraLostRef.current) {
+          cameraLostRef.current = false;
+          setCameraLost(false);
+          setError(null);
+        }
         setCameraReady(true);
       } catch (err) {
         if (cancelled) return;
@@ -528,6 +558,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         stream = null;
         if (videoRef.current) videoRef.current.srcObject = null;
 
+        // Still unplugged: keep the lost-camera message; the retry effect tries again.
+        if (cameraLostRef.current) return;
         setError(
           err instanceof DOMException && err.name === "NotAllowedError"
             ? "Camera access was denied. Allow camera access in your browser to use live detection."
@@ -1106,7 +1138,20 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const canvas = canvasRef.current;
       if (canvas) canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [enabled, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, deferPose, adaptiveHandCapacity]);
+  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, deferPose, adaptiveHandCapacity]);
+
+  // Plan F2: while the camera is lost, try again every CAMERA_RETRY_MS and as soon as a device is plugged in.
+  useEffect(() => {
+    if (!enabled || !cameraLost) return;
+    const again = () => setReconnect((n) => n + 1);
+    const timer = setInterval(again, CAMERA_RETRY_MS);
+    const devices = navigator.mediaDevices;
+    devices?.addEventListener?.("devicechange", again);
+    return () => {
+      clearInterval(timer);
+      devices?.removeEventListener?.("devicechange", again);
+    };
+  }, [enabled, cameraLost]);
 
   // Full-unmount-only cleanup: release both MediaPipe models.
   useEffect(() => {
@@ -1130,6 +1175,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     lightLevel,
     lowLightAssistActive,
     error,
+    cameraLost,
     modelError,
     enabled,
     toggleCamera,

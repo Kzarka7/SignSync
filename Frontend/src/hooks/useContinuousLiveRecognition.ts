@@ -7,6 +7,8 @@ import { MAX_DISTANCE_SHOULDER_WIDTH } from '../services/liveCameraSettings'
 
 // Same UI refresh interval as the Recognition Lab camera (CAMERA_SNAPSHOT_INTERVAL_MS).
 const STATUS_INTERVAL_MS = 125
+// Plan F2: how long an interrupted run waits before each restart attempt (server or camera back).
+export const RESUME_RETRY_MS = 2000
 import { createDiagnosticSession, type LabTranscriptEntry } from '../services/landmarks/recognitionDiagnostics'
 import { createDiagnosticPredictor } from '../services/ws/diagnosticPredictor'
 import { getRecognitionConfirmation, LIVE_MOTION_PROFILE, LIVE_RECOGNITION_POLICY, LIVE_SINGLE_MODEL, liveModelFor } from '../services/landmarks/liveRecognitionPolicy'
@@ -37,6 +39,10 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const countdownTimer = useRef<ReturnType<typeof setInterval>|null>(null)
   const [status,setStatus] = useState('Ready')
   const [error,setError] = useState<string|null>(null)
+  // Plan F2: a run that stopped by itself (server lost, camera lost) restarts by itself; only staff's Stop ends it.
+  const resumeWanted = useRef(false)
+  const [resuming,setResuming] = useState(false)
+  const [retryTick,setRetryTick] = useState(0)
   // A gesture segment is open (a sign is being made); the sentence path waits for it before counting a pause.
   const [signing,setSigning] = useState(false)
   // The last decision is still confirming a sign ('confirming' in the diagnostics).
@@ -62,10 +68,22 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     predictor.current?.close(); predictor.current = null
     setRunning(false); setLoading(false); setSigning(false); setConfirming(false); setStatus('Stopped')
   }, [clearStatusTimer])
+  // A stop nobody asked for: keep the wish to run, so the run restarts once the cause is gone.
+  const interrupt = useCallback((failure?: string|null) => {
+    stop()
+    if (failure !== undefined) setError(failure)
+    if (resumeWanted.current) { setResuming(true); setRetryTick(n => n + 1) }
+  }, [stop])
+  // Staff's Stop (button, Escape, Space): no restart.
+  const stopByUser = useCallback(() => {
+    resumeWanted.current = false
+    setResuming(false)
+    stop()
+  }, [stop])
   const onFrame = useCallback((sample:LandmarkFrameSample) => {
     if (!session.current?.active) return
-    void session.current.observe(sample).catch(() => { stop(); setError('Recognition interrupted. Start again.') })
-  }, [stop])
+    void session.current.observe(sample).catch(() => interrupt('Recognition interrupted. Start again.'))
+  }, [interrupt])
   // Same camera pipeline as the Recognition Lab's defaults (detection size, pose striding, one-hand mode).
   // Live settings can change the hand model processor and the landmark mode (as in the Recognition Lab).
   const cameraSettings = useLiveCameraSettings()
@@ -76,8 +94,9 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
   const feedRef = useRef(feed)
   feedRef.current = feed
   useEffect(() => {
-    if (!feed.enabled || feed.error || feed.modelError) stop()
-  }, [feed.enabled,feed.error,feed.modelError,stop])
+    if (!feed.enabled) stopByUser()
+    else if (feed.error || feed.modelError) interrupt()
+  }, [feed.enabled,feed.error,feed.modelError,stopByUser,interrupt])
   useEffect(() => () => {
     generation.current++
     clearStatusTimer()
@@ -85,14 +104,16 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     const current=session.current; session.current=null; current?.stop()
     predictor.current?.close(); predictor.current=null
   }, [clearStatusTimer])
-  const start = async () => {
+  const start = async ({ resume = false }: { resume?: boolean } = {}) => {
     if (predictor.current || !feed.cameraReady || !feed.poseDetected) return
+    resumeWanted.current = true
     // Joint v3 profile: one model for signs, pronouns and letters, so there is no fingerspelling path.
     const alphabet = !LIVE_SINGLE_MODEL && mode === 'fingerspelling'
     const modelMode = liveModelFor(mode)
     const confirmation = getRecognitionConfirmation()
     const token=++generation.current, transport=createDiagnosticPredictor(modelMode)
-    predictor.current=transport; setLoading(true); setError(null); setStatus('Loading model…')
+    // A restart keeps the last failure on screen until it works.
+    predictor.current=transport; setLoading(true); if (!resume) setError(null); setStatus('Loading model…')
     try {
       await transport.connect()
       if (token!==generation.current) return
@@ -134,13 +155,14 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
           const wait=STATUS_INTERVAL_MS-(Date.now()-lastStatusAt)
           if (wait<=0) publishStatus()
           else statusTimer.current??=setTimeout(publishStatus,wait)
-          if (!current.active) { const failure=state.failure; const message=state.status; stop(); setStatus(message); setError(failure) }
+          if (!current.active) { const failure=state.failure; const message=state.status; interrupt(failure ?? null); setStatus(message) }
         }})
       // Camera timing for this run, in the diagnostics export (plan C1/C2), as the Recognition Lab records it.
       feed.startPerformanceProfile()
       session.current=current; lastSession.current=current; setLoading(false); setRunning(true); setStatus('Observing')
+      setResuming(false); setError(null)
       }
-      let remaining=countdownSeconds
+      let remaining=resume ? 0 : countdownSeconds
       if (remaining===0) { begin(); return }
       setLoading(false); setCountdown(remaining); setStatus('Starting…')
       countdownTimer.current=setInterval(()=>{
@@ -154,30 +176,39 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
       },1000)
     } catch (cause) {
       if (token!==generation.current) return
-      stop(); setError(String(cause))
+      interrupt(String(cause))
     }
   }
+  const startRef = useRef(start)
+  startRef.current = start
+  // Plan F2: while a run is waiting to resume, try again once the camera can see the signer.
+  useEffect(() => {
+    if (!resuming || predictor.current) return
+    if (!feed.cameraReady || !feed.poseDetected || feed.error || feed.modelError) return
+    const timer = setTimeout(() => { void startRef.current({ resume: true }) }, RESUME_RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [resuming, retryTick, feed.cameraReady, feed.poseDetected, feed.error, feed.modelError])
   useEffect(() => {
     const key=(event:KeyboardEvent)=>{
       if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       const target=event.target as HTMLElement|null
       if (target?.isContentEditable || target?.closest?.('input, textarea, select, [role="textbox"], [role="combobox"], [role="dialog"]')) return
-      if (event.key==='Escape') { if(predictor.current){event.preventDefault();stop()} }
+      if (event.key==='Escape') { if(predictor.current || resumeWanted.current){event.preventDefault();stopByUser()} }
       else if(event.code==='Space' || event.key===' ') {
         if(target?.closest?.('button, a, [role="button"], [role="slider"]') && !target.closest('[data-sign-capture-control]')) return
         event.preventDefault()
-        if(predictor.current)stop();else void start()
+        if(predictor.current || resumeWanted.current)stopByUser();else void start()
       }
     }
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
-  }, [stop,start])
+  }, [stopByUser,start])
   // The same JSON as the Recognition Lab's camera export (scripts/replayCameraDiagnostics.cjs replays it), or null.
   // With the camera timing of that run (cameraPerformance, as in the Lab export; read by scripts/reportCameraPerformance.cjs).
   const diagnosticsReport = useCallback(() => {
     const report = lastSession.current?.report()
     return report ? { ...report, cameraPerformance: JSON.parse(feedRef.current.getPerformanceReport()) } : null
   }, [])
-  return {feed,running,loading,status,error,signing,confirming,diagnosticLog,diagnosticsReport,start,stop,countdown,countdownSeconds,
+  return {feed,running,loading,status,error,signing,confirming,diagnosticLog,diagnosticsReport,start:()=>start(),stop:stopByUser,resuming,countdown,countdownSeconds,
     setCountdownSeconds:(seconds:number)=>{if(!predictor.current && Number.isInteger(seconds) && seconds >= 0 && seconds <= 120)setCountdownSeconds(seconds)}}
 }

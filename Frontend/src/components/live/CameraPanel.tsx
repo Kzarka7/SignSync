@@ -10,7 +10,8 @@ type NoticeFeed = Pick<CameraFeedState, 'enabled' | 'error' | 'modelError' | 'ha
 // the picture (Live puts them in Sign recognition and keeps the camera clean).
 export function cameraNotices(feed: NoticeFeed, showHandsWarning = true) {
   const notices: { id: string; text: string; alert: boolean }[] = []
-  if (feed.error) notices.push({ id: 'error', text: feed.error, alert: true })
+  // t(): camera messages with a Filipino entry (the lost-camera notice, plan F2) are shown translated.
+  if (feed.error) notices.push({ id: 'error', text: t(feed.error), alert: true })
   if (!feed.enabled || !feed.cameraReady || feed.error) return notices
   if (feed.modelError) notices.push({ id: 'model', text: feed.modelError, alert: true })
   else {
