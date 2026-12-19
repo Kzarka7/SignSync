@@ -37,6 +37,14 @@ function batteryText(battery) {
 }
 
 // Measures one export (pure; tested in tests/reportCameraPerformance.test.cjs).
+// Median and slowest 10% (90th percentile) of a list of ms, or null when empty.
+function medianAndP90(values) {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b)
+  if (!sorted.length) return null
+  const at = q => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1) + 0.5))]
+  return { median: Math.round(at(0.5)), p90: Math.round(at(0.9)), count: sorted.length }
+}
+
 function measure(data) {
   const camera = data.cameraPerformance ?? {}
   const frames = data.frames ?? []
@@ -72,6 +80,8 @@ function measure(data) {
     fpsSigning: spans.length ? fpsWhere(frames, signing) : null,
     fpsRest: spans.length ? fpsWhere(frames, frame => !signing(frame)) : null,
     longestGaps: gaps,
+    // C5: time from sending a window to the sign model to its answer (rows[].roundTripMs; Live and Lab exports).
+    requestMs: medianAndP90((data.rows ?? []).map(row => row?.roundTripMs).filter(ms => ms !== null && ms !== undefined)),
   }
 }
 
@@ -94,6 +104,7 @@ function table(runs) {
     ['fps 0 / 1 / 2 hands', r => r.fpsByHands.map(show).join(' / ')],
     ['frames 0 / 1 / 2 hands', r => r.framesByHands.join(' / ')],
     ['fps signing / rest', r => `${show(r.fpsSigning)} / ${show(r.fpsRest)}`],
+    ['Sign model request ms (median / slowest 10%)', r => r.requestMs ? `${r.requestMs.median} / ${r.requestMs.p90} (n=${r.requestMs.count})` : null],
     ['Longest frame gaps ms', r => r.longestGaps.slice(0, 3).map(g => `${Math.round(g.gapMs)}@${(g.atMs / 1000).toFixed(1)}s`).join(' ')],
   ]
   const width = 26
@@ -120,5 +131,5 @@ function main() {
   if (json) fs.writeFileSync(json, JSON.stringify(runs, null, 1))
 }
 
-module.exports = { measure, fpsWhere }
+module.exports = { measure, fpsWhere, medianAndP90 }
 if (require.main === module) main()
