@@ -57,3 +57,17 @@ test('words without a sign are kept as words, never guessed', () => {
   assert.deepEqual([...glossLabels(tokens)], ['TOMORROW'])
   assert.equal(textToGlosses('  ...  ').length, 0)
 })
+
+test('numbers, times, dates and money give number signs, digit by digit above ten, zero fingerspelled (plan E5)', () => {
+  assert.equal(show("Come at 3 o'clock."), 'COME THREE [oclock]')
+  assert.equal(show('See you tomorrow at 9.'), 'TOMORROW [see] IX-2 NINE')
+  assert.equal(show('Go to room 204.'), 'GO ROOM TWO [O] FOUR')
+  assert.equal(show('It costs ₱50.'), '[it] [costs] FIVE [O] MONEY')
+  assert.equal(show('It costs 1,500 pesos.'), '[it] [costs] ONE FIVE [O] [O] MONEY')
+  assert.equal(show('Magbayad ka ng 20 piso.'), '[magbayad] IX-2 TWO [O] MONEY')
+  assert.equal(show('The class is at 10:30.'), '[class] TEN THREE [O]')
+  assert.equal(show('Today is December 19.'), 'TODAY [DECEMBER] ONE NINE')
+  assert.equal(show('I want 10.'), 'IX-1 WANT TEN', 'one to ten keep their own signs')
+  const zero = textToGlosses('room 204').find(t => t.kind === 'fingerspell')
+  assert.deepEqual(JSON.parse(JSON.stringify(zero)), { kind: 'fingerspell', text: 'O' })
+})
