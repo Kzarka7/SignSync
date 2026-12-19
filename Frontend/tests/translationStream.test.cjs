@@ -12,6 +12,7 @@ function setup(externalRecognition=false, conversation=require('../scripts/loadT
     if (name.endsWith('/sessionStore')) return { useSessionStore: { getState: () => ({ sessionId: 'test' }) } }
     if (name.endsWith('/signCorrections')) return require('../scripts/loadTypeScript.cjs')('src/services/signCorrections.ts')
     if (name.endsWith('/liveConversation')) return { liveConversation: conversation }
+    if (name.endsWith('/textToGlosses')) return { avatarRecord: text => ({ avatarGlosses: [`G:${text}`], unsignedWords: [] }) }
     if (name.endsWith('/transcriptDelivery')) return require('../scripts/loadTypeScript.cjs')('src/services/landmarks/transcriptDelivery.ts')
     throw Error(name)
   },()=>[externalRecognition])
@@ -141,5 +142,21 @@ test('a signed sentence keeps each sign\'s top 3 and decision time, and a left-o
   assert.equal(glosses[1].label, 'STUDENT')
   assert.equal(glosses[1].decodedBy, 'dropped')
   assert.equal('alternatives' in glosses[2] || 'decisionMs' in glosses[2], false)
+  harness.unmount()
+})
+
+test('saved replies record the speech engine (spoken only), the avatar signs and the words with no sign (plan F3)', () => {
+  const { harness } = setup(true)
+  harness.render().submitSpeech('Where does it hurt?', 87.4, false, { kind: 'whisper', model: 'small' })
+  harness.render().submitSpeech('Typed reply', null, true, { kind: 'browser-online' })
+  harness.render().submitPhrase('Please wait.', 'fil')
+  const [spoken, typed, phrase] = harness.render().messages
+  assert.deepEqual({ ...spoken.speechEngine }, { kind: 'whisper', model: 'small' })
+  assert.deepEqual([...spoken.avatarGlosses], ['G:Where does it hurt?'])
+  assert.deepEqual([...spoken.unsignedWords], [])
+  assert.equal(typed.speechEngine, undefined, 'a typed reply was never heard by an engine')
+  assert.deepEqual([...typed.avatarGlosses], ['G:Typed reply'])
+  assert.equal(phrase.speechEngine, undefined)
+  assert.deepEqual([...phrase.avatarGlosses], ['G:Please wait.'], 'phrases are signed from the English text')
   harness.unmount()
 })

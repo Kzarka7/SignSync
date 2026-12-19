@@ -93,5 +93,8 @@ export function useSpeechRecognition() {
     setInputLanguageState(updateSpeechOutputSettings({ inputLanguage: language }).inputLanguage)
   }
 
-  return { isListening, isPaused, isFinishing, transcript, confidence, error, start, stop, finish, reset, pause, resume, inputLanguage, setInputLanguage }
+  // The engine (and Whisper model) behind the last start's text, saved on the spoken message (plan F3).
+  const engineUsed = () => serviceRef.current?.engineUsed?.() ?? null
+
+  return { isListening, isPaused, isFinishing, transcript, confidence, error, start, stop, finish, reset, pause, resume, inputLanguage, setInputLanguage, engineUsed }
 }

@@ -52,6 +52,24 @@ export interface ConversationMessage {
   // A signed sentence in the speech-output language it was spoken in: what
   // the Live subtitle shows (text stays English for the log and History).
   spoken?: { text: string; language: 'en' | 'fil' }
+  // Plan F3: what a saved session records, so exports explain themselves.
+  // A spoken 'speech' message: the engine that heard it (absent on typed replies and phrases).
+  speechEngine?: SpeechEngineUsed
+  // 'speech' and 'phrase' messages: the signs the avatar was given for this message, in order. Fingerspelled
+  // words are written fs-NAME (spelled letter by letter). Empty when nothing in the message had a sign.
+  avatarGlosses?: string[]
+  // 'speech' and 'phrase' messages: the words that had no sign and were not fingerspelled (only in the caption).
+  unsignedWords?: string[]
+}
+
+// Which speech-to-text engine turned staff's voice into a message:
+//   browser-online     - the browser's own speech service (audio goes to Google/Microsoft)
+//   browser-on-device  - the same browser API with the language pack on this computer
+//   whisper            - SignSync's backend on this PC; `model` is the Whisper model that read the sent text
+//                        ("base" for the live words, "small" when the final pass used it)
+export interface SpeechEngineUsed {
+  kind: 'browser-online' | 'browser-on-device' | 'whisper'
+  model?: string
 }
 
 // One sign of a signed utterance: what it was read as in the sentence and

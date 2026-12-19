@@ -45,6 +45,8 @@ class Transcript:
     language: str
     # 0-100, from the segments' average log probability; None when Whisper gave no segments.
     confidence: float | None
+    # The Whisper model that read this audio ("base", "small"), so saved Live messages record it (plan F3).
+    model: str | None = None
 
 
 def _engine_installed() -> bool:
@@ -171,4 +173,11 @@ def transcribe(audio: bytes, language: str, final: bool = False) -> Transcript:
     for segment in segments:
         parts.append(segment.text.strip())
         logprobs.append(segment.avg_logprob)
-    return Transcript(text=" ".join(p for p in parts if p), language=language, confidence=confidence_from(logprobs))
+    return Transcript(text=" ".join(p for p in parts if p), language=language, confidence=confidence_from(logprobs),
+                      model=_name_of(model))
+
+
+def _name_of(model) -> str:
+    """The name a loaded model was opened under; a stand-in set directly (tests) counts as the live model."""
+    with _lock:
+        return next((name for name, loaded in _models.items() if loaded is model), settings.whisper_model)

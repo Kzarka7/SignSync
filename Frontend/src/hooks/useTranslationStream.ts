@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, RecognitionMode, type SignedGloss } from '../types/message'
+import { ConfidenceBreakdown, ConversationMessage, SignPrediction, SignRequest, RecognitionMode, type SignedGloss, type SpeechEngineUsed } from '../types/message'
+import { avatarRecord } from '../services/signs/textToGlosses'
 import { createTranslationSocket, ITranslationSocket } from '../services/ws/translationSocket'
 import { averageConfidence } from '../utils/confidence'
 import { useSessionStore } from '../store/sessionStore'
@@ -185,19 +186,23 @@ export function useTranslationStream(externalRecognition = false) {
   // Speech confidence is the browser's own measure (see speechConfidence.ts);
   // without one the message carries no score. Nothing else is measured for
   // speech, so there is no 'translation' score.
-  const submitSpeech = (text: string, speechConfidence: number | null = null, typed = false) => {
+  // Plan F3: the engine that heard a spoken reply (never on typed ones), and for every reply the avatar's signs
+  // and the words with no sign, so a saved session explains itself.
+  const submitSpeech = (text: string, speechConfidence: number | null = null, typed = false, speechEngine: SpeechEngineUsed | null = null) => {
     const scored = typeof speechConfidence === 'number'
     const confidenceBreakdown: ConfidenceBreakdown | undefined = scored ? { speechRecognition: speechConfidence } : undefined
     setMessages(prev => [...prev, {
       id: crypto.randomUUID(), sessionId: useSessionStore.getState().sessionId ?? 'live', source: 'speech', text,
       timestamp: new Date().toISOString(), ...(typed ? { typed: true } : {}),
       ...(confidenceBreakdown ? { confidence: averageConfidence(confidenceBreakdown), confidenceBreakdown } : {}),
+      ...(!typed && speechEngine ? { speechEngine } : {}),
+      ...avatarRecord(text),
     }])
   }
   const submitPhrase = (text: string, language: 'en' | 'fil' = 'en') => {
     setMessages(prev => [...prev, {
       id: crypto.randomUUID(), sessionId: useSessionStore.getState().sessionId ?? 'live', source: 'phrase', text, language,
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString(), ...avatarRecord(text),
     }])
   }
   const selectMode = (next: RecognitionMode) => {

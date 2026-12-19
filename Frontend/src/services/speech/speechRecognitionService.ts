@@ -1,4 +1,5 @@
 import { TranscriptUpdate } from '../../types/speech'
+import type { SpeechEngineUsed } from '../../types/message'
 import { averageSpeechConfidence } from './speechConfidence'
 
 // Decoupled from VITE_USE_MOCKS on purpose: speech recognition is a
@@ -20,6 +21,8 @@ export interface ISpeechRecognitionService {
   // Optional: stop and return the best text for everything heard, including the words after the last update
   // (Whisper transcribes the whole recording once more). Services without it are simply stopped.
   finish?(): Promise<TranscriptUpdate | null>
+  // Optional: the engine (and Whisper model) that produced the text, saved on the message (plan F3).
+  engineUsed?(): SpeechEngineUsed | null
 }
 
 const MOCK_WORDS = ['Please', 'follow', 'me', 'to', 'the', 'triage', 'room.']

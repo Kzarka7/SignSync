@@ -91,7 +91,11 @@ export default function LiveConversationPage() {
   const signed = useSignedUtterance({ speak: synthesis.speak, onFinal: stream.appendSignedUtterance,
     context: () => decoderContextFrom(messagesRef.current) })
   // Staff replying ends the signer's turn first, so the sentence lands before the reply.
-  const submitSpeech: typeof stream.submitSpeech = (...args) => { signed.end(); stream.submitSpeech(...args) }
+  // A spoken reply records the engine that heard it (plan F3); typed replies record none.
+  const submitSpeech = (text: string, confidence: number | null, typed: boolean) => {
+    signed.end()
+    stream.submitSpeech(text, confidence, typed, typed ? null : speech.engineUsed())
+  }
   const submitPhrase: typeof stream.submitPhrase = (...args) => { signed.end(); stream.submitPhrase(...args) }
   // Developer mode diagnostic log beside Statistics: off by default, turned on in Live settings.
   const [diagnostics, setDiagnostics] = useState(false)
