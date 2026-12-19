@@ -133,7 +133,13 @@ export type LiveCameraTiming = NonNullable<ReturnType<ReturnType<typeof createRe
 export type LandmarkMode = "hands" | "pose" | "both";
 const PAIRED_POSE_STRIDE = 4;
 const POSE_CACHE_MAX_AGE_MS = 350;
+// A missing overlay hand is held to bridge a one-frame dropout, never longer:
+// at 20 fps a 150 ms hold drew a hand that had left for three more frames
+// ("2026-12-17 Live Function Improvement Plan", C8). Display only.
 const HAND_OVERLAY_HOLD_MS = 150;
+const HAND_OVERLAY_HOLD_FRAMES = 1;
+// A hand last seen touching the image edge has left the frame: it is not held.
+const HAND_OVERLAY_EDGE = 0.03;
 // A held overlay hand follows its last measured palm motion for at most
 // this long, so a short dropout during fast motion does not leave a frozen
 // skeleton behind the moving hand. Display only.
@@ -427,6 +433,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     let cachedPoseAt = -Infinity;
     const lastRenderedHands: [LandmarkPoint[] | null, LandmarkPoint[] | null] = [null, null];
     const lastRenderedHandsAt = [-Infinity, -Infinity];
+    // Frames in a row each slot's held hand has been drawn without a detection.
+    const heldHandFrames = [0, 0];
     // Palm-centre velocity per slot, normalized units per millisecond.
     const renderedHandMotion: ({ x: number; y: number } | null)[] = [null, null];
     let latestVideoFrame: {
@@ -1028,11 +1036,14 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         }
         lastRenderedHands[slot] = hand;
         lastRenderedHandsAt[slot] = renderedAt;
+        heldHandFrames[slot] = 0;
         return hand;
       }
       const held = lastRenderedHands[slot];
       const elapsed = renderedAt - lastRenderedHandsAt[slot];
-      if (!held || elapsed > HAND_OVERLAY_HOLD_MS) {
+      if (held) heldHandFrames[slot]++;
+      if (!held || elapsed > HAND_OVERLAY_HOLD_MS || heldHandFrames[slot] > HAND_OVERLAY_HOLD_FRAMES
+        || touchesImageEdge(held)) {
         lastRenderedHands[slot] = null;
         renderedHandMotion[slot] = null;
         return null;
@@ -1165,6 +1176,11 @@ function mirrorSide(side: "Left" | "Right" | undefined, mirrored: boolean) {
 // Wrist to middle-finger base, in frame-height units; at least 0.02.
 function overlayPalmSize(hand: LandmarkPoint[], aspect: number) {
   return Math.max(.02, Math.hypot((hand[0].x - hand[9].x) * aspect, hand[0].y - hand[9].y));
+}
+
+function touchesImageEdge(hand: LandmarkPoint[]) {
+  return hand.some(point => point.x < HAND_OVERLAY_EDGE || point.x > 1 - HAND_OVERLAY_EDGE
+    || point.y < HAND_OVERLAY_EDGE || point.y > 1 - HAND_OVERLAY_EDGE);
 }
 
 function overlayPalmCenter(hand: LandmarkPoint[]) {
