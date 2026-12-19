@@ -326,14 +326,14 @@ test('paired camera runs hands continuously and holds each overlay hand without 
   assert.equal(frame(1100).leftHand, null)
   assert.equal(feed.getLatestFrame().rightHand, null)
   assert.equal(feed.getLiveTiming().latest.handCount, 0)
-  assert.equal(pointsDrawn, 42)
+  assert.equal(pointsDrawn, 21, 'a hand missing a second frame in a row is cleared; the other is held for its first')
   frame(1150)
-  assert.equal(pointsDrawn, 42, 'both hands are within their display hold')
+  assert.equal(pointsDrawn, 0, 'each hand is held through one missed frame only (C8)')
 
   shoulderX = 0.45
   const refreshed = frame(1200)
   assert.equal(refreshed.pose[11].x, 0.35)
-  assert.equal(pointsDrawn, 21, 'the earlier dropout expires first')
+  assert.equal(pointsDrawn, 0)
   assert.deepEqual(handCalls, [1000, 1050, 1100, 1150, 1200], 'hands run even when the pose wrists are lowered')
   assert.deepEqual(poseCalls, [1000, 1200])
   assert.equal(frame(1250).pose, refreshed.pose)
@@ -355,6 +355,16 @@ test('paired camera runs hands continuously and holds each overlay hand without 
   frame(1775)
   assert.equal(pointsDrawn, 21, 'the slot it left is not drawn as a second hand')
   swapSlots = false
+  // A hand last seen at the image edge has left the frame: it is not held even for one frame.
+  frame(1780)
+  assert.equal(pointsDrawn, 21)
+  for (const point of hand) point.y = 0.985
+  frame(1785)
+  assert.equal(pointsDrawn, 21)
+  detectedHands = 0
+  frame(1790)
+  assert.equal(pointsDrawn, 0, 'a hand leaving at the edge is cleared at once')
+  for (const point of hand) point.y = 0.2
 
   feed.toggleCamera(); harness.render()
   feed.toggleCamera(); harness.render(); await drain()
