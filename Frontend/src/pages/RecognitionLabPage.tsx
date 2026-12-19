@@ -263,6 +263,8 @@ export default function RecognitionLabPage() {
   const [captureProfile, setCaptureProfile] = useState<CaptureProfile>(LIVE_RECOGNITION_CAMERA_OPTIONS.captureProfile)
   const [deferPose, setDeferPose] = useState<boolean>(LIVE_RECOGNITION_CAMERA_OPTIONS.deferPose)
   const [adaptiveHandCapacity, setAdaptiveHandCapacity] = useState<boolean>(LIVE_RECOGNITION_CAMERA_OPTIONS.adaptiveHandCapacity)
+  // Plan C4: detection in a Web Worker (off by default until its numbers are compared).
+  const [detectInWorker, setDetectInWorker] = useState(false)
   const supportsMotionEvidence = modelMode === 'lab-signs43-shape-motion' || modelMode === LIVE_SIGNS_MODEL
     || modelMode === V2_MODEL || modelMode === EXPANDED_MODEL || modelMode === COMBINED_MODEL || modelMode === COMBINED_E_MODEL
     || modelMode === COMBINED_E_V2_MODEL || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL
@@ -304,7 +306,7 @@ export default function RecognitionLabPage() {
   const feed = useCameraFeed({
     ...OPTIMIZED_LIVE_CAMERA_OPTIONS,
     onFrame: onCameraFrame, trackLiveTiming: true, landmarkMode, showPoseLandmarks, detectionInputWidth, lowLightAssist,
-    handDelegate, captureProfile, deferPose, adaptiveHandCapacity,
+    handDelegate, captureProfile, deferPose, adaptiveHandCapacity, detectInWorker,
     trackOverlayPaint: true,
   })
   const canRecognizeFromCamera = landmarkMode === 'both' && feed.cameraReady && feed.poseDetected && !feed.modelError
@@ -1006,6 +1008,13 @@ export default function RecognitionLabPage() {
               <span className="block text-xs text-text-2">While one hand is shown, skip the search for a second hand on most frames. It still checks every third frame. The timing panel shows “1 max” when active.</span>
             </span>
           </label>}
+          <label className="flex min-h-9 items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-signal" checked={detectInWorker}
+              disabled={running || benchmarking} onChange={event => setDetectInWorker(event.target.checked)} />
+            <span>Detect in a background thread
+              <span className="block text-xs text-text-2">Runs the hand and pose models in a Web Worker so the page stays responsive. Hands arrive first, pose one frame later. The FPS export names the thread in <code>inferenceThread</code>.</span>
+            </span>
+          </label>
           {landmarkMode !== 'pose' && <label className="flex min-h-9 items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-signal" checked={lowLightAssist}
               disabled={running || benchmarking} onChange={event => setLowLightAssist(event.target.checked)} />
