@@ -35,6 +35,8 @@ import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
 import { useBackendHealth } from '../hooks/useBackendHealth'
+import { useSlowCamera } from '../hooks/useSlowCamera'
+import { SLOW_CAMERA_MESSAGE } from '../services/landmarks/slowCamera'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { friendlyRecognitionError, micNotice, recognitionPausedNotice } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
@@ -118,6 +120,8 @@ export default function LiveConversationPage() {
     diagnostics: diagnosticsOn,
   })
   const { feed } = capture
+  // Plan C6: processed fps has stayed under about 15 for a few seconds.
+  const cameraSlow = useSlowCamera(feed.getLiveTiming, feed.enabled && feed.cameraReady && !feed.error && !feed.modelError && !feed.cameraLost)
   const backend = useBackendHealth()
   const liveError = capture.error ? friendlyRecognitionError(capture.error) : null
   const canStart = feed.cameraReady && feed.poseDetected
@@ -490,6 +494,7 @@ export default function LiveConversationPage() {
   // Warnings that are not about the picture itself, shown with the camera's at the top left.
   const stageNotices = [
     feed.enabled && feed.cameraReady && !feed.error && !feed.modelError && !feed.poseDetected ? t("Keep both shoulders in view.") : null,
+    cameraSlow ? t(SLOW_CAMERA_MESSAGE) : null,
     // Plan F2: each broken part says it is paused and, when it is, that it tries again by itself. A lost
     // camera is said once, by the camera's own notice; recognition then restarts by itself when it is back.
     capture.resuming && !feed.error && !feed.modelError ? recognitionPausedNotice(capture.error) : null,
