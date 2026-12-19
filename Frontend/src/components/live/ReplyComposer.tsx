@@ -5,6 +5,11 @@ import type { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { t } from '../../i18n'
 import ReadingDots from './ReadingDots'
 import { getSpeechOutputSettings, subscribeSpeechOutputSettings } from '../../services/speech/speechOutputSettings'
+import { useVoiceActivity } from '../../hooks/useVoiceActivity'
+import { autoSendWait } from '../../services/speech/voiceActivity'
+
+// How often auto-send checks whether the person has stopped talking.
+const AUTO_SEND_CHECK_MS = 100
 
 interface ReplyComposerProps {
   speech: ReturnType<typeof useSpeechRecognition>
@@ -25,15 +30,25 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
   useEffect(() => subscribeSpeechOutputSettings(settings => setAutoSendMs(settings.autoSendMs)), [])
 
-  // Auto-send (owner 2026-12-17): once the words stop changing for autoSendMs, they are sent exactly as Send would
-  // send them, and the microphone turns off (keeping it on re-sent the same words in a loop). Not while SignSync
-  // speaks (the mic is paused then).
+  // Auto-send (owner 2026-12-17): once the person has stopped talking for autoSendMs, the words are sent exactly as
+  // Send would send them, and the microphone turns off (keeping it on re-sent the same words in a loop). Not while
+  // SignSync speaks (the mic is paused then). Plan E3: "stopped talking" is the later of the last new words and the
+  // last voice the mic level showed (useVoiceActivity), so a slow phrase the engine has not written yet is not cut.
+  const voice = useVoiceActivity(isListening && autoSendMs > 0)
+  const lastTextAt = useRef(0)
+  // New words, or the mic resuming after SignSync spoke (its own voice is not the person's), restart the countdown.
+  useEffect(() => { lastTextAt.current = performance.now() }, [transcript, isPaused])
   const latest = useRef({ confidence, onSubmit, finish, reset })
   latest.current = { confidence, onSubmit, finish, reset }
   useEffect(() => {
     const value = transcript.trim()
     if (!isListening || isPaused || !autoSendMs || !value) return
-    const timer = setTimeout(() => {
+    let sent = false
+    const timer = setInterval(() => {
+      if (sent || autoSendWait({ now: performance.now(), lastTextAt: lastTextAt.current, lastVoiceAt: voice.lastVoiceAt(),
+        delayMs: autoSendMs }) > 0) return
+      sent = true
+      clearInterval(timer)
       const { confidence: score, onSubmit: send, finish: finishMic, reset: clear } = latest.current
       // Whisper's final pass adds the last words and re-reads the whole reply more carefully.
       void finishMic().then(final => {
@@ -42,9 +57,9 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         setText('')
         send(final?.text.trim() || value, final ? final.confidence : score, false)
       })
-    }, autoSendMs)
-    return () => clearTimeout(timer)
-  }, [isListening, isPaused, transcript, autoSendMs])
+    }, AUTO_SEND_CHECK_MS)
+    return () => clearInterval(timer)
+  }, [isListening, isPaused, transcript, autoSendMs, voice])
 
   // While the microphone listens, the field shows what it hears.
   useEffect(() => {
