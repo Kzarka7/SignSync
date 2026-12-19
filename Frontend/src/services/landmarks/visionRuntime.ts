@@ -47,9 +47,11 @@ export async function createHandLandmarker(
   // A number sets the detection threshold only (the others stay at 0.5).
   thresholds: number | Partial<HandThresholds> = HAND_LANDMARKER_THRESHOLDS.minHandDetectionConfidence,
   numHands: 1 | 2 = 2,
+  // IMAGE: each call stands alone (plan C8 wrist crops); VIDEO tracks hands from call to call.
+  runningMode: "VIDEO" | "IMAGE" = "VIDEO",
 ): Promise<HandLandmarker> {
   const options = {
-    runningMode: "VIDEO" as const,
+    runningMode,
     numHands,
     ...HAND_LANDMARKER_THRESHOLDS,
     ...(typeof thresholds === "number" ? { minHandDetectionConfidence: thresholds } : thresholds),

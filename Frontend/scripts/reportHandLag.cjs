@@ -111,6 +111,8 @@ function analyzeExport(data, settings = SETTINGS) {
     poseStride: data.cameraPerformance?.poseStride ?? null,
     freshPoseMs: fresh.length > 1 ? span / (fresh.length - 1) : null,
     handThresholds: data.cameraPerformance?.handThresholds ?? null,
+    // Plan C8 Lab option: the wrist-crop second look (runs, hands found, total ms).
+    wristCrop: data.cameraPerformance?.wristCrop?.enabled ? data.cameraPerformance.wristCrop : null,
     entries, exits,
   }
 }
@@ -142,7 +144,8 @@ function printSummary(name, report, summary) {
   const t = report.handThresholds
   console.log(`\n${name}`)
   console.log(`  ${report.frames} frames, ${report.fps?.toFixed(1) ?? '?'} fps, fresh pose every ${report.freshPoseMs ? Math.round(report.freshPoseMs) : '?'} ms`
-    + (t ? `, hand thresholds detect ${t.minHandDetectionConfidence} / presence ${t.minHandPresenceConfidence} / track ${t.minTrackingConfidence}` : ''))
+    + (t ? `, hand thresholds detect ${t.minHandDetectionConfidence} / presence ${t.minHandPresenceConfidence} / track ${t.minTrackingConfidence}` : '')
+    + (report.wristCrop ? `, wrist crop ${report.wristCrop.runs} runs, ${report.wristCrop.found} hands found, ${Math.round(report.wristCrop.totalMs / Math.max(1, report.wristCrop.runs))} ms each` : ''))
   console.log(`  entries ${summary.entries} (hand found ${summary.entriesFound}, wrong side ${summary.wrongSide})`
     + `   lag ms median at least ${ms(summary.entryAtLeast.median)} / at most ${ms(summary.entryAtMost.median)},`
     + ` p90 ${ms(summary.entryAtLeast.p90)} / ${ms(summary.entryAtMost.p90)}`

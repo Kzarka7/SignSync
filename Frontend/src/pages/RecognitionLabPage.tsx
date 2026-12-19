@@ -265,6 +265,8 @@ export default function RecognitionLabPage() {
   const [adaptiveHandCapacity, setAdaptiveHandCapacity] = useState<boolean>(LIVE_RECOGNITION_CAMERA_OPTIONS.adaptiveHandCapacity)
   // Plan C4: detection in a Web Worker (off by default until its numbers are compared).
   const [detectInWorker, setDetectInWorker] = useState(false)
+  // Plan C8: second hand search near a raised arm's wrist (off by default until compared on camera).
+  const [wristCropSearch, setWristCropSearch] = useState(false)
   // Plan C8/B4: hand thresholds for test runs (Live: detection 0.35, presence and tracking 0.5).
   const [handDetectionConfidence, setHandDetectionConfidence] = useState<number>(LIVE_HAND_DETECTION_CONFIDENCE)
   const [handPresenceConfidence, setHandPresenceConfidence] = useState(0.5)
@@ -310,7 +312,7 @@ export default function RecognitionLabPage() {
   const feed = useCameraFeed({
     ...OPTIMIZED_LIVE_CAMERA_OPTIONS,
     onFrame: onCameraFrame, trackLiveTiming: true, landmarkMode, showPoseLandmarks, detectionInputWidth, lowLightAssist,
-    handDelegate, captureProfile, deferPose, adaptiveHandCapacity, detectInWorker,
+    handDelegate, captureProfile, deferPose, adaptiveHandCapacity, detectInWorker, wristCropSearch,
     handDetectionConfidence, handPresenceConfidence, handTrackingConfidence,
     trackOverlayPaint: true,
   })
@@ -1050,6 +1052,13 @@ export default function RecognitionLabPage() {
               <span className="block text-xs text-text-2">Runs the hand and pose models in a Web Worker so the page stays responsive. Hands arrive first, pose one frame later. The FPS export names the thread in <code>inferenceThread</code>.</span>
             </span>
           </label>
+          {landmarkMode === 'both' && <label className="flex min-h-9 items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-signal" checked={wristCropSearch}
+              disabled={running || benchmarking} onChange={event => setWristCropSearch(event.target.checked)} />
+            <span>Look again near a raised arm
+              <span className="block text-xs text-text-2">When the arm is up but no hand is found, runs the hand model again on a close-up of the full camera picture around that wrist. Can find an entering hand sooner, and costs time on those frames. Not with the background thread. The FPS export counts it in <code>wristCrop</code>.</span>
+            </span>
+          </label>}
           {landmarkMode !== 'pose' && <label className="flex min-h-9 items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-signal" checked={lowLightAssist}
               disabled={running || benchmarking} onChange={event => setLowLightAssist(event.target.checked)} />
