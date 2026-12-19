@@ -74,6 +74,25 @@ const SYNONYMS: Record<string, string[]> = {
   'POSS-3pl': ['their', 'theirs', 'nila'],
   ONE: ['1'], TWO: ['2'], THREE: ['3'], FOUR: ['4'], FIVE: ['5'],
   SIX: ['6'], SEVEN: ['7'], EIGHT: ['8'], NINE: ['9'], TEN: ['10'],
+  // "₱50" is rewritten to "50 pesos" first (numbersAsWords); there is no PESO sign.
+  MONEY: ['peso', 'pesos', 'piso', 'php'],
+}
+
+// Numbers above ten have no sign of their own: they are signed digit by digit ("room 204" -> TWO O FOUR).
+// Zero has no number sign either and is fingerspelled O, the FSL zero handshape (plan E5).
+const DIGIT_SIGNS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE']
+function digitGlosses(number: string): GlossToken[] {
+  return [...number].map(digit => digit === '0'
+    ? { kind: 'fingerspell', text: 'O' }
+    : { kind: 'sign', label: DIGIT_SIGNS[Number(digit)], source: number })
+}
+
+// Before clauses are split: "1,000" keeps its comma out of the clause split, "₱50" becomes "50 pesos",
+// and a time "10:30" becomes "10 30" (hour, then minutes).
+function numbersAsWords(text: string) {
+  return text.replace(/(\d),(?=\d{3}\b)/g, '$1')
+    .replace(/₱\s*(\d+)/g, '$1 pesos')
+    .replace(/\b(\d{1,2}):(\d{2})\b/g, '$1 $2')
 }
 
 // Not signed on their own in FSL glossing; dropped rather than shown as missing.
@@ -120,7 +139,7 @@ interface Word { lower: string; raw: string; sentenceStart: boolean }
 function clausesOf(text: string): Word[][] {
   const clauses: Word[][] = []
   let sentenceStart = true
-  for (const piece of text.split(/([.!?;,\n]+)/)) {
+  for (const piece of numbersAsWords(text).split(/([.!?;,\n]+)/)) {
     if (/^[.!?;,\n]+$/.test(piece)) {
       if (/[.!?\n]/.test(piece)) sentenceStart = true
       continue
@@ -184,6 +203,7 @@ function clauseToGlosses(words: Word[]): GlossToken[] {
 
     if (!label) {
       if (SKIPPED.has(lower)) continue
+      if (/^\d+$/.test(lower)) { tokens.push(...digitGlosses(lower)); afterName = false; continue }
       if ((afterName || isName(words[i - 1])) && /^\p{L}+$/u.test(lower)) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
       else tokens.push({ kind: 'word', text: lower })
       afterName = false
