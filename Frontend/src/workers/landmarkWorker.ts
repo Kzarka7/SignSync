@@ -39,11 +39,11 @@ async function init(message: Extract<WorkerRequest, { type: 'init' }>) {
   let handDelegate = 'disabled', handFallback = '', poseDelegate = 'disabled', poseFallback = ''
   if (message.hands) {
     hands = await createHandLandmarker(fileset, (delegate, fallback = '') => { handDelegate = delegate; handFallback = fallback },
-      message.handDelegate, message.handDetectionConfidence)
+      message.handDelegate, message.handThresholds)
   }
   if (message.singleHand) {
     try {
-      single = await createHandLandmarker(fileset, () => {}, message.handDelegate, message.handDetectionConfidence, 1)
+      single = await createHandLandmarker(fileset, () => {}, message.handDelegate, message.handThresholds, 1)
     } catch (err) {
       console.warn('[landmarkWorker] One-hand landmarker unavailable; using two-hand tracking only:', err)
     }

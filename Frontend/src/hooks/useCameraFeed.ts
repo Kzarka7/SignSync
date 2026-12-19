@@ -1,6 +1,6 @@
 import {
   WASM_BASE_URL, UPPER_BODY_POSE_INDEX, createHandLandmarker, createPoseLandmarker,
-  buildFrameSample, smoothPoseShoulders, HAND_LANDMARKER_THRESHOLDS,
+  buildFrameSample, smoothPoseShoulders, HAND_LANDMARKER_THRESHOLDS, type HandThresholds,
   type HandDelegatePreference, type PoseLandmarks,
 } from '../services/landmarks/visionRuntime';
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
@@ -185,6 +185,10 @@ export interface UseCameraFeedOptions {
   // score lower than open palms. The landmark model's presence check (0.5)
   // still rejects crops without a hand.
   handDetectionConfidence?: number;
+  // Plan C8/B4 (Lab): the landmark model's presence and tracking thresholds (default 0.5). Lower values may
+  // find an entering or face-adjacent hand sooner, at the risk of false hands.
+  handPresenceConfidence?: number;
+  handTrackingConfidence?: number;
   // With paired pose striding, run pose after the frame's hand landmarks are
   // delivered instead of before. Hands no longer wait for pose; the pose in
   // each sample is the cached one, at most one processed frame older than
@@ -268,6 +272,10 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const requestedHandDelegate = options?.handDelegate ?? "GPU";
   const captureProfile = options?.captureProfile ?? "720p";
   const handDetectionConfidence = options?.handDetectionConfidence ?? HAND_LANDMARKER_THRESHOLDS.minHandDetectionConfidence;
+  const handPresenceConfidence = options?.handPresenceConfidence ?? HAND_LANDMARKER_THRESHOLDS.minHandPresenceConfidence;
+  const handTrackingConfidence = options?.handTrackingConfidence ?? HAND_LANDMARKER_THRESHOLDS.minTrackingConfidence;
+  const handThresholds: HandThresholds = { minHandDetectionConfidence: handDetectionConfidence,
+    minHandPresenceConfidence: handPresenceConfidence, minTrackingConfidence: handTrackingConfidence };
   const deferPose = (options?.deferPose ?? false) && poseStride > 1;
   const adaptiveHandCapacity = (options?.adaptiveHandCapacity ?? false) && useHands;
   const detectInWorker = options?.detectInWorker ?? false;
@@ -276,7 +284,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     detectionInput: {} as { width?: number; height?: number; mode?: string },
     landmarkMode, poseStride, handDelegate: "not initialized", poseDelegate: "not initialized",
     requestedHandDelegate: requestedHandDelegate as string, captureProfile: captureProfile as string,
-    handThresholds: { ...HAND_LANDMARKER_THRESHOLDS, minHandDetectionConfidence: handDetectionConfidence } as Record<string, number>,
+    handThresholds: { ...handThresholds } as Record<string, number>,
     poseScheduling: (deferPose ? "after hand landmarks" : "with hands") as string,
     dynamicHandCapacity: false,
     handFallback: "", poseFallback: "", scheduling: "not started", inferenceThread: "main",
@@ -502,9 +510,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     profileInfoRef.current.poseStride = poseStride;
     profileInfoRef.current.requestedHandDelegate = requestedHandDelegate;
     profileInfoRef.current.captureProfile = captureProfile;
-    profileInfoRef.current.handThresholds = { ...HAND_LANDMARKER_THRESHOLDS, minHandDetectionConfidence: handDetectionConfidence };
+    profileInfoRef.current.handThresholds = { ...handThresholds };
     profileInfoRef.current.poseScheduling = deferPose ? "after hand landmarks" : "with hands";
-    const landmarkerKey = requestedHandDelegate + ":" + handDetectionConfidence;
+    const landmarkerKey = [requestedHandDelegate, handDetectionConfidence, handPresenceConfidence, handTrackingConfidence].join(":");
     // Deferred pose: the job runs in its own task once the hand landmarks
     // are out, or first thing in the next frame, before that frame reuses
     // the detection input canvases.
@@ -638,7 +646,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
               if (cancelled) return;
               profileInfoRef.current.handDelegate = delegate;
               profileInfoRef.current.handFallback = fallback;
-            }, requestedHandDelegate, handDetectionConfidence);
+            }, requestedHandDelegate, handThresholds);
             if (cancelled) { hands.close(); return; }
             landmarkerRef.current = hands;
             landmarkerPreferenceRef.current = landmarkerKey;
@@ -646,7 +654,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           if (needsSingleHand) {
             // Optional: without it the two-hand model handles every frame.
             try {
-              const single = await createHandLandmarker(fileset, () => {}, requestedHandDelegate, handDetectionConfidence, 1);
+              const single = await createHandLandmarker(fileset, () => {}, requestedHandDelegate, handThresholds, 1);
               if (cancelled) { single.close(); return; }
               singleLandmarkerRef.current = single;
               singleLandmarkerPreferenceRef.current = landmarkerKey;
@@ -699,7 +707,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         const worker = createLandmarkWorker();
         try {
           const ready = await worker.init({ hands: useHands, singleHand: adaptiveHandCapacity, pose: usePose,
-            handDelegate: requestedHandDelegate, handDetectionConfidence });
+            handDelegate: requestedHandDelegate, handThresholds });
           workerModelsRef.current = { active: false, hands: useHands, single: ready.singleHand,
             pose: usePose && ready.poseDelegate !== "unavailable" };
           profileInfoRef.current.handDelegate = ready.handDelegate;
@@ -1279,7 +1287,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const canvas = canvasRef.current;
       if (canvas) canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, deferPose, adaptiveHandCapacity, detectInWorker]);
+  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, handPresenceConfidence, handTrackingConfidence, deferPose, adaptiveHandCapacity, detectInWorker]);
 
   // Plan F2: while the camera is lost, try again every CAMERA_RETRY_MS and as soon as a device is plugged in.
   useEffect(() => {

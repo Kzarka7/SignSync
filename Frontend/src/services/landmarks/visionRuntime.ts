@@ -37,18 +37,22 @@ export const HAND_LANDMARKER_THRESHOLDS = {
   minTrackingConfidence: 0.5,
 } as const;
 
+// Plan C8/B4: any of the three hand thresholds can be set for a test run.
+export type HandThresholds = { -readonly [K in keyof typeof HAND_LANDMARKER_THRESHOLDS]: number };
+
 export async function createHandLandmarker(
   fileset: VisionFileset,
   report: (delegate: string, fallback?: string) => void,
   preferred: HandDelegatePreference = "GPU",
-  minHandDetectionConfidence: number = HAND_LANDMARKER_THRESHOLDS.minHandDetectionConfidence,
+  // A number sets the detection threshold only (the others stay at 0.5).
+  thresholds: number | Partial<HandThresholds> = HAND_LANDMARKER_THRESHOLDS.minHandDetectionConfidence,
   numHands: 1 | 2 = 2,
 ): Promise<HandLandmarker> {
   const options = {
     runningMode: "VIDEO" as const,
     numHands,
     ...HAND_LANDMARKER_THRESHOLDS,
-    minHandDetectionConfidence,
+    ...(typeof thresholds === "number" ? { minHandDetectionConfidence: thresholds } : thresholds),
   };
   // Integrated GPUs can run this model slower than the CPU (WASM SIMD).
   if (preferred === "CPU") {

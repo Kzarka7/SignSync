@@ -50,7 +50,7 @@ function startWorker({ singleFails = false } = {}) {
 
 test('the worker loads the models once and says which processor each uses', async () => {
   const w = startWorker()
-  await w.send({ type: 'init', id: 1, hands: true, singleHand: true, pose: true, handDelegate: 'GPU', handDetectionConfidence: 0.35 })
+  await w.send({ type: 'init', id: 1, hands: true, singleHand: true, pose: true, handDelegate: 'GPU', handThresholds: { minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 } })
   assert.deepEqual(plain(w.replies), [{ type: 'ready', id: 1, handDelegate: 'GPU', handFallback: '', poseDelegate: 'GPU', poseFallback: '', singleHand: true }])
   assert.equal(w.created.length, 2)
   assert.equal(typeof w.self.import, 'function', 'module workers get a loader for the MediaPipe WASM script')
@@ -58,7 +58,7 @@ test('the worker loads the models once and says which processor each uses', asyn
 
 test('hands are sent before the pose, as plain data, and the frame is released', async () => {
   const w = startWorker()
-  await w.send({ type: 'init', id: 1, hands: true, singleHand: false, pose: true, handDelegate: 'GPU', handDetectionConfidence: 0.5 })
+  await w.send({ type: 'init', id: 1, hands: true, singleHand: false, pose: true, handDelegate: 'GPU', handThresholds: { minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 } })
   const frame = w.frame()
   await w.send({ type: 'detect', id: 2, frame, timestamp: 10, capacity: 2, runHands: true, runPose: true })
   const [hands, pose] = w.replies.slice(1)
@@ -72,14 +72,14 @@ test('hands are sent before the pose, as plain data, and the frame is released',
 
 test('a frame without pose gets only a hands reply', async () => {
   const w = startWorker()
-  await w.send({ type: 'init', id: 1, hands: true, singleHand: false, pose: true, handDelegate: 'GPU', handDetectionConfidence: 0.5 })
+  await w.send({ type: 'init', id: 1, hands: true, singleHand: false, pose: true, handDelegate: 'GPU', handThresholds: { minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 } })
   await w.send({ type: 'detect', id: 2, frame: w.frame(), timestamp: 10, capacity: 2, runHands: true, runPose: false })
   assert.deepEqual(plain(w.replies.slice(1).map(r => r.type)), ['hands'])
 })
 
 test('a failing one-hand model falls back to two-hand tracking and says so', async () => {
   const w = startWorker({ singleFails: true })
-  await w.send({ type: 'init', id: 1, hands: true, singleHand: true, pose: false, handDelegate: 'GPU', handDetectionConfidence: 0.5 })
+  await w.send({ type: 'init', id: 1, hands: true, singleHand: true, pose: false, handDelegate: 'GPU', handThresholds: { minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 } })
   await w.send({ type: 'detect', id: 2, frame: w.frame(), timestamp: 10, capacity: 1, runHands: true, runPose: false })
   const hands = w.replies[1]
   assert.equal(hands.singleHandFailed, true)

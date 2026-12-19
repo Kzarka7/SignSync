@@ -6,7 +6,7 @@ import PageHeader from '../components/layout/PageHeader'
 import CameraPanel from '../components/live/CameraPanel'
 import LabCaptionPreview from '../components/live/LabCaptionPreview'
 import LabGlossTrack, { LabGlossSuggestions } from '../components/live/LabGlossTrack'
-import { LIVE_RECOGNITION_CAMERA_OPTIONS, OPTIMIZED_LIVE_CAMERA_OPTIONS, useCameraFeed, type CaptureProfile, type LandmarkMode, type LiveCameraTiming } from '../hooks/useCameraFeed'
+import { LIVE_HAND_DETECTION_CONFIDENCE, LIVE_RECOGNITION_CAMERA_OPTIONS, OPTIMIZED_LIVE_CAMERA_OPTIONS, useCameraFeed, type CaptureProfile, type LandmarkMode, type LiveCameraTiming } from '../hooks/useCameraFeed'
 import type { HandDelegatePreference } from '../services/landmarks/visionRuntime'
 
 // Lab only: the palm detector also accepts curled-finger shapes and blurred
@@ -265,6 +265,10 @@ export default function RecognitionLabPage() {
   const [adaptiveHandCapacity, setAdaptiveHandCapacity] = useState<boolean>(LIVE_RECOGNITION_CAMERA_OPTIONS.adaptiveHandCapacity)
   // Plan C4: detection in a Web Worker (off by default until its numbers are compared).
   const [detectInWorker, setDetectInWorker] = useState(false)
+  // Plan C8/B4: hand thresholds for test runs (Live: detection 0.35, presence and tracking 0.5).
+  const [handDetectionConfidence, setHandDetectionConfidence] = useState<number>(LIVE_HAND_DETECTION_CONFIDENCE)
+  const [handPresenceConfidence, setHandPresenceConfidence] = useState(0.5)
+  const [handTrackingConfidence, setHandTrackingConfidence] = useState(0.5)
   const supportsMotionEvidence = modelMode === 'lab-signs43-shape-motion' || modelMode === LIVE_SIGNS_MODEL
     || modelMode === V2_MODEL || modelMode === EXPANDED_MODEL || modelMode === COMBINED_MODEL || modelMode === COMBINED_E_MODEL
     || modelMode === COMBINED_E_V2_MODEL || modelMode === COMBINED_E_FUSION_MODEL || modelMode === COMBINED_E_V4_MODEL
@@ -307,6 +311,7 @@ export default function RecognitionLabPage() {
     ...OPTIMIZED_LIVE_CAMERA_OPTIONS,
     onFrame: onCameraFrame, trackLiveTiming: true, landmarkMode, showPoseLandmarks, detectionInputWidth, lowLightAssist,
     handDelegate, captureProfile, deferPose, adaptiveHandCapacity, detectInWorker,
+    handDetectionConfidence, handPresenceConfidence, handTrackingConfidence,
     trackOverlayPaint: true,
   })
   const canRecognizeFromCamera = landmarkMode === 'both' && feed.cameraReady && feed.poseDetected && !feed.modelError
@@ -988,6 +993,36 @@ export default function RecognitionLabPage() {
                 <option value="fast">640 × 360 (higher frame rate)</option>
               </select>
             </label>
+            <label className="block min-w-0 space-y-1 text-sm font-medium">
+              <span>Hand detection threshold</span>
+              <select value={handDetectionConfidence} disabled={running || benchmarking || landmarkMode === 'pose'} className={selectClass}
+                onChange={event => setHandDetectionConfidence(Number(event.target.value))}>
+                <option value={0.2}>0.20</option>
+                <option value={0.25}>0.25</option>
+                <option value={0.3}>0.30</option>
+                <option value={0.35}>0.35 (Live)</option>
+                <option value={0.5}>0.50 (MediaPipe default)</option>
+              </select>
+            </label>
+            <label className="block min-w-0 space-y-1 text-sm font-medium">
+              <span>Hand presence threshold</span>
+              <select value={handPresenceConfidence} disabled={running || benchmarking || landmarkMode === 'pose'} className={selectClass}
+                onChange={event => setHandPresenceConfidence(Number(event.target.value))}>
+                <option value={0.3}>0.30</option>
+                <option value={0.4}>0.40</option>
+                <option value={0.5}>0.50 (Live)</option>
+              </select>
+            </label>
+            <label className="block min-w-0 space-y-1 text-sm font-medium">
+              <span>Hand tracking threshold</span>
+              <select value={handTrackingConfidence} disabled={running || benchmarking || landmarkMode === 'pose'} className={selectClass}
+                onChange={event => setHandTrackingConfidence(Number(event.target.value))}>
+                <option value={0.3}>0.30</option>
+                <option value={0.4}>0.40</option>
+                <option value={0.5}>0.50 (Live)</option>
+              </select>
+            </label>
+            <p className="text-xs text-text-2 md:col-span-2">Lower thresholds may find an entering hand, or a hand near the face, sooner, but can add false hands. Change one at a time; the FPS export records them in <code>handThresholds</code> for <code>reportHandLag.cjs</code> and <code>reportHandPresence.cjs</code>.</p>
           </div>
           {landmarkMode !== 'hands' && <label className="inline-flex min-h-9 items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-signal" checked={showPoseLandmarks}
