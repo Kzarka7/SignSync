@@ -35,3 +35,10 @@ test('a CPU preference creates the hand tracker on the CPU without trying the GP
   assert.deepEqual(delegates, ['CPU'])
   assert.deepEqual(reports, ['CPU'])
 })
+
+test('a thresholds object sets the presence and tracking thresholds too (plan C8/B4)', async () => {
+  const calls = []
+  const backend = { HandLandmarker: { async createFromOptions(_, options) { calls.push(options); return {} } } }
+  await runRuntime('createHandLandmarker', [{}, () => {}, 'CPU', { minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.35 }], backend)
+  assert.deepEqual([calls[0].minHandDetectionConfidence, calls[0].minHandPresenceConfidence, calls[0].minTrackingConfidence], [0.3, 0.4, 0.35])
+})

@@ -395,7 +395,7 @@ test('deferred pose delivers hands first, runs pose before the next frame, and k
     if (name === '@mediapipe/tasks-vision') return { FilesetResolver: { forVisionTasks: async () => ({}) } }
     if (name.endsWith('/visionRuntime')) return { HAND_LANDMARKER_THRESHOLDS: THRESHOLDS,
       createHandLandmarker: async (_fileset, report, delegate, confidence) => {
-        calls.push(['created', delegate, confidence])
+        calls.push(['created', delegate, JSON.stringify(confidence)])
         report('GPU')
         return { detectForVideo(_, timestamp) { calls.push(['hand', timestamp]); return { landmarks: [hand] } }, close() {} }
       },
@@ -412,7 +412,7 @@ test('deferred pose delivers hands first, runs pose before the next frame, and k
         return { ...sample, leftHand: result.landmarks[0] ?? null, rightHand: null }
       } }
     return load(path.resolve(root, 'hooks', name + '.ts'))
-  }, () => [{ stridePairedPose: true, reviewHandTracking: true, deferPose: true, handDetectionConfidence: 0.35,
+  }, () => [{ stridePairedPose: true, reviewHandTracking: true, deferPose: true, handDetectionConfidence: 0.35, handPresenceConfidence: 0.4, handTrackingConfidence: 0.3,
     trackLiveTiming: true, onFrame: sample => { calls.push(['frame', sample.timestamp]); frames.push(sample) } }], {
     navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [], getVideoTracks: () => [] }) } },
     document: { hidden: false, createElement: () => ({ getContext: () => null }) },
@@ -431,7 +431,8 @@ test('deferred pose delivers hands first, runs pose before the next frame, and k
   const frame = time => { now = time; nextFrame(time, { mediaTime: time / 1000, presentedFrames: frames.length + 1 }); return frames.at(-1) }
 
   feed.toggleCamera(); harness.render(); await drain()
-  assert.deepEqual(calls.shift(), ['created', 'GPU', 0.35])
+  assert.deepEqual(calls.shift(), ['created', 'GPU', JSON.stringify({ minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.3 })],
+    'all three hand thresholds reach the model (plan C8/B4)')
   assert.equal(frame(1000).pose, null, 'the first frame does not wait for pose')
   assert.deepEqual(calls, [['hand', 1000], ['frame', 1000]])
   const second = frame(1050)
@@ -447,5 +448,7 @@ test('deferred pose delivers hands first, runs pose before the next frame, and k
   const report = JSON.parse((feed.startLandmarkBenchmark(), frame(1250), feed.stopLandmarkBenchmark()))
   assert.equal(report.poseScheduling, 'after hand landmarks')
   assert.equal(report.handThresholds.minHandDetectionConfidence, 0.35)
+  assert.equal(report.handThresholds.minHandPresenceConfidence, 0.4)
+  assert.equal(report.handThresholds.minTrackingConfidence, 0.3)
   harness.unmount()
 })

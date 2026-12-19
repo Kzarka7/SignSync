@@ -1,6 +1,6 @@
 // Plan C4: messages between useCameraFeed and the detection worker (workers/landmarkWorker.ts).
 import type { HandLandmarkerResult } from '@mediapipe/tasks-vision'
-import type { HandDelegatePreference, PoseLandmarks } from './visionRuntime'
+import type { HandDelegatePreference, HandThresholds, PoseLandmarks } from './visionRuntime'
 
 export type WorkerInit = {
   type: 'init'
@@ -9,7 +9,7 @@ export type WorkerInit = {
   singleHand: boolean
   pose: boolean
   handDelegate: HandDelegatePreference
-  handDetectionConfidence: number
+  handThresholds: HandThresholds
 }
 
 export type WorkerDetect = {
