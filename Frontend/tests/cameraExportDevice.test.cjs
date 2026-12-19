@@ -64,3 +64,12 @@ test('the FPS report shows battery from start to end of the run, the GPU and the
   assert.equal(measure({ cameraPerformance: { battery: { atStart: null, atEnd: null } } }).battery, 'not available')
   assert.equal(measure({ cameraPerformance: {} }).battery, null)
 })
+
+test('the FPS report gives the sign model request time from the recognition rows (plan C5)', () => {
+  const rows = [120, null, 80, 100, 400, 90].map(roundTripMs => ({ roundTripMs }))
+  const m = measure({ cameraPerformance: {}, rows })
+  assert.equal(m.requestMs.median, 100)
+  assert.equal(m.requestMs.p90, 400)
+  assert.equal(m.requestMs.count, 5)
+  assert.equal(measure({ cameraPerformance: {} }).requestMs, null)
+})

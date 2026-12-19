@@ -107,3 +107,33 @@ When a session or correction is deleted, the server keeps a small deletion recor
 - `http://127.0.0.1:8000/health` returns `{"status":"ok"}`.
 - **Session Setup → camera check** passes, and **Live** recognizes a few signs.
 - **Settings → Privacy and your data** shows "On the SignSync server" with counts, not "Server not reachable".
+
+## Speed on the deployment PC
+
+The deployment PC is an i5 10th gen laptop with a GTX 1050 Ti. Live needs the browser to run on that graphics card, not the Intel one. Plan step C5 in [[2026-12-17 Live Function Improvement Plan]].
+
+**Set the browser to the GTX 1050 Ti once:** Windows Settings → System → Display → Graphics. Add Edge or Chrome, choose **High performance** (it names the NVIDIA card), and restart the browser.
+
+**Measure, once plugged in and once on battery:**
+
+1. Start SignSync. With Developer mode on, open Live settings and turn on **Diagnostic log**. Start Live and sign for about a minute: a few signs with pauses.
+2. Press **Export diagnostics JSON**. The file is `signsync-camera-diagnostics-live-<time>.json`.
+3. In `Frontend`, run the reports on the exports:
+   - `node scripts/reportCameraPerformance.cjs <export or folder>`: processed fps, hand and pose model times (landmark time), slowest frame, battery, the GPU the browser uses, and the sign model request time.
+   - `node --max-old-space-size=8192 scripts/reportSignDelay.cjs <export or folder>`: the delay from the end of a sign to the word.
+4. Check that **GPU (browser)** names the GTX 1050 Ti and **Battery** says plugged in or battery as intended. If it names Intel UHD, the Graphics setting above did not take.
+5. Copy the numbers into the table below.
+
+The fps and end-of-sign targets come from the plan (C5, C7). The hand-model and request targets are proposals, to be confirmed against the first plugged-in run.
+
+| Measure | Target | Plugged in | On battery |
+|---|---|---|---|
+| Camera fps (processed) | at least 25 | | |
+| Hand model ms per frame (landmark time) | under 20 | | |
+| Sign model request ms (median / slowest 10%) | under 150 / under 300 | | |
+| End of sign → word ms (median) | under 600 | | |
+| Whisper final pass ms | set with plan E1 | | |
+
+Under about 15 fps for a few seconds, Live shows "Camera is slow: plug in the laptop or close other apps." (plan C6).
+
+The Whisper final pass is not timed in the exports yet; it is measured with plan E1, which waits on the speech test set (A2).
