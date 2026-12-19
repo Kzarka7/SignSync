@@ -999,6 +999,7 @@ export const FIL: Record<string, string> = {
   'Microphone paused: {detail}': 'Nakahinto ang mikropono: {detail}',
   'It tries again by itself.': 'Kusa itong susubok muli.',
   'Microphone paused. It tries again by itself.': 'Nakahinto ang mikropono. Kusa itong susubok muli.',
-  'The camera was disconnected. Plug it back in; it reconnects by itself.': 'Naputol ang camera. Ikabit itong muli; kusa itong kokonekta.',
+  'Camera is slow: plug in the laptop or close other apps.': 'Mabagal ang camera: isaksak ang laptop o isara ang ibang app.',
+  'The camera was disconnected. Plug it back in; it reconnects by itself.':'Naputol ang camera. Ikabit itong muli; kusa itong kokonekta.',
   'space': 'space',
 }
