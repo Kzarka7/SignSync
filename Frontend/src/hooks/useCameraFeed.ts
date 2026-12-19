@@ -13,6 +13,8 @@ import { createStreamingHandAssignment } from "../services/dataset/videoHandAssi
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
 import { createHandCapacityController, type HandCapacity } from "../services/landmarks/handCapacity";
 import { batteryNow, gpuRenderer, loadBattery, type BatteryReading } from "../services/deviceInfo";
+// Loaded only when the worker option is on (plan C4).
+import type { LandmarkWorkerClient } from "../services/landmarks/landmarkWorkerClient";
 import {
   FilesetResolver,
   HandLandmarker,
@@ -197,6 +199,10 @@ export interface UseCameraFeedOptions {
   // Ignore a person whose shoulders span less than this share of the frame width
   // (too far from the camera): their hands and pose are dropped. Needs pose landmarks.
   minShoulderWidth?: number;
+  // Plan C4 (Lab option): run the MediaPipe models in a Web Worker. Needs decoupleVideoFrames;
+  // hands are delivered first and the pose follows, as with deferPose. Falls back to the main thread
+  // if the worker cannot load.
+  detectInWorker?: boolean;
   // Delivers every processed frame, including cached pose when striding is enabled.
   onFrame?: (sample: LandmarkFrameSample) => void;
 }
@@ -264,6 +270,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const handDetectionConfidence = options?.handDetectionConfidence ?? HAND_LANDMARKER_THRESHOLDS.minHandDetectionConfidence;
   const deferPose = (options?.deferPose ?? false) && poseStride > 1;
   const adaptiveHandCapacity = (options?.adaptiveHandCapacity ?? false) && useHands;
+  const detectInWorker = options?.detectInWorker ?? false;
   const profileInfoRef = useRef({
     capture: {} as { width?: number; height?: number; configuredFps?: number },
     detectionInput: {} as { width?: number; height?: number; mode?: string },
@@ -355,11 +362,18 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const singleLandmarkerRef = useRef<HandLandmarker | null>(null);
   const singleLandmarkerPreferenceRef = useRef<string | null>(null);
   const poseLandmarkerRef = useRef<PoseLandmarker | null>(null);
+  // Plan C4: the detection worker, kept alive like the models above; the key says what it was set up for.
+  const workerRef = useRef<LandmarkWorkerClient | null>(null);
+  const workerKeyRef = useRef<string | null>(null);
+  // Which models the worker loaded, while the worker is in use.
+  const workerModelsRef = useRef({ active: false, hands: false, single: false, pose: false });
+  const handsLoaded = () => !!landmarkerRef.current || (workerModelsRef.current.active && workerModelsRef.current.hands);
+  const poseLoaded = () => !!poseLandmarkerRef.current || (workerModelsRef.current.active && workerModelsRef.current.pose);
   const getLiveTiming = useCallback(() => {
     const timing = recentTimingRef.current.snapshot(performance.now());
     return timing && { ...timing,
-      handDelegate: useHands && landmarkerRef.current ? profileInfoRef.current.handDelegate : null,
-      poseDelegate: usePose && poseLandmarkerRef.current ? profileInfoRef.current.poseDelegate : null,
+      handDelegate: useHands && handsLoaded() ? profileInfoRef.current.handDelegate : null,
+      poseDelegate: usePose && poseLoaded() ? profileInfoRef.current.poseDelegate : null,
       inputWidth: profileInfoRef.current.detectionInput.width, inputHeight: profileInfoRef.current.detectionInput.height,
       lowLightGain: lowLightGainRef.current };
   }, [useHands, usePose]);
@@ -438,6 +452,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     let cancelled = false;
     let lastLightSample = 0;
     let useBitmapFrames = decoupleVideoFrames && typeof createImageBitmap === "function";
+    // Plan C4: models in a worker; set back to false if the worker cannot load.
+    let useWorker = detectInWorker && useBitmapFrames && typeof Worker === "function";
+    let workerBusy = false;
+    workerModelsRef.current.active = false;
+    profileInfoRef.current.inferenceThread = "main";
     let capturingFrame = false;
     let lastCapturedMediaTime = -Infinity;
     let processedFrameIndex = 0;
@@ -582,6 +601,24 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         }
 
 
+        if (useWorker) {
+          try {
+            await setupWorker();
+            if (cancelled) return;
+            scheduleNextFrame();
+            return;
+          } catch (workerErr) {
+            if (cancelled) return;
+            console.warn("[useCameraFeed] Detection worker unavailable; detecting on the main thread:", workerErr);
+            workerRef.current?.close();
+            workerRef.current = null;
+            workerKeyRef.current = null;
+            useWorker = false;
+            workerModelsRef.current.active = false;
+            profileInfoRef.current.inferenceThread = `main (worker failed: ${workerErr instanceof Error ? workerErr.message : String(workerErr)})`;
+          }
+        }
+
         if (useHands && landmarkerRef.current && landmarkerPreferenceRef.current !== landmarkerKey) {
           landmarkerRef.current.close();
           landmarkerRef.current = null;
@@ -651,6 +688,102 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       }
     }
 
+    async function setupWorker() {
+      const key = [landmarkerKey, useHands, usePose, adaptiveHandCapacity].join(":");
+      if (!workerRef.current || workerKeyRef.current !== key) {
+        workerRef.current?.close();
+        workerRef.current = null;
+        workerKeyRef.current = null;
+        const { createLandmarkWorker } = await import("../services/landmarks/landmarkWorkerClient");
+        if (cancelled) return;
+        const worker = createLandmarkWorker();
+        try {
+          const ready = await worker.init({ hands: useHands, singleHand: adaptiveHandCapacity, pose: usePose,
+            handDelegate: requestedHandDelegate, handDetectionConfidence });
+          workerModelsRef.current = { active: false, hands: useHands, single: ready.singleHand,
+            pose: usePose && ready.poseDelegate !== "unavailable" };
+          profileInfoRef.current.handDelegate = ready.handDelegate;
+          profileInfoRef.current.handFallback = ready.handFallback;
+          profileInfoRef.current.poseDelegate = ready.poseDelegate;
+          profileInfoRef.current.poseFallback = ready.poseFallback;
+        } catch (err) {
+          worker.close();
+          throw err;
+        }
+        // Kept even if this run was cancelled meanwhile: the next run reuses it.
+        workerRef.current = worker;
+        workerKeyRef.current = key;
+      }
+      if (cancelled) return;
+      workerModelsRef.current.active = true;
+      profileInfoRef.current.inferenceThread = "worker";
+      profileInfoRef.current.dynamicHandCapacity = !!capacityController && workerModelsRef.current.single;
+    }
+
+    // Plan C4: one frame at a time in the worker; frames that arrive meanwhile replace each other.
+    function processInWorker() {
+      inferenceTask = null;
+      if (workerBusy || cancelled) return;
+      const pending = latestVideoFrame;
+      latestVideoFrame = null;
+      const worker = workerRef.current;
+      if (!pending) return;
+      const timestamp = pending.observedAt;
+      if (!worker || timestamp <= lastTimestampRef.current) { pending.bitmap.close(); return; }
+      workerBusy = true;
+      let prepared: ReturnType<typeof prepareFrame>;
+      try {
+        prepared = prepareFrame(pending.bitmap, timestamp, pending.metadata.mediaTime, pending.hidden, pending.metadata.presentedFrames, pending.copyMs);
+      } catch (err) {
+        pending.bitmap.close();
+        workerBusy = false;
+        stopTracking(err);
+        return;
+      }
+      const { frame, detectionInput, runPose } = prepared;
+      if (poseStride > 1 && timestamp - cachedPoseAt > POSE_CACHE_MAX_AGE_MS) cachedPose = null;
+      const capacity: HandCapacity = capacityController && workerModelsRef.current.single ? capacityController.next() : 2;
+      frame.handCapacity = capacity;
+      // The detection input is either the copied frame itself (sent as is) or a canvas reused by the next frame (copied).
+      const frameForWorker = detectionInput === pending.bitmap
+        ? Promise.resolve(pending.bitmap)
+        : createImageBitmap(detectionInput as ImageBitmapSource).finally(() => pending.bitmap.close());
+      void frameForWorker.then(bitmap => {
+        if (cancelled) { bitmap.close(); return null; }
+        return worker.detect({ frame: bitmap, timestamp, capacity, runHands: useHands, runPose: runPose && workerModelsRef.current.pose }, reply => {
+          if (cancelled || !useHands) return;
+          if (reply.singleHandFailed) {
+            workerModelsRef.current.single = false;
+            capacityController?.reset();
+            profileInfoRef.current.dynamicHandCapacity = false;
+          }
+          frame.handCapacity = reply.capacity;
+          const hands = reply.result as HandLandmarkerResult | null;
+          if (hands) capacityController?.observe(reply.capacity, hands.landmarks.length);
+          // As with deferPose: the pose in this sample is the one from an earlier frame.
+          const poseFresh = poseFreshForNextFrame, poseMs = carriedPoseMs;
+          poseFreshForNextFrame = false;
+          carriedPoseMs = 0;
+          completeFrame(frame, hands, cachedPose, poseFresh, reply.handMs, poseMs, true);
+        });
+      }).then(poseReply => {
+        workerBusy = false;
+        if (cancelled) return;
+        if (poseReply) {
+          cachedPose = smoothPoseShoulders(cachedPose, poseReply.result);
+          cachedPoseAt = timestamp;
+          carriedPoseMs = poseReply.poseMs;
+          poseFreshForNextFrame = !!poseReply.result;
+        }
+        // Pose only: the frame completes with its own pose.
+        if (!useHands) completeFrame(frame, null, cachedPose, !!poseReply?.result, 0, poseReply?.poseMs ?? 0);
+        if (latestVideoFrame) inferenceTask ??= setTimeout(processLatestVideoFrame, 0);
+      }, err => {
+        workerBusy = false;
+        if (!cancelled) stopTracking(err);
+      });
+    }
+
     function scheduleNextFrame() {
       const video = videoRef.current;
       if (cancelled || !video) return;
@@ -711,6 +844,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     }
 
     function processLatestVideoFrame() {
+      if (useWorker) return processInWorker();
       inferenceTask = null;
       const pending = latestVideoFrame;
       latestVideoFrame = null;
@@ -765,11 +899,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       scheduleNextFrame();
     }
 
-    function detectFrame(source: HTMLVideoElement | ImageBitmap, timestamp: number, mediaTime: number,
-      hidden: boolean, presentedFrames?: number, copyMs?: number): (() => void) | null {
-      if (timestamp <= lastTimestampRef.current) return null;
-      // A deferred pose still reads the previous frame's detection input.
-      runPendingPose();
+    // Resize and brighten the frame for the models (main thread, used by both detection paths).
+    function prepareFrame(source: HTMLVideoElement | ImageBitmap, timestamp: number, mediaTime: number,
+      hidden: boolean, presentedFrames?: number, copyMs?: number) {
       lastTimestampRef.current = timestamp;
       const started = performance.now();
       const sourceWidth = "videoWidth" in source ? source.videoWidth : source.width;
@@ -807,6 +939,15 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         mediaTime, presentedFrames, hidden, copyMs, aspectRatio: sourceWidth / sourceHeight,
       };
       const runPose = usePose && processedFrameIndex++ % poseStride === 0;
+      return { frame, detectionInput, runPose };
+    }
+
+    function detectFrame(source: HTMLVideoElement | ImageBitmap, timestamp: number, mediaTime: number,
+      hidden: boolean, presentedFrames?: number, copyMs?: number): (() => void) | null {
+      if (timestamp <= lastTimestampRef.current) return null;
+      // A deferred pose still reads the previous frame's detection input.
+      runPendingPose();
+      const { frame, detectionInput, runPose } = prepareFrame(source, timestamp, mediaTime, hidden, presentedFrames, copyMs);
       const stridedPose = poseStride > 1;
       if (stridedPose && timestamp - cachedPoseAt > POSE_CACHE_MAX_AGE_MS) cachedPose = null;
       const handStart = performance.now();
@@ -919,7 +1060,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         hidden: frame.hidden || document.hidden,
         mediaTime: frame.mediaTime, handsDetected,
         handCount,
-        handCapacity: useHands && landmarkerRef.current ? frame.handCapacity ?? 2 : undefined,
+        handCapacity: useHands && handsLoaded() ? frame.handCapacity ?? 2 : undefined,
         singleHandSide: handCount === 1
           ? mirrorSide(assignHands ? (sample.leftHand ? "Right" : "Left") : displayHandSide(handResult?.handedness?.[0]?.[0]?.categoryName), overlayOptionsRef.current.mirrorSides)
           : undefined,
@@ -1138,7 +1279,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const canvas = canvasRef.current;
       if (canvas) canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, deferPose, adaptiveHandCapacity]);
+  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, deferPose, adaptiveHandCapacity, detectInWorker]);
 
   // Plan F2: while the camera is lost, try again every CAMERA_RETRY_MS and as soon as a device is plugged in.
   useEffect(() => {
@@ -1162,6 +1303,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       singleLandmarkerRef.current = null;
       poseLandmarkerRef.current?.close();
       poseLandmarkerRef.current = null;
+      workerRef.current?.close();
+      workerRef.current = null;
     };
   }, []);
 
