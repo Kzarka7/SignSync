@@ -65,6 +65,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   private finalConfidences: number[] = []
   private manuallyStopped = false
   private paused = false
+  // Echo guard (plan E7): results that already existed while paused are SignSync's own voice, even when the
+  // engine finalizes them after resume (it can lag the audio by about a second).
+  private echoBelow = 0
 
   constructor(private readonly lang: string, private readonly processLocally = false) {}
 
@@ -80,6 +83,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     this.finalConfidences = []
     this.manuallyStopped = false
     this.paused = false
+    this.echoBelow = 0
 
     const recognition = new SpeechRecognitionCtor()
     recognition.continuous = true
@@ -100,11 +104,11 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       if (this.manuallyStopped) return
       // Heard while paused = the app's own voice; drop it. Earlier words
       // stay in finalTranscript, so the transcript continues on resume.
-      if (this.paused) return
+      if (this.paused) { this.echoBelow = event.results.length; return }
 
       let interimTranscript = ''
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i = Math.max(event.resultIndex, this.echoBelow); i < event.results.length; i++) {
         const result = event.results[i]
         if (result.isFinal) {
           this.finalTranscript += `${result[0].transcript} `
@@ -133,6 +137,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // continuous = true. Restart automatically unless the user
       // actually pressed stop.
       if (!this.manuallyStopped) {
+        // A restarted engine numbers its results from zero again.
+        this.echoBelow = 0
         recognition.start()
       }
     }
