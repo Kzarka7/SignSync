@@ -271,3 +271,57 @@ test('an online network failure moves the microphone to the offline engine once'
   made[1].onError('Speech recognition error: network')
   same(errors, ['Speech recognition error: network'], 'no second fallback')
 })
+
+// Echo guard (plan E7): SignSync's own voice must never become a reply.
+test('browser speech: words heard while paused stay out, even when the engine finalizes them after resume', () => {
+  let recognition
+  class Recognition { constructor() { recognition = this } start() {} stop() {} }
+  const source = fs.readFileSync('src/services/speech/speechRecognitionService.ts', 'utf8').replaceAll('import.meta.env', '({})')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+  const context = { exports: {}, window: { SpeechRecognition: Recognition },
+    require: name => name.endsWith('/speechConfidence') ? load('src/services/speech/speechConfidence.ts') : ({}) }
+  vm.runInNewContext(code, context)
+  const service = context.exports.createSpeechRecognitionService()
+  const texts = []
+  service.start(update => texts.push(update.text))
+  const result = (transcript, isFinal) => Object.assign([{ transcript, confidence: .9 }], { isFinal })
+  const fire = (resultIndex, results) => recognition.onresult({ resultIndex, results })
+  fire(0, [result('please wait', true)])
+  service.pause()
+  fire(1, [result('please wait', true), result('I am', false)]) // SignSync speaking
+  service.resume()
+  fire(1, [result('please wait', true), result('I am sick', true)]) // the echo, finalized late
+  fire(2, [result('please wait', true), result('I am sick', true), result('here', true)])
+  same(texts, ['please wait', 'please wait', 'please wait here'])
+  // A restarted engine counts from zero again, so nothing new is skipped.
+  recognition.onend()
+  fire(0, [result('thank you', true)])
+  assert.equal(texts.at(-1), 'please wait here thank you')
+})
+
+test('Whisper: a pause before the microphone opens still keeps SignSync\'s voice out of the recording', async () => {
+  const calls = []
+  class MediaRecorder {
+    constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm' }
+    start() { this.state = 'recording'; calls.push('start') }
+    pause() { this.state = 'paused'; calls.push('pause') }
+    resume() { this.state = 'recording'; calls.push('resume') }
+    stop() { this.state = 'inactive' }
+  }
+  let openMic
+  const source = fs.readFileSync('src/services/speech/speechEngine.ts', 'utf8')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+  const context = { exports: {}, setInterval, clearInterval, Promise, MediaRecorder,
+    navigator: { mediaDevices: { getUserMedia: () => new Promise(resolve => { openMic = resolve }) } },
+    require: name => name.endsWith('/client') ? { API_BASE_URL: 'http://api' } : {} }
+  vm.runInNewContext(code, context)
+  const service = new context.exports.ServerSpeechRecognitionService('en')
+  service.start(() => {})
+  service.pause() // SignSync starts speaking before the browser has opened the microphone
+  openMic({ getTracks: () => [] })
+  await new Promise(resolve => setImmediate(resolve))
+  same(calls, ['start', 'pause'])
+  service.resume()
+  same(calls, ['start', 'pause', 'resume'])
+  service.stop()
+})

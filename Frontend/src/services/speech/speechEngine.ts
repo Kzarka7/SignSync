@@ -65,6 +65,9 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
   private busy = false
   private stopped = false
   private timer: ReturnType<typeof setInterval> | null = null
+  // Echo guard (plan E7): a pause that comes before the microphone opens is applied as soon as recording starts,
+  // so SignSync's own voice never reaches the live words or the final pass.
+  private paused = false
 
   constructor(private readonly language: SpeechLanguage, private readonly baseUrl = API_BASE_URL) {}
 
@@ -80,6 +83,7 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
       this.recorder = recorder
       recorder.ondataavailable = event => { if (event.data.size) this.chunks.push(event.data) }
       recorder.start(500)
+      if (this.paused) recorder.pause()
       this.timer = setInterval(() => { void this.send(onUpdate, onError) }, SERVER_SEND_EVERY_MS)
     }).catch(() => onError?.('The browser blocked the microphone.'))
   }
@@ -152,8 +156,8 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
     this.stream = null
   }
 
-  pause() { if (this.recorder?.state === 'recording') this.recorder.pause() }
-  resume() { if (this.recorder?.state === 'paused') this.recorder.resume() }
+  pause() { this.paused = true; if (this.recorder?.state === 'recording') this.recorder.pause() }
+  resume() { this.paused = false; if (this.recorder?.state === 'paused') this.recorder.resume() }
 }
 
 export interface EngineChoice { kind: EngineKind | null; reason?: string }
