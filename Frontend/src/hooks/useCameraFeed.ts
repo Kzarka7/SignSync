@@ -12,6 +12,7 @@ import { HAND_OVERLAY_COLORS } from "../services/landmarks/handOverlayColors";
 import { createStreamingHandAssignment } from "../services/dataset/videoHandAssignment";
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
 import { createHandCapacityController, type HandCapacity } from "../services/landmarks/handCapacity";
+import { acceptCropHand, createWristCropPlanner, mapCropLandmarks, WRIST_CROP_SETTINGS } from "../services/landmarks/wristCrop";
 import { batteryNow, gpuRenderer, loadBattery, type BatteryReading } from "../services/deviceInfo";
 // Loaded only when the worker option is on (plan C4).
 import type { LandmarkWorkerClient } from "../services/landmarks/landmarkWorkerClient";
@@ -207,6 +208,9 @@ export interface UseCameraFeedOptions {
   // hands are delivered first and the pose follows, as with deferPose. Falls back to the main thread
   // if the worker cannot load.
   detectInWorker?: boolean;
+  // Plan C8 (Lab option): when the pose shows a raised arm with no hand near its wrist, run the hand model again on
+  // a crop of the full-size frame around that wrist (services/landmarks/wristCrop). Main thread only; needs pose.
+  wristCropSearch?: boolean;
   // Delivers every processed frame, including cached pose when striding is enabled.
   onFrame?: (sample: LandmarkFrameSample) => void;
 }
@@ -279,6 +283,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const deferPose = (options?.deferPose ?? false) && poseStride > 1;
   const adaptiveHandCapacity = (options?.adaptiveHandCapacity ?? false) && useHands;
   const detectInWorker = options?.detectInWorker ?? false;
+  const wristCropSearch = (options?.wristCropSearch ?? false) && useHands && usePose;
   const profileInfoRef = useRef({
     capture: {} as { width?: number; height?: number; configuredFps?: number },
     detectionInput: {} as { width?: number; height?: number; mode?: string },
@@ -293,6 +298,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     // What the camera reports about exposure, so a camera that slows its
     // frame rate in dim light can be identified from a benchmark.
     cameraExposure: null as Record<string, unknown> | null,
+    // Plan C8: the wrist-crop second look (Lab option). Counters grow during the run.
+    wristCrop: { enabled: false, runs: 0, found: 0, totalMs: 0 },
   });
   const recordedProfileInfoRef = useRef<typeof profileInfoRef.current | null>(null);
   const benchmarkInfoRef = useRef<typeof profileInfoRef.current | null>(null);
@@ -369,6 +376,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   // One-hand landmarker for adaptiveHandCapacity, kept alive like the others.
   const singleLandmarkerRef = useRef<HandLandmarker | null>(null);
   const singleLandmarkerPreferenceRef = useRef<string | null>(null);
+  // Plan C8: image-mode one-hand landmarker for wrist crops, kept alive like the others.
+  const cropLandmarkerRef = useRef<HandLandmarker | null>(null);
+  const cropLandmarkerPreferenceRef = useRef<string | null>(null);
   const poseLandmarkerRef = useRef<PoseLandmarker | null>(null);
   // Plan C4: the detection worker, kept alive like the models above; the key says what it was set up for.
   const workerRef = useRef<LandmarkWorkerClient | null>(null);
@@ -486,6 +496,12 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     const assignHands = reviewHandTracking ? createStreamingHandAssignment() : null;
     const capacityController = adaptiveHandCapacity ? createHandCapacityController() : null;
     profileInfoRef.current.dynamicHandCapacity = false;
+    // Plan C8: main thread only (the worker path has no full-size frame to crop).
+    const wristCropPlanner = wristCropSearch && !useWorker ? createWristCropPlanner() : null;
+    let cropCanvas: HTMLCanvasElement | null = null;
+    // Without pose striding there is no cached pose: the crop uses the previous frame's pose.
+    let cropPose: PoseLandmarks | null = null;
+    profileInfoRef.current.wristCrop = { enabled: false, runs: 0, found: 0, totalMs: 0 };
     const lowLight = lowLightAssist && useHands ? createLowLightAssist() : null;
     let lowLightActive = false;
     lowLightGainRef.current = 1;
@@ -635,10 +651,15 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           singleLandmarkerRef.current.close();
           singleLandmarkerRef.current = null;
         }
+        if (cropLandmarkerRef.current && (!wristCropPlanner || cropLandmarkerPreferenceRef.current !== landmarkerKey)) {
+          cropLandmarkerRef.current.close();
+          cropLandmarkerRef.current = null;
+        }
         const needsHands = useHands && !landmarkerRef.current;
         const needsPose = usePose && !poseLandmarkerRef.current;
         const needsSingleHand = adaptiveHandCapacity && !singleLandmarkerRef.current;
-        if (needsHands || needsPose || needsSingleHand) {
+        const needsCropHand = !!wristCropPlanner && !cropLandmarkerRef.current;
+        if (needsHands || needsPose || needsSingleHand || needsCropHand) {
           const fileset = await FilesetResolver.forVisionTasks(WASM_BASE_URL);
           if (cancelled) return;
           if (needsHands) {
@@ -663,6 +684,18 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
               console.warn("[useCameraFeed] One-hand landmarker unavailable; using two-hand tracking only:", singleErr);
             }
           }
+          if (needsCropHand) {
+            // Optional: without it there is no second look near the wrist.
+            try {
+              const crop = await createHandLandmarker(fileset, () => {}, requestedHandDelegate, handThresholds, 1, "IMAGE");
+              if (cancelled) { crop.close(); return; }
+              cropLandmarkerRef.current = crop;
+              cropLandmarkerPreferenceRef.current = landmarkerKey;
+            } catch (cropErr) {
+              if (cancelled) return;
+              console.warn("[useCameraFeed] Wrist-crop hand landmarker unavailable:", cropErr);
+            }
+          }
           if (needsPose) {
             try {
               const pose = await createPoseLandmarker(fileset, (delegate, fallback = "") => {
@@ -684,6 +717,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
 
         if (cancelled) return;
         profileInfoRef.current.dynamicHandCapacity = !!capacityController && !!singleLandmarkerRef.current;
+        profileInfoRef.current.wristCrop.enabled = !!wristCropPlanner && !!cropLandmarkerRef.current;
         scheduleNextFrame();
       } catch (err) {
         if (cancelled) return;
@@ -959,7 +993,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const stridedPose = poseStride > 1;
       if (stridedPose && timestamp - cachedPoseAt > POSE_CACHE_MAX_AGE_MS) cachedPose = null;
       const handStart = performance.now();
-      const handResult = useHands ? detectHands(detectionInput, timestamp, frame) : null;
+      const mainHands = useHands ? detectHands(detectionInput, timestamp, frame) : null;
+      const handResult = mainHands && wristCropPlanner ? searchNearWrist(source, mainHands, frame.aspectRatio) : mainHands;
       const handEnd = performance.now();
       if (deferPose) {
         const poseFresh = poseFreshForNextFrame;
@@ -982,6 +1017,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         cachedPose = smoothPoseShoulders(cachedPose, freshPose);
         cachedPoseAt = timestamp;
       }
+      if (!stridedPose && freshPose) cropPose = freshPose;
       completeFrame(frame, handResult, stridedPose ? cachedPose : freshPose, !!freshPose,
         handResult ? handEnd - handStart : 0, poseDetection?.ms ?? 0);
       return null;
@@ -1007,6 +1043,51 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       if (result) capacityController?.observe(capacity, result.landmarks.length);
       frame.handCapacity = capacity;
       return result;
+    }
+
+    // Plan C8: a raised arm whose hand the detector missed gets one more try on a full-size crop around its wrist.
+    // The pose is the cached one (with pose striding, at most a few frames old). Its time counts as hand time.
+    function searchNearWrist(source: HTMLVideoElement | ImageBitmap, result: HandLandmarkerResult, aspect: number): HandLandmarkerResult {
+      const model = cropLandmarkerRef.current;
+      // The planner sees every frame (it counts missed frames); with two hands found it never asks for a crop.
+      if (!model || !wristCropPlanner) return result;
+      const sourceWidth = "videoWidth" in source ? source.videoWidth : source.width;
+      const sourceHeight = "videoHeight" in source ? source.videoHeight : source.height;
+      if (!sourceWidth || !sourceHeight) return result;
+      const plan = wristCropPlanner.plan((poseStride > 1 ? cachedPose : cropPose)?.landmarks[0], result.landmarks.map(hand => hand[0]).filter(Boolean),
+        aspect, sourceWidth, sourceHeight);
+      if (!plan) return result;
+      const started = performance.now();
+      const stats = profileInfoRef.current.wristCrop;
+      try {
+        const size = WRIST_CROP_SETTINGS.inputPx;
+        cropCanvas ??= Object.assign(document.createElement("canvas"), { width: size, height: size });
+        const context = cropCanvas.getContext("2d");
+        if (!context) return result;
+        context.drawImage(source, plan.rect.x, plan.rect.y, plan.rect.width, plan.rect.height, 0, 0, size, size);
+        const found = model.detect(cropCanvas);
+        stats.runs++;
+        const landmarks = found.landmarks[0] && mapCropLandmarks(found.landmarks[0], plan.rect, sourceWidth, sourceHeight);
+        if (!landmarks || !acceptCropHand(landmarks, plan, aspect)) return result;
+        stats.found++;
+        // Two hands now: let the two-hand model run next frame (one-hand mode would skip the search).
+        capacityController?.reset();
+        return {
+          ...result,
+          landmarks: [...result.landmarks, landmarks],
+          worldLandmarks: [...result.worldLandmarks, ...found.worldLandmarks.slice(0, 1)],
+          handedness: [...result.handedness, ...found.handedness.slice(0, 1)],
+          handednesses: [...(result.handednesses ?? []), ...(found.handednesses ?? []).slice(0, 1)],
+        };
+      } catch (err) {
+        console.warn("[useCameraFeed] Wrist-crop search failed; turning it off for this run:", err);
+        cropLandmarkerRef.current?.close();
+        cropLandmarkerRef.current = null;
+        stats.enabled = false;
+        return result;
+      } finally {
+        stats.totalMs += performance.now() - started;
+      }
     }
 
     function detectPose(input: TexImageSource, timestamp: number) {
@@ -1287,7 +1368,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const canvas = canvasRef.current;
       if (canvas) canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, handPresenceConfidence, handTrackingConfidence, deferPose, adaptiveHandCapacity, detectInWorker]);
+  }, [enabled, reconnect, trackLiveTiming, trackOverlayPaint, decoupleVideoFrames, landmarkMode, poseStride, useHands, usePose, reviewHandTracking, lowLightAssist, requestedHandDelegate, captureProfile, handDetectionConfidence, handPresenceConfidence, handTrackingConfidence, deferPose, adaptiveHandCapacity, detectInWorker, wristCropSearch]);
 
   // Plan F2: while the camera is lost, try again every CAMERA_RETRY_MS and as soon as a device is plugged in.
   useEffect(() => {
@@ -1309,6 +1390,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       landmarkerRef.current = null;
       singleLandmarkerRef.current?.close();
       singleLandmarkerRef.current = null;
+      cropLandmarkerRef.current?.close();
+      cropLandmarkerRef.current = null;
       poseLandmarkerRef.current?.close();
       poseLandmarkerRef.current = null;
       workerRef.current?.close();
