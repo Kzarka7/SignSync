@@ -336,7 +336,8 @@ export default function LiveConversationPage() {
   function replayMessage(message: ConversationMessage) {
     const said = messageSpeech(message, staffLanguage)
     synthesis.cancel()
-    speak(said.text, said.language)
+    // Plan F4 (owner, 2026-12-20): a replay follows "Read messages aloud"; muted, it reprints the caption only.
+    if (getSpeechOutputSettings().autoSpeak) speak(said.text, said.language)
     setCaptionReplay({ message, at: Date.now() })
   }
   // Live settings overlay. One language for both sides: reading aloud and the microphone (and so quick phrases).
@@ -718,7 +719,7 @@ export default function LiveConversationPage() {
           messages={messages}
           onCorrect={handleCorrect}
           onChooseMeaning={(message, meaning) => chooseMeaning(message.id, meaning)}
-          onReplay={replayMessage}
+          onReplay={synthesis.settings.autoSpeak ? replayMessage : undefined}
         />
         {/* Beside the log from 1024 px; under 768 px it follows the log; in between it is left out (the conversation keeps one screen). */}
         <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
