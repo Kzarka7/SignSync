@@ -114,6 +114,7 @@ function rendererHarness(tokens) {
       renderSpeech: async text => ({ caption: text, signGlossSequence: signs, tokens }),
     }) }
     if (name.endsWith('/avatarPlaylist')) return load('src/services/avatar/avatarPlaylist.ts')
+    if (name.endsWith('/avatarQueue')) return load('src/services/avatar/avatarQueue.ts')
     if (name.endsWith('/appSettingsStore')) return { useAppSettings: { getState: () => ({ avatarSpeed: 1 }) } }
     if (name.endsWith('/appPreferences')) return { AVATAR_SPEED_OPTIONS: [0.75, 1, 1.25] }
     throw Error(name)
@@ -369,4 +370,52 @@ test('the microphone service reports which engine and Whisper model produced the
   auto.kind = 'server'
   auto.inner = whisper
   same(auto.engineUsed(), { kind: 'whisper', model: 'small' })
+})
+
+test('plan E6: a reply arriving mid-signing waits, then plays; the sentence follows the playing reply', async () => {
+  const { harness } = rendererHarness([{ kind: 'sign', label: 'HELLO' }])
+  let state = harness.render()
+  const { engine, played } = fakeEngine(() => true)
+  state.bindEngine(engine)
+  await state.render('Hello')
+  assert.equal(await state.render('Hello again'), null, 'waits behind the reply being signed')
+  state = harness.render()
+  assert.equal(played.length, 1, 'the first reply is not cut off')
+  assert.equal(state.text, 'Hello')
+  assert.equal(state.queued, 1)
+  played[0].options.onFinished(); await new Promise(resolve => setImmediate(resolve)); state = harness.render()
+  assert.equal(played.length, 2, 'the waiting reply plays when the first is done')
+  assert.equal(state.text, 'Hello again')
+  assert.equal(state.queued, 0)
+  played[1].options.onFinished(); state = harness.render()
+  assert.equal(state.isPlaying, false)
+})
+
+test('plan E6: a quick phrase pressed twice signs once; stop drops the waiting replies', async () => {
+  const { harness } = rendererHarness([{ kind: 'sign', label: 'THANK_YOU' }])
+  let state = harness.render()
+  const { engine, played } = fakeEngine(() => true)
+  state.bindEngine(engine)
+  await state.render('Thank you', { phrase: true })
+  await state.render('Thank you', { phrase: true })
+  await state.render('Please wait', { phrase: true })
+  await state.render('Please wait', { phrase: true })
+  await state.render('Thank you')
+  state = harness.render()
+  assert.equal(state.queued, 2, 'the playing and the waiting phrase are not added again; a spoken reply is')
+  state.stop(); state = harness.render()
+  assert.equal(state.queued, 0)
+  played[0].options.onFinished(); await new Promise(resolve => setImmediate(resolve))
+  assert.equal(played.length, 1, 'nothing plays after stop')
+  await state.render('Thank you', { phrase: true })
+  assert.equal(played.length, 2, 'once finished, the same phrase may play again')
+})
+
+test('plan E6: queue rule on its own', () => {
+  const { enqueueReply } = load('src/services/avatar/avatarQueue.ts')
+  const phrase = text => ({ text, phrase: true }), spoken = text => ({ text, phrase: false })
+  same(enqueueReply([], phrase('Hi'), phrase('Hi')), [])
+  same(enqueueReply([phrase('Hi')], phrase('Hi'), null), [phrase('Hi')])
+  same(enqueueReply([], spoken('Hi'), spoken('Hi')), [spoken('Hi')])
+  same(enqueueReply([spoken('Hi')], phrase('Hi'), null), [spoken('Hi'), phrase('Hi')])
 })

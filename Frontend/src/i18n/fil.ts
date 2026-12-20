@@ -215,6 +215,8 @@ export const FIL: Record<string, string> = {
   'Signs for the last message': 'Mga senyas para sa huling mensahe',
   'No sign for this word yet': 'Wala pang senyas para sa salitang ito',
   'Dashed words have no sign yet.': 'Wala pang senyas ang mga salitang may putol-putol na guhit.',
+  '1 more reply waiting': '1 pang sagot ang naghihintay',
+  '{count} more replies waiting': '{count} pang sagot ang naghihintay',
   'Fingerspell this name': 'I-fingerspell ang pangalang ito',
   'Signed sentence': 'Pangungusap na isinenyas',
   'Signed:': 'Isinenyas:',
