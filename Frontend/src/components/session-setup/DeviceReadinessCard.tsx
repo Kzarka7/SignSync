@@ -1,14 +1,21 @@
-import { Volume2, Video, Mic, RotateCcw, type LucideIcon } from 'lucide-react'
+import { Volume2, Video, Mic, Server, RotateCcw, type LucideIcon } from 'lucide-react'
 import Card from '../shared/Card'
 import StepCircle from './StepCircle'
 import Button from '../shared/Button'
 import Badge from '../shared/Badge'
 import type { DeviceProblem, DeviceReadiness } from '../../hooks/useDeviceReadiness'
+import type { BackendHealth } from '../../hooks/useBackendHealth'
 import { t } from '../../i18n'
 
 interface DeviceReadinessCardProps {
   readiness: DeviceReadiness
+  // The recognition server (FastAPI /health), polled every 10 s; plan F1 blocks Begin while it is offline.
+  server: BackendHealth
+  onRecheckServer: () => void
 }
+
+// The server's states in the device rows' words.
+const SERVER_STATE: Record<BackendHealth, string> = { checking: 'checking', online: 'ready', offline: 'error' }
 
 // Each state has a word and a color that means one thing (DESIGN.md):
 // green ready, amber still checking, red blocked, grey not tested yet.
@@ -43,7 +50,7 @@ function DeviceRow({ icon: Icon, name, state }: { icon: LucideIcon; name: string
   )
 }
 
-export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardProps) {
+export default function DeviceReadinessCard({ readiness, server, onRecheckServer }: DeviceReadinessCardProps) {
   const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
     <Card className="tint-card p-4 sm:p-5">
@@ -58,6 +65,7 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
         <DeviceRow icon={Video} name="Camera" state={readiness.camera} />
         <DeviceRow icon={Mic} name="Microphone" state={readiness.microphone} />
         <DeviceRow icon={Volume2} name="Speaker" state={readiness.speaker} />
+        <DeviceRow icon={Server} name="Server" state={SERVER_STATE[server]} />
       </div>
       {blocked && (
         <div role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-light px-3 py-3 text-base text-ink">
@@ -67,6 +75,14 @@ export default function DeviceReadinessCard({ readiness }: DeviceReadinessCardPr
               <RotateCcw size={18} aria-hidden="true" />{t("Check again")}
             </Button>
           )}
+        </div>
+      )}
+      {server === 'offline' && (
+        <div role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-light px-3 py-3 text-base text-ink">
+          <p>{t("The SignSync server is not answering. Start the backend on this PC (or check the server address), then press Check again. SignSync also checks again by itself every 10 seconds.")}</p>
+          <Button size="md" className="mt-3" onClick={onRecheckServer}>
+            <RotateCcw size={18} aria-hidden="true" />{t("Check again")}
+          </Button>
         </div>
       )}
       <Button className="mt-3 w-full justify-center" onClick={readiness.testSpeaker}>

@@ -9,6 +9,8 @@ import SessionDetails from '../components/session-setup/SessionDetails'
 import SessionReadyCard from '../components/session-setup/SessionReadyCard'
 import CameraCheckCard from '../components/session-setup/CameraCheckCard'
 import { useDeviceReadiness } from '../hooks/useDeviceReadiness'
+import { useBackendHealth } from '../hooks/useBackendHealth'
+import { beginBlockOf } from '../components/session-setup/beginBlock'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
 import { t } from '../i18n'
@@ -24,14 +26,15 @@ export default function SessionSetupPage() {
     useSessionSetupStore()
   const startSession = useSessionStore((s) => s.startSession)
 
-  const devicesBlocked = readiness.camera === 'error' || readiness.microphone === 'error'
-  const devicesChecking = readiness.camera === 'checking' || readiness.microphone === 'checking'
+  const backend = useBackendHealth()
 
   // The session needs a name before it can begin (owner, 2026-12-15); spaces alone are not a name.
   const nameMissing = sessionName.trim() === ''
+  // Plan F1: no Begin without the camera or the server (owner, 2026-12-20).
+  const block = beginBlockOf({ camera: readiness.camera, microphone: readiness.microphone, server: backend.health, nameMissing })
 
   function handleBegin() {
-    if (nameMissing) return
+    if (block) return
     // Stamps a fresh session id + start time for this conversation, so
     // the elapsed timer and the eventual History record both start
     // counting from "Begin conversation", not from whenever the app
@@ -67,8 +70,8 @@ export default function SessionSetupPage() {
 
         <aside className="flex min-w-0 flex-col gap-4" aria-label={t("Devices and start")}>
           {/* Order of the first version: 1 name, 2 camera check, 3 devices, 4 begin. */}
-          <DeviceReadinessCard readiness={readiness} />
-          <SessionReadyCard devicesBlocked={devicesBlocked} devicesChecking={devicesChecking} nameMissing={nameMissing} onBegin={handleBegin} />
+          <DeviceReadinessCard readiness={readiness} server={backend.health} onRecheckServer={backend.recheck} />
+          <SessionReadyCard block={block} onBegin={handleBegin} />
         </aside>
       </div>
     </Page>
