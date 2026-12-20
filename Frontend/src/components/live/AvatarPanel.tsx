@@ -28,15 +28,19 @@ interface AvatarPanelProps {
 // plays (speed, replay, the signs for the last message) and staff's reply
 // (quick phrases and the reply box) right under it.
 export default function AvatarPanel({ avatar, lastMessage, children, footer, className = '', onReplay, replayPlaying = false, replayLocked = false, onStopReplay }: AvatarPanelProps) {
-  const { isPlaying, render, replay: replaySigns, tokens, current, letter } = avatar
+  const { isPlaying, render, replay: replaySigns, tokens, current, letter, queued } = avatar
   const playable = tokens.some(token => token.kind === 'sign' || token.kind === 'fingerspell')
 
   // Every new spoken message or quick phrase is turned into signs once.
+  // One arriving while the avatar signs waits its turn; a quick phrase already playing or waiting is not added again (plan E6).
   const lastId = lastMessage?.id
-  const lastText = lastMessage?.text
+  const lastPhrase = lastMessage?.source === 'phrase'
+  const replyText = lastMessage?.text
   useEffect(() => {
-    if (lastId && lastText) void render(lastText)
-  }, [lastId, lastText, render])
+    if (lastId && replyText) void render(replyText, { phrase: lastPhrase })
+  }, [lastId, replyText, lastPhrase, render])
+  // The sentence above the chips is the reply being signed, in step with its signs.
+  const lastText = avatar.text ?? replyText
 
   return (
     <StagePanel id="avatar" title={t("Avatar and reply")} className={className} footer={footer} bodyClassName="flex flex-col gap-3 !pb-0 [@media(max-height:760px)]:gap-2">
@@ -80,6 +84,11 @@ export default function AvatarPanel({ avatar, lastMessage, children, footer, cla
             </ol>
             {tokens.some(t => t.kind === 'word') && (
               <p className="mt-1.5 text-sm text-text-2">{t("Dashed words have no sign yet.")}</p>
+            )}
+            {queued > 0 && (
+              <p className="mt-1.5 text-sm font-semibold text-text-2" aria-live="polite">
+                {queued === 1 ? t("1 more reply waiting") : t("{count} more replies waiting", { count: queued })}
+              </p>
             )}
           </>
         )}

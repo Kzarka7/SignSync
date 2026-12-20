@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createAvatarRenderService } from '../services/avatar/avatarRenderService'
+import { createAvatarRenderService, type AvatarRenderResult } from '../services/avatar/avatarRenderService'
+import { enqueueReply, type QueuedReply } from '../services/avatar/avatarQueue'
 import type { AvatarEngine } from '../services/avatar/avatarEngine'
 import { avatarSegments, LETTER_MS, type AvatarItem, type AvatarSegment } from '../services/avatar/avatarPlaylist'
 import type { GlossToken } from '../services/signs/textToGlosses'
@@ -35,6 +36,13 @@ export function useAvatarRenderer() {
   const generation = useRef(0)
   const speedRef = useRef(speed)
   speedRef.current = speed
+  // Plan E6: the reply being signed (or a replay), and the replies waiting for it to finish.
+  const playing = useRef<QueuedReply | null>(null)
+  const queue = useRef<QueuedReply[]>([])
+  const [queued, setQueued] = useState(0)
+  // The words of the reply whose signs are shown, so the sentence above the chips follows the playing reply.
+  const [text, setText] = useState<string | null>(null)
+  const startNext = useRef<(reply: QueuedReply) => void>(() => {})
 
   const clear = () => {
     if (timer.current) clearTimeout(timer.current)
@@ -49,6 +57,15 @@ export function useAvatarRenderer() {
     setLetter(null)
   }, [])
 
+  // A reply's signs are done (or could not play): the next waiting reply starts.
+  const ended = useCallback(() => {
+    finish()
+    playing.current = null
+    const next = queue.current.shift()
+    setQueued(queue.current.length)
+    if (next) startNext.current(next)
+  }, [finish])
+
   // Plays the segments in order. A run with clips plays on the 3D avatar as
   // one chained sequence: signs and fingerspelled letters (A-Z clips) flow
   // into each other, each letter held for its clip's own length. Items with
@@ -60,7 +77,7 @@ export function useAvatarRenderer() {
     clear()
     const segment = segments[index]
     if (!segment) {
-      finish()
+      ended()
       return
     }
     const next = () => run(segments, index + 1, token)
@@ -101,7 +118,7 @@ export function useAvatarRenderer() {
       timer.current = setTimeout(() => step(i + 1), ms / speedRef.current)
     }
     step(0)
-  }, [finish])
+  }, [ended])
 
   const playTokens = useCallback((list: readonly GlossToken[]) => {
     const token = ++generation.current
@@ -110,29 +127,51 @@ export function useAvatarRenderer() {
     const segments = avatarSegments(list, avatar ? label => avatar.has(label) : undefined)
     if (!segments.length) {
       engine.current?.stop()
-      finish()
+      ended()
       return
     }
     run(segments, 0, token)
-  }, [finish, run])
+  }, [ended, run])
 
-  const render = useCallback(async (text: string) => {
+  const start = useCallback(async (reply: QueuedReply): Promise<AvatarRenderResult> => {
+    playing.current = reply
     clear()
     setIsRendering(true)
-    const result = await createAvatarRenderService().renderSpeech(text)
+    const result = await createAvatarRenderService().renderSpeech(reply.text)
     setTokens(result.tokens)
     setSigns(result.signGlossSequence)
     setCaption(result.caption)
+    setText(reply.text)
     setIsRendering(false)
     playTokens(result.tokens)
     return result
   }, [playTokens])
+  startNext.current = reply => { void start(reply) }
 
-  const replay = useCallback(() => playTokens(tokens), [playTokens, tokens])
+  // A new reply: signed now if the avatar is free, else after the one it is signing (plan E6).
+  // Returns null when the reply waits, or is dropped as a quick phrase already playing or waiting.
+  const render = useCallback(async (text: string, options: { phrase?: boolean } = {}): Promise<AvatarRenderResult | null> => {
+    const reply = { text, phrase: options.phrase === true }
+    if (playing.current) {
+      queue.current = enqueueReply(queue.current, reply, playing.current)
+      setQueued(queue.current.length)
+      return null
+    }
+    return start(reply)
+  }, [start])
+
+  const replay = useCallback(() => {
+    playing.current = { text: text ?? '', phrase: false }
+    playTokens(tokens)
+  }, [playTokens, tokens, text])
+  // Stop ends the signing and drops the replies waiting.
   const stop = useCallback(() => {
     generation.current++
     engine.current?.stop()
     finish()
+    playing.current = null
+    queue.current = []
+    setQueued(0)
   }, [finish])
   const setSpeed = useCallback((value: AvatarSpeed) => {
     setSpeedState(value)
@@ -143,13 +182,16 @@ export function useAvatarRenderer() {
   // away (setting off, no WebGL, load error, unmount).
   const bindEngine = useCallback((next: AvatarEngine | null) => {
     if (engine.current === next) return
+    const interrupted = engine.current !== null && playing.current !== null
     if (engine.current) {
       generation.current++
       engine.current.stop()
       finish()
     }
     engine.current = next
-  }, [finish])
+    // The reply cut off by the engine change counts as done; the waiting ones go on.
+    if (interrupted) ended()
+  }, [finish, ended])
 
-  return { isRendering, isPlaying, caption, tokens, signs, current, letter, speed, setSpeed, render, replay, stop, bindEngine }
+  return { isRendering, isPlaying, caption, text, queued, tokens, signs, current, letter, speed, setSpeed, render, replay, stop, bindEngine }
 }
