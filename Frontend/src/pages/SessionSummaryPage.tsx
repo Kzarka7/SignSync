@@ -130,7 +130,8 @@ export default function SessionSummaryPage() {
           messages={summary.messages}
           sessionStartedAt={new Date(summary.startedAt).getTime()}
           className="flex max-h-[80dvh] min-h-[18rem] min-w-0 flex-col lg:h-full lg:max-h-none lg:min-h-0"
-          onReplay={(message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language))}
+          /* Plan F4: no "Read aloud again" while reading aloud is muted in Settings. */
+          onReplay={synthesis.settings.autoSpeak ? (message) => synthesis.speak(replayText(message, getSpeechOutputSettings().language)) : undefined}
         />
 
         {/* The overview column holds still; only Phrases used scrolls (the column scrolls only

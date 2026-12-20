@@ -181,3 +181,18 @@ test('Sign recognition card: Rephrase sits right of Replay, disabled when the se
   const page = fs.readFileSync(path.resolve('src/pages/LiveConversationPage.tsx'), 'utf8')
   assert.match(page, /beside=\{<RephraseControl message=\{lastSign\}/)
 })
+
+test('replay follows "Read messages aloud": muted, replays say nothing (plan F4)', () => {
+  const live = fs.readFileSync(path.resolve('src/pages/LiveConversationPage.tsx'), 'utf8')
+  const replay = live.slice(live.indexOf('function replayMessage('), live.indexOf('function replayMessage(') + 500)
+  // The Live replays (avatar, signer's sentence, transcript) all go through replayMessage; it speaks only when reading aloud is on.
+  assert.match(replay, /if \(getSpeechOutputSettings\(\)\.autoSpeak\) speak\(said\.text, said\.language\)/)
+  assert.doesNotMatch(replay.replace(/if \(getSpeechOutputSettings\(\)\.autoSpeak\) speak\(/, ''), /\bspeak\(/)
+  assert.match(replay, /setCaptionReplay\(/)
+  // "Read aloud again" in the Live transcript and in History is hidden while muted.
+  assert.match(live, /onReplay=\{synthesis\.settings\.autoSpeak \? replayMessage : undefined\}/)
+  const summary = fs.readFileSync(path.resolve('src/pages/SessionSummaryPage.tsx'), 'utf8')
+  assert.match(summary, /onReplay=\{synthesis\.settings\.autoSpeak \? \(message\) => synthesis\.speak\(/)
+  const bubble = fs.readFileSync(path.resolve('src/components/live/MessageBubble.tsx'), 'utf8')
+  assert.match(bubble, /\{onReplay && \(/)
+})
