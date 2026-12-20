@@ -2,6 +2,7 @@ import { previewLabCaption } from '../landmarks/labCaptions'
 import { ENGLISH_WORDS, FILIPINO, isSpelled, spelledWord } from '../nlp/signWords'
 import { translateSigns } from '../nlp/signsToText'
 import type { SpeechLanguage } from './speechOutputSettings'
+import { numbersAsDigits } from './numberDigits'
 
 // Sign -> spoken text. Recognized FSL signs arrive as model labels
 // (THANK_YOU, IX-1, ...) in FSL order; this turns a run of them into
@@ -46,8 +47,13 @@ export function wordForWord(labels: readonly string[], language: SpeechLanguage)
 
 export type SentenceSource = 'curated' | 'grammar' | 'partial' | 'word-for-word'
 
-// The sentence for a run of signs and which step produced it.
+// The sentence for a run of signs and which step produced it. Number signs print as digits (plan D6).
 export function signsToSentenceDetailed(labels: readonly string[], language: SpeechLanguage): { text: string; source: SentenceSource } {
+  const sentence = sentenceInWords(labels, language)
+  return { ...sentence, text: numbersAsDigits(sentence.text, labels, language) }
+}
+
+function sentenceInWords(labels: readonly string[], language: SpeechLanguage): { text: string; source: SentenceSource } {
   const spoken = labels.filter(label => !SILENT_LABELS.has(label))
   if (!spoken.length) return { text: '', source: 'word-for-word' }
   if (language === 'en') {

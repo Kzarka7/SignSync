@@ -138,6 +138,7 @@ function synthesisHarness() {
     if (name.endsWith('/speechSynthesisService')) return { getSpeechSynthesisService: () => service }
     if (name.endsWith('/speechVoices')) return voices
     if (name.endsWith('/speechOutputSettings')) return settings
+    if (name.endsWith('/numberDigits')) return load('src/services/speech/numberDigits.ts')
     throw Error(name)
   })
   return { harness, calls, settings, cancels: () => cancels }
@@ -219,6 +220,7 @@ test('auto-speak off keeps signs silent', () => {
     } }
     if (name.endsWith('/signSpeech')) return { signsToSentenceDetailed, fingerspelledToSentence }
     if (name.endsWith('/speechOutputSettings')) return settings
+    if (name.endsWith('/numberDigits')) return load('src/services/speech/numberDigits.ts')
     throw Error(name)
   }, () => [text => spoken.push(text)])
   let hook = harness.render()
