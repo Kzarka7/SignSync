@@ -133,12 +133,24 @@ test('session setup: the name is required, Begin waits for it, and the field say
   assert.match(field, /required=""/)
   assert.match(field, /placeholder:text-placeholder/)
   const Ready = load(path.resolve('src/components/session-setup/SessionReadyCard.tsx')).default
-  const card = props => renderToStaticMarkup(React.createElement(Ready, { devicesBlocked: false, devicesChecking: false, onBegin() {}, ...props }))
-  assert.match(card({ nameMissing: true }), /disabled=""/)
-  assert.match(card({ nameMissing: true }), /Name the session above to begin/)
-  assert.doesNotMatch(card({ nameMissing: false }), /disabled=""/)
+  const card = props => renderToStaticMarkup(React.createElement(Ready, { block: null, onBegin() {}, ...props }))
+  assert.match(card({ block: 'name' }), /disabled=""/)
+  assert.match(card({ block: 'name' }), /Name the session above to begin/)
+  assert.doesNotMatch(card({ block: null }), /disabled=""/)
+  // Plan F1: the card names the missing part.
+  assert.match(card({ block: 'server' }), /SignSync server needs to be running/)
+  assert.match(card({ block: 'server' }), /disabled=""/)
+  assert.match(card({ block: 'devices' }), /camera and microphone need to work/)
   const page = fs.readFileSync(path.resolve('src/pages/SessionSetupPage.tsx'), 'utf8')
   assert.match(page, /const nameMissing = sessionName\.trim\(\) === ''/)
+  assert.match(page, /server: backend\.health/)
+  // Plan F1: the Devices card shows a Server row and, when it is offline, the fix and Check again.
+  const Devices = load(path.resolve('src/components/session-setup/DeviceReadinessCard.tsx')).default
+  const readiness = { camera: 'ready', microphone: 'ready', speaker: 'idle', problem: null, testSpeaker() {}, recheckDevices() {} }
+  const devices = server => renderToStaticMarkup(React.createElement(Devices, { readiness, server, onRecheckServer() {} }))
+  assert.match(devices('online'), /Server/)
+  assert.doesNotMatch(devices('online'), /role="alert"/)
+  assert.match(devices('offline'), /SignSync server is not answering[\s\S]*Check again/)
 })
 
 test('diagnostic log: the export button shows with Developer mode rows and a handler (plan E1)', () => {
