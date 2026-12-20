@@ -30,7 +30,7 @@ test('a second correction keeps the first originals; correcting back clears the 
   messages = applyGlossCorrection(messages, 'm1', 1, 'THREE')
   messages = applyGlossCorrection(messages, 'm1', 1, 'FOUR')
   let [message] = plain(messages)
-  assert.equal(message.text, 'Number four.')
+  assert.equal(message.text, 'Number 4.')
   assert.equal(message.glosses[1].correctedFrom, 'TWO', 'the reading before any correction')
   assert.equal(message.correctedFrom, 'I want water.')
   ;[message] = plain(applyGlossCorrection(messages, 'm1', 1, 'TWO'))

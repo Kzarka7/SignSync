@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSpeechSynthesisService } from '../services/speech/speechSynthesisService'
 import { pickVoice, SPEECH_LANG_TAGS, voicesForLanguage } from '../services/speech/speechVoices'
+import { speakableNumbers } from '../services/speech/numberDigits'
 import {
   getSpeechOutputSettings, SpeechLanguage, SpeechRate, subscribeSpeechOutputSettings, updateSpeechOutputSettings, voiceSettingKey,
 } from '../services/speech/speechOutputSettings'
@@ -76,7 +77,8 @@ export function useSpeechSynthesis() {
       setElapsedMs(Date.now() - startedAt.current)
       speakNext()
     }
-    service.speak(next.text, {
+    // A Filipino voice gets lone digits back as Filipino words (plan D6); the text shown stays as written.
+    service.speak(speakableNumbers(next.text, next.language), {
       lang: voice?.lang ?? SPEECH_LANG_TAGS[next.language],
       voiceUri: voice?.uri ?? null,
       rate: latest.rate,
