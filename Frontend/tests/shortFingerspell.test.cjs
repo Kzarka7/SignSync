@@ -27,7 +27,7 @@ test('grammar words are never fingerspelled; longer words are skipped as before'
 })
 
 test('names are still fingerspelled at any length', () => {
-  assert.deepEqual(glosses('Maria and Josefina came'), ['~maria', 'fs-JOSEFINA', 'COME'])
+  assert.deepEqual(glosses('Maria and Josefina came'), ['fs-MARIA', 'fs-JOSEFINA', 'COME'])
 })
 
 test('a saved reply records short words as fingerspelled, not unsigned (plan F3 fields)', () => {
@@ -43,4 +43,17 @@ test('the report counts unsigned and fingerspelled words in staff replies only, 
   assert.equal(summary.replies, 2)
   assert.deepEqual(summary.unsigned[0], { word: 'registrar', count: 2, sessions: 2 })
   assert.deepEqual(summary.fingerspelled.map(row => row.word), ['fee', 'pay'])
+})
+
+test('a name opening a sentence is fingerspelled when a name follows it', () => {
+  assert.deepEqual(glosses('Maria and Jose came'), ['fs-MARIA', 'fs-JOSE', 'COME'])
+  assert.deepEqual(glosses('Hello. Roberto Santos is here'), ['HELLO', 'fs-ROBERTO', 'fs-SANTOS', '~here'])
+  assert.deepEqual(glosses('Roberto at Josefina'), ['fs-ROBERTO', 'fs-JOSEFINA'])
+})
+
+test('ordinary capitalized first words are not fingerspelled', () => {
+  assert.deepEqual(glosses('Please wait'), ['WAIT', 'PLEASE'])
+  assert.deepEqual(glosses('Take the bus or a taxi'), ['~take', 'fs-BUS', '~or', 'fs-TAXI'])
+  assert.deepEqual(glosses('Roberto came'), ['~roberto', 'COME'])
+  assert.deepEqual(glosses('Tomorrow Maria will come').includes('fs-MARIA'), true)
 })

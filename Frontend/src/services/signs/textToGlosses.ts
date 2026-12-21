@@ -190,7 +190,19 @@ function lookupWord(word: string): string | undefined {
   return undefined
 }
 
-const isName = (word: Word) => !word.sentenceStart && /^\p{Lu}\p{Ll}+$/u.test(word.raw) && word.raw !== 'I'
+const looksLikeName = (word: Word | undefined) => !!word && /^\p{Lu}\p{Ll}+$/u.test(word.raw) && word.raw !== 'I'
+const NAME_JOINERS = new Set(['and', 'at', '&'])
+// A capitalized word opening a sentence is a name only when a name follows it, directly or after
+// "and"/"at" ("Maria and Jose came", "Maria Santos is here"); so "Please", "Take" and "Thank" stay words.
+const isName = (words: Word[], at: number) => {
+  const word = words[at]
+  if (!looksLikeName(word)) return false
+  if (!word.sentenceStart) return true
+  if (NOT_SPELLED.has(word.lower) || SKIPPED.has(word.lower)) return false
+  const next = words[at + 1]
+  if (next && NAME_JOINERS.has(next.lower)) return looksLikeName(words[at + 2])
+  return looksLikeName(next)
+}
 const posOf = (label: string) => SIGN_LEXICON[label]?.pos
 const isPredicate = (label: string) => ['verb', 'adj', 'modal'].includes(posOf(label) ?? '') || label in { DONT_KNOW: 1, DONT_UNDERSTAND: 1, CANT: 1, NOT_FINE: 1 }
 
@@ -225,7 +237,7 @@ function clauseToGlosses(words: Word[]): GlossToken[] {
     if (!label) {
       if (SKIPPED.has(lower)) continue
       if (/^\d+$/.test(lower)) { tokens.push(...digitGlosses(lower)); afterName = false; continue }
-      if (((afterName || isName(words[i - 1])) && /^\p{L}+$/u.test(lower)) || (size === 1 && isShortWord(words[i - 1]))) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
+      if (((afterName || isName(words, i - 1)) && /^\p{L}+$/u.test(lower)) || (size === 1 && isShortWord(words[i - 1]))) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
       else tokens.push({ kind: 'word', text: lower })
       afterName = false
       continue
