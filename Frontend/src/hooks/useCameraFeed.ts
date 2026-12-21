@@ -4,7 +4,7 @@ import {
   type HandDelegatePreference, type PoseLandmarks,
 } from '../services/landmarks/visionRuntime';
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { createCameraProfile, createRecentCameraTiming, type DetectionTiming } from "../services/cameraProfile";
+import { createCameraProfile, createRecentCameraTiming, type DetectionTiming, type TrackerDelegate, type TrackerReason } from "../services/cameraProfile";
 import { createDetectionInput, type DetectionInputWidth } from "../services/detectionInput";
 import { isPersonTooFar } from "../services/landmarks/personDistance";
 import { followHandsForOverlay } from "../services/landmarks/poseOverlayFollow";
@@ -28,6 +28,12 @@ import {
   type LandmarkPoint,
   type UpperBodyPoseLandmarkName,
 } from "../types/landmarks";
+
+type TrackerDelegates = {
+  oneHand?: TrackerDelegate;
+  twoHands?: TrackerDelegate;
+  pose?: TrackerDelegate;
+};
 
 const POSE_CONNECTIONS: [
   UpperBodyPoseLandmarkName,
@@ -301,9 +307,12 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     // Plan C8: the wrist-crop second look (Lab option). Counters grow during the run.
     wristCrop: { enabled: false, runs: 0, found: 0, totalMs: 0 },
   });
-  const recordedProfileInfoRef = useRef<typeof profileInfoRef.current | null>(null);
-  const benchmarkInfoRef = useRef<typeof profileInfoRef.current | null>(null);
-  const reportMode = useCallback((info: typeof profileInfoRef.current) => ({
+  type ProfileInfo = typeof profileInfoRef.current & {
+    trackerDelegates?: TrackerDelegates & { requestedHands: HandDelegatePreference | null; requestedPose: "GPU" | null };
+  };
+  const recordedProfileInfoRef = useRef<ProfileInfo | null>(null);
+  const benchmarkInfoRef = useRef<ProfileInfo | null>(null);
+  const reportMode = useCallback((info: ProfileInfo) => ({
     ...info,
     ...(info.landmarkMode === "pose" && { handDelegate: "disabled", handFallback: "" }),
     ...(info.landmarkMode === "hands" && { poseDelegate: "disabled", poseFallback: "" }),
@@ -360,6 +369,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       "GPU means the GPU delegate initialized; this does not identify the physical adapter or rule out software rendering.",
       "Configured FPS is a track setting. Browser-presented FPS is compositor cadence, not proof of distinct phone images or camera delivery rate.",
       "Processing totals exclude waiting between callbacks and deferred painting.",
+      "Tracker call timings exclude wrist-crop inference and a failed one-hand call before a two-hand retry. Frame copy timings are elapsed wall time.",
       "Hidden-tab runs are not comparable.",
       "gpuRenderer is the WebGL renderer the browser reports; MediaPipe's GPU delegate normally runs on the same adapter. Battery is null where the browser has no Battery API.",
     ],
@@ -380,6 +390,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const cropLandmarkerRef = useRef<HandLandmarker | null>(null);
   const cropLandmarkerPreferenceRef = useRef<string | null>(null);
   const poseLandmarkerRef = useRef<PoseLandmarker | null>(null);
+  // Each cached model keeps its own initialization result across camera restarts.
+  const mainTrackerDelegatesRef = useRef<TrackerDelegates>({});
+  const workerTrackerDelegatesRef = useRef<TrackerDelegates>({});
   // Plan C4: the detection worker, kept alive like the models above; the key says what it was set up for.
   const workerRef = useRef<LandmarkWorkerClient | null>(null);
   const workerKeyRef = useRef<string | null>(null);
@@ -495,6 +508,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
     } | null = null;
     const assignHands = reviewHandTracking ? createStreamingHandAssignment() : null;
     const capacityController = adaptiveHandCapacity ? createHandCapacityController() : null;
+    // Raw results describe the reason for a selection. The controller still makes every selection.
+    let lastRawHandCount = 0;
+    let hasDetectedHands = false;
     profileInfoRef.current.dynamicHandCapacity = false;
     // Plan C8: main thread only (the worker path has no full-size frame to crop).
     const wristCropPlanner = wristCropSearch && !useWorker ? createWristCropPlanner() : null;
@@ -521,6 +537,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       presentedFrames?: number;
       hidden: boolean;
       handCapacity?: HandCapacity;
+      trackerReason?: TrackerReason;
+      trackerCall?: DetectionTiming["trackerCall"];
+      filteredInput: boolean;
     };
     profileInfoRef.current.landmarkMode = landmarkMode;
     profileInfoRef.current.poseStride = poseStride;
@@ -667,6 +686,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
               if (cancelled) return;
               profileInfoRef.current.handDelegate = delegate;
               profileInfoRef.current.handFallback = fallback;
+              mainTrackerDelegatesRef.current.twoHands = { delegate, fallback };
             }, requestedHandDelegate, handThresholds);
             if (cancelled) { hands.close(); return; }
             landmarkerRef.current = hands;
@@ -675,12 +695,15 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           if (needsSingleHand) {
             // Optional: without it the two-hand model handles every frame.
             try {
-              const single = await createHandLandmarker(fileset, () => {}, requestedHandDelegate, handThresholds, 1);
+              const single = await createHandLandmarker(fileset, (delegate, fallback = "") => {
+                if (!cancelled) mainTrackerDelegatesRef.current.oneHand = { delegate, fallback };
+              }, requestedHandDelegate, handThresholds, 1);
               if (cancelled) { single.close(); return; }
               singleLandmarkerRef.current = single;
               singleLandmarkerPreferenceRef.current = landmarkerKey;
             } catch (singleErr) {
               if (cancelled) return;
+              mainTrackerDelegatesRef.current.oneHand = { delegate: "unavailable", fallback: "", initializationError: String(singleErr) };
               console.warn("[useCameraFeed] One-hand landmarker unavailable; using two-hand tracking only:", singleErr);
             }
           }
@@ -702,6 +725,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
                 if (cancelled) return;
                 profileInfoRef.current.poseDelegate = delegate;
                 profileInfoRef.current.poseFallback = fallback;
+                mainTrackerDelegatesRef.current.pose = { delegate, fallback };
               });
               if (cancelled) { pose.close(); return; }
               poseLandmarkerRef.current = pose;
@@ -709,6 +733,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
               // Both mode can still track hands when pose fails to load.
               if (cancelled) return;
               profileInfoRef.current.poseDelegate = "unavailable";
+              mainTrackerDelegatesRef.current.pose = { delegate: "unavailable", fallback: "", initializationError: String(poseErr) };
               if (!useHands) throw poseErr;
               console.error("[useCameraFeed] Pose model loading error:", poseErr);
             }
@@ -748,6 +773,12 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           profileInfoRef.current.handFallback = ready.handFallback;
           profileInfoRef.current.poseDelegate = ready.poseDelegate;
           profileInfoRef.current.poseFallback = ready.poseFallback;
+          workerTrackerDelegatesRef.current = {
+            twoHands: useHands ? { delegate: ready.handDelegate, fallback: ready.handFallback } : undefined,
+            oneHand: ready.oneHandDelegate ?? undefined,
+            pose: usePose ? { delegate: ready.poseDelegate, fallback: ready.poseFallback,
+              ...(ready.poseInitializationError && { initializationError: ready.poseInitializationError }) } : undefined,
+          };
         } catch (err) {
           worker.close();
           throw err;
@@ -784,7 +815,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       }
       const { frame, detectionInput, runPose } = prepared;
       if (poseStride > 1 && timestamp - cachedPoseAt > POSE_CACHE_MAX_AGE_MS) cachedPose = null;
-      const capacity: HandCapacity = capacityController && workerModelsRef.current.single ? capacityController.next() : 2;
+      const capacity = selectHandCapacity(frame, workerModelsRef.current.single);
       frame.handCapacity = capacity;
       // The detection input is either the copied frame itself (sent as is) or a canvas reused by the next frame (copied).
       const frameForWorker = detectionInput === pending.bitmap
@@ -795,13 +826,14 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         return worker.detect({ frame: bitmap, timestamp, capacity, runHands: useHands, runPose: runPose && workerModelsRef.current.pose }, reply => {
           if (cancelled || !useHands) return;
           if (reply.singleHandFailed) {
+            noteOneHandFailure(frame);
             workerModelsRef.current.single = false;
             capacityController?.reset();
             profileInfoRef.current.dynamicHandCapacity = false;
           }
           frame.handCapacity = reply.capacity;
           const hands = reply.result as HandLandmarkerResult | null;
-          if (hands) capacityController?.observe(reply.capacity, hands.landmarks.length);
+          if (hands) observeHands(frame, reply.capacity, hands, reply.trackerMs);
           // As with deferPose: the pose in this sample is the one from an earlier frame.
           const poseFresh = poseFreshForNextFrame, poseMs = carriedPoseMs;
           poseFreshForNextFrame = false;
@@ -851,7 +883,12 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const video = videoRef.current;
       if (cancelled || !video) return;
       scheduleNextFrame();
-      if (video.readyState < 2 || capturingFrame || metadata.mediaTime <= lastCapturedMediaTime) return;
+      if (video.readyState < 2 || metadata.mediaTime <= lastCapturedMediaTime) return;
+      if (capturingFrame) {
+        profileRef.current.noteCopyBusy();
+        benchmarkRef.current.noteCopyBusy();
+        return;
+      }
 
       const observedAt = performance.now();
       const hidden = document.hidden;
@@ -863,7 +900,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           bitmap.close();
           return;
         }
-        latestVideoFrame?.bitmap.close();
+        if (latestVideoFrame) {
+          profileRef.current.noteBitmapReplacement();
+          benchmarkRef.current.noteBitmapReplacement();
+          latestVideoFrame.bitmap.close();
+        }
         latestVideoFrame = { bitmap, metadata, observedAt, hidden, copyMs: performance.now() - observedAt };
         inferenceTask ??= setTimeout(processLatestVideoFrame, 0);
       }, () => {
@@ -975,10 +1016,12 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         processedFrameIndex = 0;
         cachedPose = null;
         capacityController?.reset();
+        lastRawHandCount = 0;
+        hasDetectedHands = false;
       }
       const frame: FrameTiming = {
         started, observedAt: copyMs === undefined ? started : timestamp, timestamp, resizeMs,
-        mediaTime, presentedFrames, hidden, copyMs, aspectRatio: sourceWidth / sourceHeight,
+        mediaTime, presentedFrames, hidden, copyMs, aspectRatio: sourceWidth / sourceHeight, filteredInput: detectionInput !== input,
       };
       const runPose = usePose && processedFrameIndex++ % poseStride === 0;
       return { frame, detectionInput, runPose };
@@ -993,7 +1036,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const stridedPose = poseStride > 1;
       if (stridedPose && timestamp - cachedPoseAt > POSE_CACHE_MAX_AGE_MS) cachedPose = null;
       const handStart = performance.now();
-      const mainHands = useHands ? detectHands(detectionInput, timestamp, frame) : null;
+      const mainHands = useHands ? detectHands(detectionInput, timestamp, frame, handStart) : null;
       const handResult = mainHands && wristCropPlanner ? searchNearWrist(source, mainHands, frame.aspectRatio) : mainHands;
       const handEnd = performance.now();
       if (deferPose) {
@@ -1023,13 +1066,46 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       return null;
     }
 
-    function detectHands(input: TexImageSource, timestamp: number, frame: FrameTiming): HandLandmarkerResult | null {
-      let capacity: HandCapacity = capacityController && singleLandmarkerRef.current ? capacityController.next() : 2;
+    function selectHandCapacity(frame: FrameTiming, singleAvailable: boolean): HandCapacity {
+      const wasSingle = capacityController?.isSingle();
+      const capacity = capacityController && singleAvailable ? capacityController.next() : 2;
+      if (useHands && (profileRef.current.isActive() || benchmarkRef.current.isActive())) {
+        if (!capacityController) frame.trackerReason = "one-hand-disabled";
+        else if (!singleAvailable) frame.trackerReason = "one-hand-unavailable";
+        else if (capacity === 1) frame.trackerReason = "tracking-one";
+        else if (wasSingle) frame.trackerReason = "periodic-probe";
+        else if (lastRawHandCount === 2) frame.trackerReason = "tracking-two";
+        else if (lastRawHandCount === 1) frame.trackerReason = "confirming-one";
+        else frame.trackerReason = hasDetectedHands ? "reacquisition" : "acquisition";
+      }
+      return capacity;
+    }
+
+    function observeHands(frame: FrameTiming, capacity: HandCapacity, result: HandLandmarkerResult, trackerMs?: number) {
+      const rawHands = result.landmarks.length;
+      capacityController?.observe(capacity, rawHands);
+      lastRawHandCount = rawHands;
+      hasDetectedHands ||= rawHands > 0;
+      if (frame.trackerReason && trackerMs !== undefined) {
+        frame.trackerCall = { capacity, rawHands, filteredInput: frame.filteredInput, reason: frame.trackerReason, ms: trackerMs };
+      }
+    }
+
+    function noteOneHandFailure(frame: FrameTiming) {
+      if (frame.trackerReason) frame.trackerReason = "one-hand-error";
+      profileRef.current.noteOneHandFailure();
+      benchmarkRef.current.noteOneHandFailure();
+    }
+
+    function detectHands(input: TexImageSource, timestamp: number, frame: FrameTiming, handStart: number): HandLandmarkerResult | null {
+      let capacity = selectHandCapacity(frame, !!singleLandmarkerRef.current);
+      let trackerStart = handStart;
       let result: HandLandmarkerResult | null = null;
       if (capacity === 1) {
         try {
           result = singleLandmarkerRef.current!.detectForVideo(input, timestamp);
         } catch (err) {
+          noteOneHandFailure(frame);
           // Keep tracking with the two-hand model for the rest of this run.
           console.warn("[useCameraFeed] One-hand landmarker failed; using two-hand tracking only:", err);
           singleLandmarkerRef.current?.close();
@@ -1037,10 +1113,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           capacityController?.reset();
           profileInfoRef.current.dynamicHandCapacity = false;
           capacity = 2;
+          if (frame.trackerReason) trackerStart = performance.now();
         }
       }
       if (capacity === 2) result = landmarkerRef.current?.detectForVideo(input, timestamp) ?? null;
-      if (result) capacityController?.observe(capacity, result.landmarks.length);
+      if (result) observeHands(frame, capacity, result, frame.trackerReason ? performance.now() - trackerStart : undefined);
       frame.handCapacity = capacity;
       return result;
     }
@@ -1096,6 +1173,21 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       return { result, ms: result ? performance.now() - start : 0 };
     }
 
+    function snapshotProfileInfo(): ProfileInfo {
+      const delegates = (useWorker ? workerTrackerDelegatesRef : mainTrackerDelegatesRef).current;
+      return {
+        ...profileInfoRef.current,
+        capture: { ...profileInfoRef.current.capture },
+        trackerDelegates: {
+          requestedHands: useHands ? requestedHandDelegate : null,
+          requestedPose: usePose ? "GPU" : null,
+          twoHands: useHands ? delegates.twoHands : undefined,
+          oneHand: adaptiveHandCapacity ? delegates.oneHand : undefined,
+          pose: usePose ? delegates.pose : undefined,
+        },
+      };
+    }
+
     function completeFrame(
       frame: FrameTiming,
       handResult: HandLandmarkerResult | null,
@@ -1135,16 +1227,18 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       const overlayMs = overlayEnd - overlayStart;
       const totalMs = completedAt - frame.started;
       if (profileRef.current.isActive() && !recordedProfileInfoRef.current) {
-        recordedProfileInfoRef.current = { ...profileInfoRef.current, capture: { ...profileInfoRef.current.capture } };
+        recordedProfileInfoRef.current = snapshotProfileInfo();
       }
       if (benchmarkRef.current.isActive() && !benchmarkInfoRef.current) {
-        benchmarkInfoRef.current = { ...profileInfoRef.current, capture: { ...profileInfoRef.current.capture } };
+        benchmarkInfoRef.current = snapshotProfileInfo();
       }
       const timing: DetectionTiming = {
         handMs, poseMs, overlayMs, resizeMs: frame.resizeMs, totalMs, completedAt,
         otherMs: totalMs - handMs - (poseOutsideTotal ? 0 : poseMs) - overlayMs - frame.resizeMs,
         presentedFrames: frame.presentedFrames,
         frameCopyMs: frame.copyMs,
+        filteredInput: frame.filteredInput,
+        trackerCall: frame.trackerCall,
         callbackToLandmarksMs: completedAt - frame.observedAt,
         hidden: frame.hidden || document.hidden,
         mediaTime: frame.mediaTime, handsDetected,

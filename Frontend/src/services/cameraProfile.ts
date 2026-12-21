@@ -1,3 +1,16 @@
+export type TrackerDelegate = { delegate: string; fallback: string; initializationError?: string }
+
+export type TrackerReason = 'tracking-one' | 'tracking-two' | 'acquisition' | 'reacquisition' |
+  'confirming-one' | 'periodic-probe' | 'one-hand-disabled' | 'one-hand-unavailable' | 'one-hand-error'
+
+type TrackerCall = {
+  capacity: 1 | 2
+  rawHands: number
+  filteredInput: boolean
+  reason: TrackerReason
+  ms: number
+}
+
 export type DetectionTiming = {
   handMs: number
   poseMs: number
@@ -14,6 +27,8 @@ export type DetectionTiming = {
   handCapacity?: 1 | 2
   singleHandSide?: 'Left' | 'Right'
   frameCopyMs?: number
+  filteredInput?: boolean
+  trackerCall?: TrackerCall
   callbackToLandmarksMs?: number
   overlayPaintOpportunityMs?: number
 }
@@ -58,6 +73,10 @@ export function createCameraProfile() {
   let gapMs = 0
   // Frames run with the one-hand or the two-hand model (one-hand mode, handCapacity.ts), and their hand time.
   let capacity = { one: 0, two: 0, oneMs: 0, twoMs: 0 }
+  const trackerCalls = new Map<string, Omit<TrackerCall, 'ms'> & { count: number; ms: number }>()
+  let lastCapacity: TrackerCall['capacity'] | undefined
+  let oneToTwo = 0, twoToOne = 0, oneHandRuntimeFailures = 0
+  let copyBusyFrames = 0, replacedBitmaps = 0, copySamples = 0, copyMs = 0, filteredFrames = 0
   const round = (value: number) => Math.round(value * 100) / 100
   return {
     isActive: () => active,
@@ -67,10 +86,17 @@ export function createCameraProfile() {
       samples.length = 0
       count = hiddenFrames = maxTotalMs = gapMs = 0
       capacity = { one: 0, two: 0, oneMs: 0, twoMs: 0 }
+      trackerCalls.clear()
+      lastCapacity = undefined
+      oneToTwo = twoToOne = oneHandRuntimeFailures = 0
+      copyBusyFrames = replacedBitmaps = copySamples = copyMs = filteredFrames = 0
       first = last = null
       totals = { handMs: 0, poseMs: 0, overlayMs: 0, resizeMs: 0, otherMs: 0, totalMs: 0 }
     },
     stop() { active = false },
+    noteCopyBusy() { if (active) copyBusyFrames++ },
+    noteBitmapReplacement() { if (active) replacedBitmaps++ },
+    noteOneHandFailure() { if (active) oneHandRuntimeFailures++ },
     add(sample: DetectionTiming) {
       if (!active) return
       if (detailed && samples.length < 4096) samples.push(sample)
@@ -83,6 +109,18 @@ export function createCameraProfile() {
       maxTotalMs = Math.max(maxTotalMs, sample.totalMs)
       if (sample.handCapacity === 1) { capacity.one++; capacity.oneMs += sample.handMs }
       else if (sample.handCapacity === 2) { capacity.two++; capacity.twoMs += sample.handMs }
+      if (sample.frameCopyMs !== undefined) { copySamples++; copyMs += sample.frameCopyMs }
+      if (sample.filteredInput) filteredFrames++
+      if (sample.trackerCall) {
+        const { capacity, rawHands, filteredInput, reason, ms } = sample.trackerCall
+        const key = `${capacity}:${rawHands}:${filteredInput}:${reason}`
+        const group = trackerCalls.get(key)
+        if (group) { group.count++; group.ms += ms }
+        else trackerCalls.set(key, { capacity, rawHands, filteredInput, reason, count: 1, ms })
+        if (lastCapacity === 1 && capacity === 2) oneToTwo++
+        if (lastCapacity === 2 && capacity === 1) twoToOne++
+        lastCapacity = capacity
+      }
     },
     snapshot() {
       const elapsed = first && last ? last.completedAt - first.completedAt : 0
@@ -100,6 +138,14 @@ export function createCameraProfile() {
         handCapacityFrames: capacity.one || capacity.two ? { oneHand: capacity.one, twoHands: capacity.two,
           oneHandMs: capacity.one ? round(capacity.oneMs / capacity.one) : null,
           twoHandsMs: capacity.two ? round(capacity.twoMs / capacity.two) : null } : null,
+        trackerDiagnostics: {
+          calls: Array.from(trackerCalls.values(), ({ ms, ...group }) => ({ ...group, averageMs: round(ms / group.count) })),
+          capacityTransitions: { oneToTwo, twoToOne },
+          oneHandRuntimeFailures,
+          filteredFrames,
+          frameCopy: { samples: copySamples, averageMs: copySamples ? round(copyMs / copySamples) : null,
+            copyBusyFrames, replacedBitmaps },
+        },
         ...(detailed && { benchmark: summarizeBenchmark(samples, round) }),
       }
     },

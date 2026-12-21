@@ -1,5 +1,6 @@
 // Plan C4: messages between useCameraFeed and the detection worker (workers/landmarkWorker.ts).
 import type { HandLandmarkerResult } from '@mediapipe/tasks-vision'
+import type { TrackerDelegate } from '../cameraProfile'
 import type { HandDelegatePreference, HandThresholds, PoseLandmarks } from './visionRuntime'
 
 export type WorkerInit = {
@@ -29,8 +30,9 @@ export type WorkerRequest = WorkerInit | WorkerDetect
 export type WorkerHands = Pick<HandLandmarkerResult, 'landmarks' | 'worldLandmarks' | 'handedness' | 'handednesses'>
 
 export type WorkerReply =
-  | { type: 'ready'; id: number; handDelegate: string; handFallback: string; poseDelegate: string; poseFallback: string; singleHand: boolean }
+  | { type: 'ready'; id: number; handDelegate: string; handFallback: string; poseDelegate: string; poseFallback: string;
+      singleHand: boolean; oneHandDelegate: TrackerDelegate | null; poseInitializationError?: string }
   // Hands are sent first so the frame completes without waiting for pose.
-  | { type: 'hands'; id: number; result: WorkerHands | null; handMs: number; capacity: 1 | 2; singleHandFailed: boolean }
+  | { type: 'hands'; id: number; result: WorkerHands | null; handMs: number; trackerMs: number; capacity: 1 | 2; singleHandFailed: boolean }
   | { type: 'pose'; id: number; result: PoseLandmarks | null; poseMs: number }
   | { type: 'error'; id: number; message: string }

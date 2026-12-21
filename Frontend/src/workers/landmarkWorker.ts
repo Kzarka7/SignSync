@@ -4,6 +4,7 @@
 import { FilesetResolver, type HandLandmarker, type PoseLandmarker } from '@mediapipe/tasks-vision'
 import { WASM_BASE_URL, createHandLandmarker, createPoseLandmarker } from '../services/landmarks/visionRuntime'
 import type { WorkerHands, WorkerReply, WorkerRequest } from '../services/landmarks/landmarkWorkerProtocol'
+import type { TrackerDelegate } from '../services/cameraProfile'
 
 type WorkerScope = {
   postMessage(message: WorkerReply): void
@@ -37,14 +38,18 @@ async function init(message: Extract<WorkerRequest, { type: 'init' }>) {
   hands = single = pose = null
   const fileset = await FilesetResolver.forVisionTasks(WASM_BASE_URL)
   let handDelegate = 'disabled', handFallback = '', poseDelegate = 'disabled', poseFallback = ''
+  let oneHandDelegate: TrackerDelegate | null = null
+  let poseInitializationError: string | undefined
   if (message.hands) {
     hands = await createHandLandmarker(fileset, (delegate, fallback = '') => { handDelegate = delegate; handFallback = fallback },
       message.handDelegate, message.handThresholds)
   }
   if (message.singleHand) {
     try {
-      single = await createHandLandmarker(fileset, () => {}, message.handDelegate, message.handThresholds, 1)
+      single = await createHandLandmarker(fileset, (delegate, fallback = '') => { oneHandDelegate = { delegate, fallback } },
+        message.handDelegate, message.handThresholds, 1)
     } catch (err) {
+      oneHandDelegate = { delegate: 'unavailable', fallback: '', initializationError: String(err) }
       console.warn('[landmarkWorker] One-hand landmarker unavailable; using two-hand tracking only:', err)
     }
   }
@@ -54,10 +59,12 @@ async function init(message: Extract<WorkerRequest, { type: 'init' }>) {
     } catch (err) {
       if (!message.hands) throw err
       poseDelegate = 'unavailable'
+      poseInitializationError = String(err)
       console.error('[landmarkWorker] Pose model loading error:', err)
     }
   }
-  scope.postMessage({ type: 'ready', id: message.id, handDelegate, handFallback, poseDelegate, poseFallback, singleHand: !!single })
+  scope.postMessage({ type: 'ready', id: message.id, handDelegate, handFallback, poseDelegate, poseFallback,
+    singleHand: !!single, oneHandDelegate, ...(poseInitializationError && { poseInitializationError }) })
 }
 
 function detect(message: Extract<WorkerRequest, { type: 'detect' }>) {
@@ -67,6 +74,7 @@ function detect(message: Extract<WorkerRequest, { type: 'detect' }>) {
     let singleHandFailed = false
     let result: WorkerHands | null = null
     const handStart = performance.now()
+    let trackerStart = handStart
     if (message.runHands && hands) {
       if (capacity === 1) {
         try {
@@ -77,12 +85,15 @@ function detect(message: Extract<WorkerRequest, { type: 'detect' }>) {
           single = null
           singleHandFailed = true
           capacity = 2
+          trackerStart = performance.now()
         }
       }
       if (capacity === 2) result = hands.detectForVideo(frame, timestamp)
     }
-    const handMs = result ? performance.now() - handStart : 0
-    scope.postMessage({ type: 'hands', id: message.id, result: result && plainHands(result), handMs, capacity, singleHandFailed })
+    const handEnd = result ? performance.now() : handStart
+    const handMs = handEnd - handStart
+    const trackerMs = result ? handEnd - trackerStart : 0
+    scope.postMessage({ type: 'hands', id: message.id, result: result && plainHands(result), handMs, trackerMs, capacity, singleHandFailed })
     if (message.runPose) {
       const poseStart = performance.now()
       const found = pose?.detectForVideo(frame, timestamp) ?? null

@@ -9,6 +9,7 @@
 // rest, and the longest gaps between processed frames. Battery (start → end of run), GPU name and frames run with the
 // one-hand vs two-hand model are shown when the export has them (C1, from 2026-12-17; Live exports have camera timing
 // from then on too).
+// C9: tracker initialization and grouped call timings are included in the optional JSON report.
 // Local developer tooling: reads exports, changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -67,6 +68,8 @@ function measure(data) {
     battery: batteryText(camera.battery),
     gpu: camera.gpuRenderer ?? null,
     handCapacity: camera.handCapacityFrames ?? null,
+    ...(camera.trackerDelegates && { trackerDelegates: camera.trackerDelegates }),
+    ...(camera.trackerDiagnostics && { trackerDiagnostics: camera.trackerDiagnostics }),
     frames: frames.length,
     durationS: +(durationMs / 1000).toFixed(1),
     browserFps: camera.browserPresentedFps ?? null,
@@ -107,6 +110,16 @@ function table(runs) {
     ['Sign model request ms (median / slowest 10%)', r => r.requestMs ? `${r.requestMs.median} / ${r.requestMs.p90} (n=${r.requestMs.count})` : null],
     ['Longest frame gaps ms', r => r.longestGaps.slice(0, 3).map(g => `${Math.round(g.gapMs)}@${(g.atMs / 1000).toFixed(1)}s`).join(' ')],
   ]
+  if (runs.some(r => r.trackerDiagnostics)) {
+    rows.push(
+      ['One-hand delegate', r => r.trackerDelegates?.oneHand?.delegate],
+      ['One-hand runtime failures', r => r.trackerDiagnostics?.oneHandRuntimeFailures],
+      ['Copy ms / busy / replaced', r => {
+        const copy = r.trackerDiagnostics?.frameCopy
+        return copy ? `${show(copy.averageMs)} / ${copy.copyBusyFrames} / ${copy.replacedBitmaps}` : null
+      }],
+    )
+  }
   const width = 26
   const columns = runs.map(r => r.name)
   const colWidth = Math.max(24, ...runs.flatMap(r => rows.map(([, get]) => show(get(r)).length))) + 2

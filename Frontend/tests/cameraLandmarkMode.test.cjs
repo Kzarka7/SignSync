@@ -187,6 +187,7 @@ test('decoupled camera inference uses the latest bitmap and releases every frame
   }
 
   feed.toggleCamera(); harness.render(); await drain()
+  feed.startPerformanceProfile()
   present(.033)
   present(.066)
   assert.equal(captures.length, 1, 'bitmap creation is bounded while a copy is pending')
@@ -204,6 +205,9 @@ test('decoupled camera inference uses the latest bitmap and releases every frame
   assert.deepEqual(detections, [['hand', second, 1033], ['pose', second, 1033]])
   assert.deepEqual(delivered, [1033])
   assert.equal(feed.getLiveTiming().latest.frameCopyMs, 2)
+  feed.stopPerformanceProfile()
+  assert.deepEqual(JSON.parse(feed.getPerformanceReport()).trackerDiagnostics.frameCopy,
+    { samples: 1, averageMs: 2, copyBusyFrames: 1, replacedBitmaps: 1 })
 
   present(.066)
   assert.equal(captures.length, 0, 'duplicate source timestamp is ignored')
@@ -240,6 +244,60 @@ test('decoupled camera inference uses the latest bitmap and releases every frame
   assert.deepEqual(detections.slice(-2), [['hand', video, 1200], ['pose', video, 1200]])
   harness.unmount()
   assert.equal(callbacks.size, 0)
+})
+
+test('camera diagnostics preserve adaptive tracking and report the one-hand delegate and runtime retry', async () => {
+  let nextFrame, now = 1000
+  const capacities = []
+  const root = path.join(__dirname, '../src')
+  const stream = { getTracks: () => [], getVideoTracks: () => [] }
+  const harness = hookHarness(path.join(root, 'hooks/useCameraFeed.ts'), 'useCameraFeed', name => {
+    if (name === '@mediapipe/tasks-vision') return { FilesetResolver: { forVisionTasks: async () => ({}) } }
+    if (name.endsWith('/visionRuntime')) return {
+      HAND_LANDMARKER_THRESHOLDS: THRESHOLDS,
+      buildFrameSample: timestamp => ({ timestamp }),
+      async createHandLandmarker(_fileset, report, _pref, _thresholds, capacity = 2) {
+        if (capacity === 1) report('CPU', 'one-hand GPU unavailable')
+        else report('GPU')
+        return {
+          detectForVideo() {
+            capacities.push(capacity)
+            if (capacity === 1 && capacities.length === 8) throw new Error('one-hand detection failed')
+            return { landmarks: capacities.length >= 9 ? [[], []] : [[]] }
+          },
+          close() {},
+        }
+      },
+    }
+    return load(path.resolve(root, 'hooks', name + '.ts'))
+  }, () => [{ landmarkMode: 'hands', adaptiveHandCapacity: true }], {
+    navigator: { mediaDevices: { getUserMedia: async () => stream } },
+    document: { hidden: false, createElement: () => ({ getContext: () => null }) },
+    console: { ...console, warn() {} },
+    performance: { now: () => ++now },
+  })
+  const feed = harness.render()
+  feed.videoRef.current = {
+    videoWidth: 640, videoHeight: 360, readyState: 2, play: async () => {},
+    requestVideoFrameCallback(callback) { nextFrame = callback; return 1 }, cancelVideoFrameCallback() {},
+  }
+  feed.toggleCamera(); harness.render()
+  await new Promise(resolve => setImmediate(resolve))
+  feed.startPerformanceProfile()
+  for (let frame = 1; frame <= 9; frame++) nextFrame(now, { mediaTime: frame / 30, presentedFrames: frame })
+  feed.stopPerformanceProfile()
+  const { trackerDelegates, trackerDiagnostics } = JSON.parse(feed.getPerformanceReport())
+  assert.deepEqual(capacities, [2, 2, 2, 1, 1, 2, 1, 1, 2, 2])
+  assert.deepEqual(trackerDelegates.oneHand, { delegate: 'CPU', fallback: 'one-hand GPU unavailable' })
+  assert.equal(trackerDelegates.requestedHands, 'GPU')
+  assert.equal(trackerDelegates.twoHands.delegate, 'GPU')
+  assert.equal(trackerDiagnostics.oneHandRuntimeFailures, 1)
+  assert.equal(trackerDiagnostics.calls.find(row => row.reason === 'periodic-probe').count, 1)
+  const retry = trackerDiagnostics.calls.find(row => row.reason === 'one-hand-error')
+  assert.equal(retry.capacity, 2)
+  assert.equal(retry.rawHands, 2)
+  assert.equal(trackerDiagnostics.calls.find(row => row.reason === 'one-hand-unavailable').count, 1)
+  harness.unmount()
 })
 
 test('paired camera runs hands continuously and holds each overlay hand without changing raw samples', async () => {

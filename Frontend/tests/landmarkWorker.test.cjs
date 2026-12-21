@@ -37,7 +37,13 @@ function startWorker({ singleFails = false } = {}) {
       if (name === '@mediapipe/tasks-vision') return { FilesetResolver: { forVisionTasks: async () => ({}) } }
       if (name.endsWith('/visionRuntime')) return {
         WASM_BASE_URL: '/wasm',
-        createHandLandmarker: async (_fileset, report, _delegate, _confidence, numHands = 2) => { report('GPU'); const m = landmarker(numHands); created.push(m); return m },
+        createHandLandmarker: async (_fileset, report, _delegate, _confidence, numHands = 2) => {
+          if (numHands === 1) report('CPU', 'one-hand GPU setup failed')
+          else report('GPU')
+          const m = landmarker(numHands)
+          created.push(m)
+          return m
+        },
         createPoseLandmarker: async (_fileset, report) => { report('GPU'); return { detectForVideo: () => ({ landmarks: [[{ x: 0.4, y: 0.3, z: 0 }]], segmentationMasks: [] }), close() {} } },
       }
       return {}
@@ -51,7 +57,8 @@ function startWorker({ singleFails = false } = {}) {
 test('the worker loads the models once and says which processor each uses', async () => {
   const w = startWorker()
   await w.send({ type: 'init', id: 1, hands: true, singleHand: true, pose: true, handDelegate: 'GPU', handThresholds: { minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 } })
-  assert.deepEqual(plain(w.replies), [{ type: 'ready', id: 1, handDelegate: 'GPU', handFallback: '', poseDelegate: 'GPU', poseFallback: '', singleHand: true }])
+  assert.deepEqual(plain(w.replies), [{ type: 'ready', id: 1, handDelegate: 'GPU', handFallback: '', poseDelegate: 'GPU', poseFallback: '',
+    singleHand: true, oneHandDelegate: { delegate: 'CPU', fallback: 'one-hand GPU setup failed' } }])
   assert.equal(w.created.length, 2)
   assert.equal(typeof w.self.import, 'function', 'module workers get a loader for the MediaPipe WASM script')
 })
@@ -85,6 +92,7 @@ test('a failing one-hand model falls back to two-hand tracking and says so', asy
   assert.equal(hands.singleHandFailed, true)
   assert.equal(hands.capacity, 2)
   assert.equal(hands.result.landmarks.length, 1)
+  assert.ok(hands.trackerMs >= 0 && hands.trackerMs <= hands.handMs)
 })
 
 function startClient() {

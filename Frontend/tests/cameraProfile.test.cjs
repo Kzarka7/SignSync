@@ -53,6 +53,34 @@ test('live timing bounds the history and expires stale camera readings', () => {
   assert.equal(recent.snapshot(3580), null)
 })
 
+test('tracker diagnostics group raw results and keep counts within the recording', () => {
+  const profile = output.createCameraProfile()
+  const call = (capacity, rawHands, filteredInput, reason, ms) => ({ capacity, rawHands, filteredInput, reason, ms })
+  profile.noteBitmapReplacement()
+  profile.start()
+  profile.noteCopyBusy()
+  profile.noteBitmapReplacement()
+  profile.noteOneHandFailure()
+  profile.add({ ...sample(100, 1), handCount: 0, filteredInput: true, frameCopyMs: 6,
+    trackerCall: call(2, 1, true, 'reacquisition', 38) })
+  profile.add({ ...sample(150, 2), filteredInput: true, frameCopyMs: 8,
+    trackerCall: call(2, 1, true, 'reacquisition', 36) })
+  profile.add({ ...sample(200, 3), trackerCall: call(1, 1, false, 'tracking-one', 18) })
+  profile.add({ ...sample(250, 4), trackerCall: call(2, 2, false, 'periodic-probe', 24) })
+  profile.stop()
+  profile.noteBitmapReplacement()
+  const diagnostics = JSON.parse(JSON.stringify(profile.snapshot().trackerDiagnostics))
+  assert.deepEqual(diagnostics.calls[0], { capacity: 2, rawHands: 1, filteredInput: true, reason: 'reacquisition', count: 2, averageMs: 37 })
+  assert.equal(diagnostics.calls.length, 3)
+  assert.deepEqual(diagnostics.capacityTransitions, { oneToTwo: 1, twoToOne: 1 })
+  assert.deepEqual(diagnostics.frameCopy, { samples: 2, averageMs: 7, copyBusyFrames: 1, replacedBitmaps: 1 })
+  assert.equal(diagnostics.filteredFrames, 2)
+  assert.equal(diagnostics.oneHandRuntimeFailures, 1)
+  profile.start()
+  assert.equal(profile.snapshot().trackerDiagnostics.calls.length, 0)
+  assert.equal(profile.snapshot().trackerDiagnostics.oneHandRuntimeFailures, 0)
+})
+
 test('landmark benchmark counts fresh video frames with hands and reports tail timings', () => {
   const profile = output.createCameraProfile()
   profile.start(true)
