@@ -1,7 +1,7 @@
 // Plan D3: split / merge scoring of replayed sentences (scripts/reportSentenceSplits.cjs).
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { boundaryErrors, pauses, variants } = require('../scripts/reportSentenceSplits.cjs')
+const { boundaryErrors, pauses, variants, lateJoin } = require('../scripts/reportSentenceSplits.cjs')
 
 const expect = [['IX-1', 'NEED', 'HELP'], ['ROOM', 'WHERE']]
 
@@ -33,6 +33,7 @@ test('the variants change one wait at a time from the current settings', () => {
   const [[name, current], ...rest] = variants()
   assert.equal(name, 'current')
   for (const [, settings] of rest) {
+    if ('lateJoinMs' in settings) { assert.equal(settings.handsDownMs, 900); continue }
     const changed = Object.keys(current).filter(key => settings[key] !== current[key])
     assert.ok(changed.length === 1 || changed.every(key => key.startsWith('pause')), changed.join())
   }
@@ -41,4 +42,15 @@ test('the variants change one wait at a time from the current settings', () => {
 test('pauses between two recordings are skipped (each has its own clock)', () => {
   const signs = [['IX-1', 0, 0], ['NEED', 600, 0], ['HELP', 1300, 0], ['ROOM', 100, 1], ['WHERE', 800, 1]].map(([label, decisionMs, file]) => ({ label, decisionMs, file }))
   assert.deepEqual(pauses(signs, expect), { inside: [600, 700, 700], between: [] })
+})
+
+test('late join: an unfinished sentence takes in the next one only when it follows soon', () => {
+  const u = (labels, firstSignMs, endMs, reason = 'hands-down') => ({ labels, confirmed: labels, firstSignMs, endMs, reason })
+  const state = labels => labels.at(-1) === 'WHERE' || labels.at(-1) === 'YES' ? 'terminal' : 'complete'
+  const joined = (list, ms) => lateJoin(list, ms, state).map(x => x.confirmed.join(' '))
+  assert.deepEqual(joined([u(['IX-1'], 0, 3000), u(['NEED', 'HELP'], 4000, 6000)], 1500), ['IX-1 NEED HELP'])
+  assert.deepEqual(joined([u(['IX-1'], 0, 3000), u(['NEED', 'HELP'], 5000, 6000)], 1500), ['IX-1', 'NEED HELP'], 'too late')
+  assert.deepEqual(joined([u(['YES'], 0, 1000), u(['IX-1', 'STUDENT'], 1500, 3000)], 1500), ['YES', 'IX-1 STUDENT'], 'a whole answer stays')
+  assert.deepEqual(joined([u(['IX-1'], 0, 3000, 'ended'), u(['GO'], 3100, 4000)], 1500), ['IX-1', 'GO'], 'stopped by the user')
+  assert.deepEqual(joined([u(['IX-1'], 0, 3000), u(['NEED', 'HELP'], 4000, 6000)], 0), ['IX-1', 'NEED HELP'], 'off')
 })
