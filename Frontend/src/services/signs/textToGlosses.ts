@@ -2,11 +2,13 @@ import { FILIPINO } from '../nlp/signWords'
 import { NEGATIVE_FORM, SIGN_LEXICON, isQuestionSign, isTimeSign } from '../nlp/signLexicon'
 import { englishLemmas, expandContractions, filipinoLemmas, withoutLigature } from '../nlp/morphology'
 import { AVATAR_SIGN_LABELS, hasAvatarSign } from './signCatalog'
+import { isNumberCompound, readNumberWords } from './numberWords'
 
 // Speech/text -> FSL sign glosses for the avatar (speech -> sign direction).
 //
 // NLP pipeline, per clause (split at . , ! ? ;):
-//   1. tokenize and expand contractions ("don't" -> "do not")
+//   1. tokenize and expand contractions ("don't" -> "do not"); number words become digits
+//      ("forty two", "labindalawa", "alas siyete y medya" -> 42, 12, 7 30; numberWords.ts)
 //   2. match phrases longest first ("good morning" is one sign), trying
 //      English and Filipino base forms when the word itself is unknown
 //      (eating -> EAT, went -> GO, friends -> FRIEND, kumain -> EAT)
@@ -100,7 +102,9 @@ function numbersAsWords(text: string) {
 const SKIPPED = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being', 'to', 'of',
   'do', 'does', 'did', 'will', 'would', 'shall', 'for', 'at', 'in', 'on', 'into', 'by', 'very', 'so', 'just',
   'really', 'um', 'uh', 'and', 'ang', 'ng', 'sa', 'na', 'ay', 'po', 'ba', 'nga', 'naman', 'si', 'ni', 'kay', 'mga',
-  'at', 'nang', 'din', 'rin', 'lang', 'lamang', 'yung'])
+  'at', 'nang', 'din', 'rin', 'lang', 'lamang', 'yung',
+  // "3 o'clock": the number carries the time.
+  'oclock'])
 // Plan E4 (owner, 2026-12-20): fingerspell names and short words with no sign; skip the rest.
 // Short: up to SHORT_WORD_LETTERS letters ("bus", "fee", "taxi"), or an acronym in capitals ("SSS", "ID").
 export const SHORT_WORD_LETTERS = 4
@@ -171,13 +175,31 @@ function clausesOf(text: string): Word[][] {
       if (!raw) continue
       for (const part of expandContractions(raw)) {
         const lower = part.replace(/[^\p{L}\p{N}-]/gu, '')
-        if (lower) words.push({ lower, raw, sentenceStart })
-        sentenceStart = false
+        // "forty-two", "labing-isa", "ika-15": split so their number words read one by one.
+        for (const piece of isNumberCompound(lower) ? lower.split('-').filter(Boolean) : [lower]) {
+          if (piece) words.push({ lower: piece, raw, sentenceStart })
+          sentenceStart = false
+        }
       }
     }
-    if (words.length) clauses.push(words)
+    if (words.length) clauses.push(numberWordsAsDigits(words))
   }
   return clauses
+}
+
+// Number words become digits ("room twelve" -> room 12), so they get the digit signs of plan E5.
+function numberWordsAsDigits(words: Word[]): Word[] {
+  const spans = readNumberWords(words.map(word => word.lower))
+  if (!spans.length) return words
+  const result: Word[] = []
+  let at = 0
+  for (const span of spans) {
+    result.push(...words.slice(at, span.start))
+    const raw = words.slice(span.start, span.end).map(word => word.lower).join(' ')
+    span.numbers.forEach((number, i) => result.push({ lower: number, raw, sentenceStart: i === 0 && words[span.start].sentenceStart }))
+    at = span.end
+  }
+  return [...result, ...words.slice(at)]
 }
 
 function lookupWord(word: string): string | undefined {

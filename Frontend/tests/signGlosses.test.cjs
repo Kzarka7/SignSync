@@ -59,7 +59,7 @@ test('words without a sign are kept as words, never guessed', () => {
 })
 
 test('numbers, times, dates and money give number signs, digit by digit above ten, zero fingerspelled (plan E5)', () => {
-  assert.equal(show("Come at 3 o'clock."), 'COME THREE [oclock]')
+  assert.equal(show("Come at 3 o'clock."), 'COME THREE', "o'clock is dropped: the number carries the time")
   assert.equal(show('See you tomorrow at 9.'), 'TOMORROW [SEE] IX-2 NINE')
   assert.equal(show('Go to room 204.'), 'GO ROOM TWO [O] FOUR')
   assert.equal(show('It costs ₱50.'), '[it] [costs] FIVE [O] MONEY')
@@ -70,6 +70,36 @@ test('numbers, times, dates and money give number signs, digit by digit above te
   assert.equal(show('I want 10.'), 'IX-1 WANT TEN', 'one to ten keep their own signs')
   const zero = textToGlosses('room 204').find(t => t.kind === 'fingerspell')
   assert.deepEqual(JSON.parse(JSON.stringify(zero)), { kind: 'fingerspell', text: 'O' })
+})
+
+test('numbers written as words read as digits, in English and Filipino (plan E4 follow-up)', () => {
+  // The A2 speech phrases that write numbers as words.
+  assert.equal(show("The registrar's office is on the second floor."), '[registrar] [office] TWO [floor]')
+  assert.equal(show('Classes start at seven thirty tomorrow.'), 'TOMORROW [classes] [start] SEVEN THREE [O]')
+  assert.equal(show('Ask for Mister Reyes in room twelve.'), '[ASK] [MISTER] [REYES] ROOM ONE TWO')
+  assert.equal(show('Your number is forty two.'), 'POSS-2 NUMBER FOUR TWO')
+  assert.equal(show("Come back at three o'clock on the fifteenth."), 'COME [BACK] THREE ONE FIVE')
+  assert.equal(show('Nasa ikalawang palapag po ang opisina ng registrar.'), '[nasa] TWO [palapag] [opisina] [registrar]')
+  assert.equal(show('Magsisimula ang klase bukas ng alas siyete y medya.'), 'TOMORROW [magsisimula] [klase] SEVEN THREE [O]')
+  assert.equal(show('Hanapin ninyo si Ginoong Reyes sa silid labindalawa.'), '[hanapin] IX-2pl [GINOONG] [REYES] [silid] ONE TWO')
+  assert.equal(show("Ang numero ninyo ay apatnapu't dalawa."), 'POSS-2pl NUMBER FOUR TWO')
+  assert.equal(show('Bumalik po kayo ng alas tres sa ika-labinlima.'), '[bumalik] IX-2pl THREE ONE FIVE')
+  // Composition: hundreds with "and"/"at", hyphens, ordinals after tens, teens with a separate "labing".
+  assert.equal(show('Room two hundred and four.'), 'ROOM TWO [O] FOUR')
+  assert.equal(show('forty-two'), 'FOUR TWO')
+  assert.equal(show('the twenty first'), 'TWO ONE')
+  assert.equal(show('nineteen ninety'), 'ONE NINE NINE [O]', 'tens after a teen start a new number')
+  assert.equal(show('a hundred pesos'), 'ONE [O] [O] MONEY')
+  assert.equal(show('labing-isa'), 'ONE ONE')
+  assert.equal(show('sandaan at lima'), 'ONE [O] FIVE')
+  assert.equal(show('ika-15'), 'ONE FIVE')
+  assert.equal(show('alas 7'), 'SEVEN')
+  // Not numbers: "a second", "First,", "ikaw"; one to ten keep their own signs.
+  assert.equal(show('Wait a second.'), 'WAIT [second]')
+  assert.equal(show('First, sign the form.'), '[first] SIGN [FORM]')
+  assert.equal(show('ikaw'), 'IX-2')
+  assert.equal(show('dalawang beses sa isang araw'), 'TWO [beses] ONE DAY')
+  assert.equal(show('I have ten friends.'), 'IX-1 HAVE TEN FRIEND')
 })
 
 test('a saved reply records the avatar signs in order, fingerspelled names as fs-NAME, and words with no sign (plan F3)', () => {
