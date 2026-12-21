@@ -83,7 +83,7 @@ export default function Dropdown<T extends string | number>({
   const sizing = size === "sm" ? "min-h-10 px-3 py-1.5 text-sm" : "min-h-11 px-3 py-2 text-base";
 
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
+    <div ref={containerRef} className={`relative inline-block max-w-full ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -96,7 +96,7 @@ export default function Dropdown<T extends string | number>({
         aria-controls={open ? listId : undefined}
         className={`flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-surface text-left font-semibold text-ink transition-[border-color,transform] duration-150 ease-out enabled:hover:border-signal enabled:active:scale-[0.98] focus-visible:outline-offset-2 focus-visible:[outline-width:3px] disabled:opacity-55 motion-reduce:transition-none ${sizing}`}
       >
-        <span className="min-w-0">{selected?.label ?? t("Select...")}</span>
+        <span className="min-w-0 truncate" title={selected?.label}>{selected?.label ?? t("Select...")}</span>
         <ChevronDown
           size={18}
           aria-hidden="true"

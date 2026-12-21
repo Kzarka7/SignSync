@@ -1,4 +1,7 @@
 import logging
+import sys
+import threading
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -25,7 +28,35 @@ async def lifespan(_app: FastAPI):
                 logger.info("Database backup saved: %s", made)
         except Exception:  # noqa: BLE001
             logger.exception("Database backup at start-up failed")
+    start_model_warmup()
     yield
+
+
+def _warm_up_sign_model(mode: str) -> None:
+    # Same loader and lock as /ws/translate, so a Live connection made during the warm-up waits for this load
+    # and gets the same model instead of loading a second copy.
+    from app.recognition import get_diagnostic_recognizer
+    started = time.perf_counter()
+    try:
+        get_diagnostic_recognizer(mode)
+        logger.info("Sign model %s loaded in %.1f s (start-up warm-up)", mode, time.perf_counter() - started)
+    except Exception:  # noqa: BLE001
+        logger.exception("Sign model warm-up failed; it will load on first use")
+
+
+def start_model_warmup() -> threading.Thread | None:
+    """Load the Live sign model in the background at start-up (quality sweep 2026-12-21, task 20).
+
+    Without it the first Live connection after a server start waited ~60 s for the model. Only in a process
+    served by uvicorn (the dev server and scripts/start-signsync.ps1), so unit tests using TestClient never
+    load the real model. SIGNSYNC_WARMUP_MODEL picks the model; empty turns the warm-up off.
+    """
+    mode = settings.warmup_model
+    if not mode or "uvicorn" not in sys.modules:
+        return None
+    thread = threading.Thread(target=_warm_up_sign_model, args=(mode,), name="sign-model-warmup", daemon=True)
+    thread.start()
+    return thread
 
 
 app = FastAPI(
