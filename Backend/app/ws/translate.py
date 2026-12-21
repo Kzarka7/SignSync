@@ -83,7 +83,14 @@ async def translate_socket(websocket: WebSocket):
         await websocket.send_json({'type': 'status', 'payload': ready_payload})
         seen = set()
         while True:
-            raw = await websocket.receive_text()
+            message = await websocket.receive()
+            if message['type'] == 'websocket.disconnect':
+                raise WebSocketDisconnect(message.get('code', 1000))
+            raw = message.get('text')
+            if raw is None:
+                # A binary frame (receive_text() would raise KeyError and drop the Live connection)
+                await websocket.send_json({'type': 'error', 'payload': {'requestId': None, 'message': 'Send recognition requests as JSON text.'}})
+                continue
             if len(raw) > 2_000_000:
                 await websocket.close(code=1009)
                 return
