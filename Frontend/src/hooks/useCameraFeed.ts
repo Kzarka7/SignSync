@@ -11,7 +11,7 @@ import { followHandsForOverlay } from "../services/landmarks/poseOverlayFollow";
 import { HAND_OVERLAY_COLORS } from "../services/landmarks/handOverlayColors";
 import { createStreamingHandAssignment } from "../services/dataset/videoHandAssignment";
 import { createLowLightAssist } from "../services/landmarks/lowLightAssist";
-import { createHandCapacityController, type HandCapacity } from "../services/landmarks/handCapacity";
+import { createHandCapacityController, readRecoveryHand, type HandCapacity } from "../services/landmarks/handCapacity";
 import { acceptCropHand, createWristCropPlanner, mapCropLandmarks, WRIST_CROP_SETTINGS } from "../services/landmarks/wristCrop";
 import { batteryNow, gpuRenderer, loadBattery, type BatteryReading } from "../services/deviceInfo";
 // Loaded only when the worker option is on (plan C4).
@@ -1083,7 +1083,9 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
 
     function observeHands(frame: FrameTiming, capacity: HandCapacity, result: HandLandmarkerResult, trackerMs?: number) {
       const rawHands = result.landmarks.length;
-      capacityController?.observe(capacity, rawHands);
+      const recovered = capacityController?.observe(capacity, rawHands,
+        rawHands === 1 ? readRecoveryHand(result, frame.aspectRatio, frame.timestamp) : undefined);
+      if (recovered && frame.trackerReason) frame.trackerReason = "confirmed-recovery";
       lastRawHandCount = rawHands;
       hasDetectedHands ||= rawHands > 0;
       if (frame.trackerReason && trackerMs !== undefined) {

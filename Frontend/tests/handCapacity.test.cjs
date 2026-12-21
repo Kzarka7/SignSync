@@ -5,7 +5,7 @@ const load = require('../scripts/loadTypeScript.cjs')
 const { hookHarness } = require('./helpers/hookHarness.cjs')
 
 const root = path.join(__dirname, '../src')
-const { createHandCapacityController } = load(path.join(root, 'services/landmarks/handCapacity.ts'))
+const { createHandCapacityController, readRecoveryHand } = load(path.join(root, 'services/landmarks/handCapacity.ts'))
 const THRESHOLDS = { minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 }
 
 function drive(controller, counts) {
@@ -41,13 +41,78 @@ test('no hands or two hands never enter one-hand mode, and the streak must be co
   assert.equal(controller.isSingle(), false)
 })
 
+function palm({ x = .45, y = .4, side = 'Left', score = .99 } = {}) {
+  const points = Array.from({ length: 21 }, () => ({ x, y, z: 0 }))
+  points[9].y += .1
+  return { landmarks: [points], handedness: [[{ categoryName: side, score }]] }
+}
+
+function recoverySequence() {
+  const controller = createHandCapacityController()
+  let atMs = 0
+  function frame(count = 1, options = {}, gapMs = 50) {
+    atMs += gapMs
+    const capacity = controller.next()
+    const hand = count === 1 ? readRecoveryHand(palm(options), 16 / 9, atMs) : undefined
+    const recovered = controller.observe(capacity, count, hand) === true
+    return { capacity, recovered }
+  }
+  for (let index = 0; index < 4; index++) frame()
+  return { controller, frame }
+}
+
+test('a single miss runs the full tracker next and resumes after the same hand is confirmed', () => {
+  const { controller, frame } = recoverySequence()
+  assert.equal(frame(0).capacity, 1)
+  assert.equal(controller.isSingle(), false)
+  assert.deepEqual(frame(1, { x: .46 }), { capacity: 2, recovered: true })
+  assert.deepEqual([frame().capacity, frame().capacity, frame().capacity], [1, 1, 2], 'the next full probe is still due on the third frame')
+})
+
+test('a second hand or a further miss on the recovery frame keeps the full tracker', () => {
+  for (const count of [0, 2]) {
+    const { frame } = recoverySequence()
+    frame(0)
+    assert.deepEqual(frame(count), { capacity: 2, recovered: false })
+    assert.deepEqual([frame().capacity, frame().capacity, frame().capacity, frame().capacity], [2, 2, 2, 1])
+  }
+})
+
+test('an ambiguous, different, displaced, or stale hand needs normal confirmation', () => {
+  for (const [options, gapMs] of [
+    [{ score: .6 }, 50], [{ side: 'Right' }, 50], [{ x: .52 }, 50], [{ x: .02 }, 50], [{}, 120],
+  ]) {
+    const { controller, frame } = recoverySequence()
+    frame(0)
+    assert.deepEqual(frame(1, options, gapMs), { capacity: 2, recovered: false })
+    assert.equal(controller.isSingle(), false)
+    assert.deepEqual([frame().capacity, frame().capacity, frame().capacity], [2, 2, 1])
+  }
+})
+
+test('a second quick miss requires normal confirmation until a regular full probe succeeds', () => {
+  const repeat = recoverySequence()
+  repeat.frame(0)
+  assert.equal(repeat.frame().recovered, true)
+  repeat.frame()
+  assert.equal(repeat.frame(0).capacity, 1)
+  assert.deepEqual(repeat.frame(), { capacity: 2, recovered: false })
+
+  const stable = recoverySequence()
+  stable.frame(0)
+  assert.equal(stable.frame().recovered, true)
+  assert.deepEqual([stable.frame().capacity, stable.frame().capacity, stable.frame().capacity], [1, 1, 2])
+  stable.frame()
+  stable.frame(0)
+  assert.deepEqual(stable.frame(), { capacity: 2, recovered: true })
+})
+
 function cameraHarness(options) {
   let nextFrame, now = 1000
   const loaded = [], ran = []
   const counts = { 1: 1, 2: 1 }
   const track = { stop() {}, getSettings: () => ({}) }
   const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
-  const point = { x: .5, y: .5, z: 0 }
   const handModel = async (_fileset, report, _delegate, _confidence, numHands = 2) => {
     loaded.push(numHands)
     report('GPU')
@@ -55,7 +120,8 @@ function cameraHarness(options) {
       detectForVideo() {
         ran.push(numHands)
         const count = counts[numHands]
-        return { landmarks: Array.from({ length: count }, () => Array(21).fill(point)), handedness: Array.from({ length: count }, () => [{ categoryName: 'Left' }]) }
+        return { landmarks: Array.from({ length: count }, () => palm().landmarks[0]),
+          handedness: Array.from({ length: count }, () => [{ categoryName: 'Left', score: .99 }]) }
       },
       close() {},
     }
@@ -119,6 +185,29 @@ test('camera loads and runs only the two-hand model when the option is off', asy
   assert.deepEqual(camera.loaded, [2])
   camera.frames(6)
   assert.deepEqual(camera.ran, [2, 2, 2, 2, 2, 2])
+  assert.equal(camera.harness.render().getLiveTiming().latest.handCapacity, 2)
+  camera.harness.unmount()
+})
+
+test('camera profiles a confirmed recovery and keeps the next scheduled two-hand probe', async () => {
+  const camera = cameraHarness({ adaptiveHandCapacity: true })
+  await camera.start()
+  const feed = camera.harness.render()
+  feed.startPerformanceProfile()
+  camera.frames(4)
+  camera.counts[1] = 0
+  camera.frames(1)
+  camera.counts[1] = 1
+  camera.frames(3)
+  camera.counts[2] = 2
+  camera.frames(2)
+  feed.stopPerformanceProfile()
+
+  assert.deepEqual(camera.ran, [2, 2, 2, 1, 1, 2, 1, 1, 2, 2])
+  const { trackerDiagnostics } = JSON.parse(feed.getPerformanceReport())
+  assert.equal(trackerDiagnostics.calls.find(call => call.reason === 'confirmed-recovery').count, 1)
+  const probe = trackerDiagnostics.calls.find(call => call.reason === 'periodic-probe')
+  assert.equal(probe.rawHands, 2)
   assert.equal(camera.harness.render().getLiveTiming().latest.handCapacity, 2)
   camera.harness.unmount()
 })

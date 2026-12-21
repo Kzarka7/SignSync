@@ -1,7 +1,7 @@
 export type TrackerDelegate = { delegate: string; fallback: string; initializationError?: string }
 
 export type TrackerReason = 'tracking-one' | 'tracking-two' | 'acquisition' | 'reacquisition' |
-  'confirming-one' | 'periodic-probe' | 'one-hand-disabled' | 'one-hand-unavailable' | 'one-hand-error'
+  'confirming-one' | 'confirmed-recovery' | 'periodic-probe' | 'one-hand-disabled' | 'one-hand-unavailable' | 'one-hand-error'
 
 type TrackerCall = {
   capacity: 1 | 2
