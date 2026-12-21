@@ -59,6 +59,17 @@ test('speech -> sign: Filipino pronouns, affixes and negation', () => {
   assert.equal(glosses('Wala akong pera'), 'IX-1 HAVE MONEY NO')
   assert.equal(glosses('Nanay ko ay may sakit'), 'POSS-1 MOTHER SICK')
   assert.equal(glosses('Ayaw ko ng tubig'), 'IX-1 WANT WATER NO')
+  // D5 drafts (2026-12-21), Filipino pairs of the English cases above; fluent check pending.
+  assert.equal(glosses('Pumunta ako sa paaralan kahapon'), 'YESTERDAY IX-1 GO SCHOOL')
+  assert.equal(glosses('Kumakain ako'), 'IX-1 EAT')
+  assert.equal(glosses('Umiinom siya ng tubig'), 'IX-3 DRINK WATER')
+  assert.equal(glosses('Ano ang pangalan mo?'), 'POSS-2 NAME WHAT')
+  assert.equal(glosses('Hindi ako pagod'), 'IX-1 TIRED NO')
+  assert.equal(glosses('Pakiusap, maghintay'), 'PLEASE WAIT')
+  assert.equal(glosses('Kumusta ka?'), 'HELLO IX-2')
+  assert.equal(glosses('Nag-aaral kami ng sign language'), 'IX-1pl LEARN SIGN')
+  assert.equal(glosses('Bukas pupunta ako sa paaralan kasama ang kaibigan ko'), 'TOMORROW IX-1 GO SCHOOL WITH POSS-1 FRIEND')
+  assert.equal(glosses('Mabuti ito'), 'FINE [ito]')
 })
 
 test('speech -> sign: names are marked for fingerspelling', () => {
@@ -68,64 +79,57 @@ test('speech -> sign: names are marked for fingerspelling', () => {
   assert.equal(glosses('Appointment tomorrow'), 'TOMORROW [appointment]', 'a capitalized first word is not a name')
 })
 
+// D5 Filipino parity: every signs -> sentence case has an English and a Filipino reading.
+// Rows marked "D5 draft" were drafted 2026-12-21 and wait for a fluent Filipino speaker's check
+// (list in the Live Function Improvement Plan, D5).
+const SENTENCE_PAIRS = {
+  'IX-1 WANT WATER': ['I want water.', 'Gusto ko ng tubig.'],
+  'POSS-2 NAME WHAT': ['What is your name?', 'Ano ang pangalan mo?'], // D5 draft, fluent check pending
+  'IX-1 TIRED': ['I am tired.', 'Pagod ako.'],
+  'POSS-1 MOTHER SICK TODAY': ['My mother is sick today.', 'May sakit ang nanay ko ngayon.'],
+  'YESTERDAY IX-1 GO SCHOOL': ['I went to school yesterday.', 'Pumunta ako sa paaralan kahapon.'],
+  'TOMORROW IX-1 GO SCHOOL WITH POSS-1 FRIEND': ['I will go to school with my friend tomorrow.', 'Pupunta ako sa paaralan kasama ang kaibigan ko bukas.'], // D5 draft, fluent check pending
+  'IX-2 GO WHERE': ['Where are you going?', 'Saan ka pumupunta?'], // D5 draft, fluent check pending
+  'SCHOOL WHERE': ['Where is the school?', 'Nasaan ang paaralan?'],
+  'IX-2 HOW': ['How are you?', 'Kumusta ka?'],
+  'IX-1 HAVE THREE FRIEND': ['I have 3 friends.', 'May 3 kaibigan ako.'],
+  'IX-1 HAVE MONEY NO': ["I don't have money.", 'Wala akong pera.'],
+  'IX-2 WANT WHAT': ['What do you want?', 'Ano ang gusto mo?'],
+  'IX-1 NEED HELP': ['I need help.', 'Kailangan ko ng tulong.'],
+  'IX-2 HELP IX-1 PLEASE': ['Please help me.', 'Pakiusap, tulungan mo ako.'],
+  'STOP': ['Stop.', 'Tumigil.'], // D5 draft, fluent check pending
+  'IX-1 WANT GO SCHOOL': ['I want to go to school.', 'Gusto kong pumunta sa paaralan.'],
+  'IX-1 CANT GO': ["I can't go.", 'Hindi ko kayang pumunta.'], // D5 draft, fluent check pending
+  'POSS-1 FATHER TEACHER': ['My father is a teacher.', 'Guro ang tatay ko.'],
+  'IX-3 EAT': ['He/she is eating.', 'Kumakain siya.'], // D5 draft, fluent check pending
+  'WHO TIRED': ['Who is tired?', 'Sino ang pagod?'], // D5 draft, fluent check pending
+  'IX-2 SAD WHY': ['Why are you sad?', 'Bakit ka malungkot?'],
+  'GOOD_MORNING IX-2 HOW': ['Good morning. How are you?', 'Magandang umaga. Kumusta ka?'], // D5 draft, fluent check pending
+  'IX-1 TIRED IX-1 WANT GO': ['I am tired. I want to go.', 'Pagod ako. Gusto kong pumunta.'], // D5 draft, fluent check pending
+  'IX-2 DRINK WATER YESTERDAY': ['You drank water yesterday.', 'Uminom ka ng tubig kahapon.'], // D5 draft, fluent check pending
+  'IX-1 TIRED NO': ['I am not tired.', 'Hindi ako pagod.'],
+  'IX-2 GO SCHOOL WHEN': ['When will you go to school?', 'Kailan ka pupunta sa paaralan?'],
+  'YES IX-1 FINE': ['Yes. I am fine.', 'Oo. Mabuti ako.'], // D5 draft, fluent check pending
+  'IX-1 DONT_UNDERSTAND': ["I don't understand.", 'Hindi ko naiintindihan.'], // D5: English pair added
+  'IX-1 HARD_OF_HEARING': ['I am hard of hearing.', 'Mahina ang pandinig ko.'], // D5: English pair added
+  'WHICH ROOM': ['Which room?', 'Aling kuwarto?'], // D5: English pair added
+}
+
 test('signs -> English sentences', () => {
-  const cases = {
-    'IX-1 WANT WATER': 'I want water.',
-    'POSS-2 NAME WHAT': 'What is your name?',
-    'IX-1 TIRED': 'I am tired.',
-    'POSS-1 MOTHER SICK TODAY': 'My mother is sick today.',
-    'YESTERDAY IX-1 GO SCHOOL': 'I went to school yesterday.',
-    'TOMORROW IX-1 GO SCHOOL WITH POSS-1 FRIEND': 'I will go to school with my friend tomorrow.',
-    'IX-2 GO WHERE': 'Where are you going?',
-    'SCHOOL WHERE': 'Where is the school?',
-    'IX-2 HOW': 'How are you?',
-    'IX-1 HAVE THREE FRIEND': 'I have 3 friends.',
-    'IX-1 HAVE MONEY NO': "I don't have money.",
-    'IX-2 WANT WHAT': 'What do you want?',
-    'IX-1 NEED HELP': 'I need help.',
-    'IX-2 HELP IX-1 PLEASE': 'Please help me.',
-    'STOP': 'Stop.',
-    'IX-1 WANT GO SCHOOL': 'I want to go to school.',
-    'IX-1 CANT GO': "I can't go.",
-    'POSS-1 FATHER TEACHER': 'My father is a teacher.',
-    'IX-3 EAT': 'He/she is eating.',
-    'WHO TIRED': 'Who is tired?',
-    'IX-2 SAD WHY': 'Why are you sad?',
-    'GOOD_MORNING IX-2 HOW': 'Good morning. How are you?',
-    'IX-1 TIRED IX-1 WANT GO': 'I am tired. I want to go.',
-    'IX-2 DRINK WATER YESTERDAY': 'You drank water yesterday.',
-    'IX-1 TIRED NO': 'I am not tired.',
-    'IX-2 GO SCHOOL WHEN': 'When will you go to school?',
-    'YES IX-1 FINE': 'Yes. I am fine.',
-  }
-  for (const [signs, expected] of Object.entries(cases)) assert.equal(say(signs, 'en').text, expected, signs)
+  for (const [signs, [expected]] of Object.entries(SENTENCE_PAIRS)) assert.equal(say(signs, 'en').text, expected, signs)
   assert.equal(say('IX-1 WANT WATER', 'en').source, 'grammar')
   assert.equal(say('WAIT PLEASE', 'en').source, 'curated', 'the reviewed Lab captions still come first')
 })
 
 test('signs -> Filipino sentences', () => {
-  const cases = {
-    'IX-1 WANT WATER': 'Gusto ko ng tubig.',
-    'IX-1 DONT_UNDERSTAND': 'Hindi ko naiintindihan.',
-    'IX-1 TIRED': 'Pagod ako.',
-    'IX-1 TIRED NO': 'Hindi ako pagod.',
-    'POSS-1 MOTHER SICK TODAY': 'May sakit ang nanay ko ngayon.',
-    'YESTERDAY IX-1 GO SCHOOL': 'Pumunta ako sa paaralan kahapon.',
-    'SCHOOL WHERE': 'Nasaan ang paaralan?',
-    'IX-2 HOW': 'Kumusta ka?',
-    'IX-1 HAVE THREE FRIEND': 'May 3 kaibigan ako.',
-    'IX-1 HAVE MONEY NO': 'Wala akong pera.',
-    'IX-2 WANT WHAT': 'Ano ang gusto mo?',
-    'IX-1 NEED HELP': 'Kailangan ko ng tulong.',
-    'IX-2 HELP IX-1 PLEASE': 'Pakiusap, tulungan mo ako.',
-    'IX-1 WANT GO SCHOOL': 'Gusto kong pumunta sa paaralan.',
-    'IX-1 HARD_OF_HEARING': 'Mahina ang pandinig ko.',
-    'POSS-1 FATHER TEACHER': 'Guro ang tatay ko.',
-    'IX-2 SAD WHY': 'Bakit ka malungkot?',
-    'IX-2 GO SCHOOL WHEN': 'Kailan ka pupunta sa paaralan?',
-    'WHICH ROOM': 'Aling kuwarto?',
+  for (const [signs, [, expected]] of Object.entries(SENTENCE_PAIRS)) assert.equal(say(signs, 'fil').text, expected, signs)
+})
+
+test('D5 parity: every sentence case has both an English and a Filipino reading', () => {
+  for (const [signs, pair] of Object.entries(SENTENCE_PAIRS)) {
+    assert.equal(pair.length, 2, signs)
+    assert.ok(pair[0] && pair[1], signs)
   }
-  for (const [signs, expected] of Object.entries(cases)) assert.equal(say(signs, 'fil').text, expected, signs)
 })
 
 test('signs -> text never fails: every label and pair gives a sentence', () => {
