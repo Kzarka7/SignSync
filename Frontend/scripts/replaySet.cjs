@@ -193,5 +193,5 @@ async function main() {
     ({ file: item.file, signer: item.signer, style: item.style, intended: item.expect, replayed: labels, utterances, score })) }, null, 1))
 }
 
-module.exports = { readSet, scoreItem, summarize, confusions, report, exactSentences, parseSigns }
+module.exports = { runFromReplay, readSet, scoreItem, summarize, confusions, report, exactSentences, parseSigns }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
