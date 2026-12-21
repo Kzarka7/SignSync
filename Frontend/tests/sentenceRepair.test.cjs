@@ -100,10 +100,11 @@ test('a single sign waits for the rest of a sentence signed with rests (Q5); a w
   const alone = run('IX-2')
   alone.clock.advance(S.singleSignWaitMs)
   assert.equal(alone.ends.length, 1)
-  // YES is a whole answer: ends as before.
+  // YES is a whole answer: ends within the hands-down wait (since D3 the shorter end-of-answer pause may come first).
   const yes = run('YES')
   yes.clock.advance(S.handsDownMs)
-  assert.deepEqual(yes.ends, ['hands-down'])
+  assert.equal(yes.ends.length, 1)
+  assert.ok(['hands-down', 'pause'].includes(yes.ends[0]))
 })
 
 test('Correct on a left-out sign puts it back in the sentence', () => {

@@ -14,7 +14,9 @@ import type { ParseState } from './signsToText'
 // Starting values; tune them against recorded camera runs.
 
 export const UTTERANCE_END_SETTINGS = {
-  handsDownMs: 700,
+  // Plan D3 (owner, 2026-12-21): 700 -> 900 ms. Signers who drop their hands between signs were cut off mid-sentence;
+  // on the owner's recordings 900 ms cut split/merged sentences from 26.8% to 19.7% for about 0.2 s more wait.
+  handsDownMs: 900,
   pauseTerminalMs: 800,
   pauseCompleteMs: 1200,
   pauseIncompleteMs: 2500,
