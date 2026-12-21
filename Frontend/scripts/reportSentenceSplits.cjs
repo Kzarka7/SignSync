@@ -28,6 +28,7 @@ const load = require('./loadTypeScript.cjs')
 
 const root = path.resolve(__dirname, '..')
 const { UTTERANCE_END_SETTINGS } = load(path.join(root, 'src/services/nlp/utteranceEnd.ts'))
+const { parseState } = load(path.join(root, 'src/services/nlp/signsToText.ts'))
 
 // Pairs (got index, want index) of the correctly recognized signs in an edit-distance alignment. Wrong signs are left
 // out: a wrong sign at a sentence edge could belong to either side.
@@ -96,11 +97,29 @@ function variants(base = UTTERANCE_END_SETTINGS) {
   for (const ms of [500, 900, 1000, 1200, 1500]) list.push([`handsDown ${ms}`, { ...base, handsDownMs: ms }])
   for (const f of [.75, 1.25, 1.5]) list.push([`pauses x${f}`, { ...base, pauseTerminalMs: Math.round(base.pauseTerminalMs * f),
     pauseCompleteMs: Math.round(base.pauseCompleteMs * f), pauseIncompleteMs: Math.round(base.pauseIncompleteMs * f) }])
+  // Late join (an idea, not in Live): an unfinished sentence takes in the next one when its first sign comes soon.
+  for (const ms of [1500, 2500, 3500]) list.push([`900 + late join ${ms}`, { ...base, handsDownMs: 900, lateJoinMs: ms }])
   return list
 }
 
+// Plan D3 idea: a sentence that ended unfinished (hands down or a pause, and not a whole answer or question by
+// parseState) is joined with the next utterance when that one's first sign comes within joinMs of the end.
+// Judged by grammar and time only, nothing about the signer.
+function lateJoin(utterances, joinMs, state = labels => parseState(labels)) {
+  const joined = []
+  for (const u of utterances) {
+    const prev = joined.at(-1)
+    if (prev && joinMs && prev.reason !== 'ended' && state(prev.labels) !== 'terminal' && u.firstSignMs - prev.endMs <= joinMs) {
+      joined[joined.length - 1] = { ...u, firstSignMs: prev.firstSignMs, labels: [...prev.labels, ...u.labels], confirmed: [...prev.confirmed, ...u.confirmed] }
+    } else joined.push(u)
+  }
+  return joined
+}
+
+const utterancesOf = (run, settings) => lateJoin(simulate(run, settings, true, { allowDrops: true }), settings.lateJoinMs ?? 0)
+
 function scoreGroup(group, runs, settings) {
-  const utterances = runs.flatMap(run => simulate(run, settings, true, { allowDrops: true }))
+  const utterances = runs.flatMap(run => utterancesOf(run, settings))
   // How long Live waited after the last sign before ending a sentence (the cost of a longer wait).
   const delays = utterances.filter(u => u.reason !== 'ended').map(u => u.endMs - u.lastSignMs)
   return { ...boundaryErrors(utterances.map(u => u.confirmed), group.expect), delays }
@@ -178,7 +197,7 @@ async function main() {
   console.log(`\nPer group, ${detail.name}`)
   for (const { group, runs } of replayed) {
     const score = scoreGroup(group, runs, detail.settings)
-    const utterances = runs.flatMap(run => simulate(run, detail.settings, true, { allowDrops: true }).map(u => u.confirmed.join(' ')))
+    const utterances = runs.flatMap(run => utterancesOf(run, detail.settings).map(u => u.confirmed.join(' ')))
     console.log(`  ${group.name}: wrong ${score.wrong}/${score.judged}, splits ${score.splits}, merges ${score.merges}`)
     console.log(`     intended: ${group.expect.map(s => s.join(' ')).join(' | ')}`)
     console.log(`     replayed: ${utterances.join(' | ')}`)
@@ -186,5 +205,5 @@ async function main() {
   if (args.out) fs.writeFileSync(args.out, JSON.stringify({ gaps, rows: rows.map(({ name, total, byStyle, delayMedian, delayP90 }) => ({ name, total, byStyle, delayMedian, delayP90 })) }, null, 1))
 }
 
-module.exports = { alignPairs, boundaryErrors, pauses, readManifest, variants }
+module.exports = { alignPairs, boundaryErrors, pauses, readManifest, variants, lateJoin }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })

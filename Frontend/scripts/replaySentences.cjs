@@ -66,7 +66,7 @@ function simulate(run, settings, holdWhileSigning = true, { allowDrops = false }
       const final = allowDrops && current.length ? decodeSigns(current, { signerGreeted: greeted }, { allowDrops: true }) : decoded
       const lastSignMs = current.at(-1)?.decisionMs ?? now
       if (!final.signs.length) { current = []; decoded = { signs: [], labels: [] }; return }
-      utterances.push({ signs: final.signs, labels: final.labels, reason, lastSignMs, endMs: now, confirmed: current.map(sign => sign.label),
+      utterances.push({ signs: final.signs, labels: final.labels, reason, firstSignMs: current[0]?.decisionMs ?? now, lastSignMs, endMs: now, confirmed: current.map(sign => sign.label),
         sentence: signsToSentenceDetailed(final.labels, 'en').text })
       if (GREETING_SIGNS.has(final.signs[0]?.reading)) greeted = true
       current = []; decoded = { signs: [], labels: [] }
