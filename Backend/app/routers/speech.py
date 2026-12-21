@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
 
+import logging
+
 from app import speech
 
+logger = logging.getLogger("signsync.speech")
 router = APIRouter(prefix="/speech", tags=["speech"])
 
 # A Live reply is a few seconds; this caps a stuck recorder (about 2 minutes of opus audio).
@@ -31,4 +34,8 @@ async def transcribe(request: Request, language: str = Query("en", pattern="^(en
         result = await run_in_threadpool(speech.transcribe, audio, language, final, words)
     except RuntimeError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
+    except ValueError as error:
+        # PyAV's InvalidDataError (a ValueError): the body is not audio it can decode
+        logger.warning("Transcription input was not readable audio: %s", error)
+        raise HTTPException(status_code=400, detail="Could not read the audio. Record the reply again.") from error
     return {"text": result.text, "language": result.language, "confidence": result.confidence, "model": result.model}
