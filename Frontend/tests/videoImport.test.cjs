@@ -93,7 +93,7 @@ test('low-light input lifts dark footage without changing its image dimensions',
 })
 
 const { assignVideoHands, createStreamingHandAssignment, summarizeHandAssignments } = load('services/dataset/videoHandAssignment')
-const { detectVideoHandContact } = load('services/dataset/videoHandOverlap')
+const { detectVideoHandContact, handProximity } = load('services/dataset/videoHandOverlap')
 function hand(x, handedness, score = .99) {
   return { handedness, score, landmarks: Array.from({ length: 21 }, () => ({ x, y: .5, z: 0 })) }
 }
@@ -107,6 +107,19 @@ function handObservation(timestamp, hands, wrists) {
   }
   return { frame, hands }
 }
+
+test('two-hand proximity keeps the aspect-corrected cutoffs and gives later contact precedence', () => {
+  const left = hand(0, 'Left').landmarks
+  const touching = hand(.002, 'Right').landmarks
+  const near = hand(.005, 'Right').landmarks
+  const separated = hand(.006, 'Right').landmarks
+  assert.equal(handProximity(left, touching, 2), 'overlap')
+  assert.equal(handProximity(left, near, 2), 'near')
+  assert.equal(handProximity(left, separated, 2), undefined)
+  near[20].x = 0
+  assert.equal(handProximity(left, near, 2), 'overlap')
+  assert.equal(handProximity(near, left, 2), 'overlap')
+})
 
 test('streaming assignment drops a second detection of the same hand but keeps two touching hands', () => {
   const spread = (x, handedness, score) => ({ handedness, score, landmarks: Array.from({ length: 21 },

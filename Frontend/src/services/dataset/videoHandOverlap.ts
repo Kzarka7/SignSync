@@ -21,19 +21,42 @@ function pointToSegment(point: LandmarkPoint, a: LandmarkPoint, b: LandmarkPoint
   return Math.hypot(x - dx * t, y - dy * t)
 }
 
-function segmentsNear(a: LandmarkPoint, b: LandmarkPoint, c: LandmarkPoint, d: LandmarkPoint, gap: number, aspect: number) {
-  if (Math.max(a.x, b.x) + gap / aspect < Math.min(c.x, d.x) || Math.max(c.x, d.x) + gap / aspect < Math.min(a.x, b.x) ||
-      Math.max(a.y, b.y) + gap < Math.min(c.y, d.y) || Math.max(c.y, d.y) + gap < Math.min(a.y, b.y)) return false
-  const cross = (p: LandmarkPoint, q: LandmarkPoint, r: LandmarkPoint) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
-  return (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) ||
-    pointToSegment(a, c, d, aspect) <= gap || pointToSegment(b, c, d, aspect) <= gap ||
-    pointToSegment(c, a, b, aspect) <= gap || pointToSegment(d, a, b, aspect) <= gap
+type Bounds = { minX: number; maxX: number; minY: number; maxY: number }
+
+function separated(a: Bounds, b: Bounds, xGap: number, yGap: number) {
+  return a.maxX + xGap < b.minX || b.maxX + xGap < a.minX || a.maxY + yGap < b.minY || b.maxY + yGap < a.minY
+}
+
+function segment(hand: LandmarkPoint[], [a, b]: number[]) {
+  const start = hand[a], end = hand[b]
+  return { start, end, minX: Math.min(start.x, end.x), maxX: Math.max(start.x, end.x),
+    minY: Math.min(start.y, end.y), maxY: Math.max(start.y, end.y) }
+}
+
+function cross(p: LandmarkPoint, q: LandmarkPoint, r: LandmarkPoint) {
+  return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+}
+
+function closest(a: number, b: number) {
+  return Number.isNaN(a) || b < a ? b : a
+}
+
+function segmentDistance(a: LandmarkPoint, b: LandmarkPoint, c: LandmarkPoint, d: LandmarkPoint, stopAt: number, aspect: number) {
+  if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return 0
+  let nearest = pointToSegment(a, c, d, aspect)
+  if (nearest <= stopAt) return nearest
+  nearest = closest(nearest, pointToSegment(b, c, d, aspect))
+  if (nearest <= stopAt) return nearest
+  nearest = closest(nearest, pointToSegment(c, a, b, aspect))
+  if (nearest <= stopAt) return nearest
+  return closest(nearest, pointToSegment(d, a, b, aspect))
 }
 
 export function handProximity(left: LandmarkPoint[], right: LandmarkPoint[], aspect: number) {
   const palm = (hand: LandmarkPoint[]) => Math.max(distance(hand[0], hand[9], aspect), distance(hand[5], hand[17], aspect))
   const gap = Math.max(.004, Math.min(.022, Math.min(palm(left), palm(right)) * .2))
   const margin = gap * 2.5
+  const nearX = margin / aspect
   const bounds = (hand: LandmarkPoint[]) => {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
     for (const { x, y } of hand) {
@@ -42,13 +65,35 @@ export function handProximity(left: LandmarkPoint[], right: LandmarkPoint[], asp
     }
     return { minX, maxX, minY, maxY }
   }
-  const a = bounds(left), b = bounds(right)
-  if (a.maxX + margin / aspect < b.minX || b.maxX + margin / aspect < a.minX ||
-      a.maxY + margin < b.minY || b.maxY + margin < a.minY) return undefined
-  const near = (margin: number) => edges.some(([a, b]) => edges.some(([c, d]) =>
-    segmentsNear(left[a], left[b], right[c], right[d], margin, aspect)))
-  if (near(gap)) return 'overlap'
-  return near(gap * 2.5) ? 'near' : undefined
+  if (separated(bounds(left), bounds(right), nearX, margin)) return undefined
+  const overlapX = gap / aspect
+
+  // First look for contact. Save only the pairs whose bounds allow proximity
+  // but rule out contact, so their exact distances can wait until needed.
+  const rightSegments: ReturnType<typeof segment>[] = []
+  const nearCandidates: number[] = []
+  let near = false
+  for (let leftIndex = 0; leftIndex < edges.length; leftIndex++) {
+    const first = segment(left, edges[leftIndex])
+    for (let rightIndex = 0; rightIndex < edges.length; rightIndex++) {
+      const second = rightSegments[rightIndex] ??= segment(right, edges[rightIndex])
+      if (separated(first, second, overlapX, gap)) {
+        if (!near && !separated(first, second, nearX, margin)) nearCandidates.push(leftIndex * edges.length + rightIndex)
+        continue
+      }
+      const distance = segmentDistance(first.start, first.end, second.start, second.end, gap, aspect)
+      if (distance <= gap) return 'overlap'
+      if (!near && distance <= margin && !separated(first, second, nearX, margin)) near = true
+    }
+  }
+  if (near) return 'near'
+  // A stored index identifies one pair in the left-by-right segment grid.
+  for (const index of nearCandidates) {
+    const [a, b] = edges[Math.floor(index / edges.length)]
+    const { start, end } = rightSegments[index % edges.length]
+    if (segmentDistance(left[a], left[b], start, end, margin, aspect) <= margin) return 'near'
+  }
+  return undefined
 }
 
 export function detectVideoHandContact(frames: DatasetFrame[], aspect: number): (HandContact | undefined)[] {
