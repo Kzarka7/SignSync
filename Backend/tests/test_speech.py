@@ -123,10 +123,27 @@ class SpeechTests(unittest.TestCase):
     def test_transcribe_passes_the_prompt_to_whisper(self):
         model = FakeModel()
         speech._model = model
-        asyncio.run(speech_router.transcribe(FakeRequest(b"audio"), language="fil", final=False, hint="salamat, guro"))
-        self.assertEqual(model.calls[0]["initial_prompt"], "salamat, guro.")
-        speech.transcribe(b"audio", "fil")
-        self.assertIsNone(model.calls[1]["initial_prompt"], "no words, no English phrases: no prompt")
+        with mock.patch.object(speech.settings, "whisper_model", "small"):
+            asyncio.run(speech_router.transcribe(FakeRequest(b"audio"), language="fil", final=False, hint="salamat, guro"))
+            self.assertEqual(model.calls[0]["initial_prompt"], "salamat, guro.")
+            speech.transcribe(b"audio", "fil")
+            self.assertIsNone(model.calls[1]["initial_prompt"], "no words, no English phrases: no prompt")
+
+    # Plan E1/E2 (owner, 2026-12-21): A2 showed the hint hurts base in English, helps small.
+    def test_hint_is_skipped_for_tiny_and_base_models(self):
+        for name in ("base", "base.en", "tiny", "C:/models/faster-whisper-base", "models\\base.en\\"):
+            self.assertFalse(speech.hint_helps(name), name)
+        for name in (None, "", "small", "medium", "large-v3", "C:/models/faster-whisper-small"):
+            self.assertTrue(speech.hint_helps(name), name)
+        self.assertIsNone(speech.vocabulary_prompt("fil", ["salamat"], "base"))
+        self.assertEqual(speech.vocabulary_prompt("fil", ["salamat"], "small"), "salamat.")
+
+    def test_transcribe_with_base_sends_no_prompt(self):
+        model = FakeModel()
+        speech._model = model
+        with mock.patch.object(speech.settings, "whisper_model", "base"):
+            speech.transcribe(b"audio", "fil", words=["salamat"])
+        self.assertIsNone(model.calls[0]["initial_prompt"])
 
 
 if __name__ == "__main__":

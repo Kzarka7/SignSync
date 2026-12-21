@@ -157,14 +157,29 @@ def confidence_from(avg_logprobs: list[float]) -> float | None:
 MAX_HINT_CHARS = 700
 
 
-def vocabulary_prompt(language: str, words: list[str]) -> str | None:
+# Plan E1/E2 (owner, 2026-12-21): the hint only for models that use it well. On the A2 set (40 clips) it lowered
+# Whisper small's error rate (English 10.3 -> 9.4%, Filipino 43.7 -> 42.1%) but raised base's in English
+# (16.2 -> 23.9%): the small models copy prompt words into the text. Judged by model size, not by speaker.
+HINT_SKIPPED_MODELS = ("tiny", "base")
+
+
+def hint_helps(model_name: str | None) -> bool:
+    """False for tiny/base models (by name or folder name, ".en" variants included); True otherwise or unknown."""
+    if not model_name:
+        return True
+    name = model_name.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].lower()
+    name = name.removeprefix("faster-whisper-").removesuffix(".en")
+    return name not in HINT_SKIPPED_MODELS
+
+
+def vocabulary_prompt(language: str, words: list[str], model_name: str | None = None) -> str | None:
     """The initial prompt that nudges Whisper toward words SignSync can sign.
 
     `words` are the sign words in the microphone language, sent by the browser (it holds the English and Filipino
     lexicon, signWords.ts). English adds the quick phrases. The words go last, since Whisper keeps the end of a long
-    prompt. None when the hint is off or there is nothing to say.
+    prompt. None when the hint is off, the model is one it does not help (hint_helps), or there is nothing to say.
     """
-    if not settings.whisper_vocabulary_hint:
+    if not settings.whisper_vocabulary_hint or not hint_helps(model_name):
         return None
     seen: set[str] = set()
     clean = []
@@ -198,7 +213,7 @@ def transcribe(audio: bytes, language: str, final: bool = False, words: list[str
         vad_filter=True,
         beam_size=5 if final else 1,
         condition_on_previous_text=False,
-        initial_prompt=vocabulary_prompt(language, words or []),
+        initial_prompt=vocabulary_prompt(language, words or [], _name_of(model)),
     )
     parts, logprobs = [], []
     for segment in segments:
