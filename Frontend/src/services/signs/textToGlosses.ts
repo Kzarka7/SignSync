@@ -12,9 +12,10 @@ import { AVATAR_SIGN_LABELS, hasAvatarSign } from './signCatalog'
 //      (eating -> EAT, went -> GO, friends -> FRIEND, kumain -> EAT)
 //   3. negation: "not know" -> DONT_KNOW, "can not" -> CANT, "not fine" ->
 //      NOT_FINE; other negated clauses get a clause-final NO
-//   4. names (capitalized mid-sentence, or right after NAME) are marked for
-//      fingerspelling; other words with no sign are kept, never guessed;
-//      function words FSL does not sign on their own are dropped
+//   4. names (capitalized mid-sentence, or right after NAME) and short words
+//      with no sign (up to 4 letters, or an acronym such as SSS) are marked
+//      for fingerspelling (plan E4); other words with no sign are kept, never
+//      guessed; function words FSL does not sign on their own are dropped
 //   5. reorder into FSL order: greetings first, then time signs, then the
 //      rest, then NO, then the WH-question sign, then PLEASE
 // The ordering rules are drafts for review by fluent Deaf FSL signers.
@@ -100,6 +101,26 @@ const SKIPPED = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be
   'do', 'does', 'did', 'will', 'would', 'shall', 'for', 'at', 'in', 'on', 'into', 'by', 'very', 'so', 'just',
   'really', 'um', 'uh', 'and', 'ang', 'ng', 'sa', 'na', 'ay', 'po', 'ba', 'nga', 'naman', 'si', 'ni', 'kay', 'mga',
   'at', 'nang', 'din', 'rin', 'lang', 'lamang', 'yung'])
+// Plan E4 (owner, 2026-12-20): fingerspell names and short words with no sign; skip the rest.
+// Short: up to SHORT_WORD_LETTERS letters ("bus", "fee", "taxi"), or an acronym in capitals ("SSS", "ID").
+export const SHORT_WORD_LETTERS = 4
+const ACRONYM_LETTERS = 5
+// Short words that are grammar, not content: never fingerspelled, kept as words with no sign.
+const NOT_SPELLED = new Set(['it', 'its', 'or', 'but', 'if', 'then', 'than', 'that', 'this', 'these', 'those', 'with', 'from',
+  'as', 'up', 'off', 'out', 'over', 'into', 'onto', 'upon', 'here', 'there', 'when', 'also', 'too', 'yet', 'all', 'any',
+  'some', 'each', 'such', 'only', 'own', 'same', 'has', 'had', 'have', 'can', 'may', 'must', 'let', 'get', 'got', 'make',
+  'made', 'take', 'took', 'put', 'give', 'gave', 'keep', 'kept', 'say', 'said', 'tell', 'told', 'use', 'used', 'try',
+  'he', 'she', 'his', 'her', 'him', 'it', 'we', 'us', 'our', 'they', 'them', 'me', 'my', 'you', 'your', 'one', 'ones',
+  'oh', 'ah', 'hm', 'hmm', 'okay',
+  'pa', 'ito', 'iyan', 'iyon', 'yan', 'yon', 'dito', 'diyan', 'doon', 'kung', 'pero', 'o', 'kasi', 'para', 'daw', 'raw',
+  'eh', 'ha', 'oo', 'opo', 'ka', 'ko', 'mo', 'ako', 'kami', 'kayo', 'sila', 'siya', 'tayo', 'nila', 'niya', 'iyo', 'ano',
+  'yun', 'yung', 'ung', 'nung', 'noon', 'kapag', 'pag', 'man', 'pala', 'ba', 'muna', 'lagi', 'nasa', 'may', 'mayroon'])
+const isShortWord = (word: Word) => {
+  if (!/^\p{L}+$/u.test(word.lower) || NOT_SPELLED.has(word.lower)) return false
+  const letters = [...word.lower].length
+  return letters <= SHORT_WORD_LETTERS || (letters >= 2 && letters <= ACRONYM_LETTERS && /^\p{Lu}+$/u.test(word.raw))
+}
+
 const NEGATORS = new Set(['not', 'never', 'hindi', 'di', 'huwag', 'wag'])
 // Filipino words that mean "not want" / "there is none".
 const NEGATED_WORDS: Readonly<Record<string, string>> = { ayaw: 'gusto', wala: 'may', walang: 'may' }
@@ -204,7 +225,7 @@ function clauseToGlosses(words: Word[]): GlossToken[] {
     if (!label) {
       if (SKIPPED.has(lower)) continue
       if (/^\d+$/.test(lower)) { tokens.push(...digitGlosses(lower)); afterName = false; continue }
-      if ((afterName || isName(words[i - 1])) && /^\p{L}+$/u.test(lower)) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
+      if (((afterName || isName(words[i - 1])) && /^\p{L}+$/u.test(lower)) || (size === 1 && isShortWord(words[i - 1]))) tokens.push({ kind: 'fingerspell', text: lower.toUpperCase() })
       else tokens.push({ kind: 'word', text: lower })
       afterName = false
       continue
