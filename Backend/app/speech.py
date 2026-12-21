@@ -11,6 +11,11 @@ about real time (6 s per 5 s of speech), too slow for live updates but fine for 
 
 faster-whisper is optional: without it (or without the model files) `status()` says why. Models load on first use
 and stay loaded.
+
+GPU on Windows (plan E1, deployment PC with a GTX 1050 Ti): the ctranslate2 wheel brings only part of the NVIDIA
+libraries it needs. `scripts/install-offline-speech.ps1 -Cuda` pip-installs cuBLAS 12 and cuDNN 9 into
+`<site-packages>/nvidia/*/bin`, and `_add_cuda_dlls` puts those folders on the DLL search path before ctranslate2
+loads, so no CUDA Toolkit install is needed. `cuda_check()` reports what was found.
 """
 
 from __future__ import annotations
@@ -18,8 +23,11 @@ from __future__ import annotations
 import io
 import logging
 import math
+import os
+import sys
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.core.config import settings
 
@@ -49,7 +57,88 @@ class Transcript:
     model: str | None = None
 
 
+# Plan E1: NVIDIA DLL folders from the pip wheels (nvidia-cublas-cu12, nvidia-cudnn-cu12), added once per process.
+_IS_WINDOWS = os.name == "nt"
+_dll_lock = threading.Lock()
+_dll_handles: list = []  # os.add_dll_directory handles: a folder leaves the search path when its handle closes
+_cuda_dirs: list[str] | None = None
+# The libraries CTranslate2 4.x loads for Whisper on the GPU (cuBLAS 12, cuDNN 9).
+CUDA_DLLS = ("cublas64_12.dll", "cublasLt64_12.dll", "cudnn64_9.dll")
+
+
+def _nvidia_dll_dirs(roots: list[str] | None = None) -> list[str]:
+    """Every `<root>/nvidia/*/bin` folder holding a DLL, for each site-packages folder on sys.path (or `roots`)."""
+    found, seen = [], set()
+    for root in roots if roots is not None else sys.path:
+        base = Path(root or ".") / "nvidia"
+        if not base.is_dir():
+            continue
+        for folder in sorted(base.glob("*/bin")):
+            key = os.path.normcase(str(folder.resolve()))
+            if key not in seen and folder.is_dir() and any(folder.glob("*.dll")):
+                seen.add(key)
+                found.append(str(folder.resolve()))
+    return found
+
+
+def _add_cuda_dlls(roots: list[str] | None = None) -> list[str]:
+    """On Windows, put the pip NVIDIA DLL folders on the search path (os.add_dll_directory and the front of PATH)
+    before ctranslate2 loads. Runs once per process; later calls return the folders added the first time."""
+    global _cuda_dirs
+    with _dll_lock:
+        if _cuda_dirs is not None:
+            return _cuda_dirs
+        if not _IS_WINDOWS:
+            _cuda_dirs = []
+            return _cuda_dirs
+        folders = _nvidia_dll_dirs(roots)
+        for folder in folders:
+            try:
+                _dll_handles.append(os.add_dll_directory(folder))
+            except OSError as error:
+                log.warning("Could not add %s to the DLL search path (%s).", folder, error)
+        # PATH too: some NVIDIA libraries load their own sub-libraries (cuDNN 9's engine DLLs) by plain name.
+        path = os.environ.get("PATH", "").split(os.pathsep)
+        on_path = {os.path.normcase(p) for p in path if p}
+        new = [f for f in folders if os.path.normcase(f) not in on_path]
+        if new:
+            os.environ["PATH"] = os.pathsep.join(new + path)
+        if folders:
+            log.info("NVIDIA libraries for Whisper: %s", ", ".join(folders))
+        _cuda_dirs = folders
+        return _cuda_dirs
+
+
+def cuda_check() -> dict:
+    """What the GPU path sees (install script, DEPLOYMENT.md): CUDA devices, the compute types CTranslate2 offers on
+    them, whether the configured one is among them, which NVIDIA DLLs load, and the folders added for them."""
+    folders = _add_cuda_dlls()
+    result = {"cuda_devices": 0, "cuda_compute_types": [], "compute_type": settings.whisper_compute_type,
+              "compute_type_ok": False, "dll_folders": folders, "dlls": {}, "error": None}
+    try:
+        # Imported first: it adds its own folder (with the cudnn64_9.dll its wheel bundles) to the search path.
+        import ctranslate2
+
+        result["cuda_devices"] = ctranslate2.get_cuda_device_count()
+        if result["cuda_devices"]:
+            result["cuda_compute_types"] = sorted(ctranslate2.get_supported_compute_types("cuda"))
+    except Exception as error:  # no ctranslate2, no driver
+        result["error"] = str(error)
+    if _IS_WINDOWS:
+        import ctypes
+
+        for name in CUDA_DLLS:
+            try:
+                ctypes.WinDLL(name)
+                result["dlls"][name] = True
+            except OSError:
+                result["dlls"][name] = False
+    result["compute_type_ok"] = settings.whisper_compute_type in result["cuda_compute_types"]
+    return result
+
+
 def _engine_installed() -> bool:
+    _add_cuda_dlls()
     try:
         import faster_whisper  # noqa: F401
     except ImportError:
@@ -59,6 +148,7 @@ def _engine_installed() -> bool:
 
 def _pick_device() -> str:
     """'cuda' when settings ask for it, or 'auto' and CTranslate2 sees an NVIDIA GPU; otherwise 'cpu'."""
+    _add_cuda_dlls()
     if settings.whisper_device != "auto":
         return settings.whisper_device
     try:
@@ -74,6 +164,7 @@ def _open(name: str):
     global _device
     if name in _models:
         return _models[name]
+    _add_cuda_dlls()
     from faster_whisper import WhisperModel
 
     device = _device or _pick_device()

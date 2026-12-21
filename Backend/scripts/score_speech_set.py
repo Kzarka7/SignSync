@@ -107,6 +107,8 @@ def whisper_rows(folder: Path, clips: list[dict], models: list[str], hints: list
     for name in models:
         with speech._lock:
             model = speech._open(name)
+        # Plan E1: the GPU run on the deployment PC must show cuda here, or its times are CPU times.
+        print(f"Whisper {name} loaded on {speech._device} ({speech.settings.whisper_compute_type})")
         for hint in hints:
             speech.settings.whisper_vocabulary_hint = hint == "on"
             engine = f"whisper-{name}" + ("" if len(hints) == 1 else f"-hint-{hint}")

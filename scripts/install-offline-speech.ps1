@@ -2,11 +2,19 @@
 # Installs faster-whisper into the Python the backend runs with (SignSync\.venv-gru, else Backend\.venv; or -Python) and downloads one Whisper model to the Hugging Face cache.
 # Run once while online. Afterwards the SignSync server transcribes speech with no internet.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1            # base (~145 MB)
-#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Model small  # better Filipino (~480 MB)
+#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1                 # base (~145 MB)
+#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Model small    # better Filipino (~480 MB)
+#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Model medium   # final pass to try on a GPU (~1.5 GB)
+#   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Cuda -Model small  # NVIDIA GPU (plan E1)
 #
-# The backend uses the most accurate model downloaded (small, then base). Restart the backend after installing.
-param([ValidateSet('base', 'small')][string]$Model = 'base', [string]$Python = '')
+# The backend uses the most accurate model downloaded (small, then base) for the final pass; medium only with
+# SIGNSYNC_WHISPER_FINAL_MODEL=medium. Restart the backend after installing.
+#
+# -Cuda (plan E1, deployment PC): also pip-installs NVIDIA cuBLAS 12 and cuDNN 9 (~1 GB) into the same Python, so
+# Whisper runs on the GPU without the CUDA Toolkit (Backend\app\speech.py finds them). Needs an NVIDIA driver with
+# CUDA 12 support. Ends with the backend's cuda_check(): cuda_devices should be 1 or more and every dll true.
+# Steps: DEPLOYMENT.md, "Whisper on the GPU (deployment PC)".
+param([ValidateSet('base', 'small', 'medium')][string]$Model = 'base', [string]$Python = '', [switch]$Cuda)
 $ErrorActionPreference = 'Stop'
 $backend = Join-Path $PSScriptRoot '..\Backend'
 $python = $Python
@@ -18,6 +26,19 @@ if (-not $python -or -not (Test-Path $python)) { throw 'No backend Python found;
 Write-Host "Using $python"
 & $python -m pip install -r (Join-Path $backend 'requirements-speech.txt')
 if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
+if ($Cuda) {
+  # CTranslate2 4.x (faster-whisper's engine) is built for CUDA 12 and cuDNN 9.
+  & $python -m pip install 'nvidia-cublas-cu12' 'nvidia-cudnn-cu12>=9,<10'
+  if ($LASTEXITCODE -ne 0) { throw 'pip install of the NVIDIA libraries failed' }
+}
 & $python -c "from faster_whisper import download_model; print(download_model('$Model'))"
 if ($LASTEXITCODE -ne 0) { throw 'Model download failed' }
+if ($Cuda) {
+  Write-Host 'GPU check (Backend\app\speech.py cuda_check):'
+  Push-Location $backend
+  try {
+    & $python -c "import json; from app import speech; print(json.dumps(speech.cuda_check(), indent=2))"
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'The GPU check could not run; see the error above.' }
+  } finally { Pop-Location }
+}
 Write-Host "Offline speech ready (model: $Model). Restart the SignSync backend."
