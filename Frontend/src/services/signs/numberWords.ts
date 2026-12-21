@@ -91,11 +91,11 @@ function partOf(word: string, previous: string | undefined): Part | undefined {
   return undefined
 }
 
-// Whether a hyphenated word is made only of number words ("forty-two", "labing-isa", "ika-15", "ika-labinlima"),
+// Whether a hyphenated word is made only of number words ("forty-two", "labing-isa", "ika-15", "ika-labinlima", "alas-3"),
 // so that it can be split into its parts first.
 export function isNumberCompound(word: string): boolean {
   const parts = word.split('-').filter(Boolean)
-  return parts.length > 1 && parts.every((part, i) => /^\d+$/.test(part) || (part === 'ika' && i === 0)
+  return parts.length > 1 && parts.every((part, i) => /^\d+$/.test(part) || ((part === 'ika' || part === 'alas') && i === 0)
     || FILIPINO_TEEN_PREFIX.has(part) || partOf(part, undefined) !== undefined)
 }
 
@@ -119,6 +119,9 @@ export function readNumberWords(words: readonly string[]): NumberSpan[] {
         continue
       }
     }
+    // "15th", "1st": digits with an ordinal ending.
+    const digitOrdinal = /^(\d+)(?:st|nd|rd|th)$/.exec(words[i])
+    if (digitOrdinal) { spans.push({ start: i, end: i + 1, numbers: [digitOrdinal[1]] }); i++; continue }
     // "ika" on its own, from "ika-15" or "ika-labinlima": the ordinal prefix of the number after it.
     if (words[i] === 'ika' && i + 1 < words.length) {
       if (/^\d+$/.test(words[i + 1])) { spans.push({ start: i, end: i + 2, numbers: [words[i + 1]] }); i += 2; continue }

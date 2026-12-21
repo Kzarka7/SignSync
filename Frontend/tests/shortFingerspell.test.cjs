@@ -12,7 +12,7 @@ const glosses = text => plain(textToGlosses(text).map(t => t.kind === 'sign' ? t
 
 test('short words with no sign are fingerspelled, up to 4 letters', () => {
   assert.deepEqual(glosses('Take the bus or a taxi'), ['~take', 'fs-BUS', '~or', 'fs-TAXI'])
-  assert.deepEqual(glosses('Did you pay the fee?'), ['IX-2', 'fs-PAY', 'fs-FEE'])
+  assert.deepEqual(glosses('Did you book the bus?'), ['IX-2', 'fs-BOOK', 'fs-BUS'])
 })
 
 test('acronyms in capitals are fingerspelled up to 5 letters', () => {
@@ -31,18 +31,18 @@ test('names are still fingerspelled at any length', () => {
 })
 
 test('a saved reply records short words as fingerspelled, not unsigned (plan F3 fields)', () => {
-  assert.deepEqual(plain(avatarRecord('Pay the fee at the registrar')), { avatarGlosses: ['fs-PAY', 'fs-FEE'], unsignedWords: ['registrar'] })
+  assert.deepEqual(plain(avatarRecord('Book the bus at the registrar')), { avatarGlosses: ['fs-BOOK', 'fs-BUS'], unsignedWords: ['registrar'] })
 })
 
 test('the report counts unsigned and fingerspelled words in staff replies only, by count', () => {
   const sessions = [
-    { id: 's1', messages: [{ source: 'speech', text: 'Pay the fee at the registrar' }, { source: 'sign', text: 'Registrar.' }] },
+    { id: 's1', messages: [{ source: 'speech', text: 'Book the bus at the registrar' }, { source: 'sign', text: 'Registrar.' }] },
     { id: 's2', messages: [{ source: 'phrase', text: 'Go to the registrar' }, { source: 'speech', text: '' }] },
   ]
   const summary = summarize(sessions, textToGlosses)
   assert.equal(summary.replies, 2)
   assert.deepEqual(summary.unsigned[0], { word: 'registrar', count: 2, sessions: 2 })
-  assert.deepEqual(summary.fingerspelled.map(row => row.word), ['fee', 'pay'])
+  assert.deepEqual(summary.fingerspelled.map(row => row.word), ['book', 'bus'])
 })
 
 test('a name opening a sentence is fingerspelled when a name follows it', () => {

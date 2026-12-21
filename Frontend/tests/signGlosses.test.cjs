@@ -62,9 +62,9 @@ test('numbers, times, dates and money give number signs, digit by digit above te
   assert.equal(show("Come at 3 o'clock."), 'COME THREE', "o'clock is dropped: the number carries the time")
   assert.equal(show('See you tomorrow at 9.'), 'TOMORROW [SEE] IX-2 NINE')
   assert.equal(show('Go to room 204.'), 'GO ROOM TWO [O] FOUR')
-  assert.equal(show('It costs ₱50.'), '[it] [costs] FIVE [O] MONEY')
-  assert.equal(show('It costs 1,500 pesos.'), '[it] [costs] ONE FIVE [O] [O] MONEY')
-  assert.equal(show('Magbayad ka ng 20 piso.'), '[magbayad] IX-2 TWO [O] MONEY')
+  assert.equal(show('It costs ₱50.'), '[it] FIVE [O] MONEY', 'one MONEY for the price, not one for "costs" as well')
+  assert.equal(show('It costs 1,500 pesos.'), '[it] ONE FIVE [O] [O] MONEY')
+  assert.equal(show('Magbayad ka ng 20 piso.'), 'IX-2 TWO [O] MONEY')
   assert.equal(show('The class is at 10:30.'), '[class] TEN THREE [O]')
   assert.equal(show('Today is December 19.'), 'TODAY [DECEMBER] ONE NINE')
   assert.equal(show('I want 10.'), 'IX-1 WANT TEN', 'one to ten keep their own signs')
@@ -81,7 +81,7 @@ test('numbers written as words read as digits, in English and Filipino (plan E4 
   assert.equal(show("Come back at three o'clock on the fifteenth."), 'COME [BACK] THREE ONE FIVE')
   assert.equal(show('Nasa ikalawang palapag po ang opisina ng registrar.'), '[nasa] TWO [palapag] [opisina] [registrar]')
   assert.equal(show('Magsisimula ang klase bukas ng alas siyete y medya.'), 'TOMORROW [magsisimula] [klase] SEVEN THREE [O]')
-  assert.equal(show('Hanapin ninyo si Ginoong Reyes sa silid labindalawa.'), '[hanapin] IX-2pl [GINOONG] [REYES] [silid] ONE TWO')
+  assert.equal(show('Hanapin ninyo si Ginoong Reyes sa silid labindalawa.'), '[hanapin] IX-2pl [GINOONG] [REYES] ROOM ONE TWO')
   assert.equal(show("Ang numero ninyo ay apatnapu't dalawa."), 'POSS-2pl NUMBER FOUR TWO')
   assert.equal(show('Bumalik po kayo ng alas tres sa ika-labinlima.'), '[bumalik] IX-2pl THREE ONE FIVE')
   // Composition: hundreds with "and"/"at", hyphens, ordinals after tens, teens with a separate "labing".
@@ -100,6 +100,31 @@ test('numbers written as words read as digits, in English and Filipino (plan E4 
   assert.equal(show('ikaw'), 'IX-2')
   assert.equal(show('dalawang beses sa isang araw'), 'TWO [beses] ONE DAY')
   assert.equal(show('I have ten friends.'), 'IX-1 HAVE TEN FRIEND')
+})
+
+test('common reply words use a sign the avatar already has (plan E4 follow-up)', () => {
+  assert.equal(show('Can you repeat that?'), 'CAN IX-2 AGAIN [that]')
+  assert.equal(show('How can I assist you?'), 'CAN IX-1 HELP IX-2 HOW')
+  assert.equal(show('Ano ang maitutulong ko?'), 'IX-1 HELP WHAT')
+  assert.equal(show('Inumin ang gamot.'), 'DRINK [gamot]')
+  assert.equal(show('Please be quick.'), 'FAST PLEASE')
+  assert.equal(show('That is a mistake.'), '[that] WRONG')
+  assert.equal(show('One moment please.'), 'WAIT PLEASE', '"one moment" is WAIT, not ONE WAIT')
+  assert.equal(show('Teka lang.'), 'WAIT')
+  assert.equal(show('You can leave now.'), 'TODAY IX-2 CAN GO')
+  assert.equal(show('Do you have food?'), 'IX-2 HAVE EAT')
+  assert.equal(show('Magbayad sa cashier.'), 'MONEY [cashier]')
+  assert.equal(show('How much is the fee?'), '[MUCH] MONEY HOW')
+  assert.equal(show('Where is the pain?'), 'SICK WHERE')
+  assert.equal(show('It is under the table.'), '[it] DOWN [table]')
+  assert.equal(show('Take it twice a day.'), '[take] [it] TWO DAY')
+  // Number gaps seen in saved replies: digits with an ordinal ending, and "alas-3".
+  assert.equal(show('Come back on the 15th.'), 'COME [BACK] ONE FIVE')
+  assert.equal(show('Bumalik ng alas-3.'), '[bumalik] THREE')
+  assert.equal(show('Sa silid 12.'), 'ROOM ONE TWO')
+  // Unchanged: LEFT stays the direction sign; 2 stays TWO.
+  assert.equal(show('Go left.'), 'GO LEFT')
+  assert.equal(show('I have 2 friends.'), 'IX-1 HAVE TWO FRIEND')
 })
 
 test('a saved reply records the avatar signs in order, fingerspelled names as fs-NAME, and words with no sign (plan F3)', () => {

@@ -50,8 +50,7 @@ const SYNONYMS: Record<string, string[]> = {
   GRANDFATHER: ['grandpa', 'lolo'],
   HARD_OF_HEARING: ['hard of hearing'],
   WAVE_GREETING: ['wave'],
-  SICK: ['ill', 'sakit'],
-  HELP: ['tulong', 'tulungan'],
+  HELP: ['tulong', 'tulungan', 'maitutulong', 'assist', 'assistance'],
   HAVE: ['may'],
   LEARN: ['aral', 'study', 'tuto'],
   STAY: ['nanatili', 'nananatili', 'mananatili', 'tira'],
@@ -61,7 +60,7 @@ const SYNONYMS: Record<string, string[]> = {
   WHAT: ['ano'],
   WATER: ['tubig'],
   SIGN: ['sign language', 'fsl', 'filipino sign language', 'wikang senyas'],
-  ROOM: ['kwarto', 'kuwarto'],
+  ROOM: ['kwarto', 'kuwarto', 'silid'],
   PERSON: ['people'],
   'IX-1': ['i', 'me', 'ako', 'akin'],
   'IX-2': ['you', 'ikaw', 'ka'],
@@ -75,10 +74,25 @@ const SYNONYMS: Record<string, string[]> = {
   'POSS-1pl': ['our', 'ours', 'natin', 'namin'],
   'POSS-2pl': ['ninyo', 'inyo'],
   'POSS-3pl': ['their', 'theirs', 'nila'],
-  ONE: ['1'], TWO: ['2'], THREE: ['3'], FOUR: ['4'], FIVE: ['5'],
+  ONE: ['1'], THREE: ['3'], FOUR: ['4'], FIVE: ['5'],
   SIX: ['6'], SEVEN: ['7'], EIGHT: ['8'], NINE: ['9'], TEN: ['10'],
   // "₱50" is rewritten to "50 pesos" first (numbersAsWords); there is no PESO sign.
-  MONEY: ['peso', 'pesos', 'piso', 'php'],
+  MONEY: ['peso', 'pesos', 'piso', 'php', 'pay', 'fee', 'fees', 'cost', 'bayad', 'magbayad'],
+  // Plan E4 follow-up (2026-12-21): common reply words given a sign the avatar already has. Each either means the
+  // same, or its Filipino word already gave that sign (masakit -> SICK, ibaba -> DOWN, ngayon -> TODAY,
+  // pagkain -> EAT, "dalawang beses" -> TWO). "1 moment": "one" is read as 1 before phrases are matched.
+  AGAIN: ['repeat'],
+  DRINK: ['inumin'],
+  FAST: ['quick', 'quickly', 'hurry', 'bilisan'],
+  WRONG: ['mistake', 'incorrect'],
+  WAIT: ['moment', '1 moment', 'hold on', 'sandali', 'teka'],
+  GO: ['leave', 'umalis', 'alis'],
+  EAT: ['food'],
+  SICK: ['ill', 'sakit', 'hurt', 'hurts', 'pain', 'fever', 'lagnat', 'headache'],
+  DOWN: ['under', 'below'],
+  UP: ['above'],
+  TODAY: ['now', 'right now'],
+  TWO: ['2', 'twice'],
 }
 
 // Numbers above ten have no sign of their own: they are signed digit by digit ("room 204" -> TWO O FOUR).
@@ -276,7 +290,10 @@ function clauseToGlosses(words: Word[]): GlossToken[] {
     tokens.push({ kind: 'sign', label, source })
     afterName = label === 'NAME'
   }
-  return fslOrder(tokens, negPending || clauseNegated)
+  // "It costs ₱50" / "magbayad ng 20 piso": the price already signs MONEY, so the pay word's MONEY goes.
+  const money = tokens.filter(t => t.kind === 'sign' && t.label === 'MONEY')
+  const kept = money.length > 1 ? tokens.filter(t => !money.slice(0, -1).includes(t)) : tokens
+  return fslOrder(kept, negPending || clauseNegated)
 }
 
 function fslOrder(tokens: GlossToken[], negated: boolean): GlossToken[] {
