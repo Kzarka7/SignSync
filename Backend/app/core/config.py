@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     # turns off the daily backup at start-up.
     backup_dir: str | None = None
     auto_backup: bool = True
+    # Load this sign model in the background at start-up, so the first Live sign doesn't wait for it
+    # (SIGNSYNC_WARMUP_MODEL; empty = off). Must match LIVE_JOINT_MODEL in liveRecognitionPolicy.ts.
+    warmup_model: str = "lab-joint-v3-all"
     # Matches VITE_API_BASE_URL / VITE_WS_URL in the frontend's .env.example.
     cors_origins: list[str] = [
         "http://localhost:5173",
