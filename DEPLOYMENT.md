@@ -136,4 +136,53 @@ The fps and end-of-sign targets come from the plan (C5, C7). The hand-model and 
 
 Under about 15 fps for a few seconds, Live shows "Camera is slow: plug in the laptop or close other apps." (plan C6).
 
-The Whisper final pass is not timed in the exports yet; it is measured with plan E1, which waits on the speech test set (A2).
+The Whisper final pass is not timed in the Live exports; it is measured with the A2 rerun in the next section (plan E1).
+
+## Whisper on the GPU (deployment PC)
+
+Whisper is the offline speech-to-text engine: Live uses it when Whisper is turned on in Settings or there is no internet. The browser engine stays the default (plan E1). On this laptop's CPU, Whisper small takes about 10 s per phrase. On the GTX 1050 Ti it should be several times faster, which is what decides whether `small` or `medium` reads the final pass. Plan step E1 in [[2026-12-17 Live Function Improvement Plan]], check 12 on [[2026-12-21 Camera Check Sheet]].
+
+The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) with `int8` precision, which the GTX 1050 Ti supports. What it lacks are two NVIDIA libraries: cuBLAS 12 and cuDNN 9. The install script adds them with pip, into the backend's Python. The CUDA Toolkit is not needed.
+
+1. **Driver.** Install a current NVIDIA driver for the GTX 1050 Ti (GeForce Game Ready or Studio, from nvidia.com or GeForce Experience). It must support CUDA 12: in PowerShell, `nvidia-smi` shows **CUDA Version: 12.x** or higher in its top right corner.
+2. **Libraries and models.** While online, from the SignSync folder:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Cuda -Model small
+   ```
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Cuda -Model medium
+   ```
+
+   The first run downloads about 1 GB of NVIDIA libraries plus the small model; the second adds the medium model (about 1.5 GB). Each run ends with a GPU check. It should show `"cuda_devices": 1`, `"compute_type_ok": true`, and every entry under `"dlls"` as `true`. The check alone, at any time, from the `Backend` folder:
+
+   ```powershell
+   ..\.venv-gru\Scripts\python.exe -c "import json; from app import speech; print(json.dumps(speech.cuda_check(), indent=2))"
+   ```
+
+   - `cuda_devices` 0: the driver is missing or too old (step 1).
+   - A `dlls` entry `false`: run the script with `-Cuda` again.
+3. **Restart the backend** (Ctrl+C, then `npm start`). Open `http://127.0.0.1:8000/api/speech/status`. It should show `"device": "cuda"`. If it shows `cpu`, the backend log has a line "Whisper could not use the GPU (…)" with the reason.
+4. **A2 rerun.** Copy the A2 clips folder (`Downloads/Recognition Tests/2026-12-19/SPEECH/A2_ready`) to the PC, then from the `Backend` folder:
+
+   ```powershell
+   ..\.venv-gru\Scripts\python.exe -m scripts.score_speech_set --folder "<A2_ready folder>" --models small,medium --hint on --browser "<A2_ready folder>\browser.json" --out "<A2_ready folder>\a2_gpu.json"
+   ```
+
+   Each model prints `Whisper <model> loaded on cuda` first; `cpu` there means its times are CPU times. The table gives the error rate and the wait after speech per model and language. Put the final pass's median wait in the **Whisper final pass ms** row above.
+5. **Try medium for the final pass.** If medium is clearly better and its wait is acceptable, start SignSync with it:
+
+   ```powershell
+   $env:SIGNSYNC_WHISPER_FINAL_MODEL = 'medium'; npm start
+   ```
+
+   Without the setting, the final pass uses small (the most accurate model the backend picks by itself), and the live words use base.
+
+**If transcription fails on the GPU** (errors in Live's Whisper replies or the backend log), go back to the CPU, which works as before:
+
+```powershell
+$env:SIGNSYNC_WHISPER_DEVICE = 'cpu'; npm start
+```
+
+Not yet tried on the PC. This laptop has no NVIDIA card, so the GPU path is untested. It is also unconfirmed that CTranslate2's CUDA build covers the GTX 1050 Ti's older (Pascal) chip. Step 3, and the `cuda` line in step 4, are the real test.

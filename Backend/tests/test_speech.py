@@ -5,7 +5,9 @@ faster-whisper itself is optional and not needed for these tests.
 """
 
 import asyncio
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -144,6 +146,60 @@ class SpeechTests(unittest.TestCase):
         with mock.patch.object(speech.settings, "whisper_model", "base"):
             speech.transcribe(b"audio", "fil", words=["salamat"])
         self.assertIsNone(model.calls[0]["initial_prompt"])
+
+
+class CudaDllTests(unittest.TestCase):
+    """Plan E1: the pip NVIDIA library folders go on the DLL search path once, before ctranslate2 loads."""
+
+    def setUp(self):
+        self.saved = (speech._cuda_dirs, list(speech._dll_handles))
+        speech._cuda_dirs = None
+        self.root = tempfile.TemporaryDirectory()
+        nvidia = Path(self.root.name) / "nvidia"
+        for package, dll in (("cublas", "cublas64_12.dll"), ("cudnn", "cudnn64_9.dll"), ("nccl", None)):
+            folder = nvidia / package / "bin"
+            folder.mkdir(parents=True)
+            if dll:
+                (folder / dll).write_bytes(b"")
+        (nvidia / "cuda_runtime").mkdir()  # no bin folder: skipped
+
+    def tearDown(self):
+        speech._cuda_dirs, speech._dll_handles[:] = self.saved
+        self.root.cleanup()
+
+    def test_folders_are_added_once_and_put_first_on_path(self):
+        added = mock.Mock(side_effect=lambda folder: f"handle:{folder}")
+        with mock.patch.object(speech, "_IS_WINDOWS", True), \
+                mock.patch.object(speech.os, "add_dll_directory", added, create=True), \
+                mock.patch.dict(speech.os.environ, {"PATH": "C:\\Windows"}):
+            folders = speech._add_cuda_dlls([self.root.name, "C:/no/such/site-packages"])
+            names = [Path(f).parent.name for f in folders]
+            self.assertEqual(names, ["cublas", "cudnn"], "only nvidia/*/bin folders that hold a DLL")
+            self.assertEqual(speech.os.environ["PATH"].split(speech.os.pathsep), [*folders, "C:\\Windows"])
+            self.assertEqual(speech._add_cuda_dlls([self.root.name]), folders)
+            self.assertEqual(added.call_count, 2, "a second call adds nothing")
+            self.assertEqual(speech.os.environ["PATH"].count(folders[0]), 1)
+        self.assertEqual(speech._dll_handles[-2:], [f"handle:{f}" for f in folders], "handles kept open")
+
+    def test_nothing_is_added_off_windows(self):
+        added = mock.Mock()
+        with mock.patch.object(speech, "_IS_WINDOWS", False), \
+                mock.patch.object(speech.os, "add_dll_directory", added, create=True):
+            self.assertEqual(speech._add_cuda_dlls([self.root.name]), [])
+        added.assert_not_called()
+
+    def test_cuda_check_reports_devices_types_and_folders(self):
+        fake = SimpleNamespace(get_cuda_device_count=lambda: 1,
+                               get_supported_compute_types=lambda device: {"float32", "int8", "int8_float32"})
+        with mock.patch.object(speech, "_IS_WINDOWS", False), \
+                mock.patch.dict("sys.modules", {"ctranslate2": fake}), \
+                mock.patch.object(speech.settings, "whisper_compute_type", "int8"):
+            check = speech.cuda_check()
+        self.assertEqual(check["cuda_devices"], 1)
+        self.assertEqual(check["cuda_compute_types"], ["float32", "int8", "int8_float32"])
+        self.assertTrue(check["compute_type_ok"])
+        self.assertEqual(check["dll_folders"], [])
+        self.assertIsNone(check["error"])
 
 
 if __name__ == "__main__":
