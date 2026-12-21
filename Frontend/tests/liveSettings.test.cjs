@@ -147,10 +147,21 @@ test('session setup: the name is required, Begin waits for it, and the field say
   // Plan F1: the Devices card shows a Server row and, when it is offline, the fix and Check again.
   const Devices = load(path.resolve('src/components/session-setup/DeviceReadinessCard.tsx')).default
   const readiness = { camera: 'ready', microphone: 'ready', speaker: 'idle', problem: null, testSpeaker() {}, recheckDevices() {} }
-  const devices = server => renderToStaticMarkup(React.createElement(Devices, { readiness, server, onRecheckServer() {} }))
+  const ready = { state: 'ready' }
+  const checks = { model: ready, speech: ready, voice: ready, recheck() {} }
+  const devices = (server, extra = {}) => renderToStaticMarkup(React.createElement(Devices, { readiness, server, onRecheckServer() {}, checks: { ...checks, ...extra } }))
   assert.match(devices('online'), /Server/)
   assert.doesNotMatch(devices('online'), /role="alert"/)
   assert.match(devices('offline'), /SignSync server is not answering[\s\S]*Check again/)
+  // Plan F1: the sign model, speech to text and the voice rows; a warning shows its advice and does not block.
+  assert.match(devices('online'), /Sign model[\s\S]*Speech to text[\s\S]*Voice/)
+  const voice = devices('online', { voice: { state: 'warning', advice: 'No {language} voice is installed. Add one in Windows Settings › Time & language › Speech, or choose the other language.', vars: { language: 'Filipino' } } })
+  assert.match(voice, /Needs attention/)
+  assert.match(voice, /No Filipino voice is installed/)
+  const speech = devices('online', { speech: { state: 'warning', advice: 'Speech to text is not available. See Live settings › Speech recognition.', detail: 'The SignSync server is not running.' } })
+  assert.match(speech, /Speech recognition\. The SignSync server is not running\./)
+  assert.match(card({ block: null, warning: true }), /some checks need attention/)
+  assert.doesNotMatch(card({ block: null, warning: true }), /disabled=""/)
 })
 
 test('diagnostic log: the export button shows with Developer mode rows and a handler (plan E1)', () => {

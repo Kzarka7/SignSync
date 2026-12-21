@@ -8,6 +8,8 @@ import type { BeginBlock } from './beginBlock'
 interface SessionReadyCardProps {
   // Why Begin is held back (camera or server missing, a check running, no name), or null.
   block: BeginBlock
+  // A check on Devices needs attention (plan F1): Begin still works, and says so.
+  warning?: boolean
   onBegin: () => void
 }
 
@@ -20,7 +22,7 @@ const REASONS: Record<Exclude<BeginBlock, null>, string> = {
 }
 
 // The page's one main action, last in the order (as in the first version of the app).
-export default function SessionReadyCard({ block, onBegin }: SessionReadyCardProps) {
+export default function SessionReadyCard({ block, warning = false, onBegin }: SessionReadyCardProps) {
   return (
     <Card className="tint-card p-4 sm:p-5">
       <div className="flex items-center gap-3">
@@ -30,7 +32,9 @@ export default function SessionReadyCard({ block, onBegin }: SessionReadyCardPro
       <p className="text-base leading-relaxed text-text-2" aria-live="polite">
         {block
           ? t(REASONS[block])
-          : t("In the conversation, turn on the camera, then press Start recognition when the signer is ready.")}
+          : warning
+            ? t("You can begin, but some checks need attention. See Devices above.")
+            : t("In the conversation, turn on the camera, then press Start recognition when the signer is ready.")}
       </p>
         </div>
       </div>
