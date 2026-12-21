@@ -1,10 +1,12 @@
-import { Volume2, Video, Mic, Server, RotateCcw, type LucideIcon } from 'lucide-react'
+import { Volume2, Video, Mic, Server, RotateCcw, Hand, Captions, Speech, type LucideIcon } from 'lucide-react'
 import Card from '../shared/Card'
 import StepCircle from './StepCircle'
 import Button from '../shared/Button'
 import Badge from '../shared/Badge'
 import type { DeviceProblem, DeviceReadiness } from '../../hooks/useDeviceReadiness'
 import type { BackendHealth } from '../../hooks/useBackendHealth'
+import type { PreflightChecks } from '../../hooks/usePreflightChecks'
+import type { PreflightCheck } from '../../services/sessionPreflight'
 import { t } from '../../i18n'
 
 interface DeviceReadinessCardProps {
@@ -12,6 +14,8 @@ interface DeviceReadinessCardProps {
   // The recognition server (FastAPI /health), polled every 10 s; plan F1 blocks Begin while it is offline.
   server: BackendHealth
   onRecheckServer: () => void
+  // Plan F1: the sign model, speech to text and the voice. They warn but do not block Begin.
+  checks: PreflightChecks
 }
 
 // The server's states in the device rows' words.
@@ -24,6 +28,7 @@ const STATES: Record<string, { label: string; tone: 'ok' | 'med' | 'bad' | 'neut
   checking: { label: 'Checking…', tone: 'med', dot: 'bg-amber' },
   warning: { label: 'Limited', tone: 'med', dot: 'bg-amber' },
   error: { label: 'Not working', tone: 'bad', dot: 'bg-danger' },
+  attention: { label: 'Needs attention', tone: 'med', dot: 'bg-amber' },
   idle: { label: 'Not tested', tone: 'neutral', dot: 'bg-text-2' },
 }
 
@@ -50,7 +55,16 @@ function DeviceRow({ icon: Icon, name, state }: { icon: LucideIcon; name: string
   )
 }
 
-export default function DeviceReadinessCard({ readiness, server, onRecheckServer }: DeviceReadinessCardProps) {
+// A preflight check in the device rows' words: a warning needs attention but does not block.
+const rowState = (check: PreflightCheck) => check.state === 'warning' ? 'attention' : check.state
+
+function adviceText(check: PreflightCheck) {
+  const text = t(check.advice ?? '', check.vars)
+  return check.detail ? `${text} ${check.detail}` : text
+}
+
+export default function DeviceReadinessCard({ readiness, server, onRecheckServer, checks }: DeviceReadinessCardProps) {
+  const warnings = [checks.model, checks.speech, checks.voice].filter(check => check.state === 'warning' && check.advice)
   const blocked = readiness.camera === 'error' || readiness.microphone === 'error'
   return (
     <Card className="tint-card p-4 sm:p-5">
@@ -66,6 +80,9 @@ export default function DeviceReadinessCard({ readiness, server, onRecheckServer
         <DeviceRow icon={Mic} name="Microphone" state={readiness.microphone} />
         <DeviceRow icon={Volume2} name="Speaker" state={readiness.speaker} />
         <DeviceRow icon={Server} name="Server" state={SERVER_STATE[server]} />
+        <DeviceRow icon={Hand} name="Sign model" state={rowState(checks.model)} />
+        <DeviceRow icon={Captions} name="Speech to text" state={rowState(checks.speech)} />
+        <DeviceRow icon={Speech} name="Voice" state={rowState(checks.voice)} />
       </div>
       {blocked && (
         <div role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-light px-3 py-3 text-base text-ink">
@@ -81,6 +98,16 @@ export default function DeviceReadinessCard({ readiness, server, onRecheckServer
         <div role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-light px-3 py-3 text-base text-ink">
           <p>{t("The SignSync server is not answering. Start the backend on this PC (or check the server address), then press Check again. SignSync also checks again by itself every 10 seconds.")}</p>
           <Button size="md" className="mt-3" onClick={onRecheckServer}>
+            <RotateCcw size={18} aria-hidden="true" />{t("Check again")}
+          </Button>
+        </div>
+      )}
+      {warnings.length > 0 && (
+        <div className="mt-3 rounded-lg border border-amber/50 bg-amber-light px-3 py-3 text-base text-ink">
+          <ul className="flex list-none flex-col gap-2">
+            {warnings.map((check, index) => <li key={index}>{adviceText(check)}</li>)}
+          </ul>
+          <Button size="md" className="mt-3" onClick={checks.recheck}>
             <RotateCcw size={18} aria-hidden="true" />{t("Check again")}
           </Button>
         </div>

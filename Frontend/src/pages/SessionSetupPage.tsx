@@ -10,6 +10,8 @@ import SessionReadyCard from '../components/session-setup/SessionReadyCard'
 import CameraCheckCard from '../components/session-setup/CameraCheckCard'
 import { useDeviceReadiness } from '../hooks/useDeviceReadiness'
 import { useBackendHealth } from '../hooks/useBackendHealth'
+import { usePreflightChecks } from '../hooks/usePreflightChecks'
+import { anyWarning } from '../services/sessionPreflight'
 import { beginBlockOf } from '../components/session-setup/beginBlock'
 import { useSessionSetupStore } from '../store/sessionSetupStore'
 import { useSessionStore } from '../store/sessionStore'
@@ -27,6 +29,8 @@ export default function SessionSetupPage() {
   const startSession = useSessionStore((s) => s.startSession)
 
   const backend = useBackendHealth()
+  // Plan F1: the sign model, speech to text and the voice warn on Devices but never block Begin.
+  const checks = usePreflightChecks(backend.health)
 
   // The session needs a name before it can begin (owner, 2026-12-15); spaces alone are not a name.
   const nameMissing = sessionName.trim() === ''
@@ -70,8 +74,8 @@ export default function SessionSetupPage() {
 
         <aside className="flex min-w-0 flex-col gap-4" aria-label={t("Devices and start")}>
           {/* Order of the first version: 1 name, 2 camera check, 3 devices, 4 begin. */}
-          <DeviceReadinessCard readiness={readiness} server={backend.health} onRecheckServer={backend.recheck} />
-          <SessionReadyCard block={block} onBegin={handleBegin} />
+          <DeviceReadinessCard readiness={readiness} server={backend.health} onRecheckServer={backend.recheck} checks={checks} />
+          <SessionReadyCard block={block} warning={anyWarning([checks.model, checks.speech, checks.voice])} onBegin={handleBegin} />
         </aside>
       </div>
     </Page>
