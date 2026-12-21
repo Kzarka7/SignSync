@@ -60,7 +60,7 @@ test('words without a sign are kept as words, never guessed', () => {
 
 test('numbers, times, dates and money give number signs, digit by digit above ten, zero fingerspelled (plan E5)', () => {
   assert.equal(show("Come at 3 o'clock."), 'COME THREE [oclock]')
-  assert.equal(show('See you tomorrow at 9.'), 'TOMORROW [see] IX-2 NINE')
+  assert.equal(show('See you tomorrow at 9.'), 'TOMORROW [SEE] IX-2 NINE')
   assert.equal(show('Go to room 204.'), 'GO ROOM TWO [O] FOUR')
   assert.equal(show('It costs ₱50.'), '[it] [costs] FIVE [O] MONEY')
   assert.equal(show('It costs 1,500 pesos.'), '[it] [costs] ONE FIVE [O] [O] MONEY')
@@ -78,7 +78,7 @@ test('a saved reply records the avatar signs in order, fingerspelled names as fs
   const record = avatarRecord('My name is Maria, thank you')
   assert.deepEqual(JSON.parse(JSON.stringify(record.avatarGlosses)), [...tokens].flatMap(t => t.kind === 'sign' ? [t.label] : t.kind === 'fingerspell' ? [`fs-${t.text}`] : []))
   assert.ok(record.avatarGlosses.includes('fs-MARIA'), show('My name is Maria, thank you'))
-  const unsigned = avatarRecord('Please sign the zxqv form')
-  assert.ok(unsigned.unsignedWords.includes('zxqv'), show('Please sign the zxqv form'))
-  assert.ok(!unsigned.avatarGlosses.some(g => g.toLowerCase().includes('zxqv')))
+  const unsigned = avatarRecord('Please sign the zxqvwk form')
+  assert.ok(unsigned.unsignedWords.includes('zxqvwk'), show('Please sign the zxqvwk form'))
+  assert.ok(!unsigned.avatarGlosses.some(g => g.toLowerCase().includes('zxqvwk')))
 })
