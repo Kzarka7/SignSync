@@ -2,7 +2,7 @@
 //
 //   node --max-old-space-size=8192 scripts/scoreRecognition.cjs <manifest.json> [--root <folder>] [--settings 90/50]
 //        [--boards deployed,heldout] [--cache cache.json] [--out report.json] [--markdown report.md] [--endpoint ws://...]
-//        [--options '{"poss3Check":false}']
+//        [--options '{"poss3Check":false}'] [--mirror]
 //
 // Every run in the manifest is replayed through the CURRENT recognizer code (createDiagnosticSession, Live's joint v3
 // All session options), with readings from:
@@ -28,6 +28,7 @@ const load = require('./loadTypeScript.cjs')
 const root = path.resolve(__dirname, '..')
 const { JOINT_V3_MODES } = load(path.join(root, 'src/services/landmarks/jointV2Gates.ts'))
 const { DEFAULT_RECOGNITION_SETTINGS } = load(path.join(root, 'src/services/recognitionSettings.ts'))
+const { mirrorFeatures } = load(path.join(root, 'src/services/landmarks/mirrorSample.ts'))
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 // The order the owner signs the IX/POSS drill in (singular, then plural).
@@ -43,7 +44,7 @@ const BOARDS = { deployed: () => JOINT_V3_MODES.all, heldout: signer => HELD_OUT
 
 function parseArgs(argv) {
   const args = { manifest: null, root: null, settings: 'default', boards: ['deployed', 'heldout'], cache: null, out: null,
-    markdown: null, endpoint: null, latency: 50, options: {} }
+    markdown: null, endpoint: null, latency: 50, options: {}, mirror: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--root') args.root = argv[++i]
@@ -55,6 +56,7 @@ function parseArgs(argv) {
     else if (a === '--endpoint') args.endpoint = argv[++i]
     else if (a === '--latency') args.latency = Number(argv[++i])
     else if (a === '--options') args.options = JSON.parse(argv[++i])
+    else if (a === '--mirror') args.mirror = true
     else args.manifest = a
   }
   if (!args.manifest) throw Error('Usage: node scripts/scoreRecognition.cjs <manifest.json> (see the header)')
@@ -111,7 +113,7 @@ async function main() {
       ? `${DEFAULT_RECOGNITION_SETTINGS.minimumConfidence}/${DEFAULT_RECOGNITION_SETTINGS.acceptanceMs}` : args.settings)
   const cache = new Map(args.cache && fs.existsSync(args.cache) ? Object.entries(JSON.parse(fs.readFileSync(args.cache, 'utf8'))) : [])
   const predictor = args.endpoint ? createPredictor(args.endpoint, cache) : createLocalPredictor(cache)
-  const report = { manifest: path.resolve(args.manifest), settings: override ?? 'each export', options: args.options, boards: {} }
+  const report = { manifest: path.resolve(args.manifest), settings: override ?? 'each export', options: args.options, mirror: args.mirror, boards: {} }
   try {
     for (const board of args.boards) {
       const perLabel = {}, confusions = {}, groups = [], continuous = { pauses: [], fluent: [] }
@@ -123,6 +125,8 @@ async function main() {
           const data = JSON.parse(fs.readFileSync(path.resolve(base, file), 'utf8').replace(/^﻿/, ''))
           // Every run is scored as Live runs today: joint v3 All with its session options, whatever it was recorded with.
           data.modelMode = JOINT_V3_MODES.all
+          // Plan B6: --mirror replays every run mirrored, as a left-handed signer's signing (Left-handed setting off).
+          if (args.mirror) data.frames = data.frames.map(frame => ({ ...frame, features: mirrorFeatures(frame.features) }))
           const result = await replay(data, predictor, args.latency, args.options, { predictModel: model, override })
           accepted.push(...result.transcript.map(t => t.label))
         }
