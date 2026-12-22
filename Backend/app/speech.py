@@ -12,10 +12,11 @@ about real time (6 s per 5 s of speech), too slow for live updates but fine for 
 faster-whisper is optional: without it (or without the model files) `status()` says why. Models load on first use
 and stay loaded.
 
-GPU on Windows (plan E1, deployment PC with a GTX 1050 Ti): the ctranslate2 wheel brings only part of the NVIDIA
-libraries it needs. `scripts/install-offline-speech.ps1 -Cuda` pip-installs cuBLAS 12 and cuDNN 9 into
-`<site-packages>/nvidia/*/bin`, and `_add_cuda_dlls` puts those folders on the DLL search path before ctranslate2
-loads, so no CUDA Toolkit install is needed. `cuda_check()` reports what was found.
+GPU on Windows (plan E1, deployment PC with a GTX 1050 Ti): the ctranslate2 wheel lacks NVIDIA's cuBLAS 12.
+`scripts/install-offline-speech.ps1 -Cuda` pip-installs it into `<site-packages>/nvidia/*/bin`, and `_add_cuda_dlls`
+puts that folder on the DLL search path before ctranslate2 loads, so no CUDA Toolkit install is needed.
+`cuda_check()` reports what was found. cuBLAS is only opened by the first transcription, so `_open` runs a short one
+on the GPU (`_try_gpu`) and falls back to the CPU if it fails; `status()` saying cuda means that worked.
 """
 
 from __future__ import annotations
@@ -57,13 +58,13 @@ class Transcript:
     model: str | None = None
 
 
-# Plan E1: NVIDIA DLL folders from the pip wheels (nvidia-cublas-cu12, nvidia-cudnn-cu12), added once per process.
+# Plan E1: NVIDIA DLL folders from the pip wheels (nvidia-cublas-cu12), added once per process.
 _IS_WINDOWS = os.name == "nt"
 _dll_lock = threading.Lock()
 _dll_handles: list = []  # os.add_dll_directory handles: a folder leaves the search path when its handle closes
 _cuda_dirs: list[str] | None = None
-# The libraries CTranslate2 4.x loads for Whisper on the GPU (cuBLAS 12, cuDNN 9).
-CUDA_DLLS = ("cublas64_12.dll", "cublasLt64_12.dll", "cudnn64_9.dll")
+# The libraries CTranslate2 4.9 loads for Whisper on the GPU (cuBLAS 12; its Windows build no longer uses cuDNN).
+CUDA_DLLS = ("cublas64_12.dll", "cublasLt64_12.dll")
 
 
 def _nvidia_dll_dirs(roots: list[str] | None = None) -> list[str]:
@@ -97,7 +98,7 @@ def _add_cuda_dlls(roots: list[str] | None = None) -> list[str]:
                 _dll_handles.append(os.add_dll_directory(folder))
             except OSError as error:
                 log.warning("Could not add %s to the DLL search path (%s).", folder, error)
-        # PATH too: some NVIDIA libraries load their own sub-libraries (cuDNN 9's engine DLLs) by plain name.
+        # PATH too: CTranslate2 and cuBLAS open their libraries (cublas64_12, cublasLt64_12) by plain name.
         path = os.environ.get("PATH", "").split(os.pathsep)
         on_path = {os.path.normcase(p) for p in path if p}
         new = [f for f in folders if os.path.normcase(f) not in on_path]
@@ -116,7 +117,6 @@ def cuda_check() -> dict:
     result = {"cuda_devices": 0, "cuda_compute_types": [], "compute_type": settings.whisper_compute_type,
               "compute_type_ok": False, "dll_folders": folders, "dlls": {}, "error": None}
     try:
-        # Imported first: it adds its own folder (with the cudnn64_9.dll its wheel bundles) to the search path.
         import ctranslate2
 
         result["cuda_devices"] = ctranslate2.get_cuda_device_count()
@@ -159,6 +159,16 @@ def _pick_device() -> str:
         return "cpu"
 
 
+def _try_gpu(model) -> None:
+    """One second of silence through the whole model. Loading works without cuBLAS or on a chip the build does not
+    cover; only running it shows that, and then every reply would fail. Raises what the GPU raised."""
+    import numpy as np
+
+    segments, _info = model.transcribe(np.zeros(16000, dtype=np.float32), language="en", beam_size=1,
+                                       vad_filter=False, condition_on_previous_text=False)
+    list(segments)  # transcribe() is lazy: the model runs when the segments are read
+
+
 def _open(name: str):
     """One Whisper model, loaded once (caller holds _lock). Raises with a readable reason if it is missing."""
     global _device
@@ -173,10 +183,12 @@ def _open(name: str):
                    local_files_only=True)
     try:
         model = WhisperModel(name, device=device, **options)
+        if device == "cuda":
+            _try_gpu(model)
     except Exception as error:
         if device != "cuda":
             raise
-        # GPU found but its CUDA libraries are missing or too old: the CPU still works.
+        # GPU found but its CUDA libraries are missing or too old, or its memory is full: the CPU still works.
         log.warning("Whisper could not use the GPU (%s); using the CPU.", error)
         device = "cpu"
         model = WhisperModel(name, device=device, **options)

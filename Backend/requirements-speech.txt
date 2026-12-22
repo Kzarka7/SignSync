@@ -1,5 +1,8 @@
 # Optional: offline speech-to-text for the Live microphone (app/speech.py).
 # Install with scripts/install-offline-speech.ps1, which also downloads the Whisper model once.
 faster-whisper>=1.1,<2
+# faster-whisper's engine. From 4.9 its Windows build lists the GTX 1050 Ti's chip (Pascal, 61) by name and does not
+# use cuDNN, which dropped Pascal in 9.11 (plan E1, checked 2026-12-22). Check both again before allowing 4.10.
+ctranslate2>=4.9,<4.10
 # PyAV 19 dropped av.open(metadata_errors=...), which faster-whisper 1.2 still passes.
 av>=12,<19

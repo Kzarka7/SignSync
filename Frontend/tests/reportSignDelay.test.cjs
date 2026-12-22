@@ -15,8 +15,9 @@ test('each word is split into movement, confirmation and pipeline parts, and che
     transcript: [{ label: 'GOOD', decisionMs: 1600 }, { label: 'SICK', decisionMs: 3600 }, { label: 'HELLO', decisionMs: 4000 }],
   }
   const { words } = analyzeExport(data)
-  assert.deepEqual(words[0], { label: 'GOOD', at: 1600, matched: true, movementToWord: 600, firstSeenToWord: 400, windowToWord: 50, wordToSegmentEnd: 400 })
+  assert.deepEqual(words[0], { label: 'GOOD', at: 1600, matched: true, movementToWord: 600, firstSeenToWord: 400, windowToWord: 50, wordToSegmentEnd: 400, endToWord: 0 })
   assert.equal(words[1].wordToSegmentEnd, -100, 'a word after the movement ended has a negative value')
+  assert.equal(words[1].endToWord, 100, 'and waited that long after the sign')
   assert.deepEqual(words[2], { label: 'HELLO', at: 4000, matched: false })
   const summary = summarize(words)
   assert.equal(summary.matched, 2)

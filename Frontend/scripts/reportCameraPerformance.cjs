@@ -26,9 +26,14 @@ function fpsWhere(frames, pick) {
   return ms > 0 ? +(count / (ms / 1000)).toFixed(1) : null
 }
 
+// Brave hides both device facts from every page: the GPU name reads "Brave", and the battery always reads charging,
+// 100% (exports before 2026-12-22 recorded that as real). Say so instead of printing a wrong power state.
+const BRAVE = 'Brave'
+
 // Battery at the start and end of the run (C1): "plugged in 80% → battery 72%".
-function batteryText(battery) {
+function batteryText(battery, gpu) {
   if (!battery) return null
+  if (gpu === BRAVE) return 'hidden by Brave: note it by hand'
   const one = b => b ? `${b.charging ? 'plugged in' : 'battery'} ${Math.round(b.level * 100)}%` : '?'
   if (!battery.atStart && !battery.atEnd) return 'not available'
   return `${one(battery.atStart)} → ${one(battery.atEnd)}`
@@ -82,8 +87,8 @@ function measure(data) {
     delegates: camera.handDelegate || camera.poseDelegate ? `hand ${camera.handDelegate ?? '?'}, pose ${camera.poseDelegate ?? '?'}` : null,
     thread: camera.inferenceThread ?? null,
     landmarkMode: camera.landmarkMode ?? null,
-    battery: batteryText(camera.battery),
-    gpu: camera.gpuRenderer ?? null,
+    battery: batteryText(camera.battery, camera.gpuRenderer),
+    gpu: camera.gpuRenderer === BRAVE ? 'hidden by Brave' : camera.gpuRenderer ?? null,
     handCapacity: camera.handCapacityFrames ?? null,
     ...(camera.trackerDelegates && { trackerDelegates: camera.trackerDelegates }),
     ...(camera.trackerDiagnostics && { trackerDiagnostics: camera.trackerDiagnostics }),
@@ -138,7 +143,6 @@ function table(runs) {
       }],
     )
   }
-  const width = 26
   const blockCount = Math.max(...runs.map(run => run.sessionBlocks.length))
   for (let index = 0; index < blockCount; index++) {
     rows.push([`FPS from min ${index * 10}`, run => run.sessionBlocks[index]?.fps])
@@ -152,6 +156,7 @@ function table(runs) {
     }])
   }
   const columns = runs.map(r => r.name)
+  const width = Math.max(...rows.map(([label]) => label.length)) + 2
   const colWidth = Math.max(24, ...runs.flatMap(r => rows.map(([, get]) => show(get(r)).length))) + 2
   const lines = [''.padEnd(width) + columns.map(c => c.padEnd(colWidth)).join('')]
   for (const [label, get] of rows) lines.push(label.padEnd(width) + runs.map(r => show(get(r)).padEnd(colWidth)).join(''))

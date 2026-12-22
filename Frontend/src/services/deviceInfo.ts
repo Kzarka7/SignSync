@@ -5,16 +5,17 @@
 export interface BatteryReading { charging: boolean; level: number }
 
 interface BatteryLike { charging: boolean; level: number }
-type NavigatorWithBattery = { getBattery?: () => Promise<BatteryLike> }
+type NavigatorWithBattery = { getBattery?: () => Promise<BatteryLike>; brave?: unknown }
 
 let battery: BatteryLike | null = null
 let batteryRequest: Promise<BatteryLike | null> | null = null
 
 // Starts reading the battery (BatteryManager stays live, so later readings are current). Resolves to null where the
-// browser has no Battery API (Firefox, Safari) or refuses it.
+// browser has no Battery API (Firefox, Safari) or refuses it, and in Brave, whose API always answers "charging, 100%"
+// whatever the laptop does (its fingerprinting protection), so a run on battery would be recorded as plugged in.
 export function loadBattery(nav: NavigatorWithBattery | undefined = typeof navigator === 'undefined' ? undefined : navigator as NavigatorWithBattery) {
   batteryRequest ??= (async () => {
-    try { battery = (await nav?.getBattery?.()) ?? null } catch { battery = null }
+    try { battery = nav?.brave ? null : (await nav?.getBattery?.()) ?? null } catch { battery = null }
     return battery
   })()
   return batteryRequest

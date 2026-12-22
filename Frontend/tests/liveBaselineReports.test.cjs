@@ -20,7 +20,7 @@ test('session FPS counts stalls across ten-minute boundaries and retains the fin
 test('camera reports discover desk, outdoor and deployment takes alongside legacy diagnostics', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'camera-report-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
-  const names = ['A1-P1-R4.json', 'A1-P1-R4&R5.json', 'C1-outside-battery.json', 'C4-main.json',
+  const names = ['A1-P1-R4.json', 'A1-P1-R4&R5.json', 'C1-home-battery.json', 'C1-outside-battery.json', 'C4-main.json',
     'C5-plugged.json', 'C6-throttled.json', 'C8-exit.json', 'C9-gpu-1.json', 'signsync-camera-diagnostics-live-a.json']
   for (const name of [...names, 'a2.json', 'history.json']) fs.writeFileSync(path.join(dir, name), '{}')
   assert.deepEqual(exportFiles([dir]).map(file => path.basename(file)), names.sort())

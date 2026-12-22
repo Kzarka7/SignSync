@@ -104,6 +104,27 @@ class SpeechTests(unittest.TestCase):
             self.assertEqual(speech.transcribe(b"audio", "en").model, "base")
         self.assertEqual(tried, ["base", "small"])
 
+    # Plan E1: a model loads on the GPU without cuBLAS, and only fails when it runs.
+    def test_gpu_is_only_reported_after_a_test_transcription_works(self):
+        class NoCublas(FakeModel):
+            def transcribe(self, audio, **options):
+                def segments():
+                    raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+                    yield
+                return segments(), None
+
+        for gpu_model, expected in ((FakeModel, "cuda"), (NoCublas, "cpu")):
+            with self.subTest(expected=expected):
+                self.tearDown()
+                fake = SimpleNamespace(WhisperModel=lambda name, device, **options:
+                                       gpu_model() if device == "cuda" else FakeModel())
+                with mock.patch.dict("sys.modules", {"faster_whisper": fake}), \
+                        mock.patch.object(speech.settings, "whisper_device", "cuda"):
+                    with (self.assertLogs(speech.log, "WARNING") if expected == "cpu" else self.assertNoLogs(speech.log)):
+                        body = speech.status()
+                    self.assertEqual((body["available"], body["device"]), (True, expected))
+                    self.assertEqual(speech.transcribe(b"audio", "en").text, "Good morning. How can I help you?")
+
     # Plan E2: the vocabulary hint.
     def test_english_prompt_has_the_quick_phrases_then_the_sign_words(self):
         prompt = speech.vocabulary_prompt("en", ["thank you", "Teacher", "teacher", "  school  "])

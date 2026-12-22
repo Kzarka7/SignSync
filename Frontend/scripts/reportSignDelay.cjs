@@ -11,6 +11,7 @@
 //   - window → word: from the emitting window's end to the word (inference, acceptance and the transcript).
 //   - word → segment end: how long the movement went on after the word. Positive means the word came while the
 //     hand was still signing, so "delay after the end of the sign" is zero for that word.
+//   - end of sign → word: that delay itself (0 when the word came first). The number the C5/C7 target is about.
 // Local developer tooling: reads exports, changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -32,13 +33,14 @@ function analyzeExport(data) {
       firstSeenToWord: entry.decisionMs - first.decisionMs,
       windowToWord: entry.decisionMs - emitted.decisionMs,
       wordToSegmentEnd: end ? end.timestampMs - entry.decisionMs : null,
+      endToWord: end ? Math.max(0, entry.decisionMs - end.timestampMs) : null,
     })
   }
   return { words }
 }
 
 const PARTS = [['movementToWord', 'movement → word'], ['firstSeenToWord', 'first seen → word'],
-  ['windowToWord', 'window → word'], ['wordToSegmentEnd', 'word → segment end']]
+  ['windowToWord', 'window → word'], ['wordToSegmentEnd', 'word → segment end'], ['endToWord', 'end of sign → word']]
 const quantile = (values, q) => {
   if (!values.length) return null
   const sorted = [...values].sort((a, b) => a - b)

@@ -23,6 +23,11 @@ test('battery readings stay live after loading and are null without the Battery 
   resetDeviceInfo()
   await loadBattery({ getBattery: async () => { throw Error('not allowed') } })
   assert.equal(batteryNow(), null)
+
+  // Brave answers "charging, 100%" on battery too, so its reading is not recorded.
+  resetDeviceInfo()
+  await loadBattery({ brave: {}, getBattery: async () => ({ charging: true, level: 1 }) })
+  assert.equal(batteryNow(), null)
 })
 
 test('the GPU name is the unmasked WebGL renderer, read once, and null without WebGL', () => {
@@ -63,6 +68,10 @@ test('the FPS report shows battery from start to end of the run, the GPU and the
   assert.equal(m.handCapacity.oneHand, 300)
   assert.equal(measure({ cameraPerformance: { battery: { atStart: null, atEnd: null } } }).battery, 'not available')
   assert.equal(measure({ cameraPerformance: {} }).battery, null)
+  const full = { charging: true, level: 1 }
+  const brave = measure({ cameraPerformance: { battery: { atStart: full, atEnd: full }, gpuRenderer: 'Brave' } })
+  assert.equal(brave.battery, 'hidden by Brave: note it by hand', 'an older Brave export never claims to be plugged in')
+  assert.equal(brave.gpu, 'hidden by Brave')
 })
 
 test('the FPS report gives the sign model request time from the recognition rows (plan C5)', () => {
