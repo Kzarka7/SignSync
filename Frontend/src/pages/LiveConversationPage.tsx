@@ -39,6 +39,7 @@ import { useSlowCamera } from '../hooks/useSlowCamera'
 import { SLOW_CAMERA_MESSAGE } from '../services/landmarks/slowCamera'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
 import { CONVERSATION_ONLY_NOTICE, liveExport } from '../services/liveExport'
+import { saveLiveRecording } from '../services/liveRecordings'
 import { friendlyRecognitionError, micNotice, recognitionPausedNotice } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
 import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-react'
@@ -448,6 +449,9 @@ export default function LiveConversationPage() {
       meta: { sessionName, conversationType, cameraCheck },
     })
     saveSessionSynced(session)
+    // Developer mode: History exports the same file as the top bar, so the latest run is kept with the session.
+    const report = developerMode ? capture.diagnosticsReport() : null
+    if (report && report.summary.frameCount > 0) saveLiveRecording(session.id, report).catch(error => console.warn('Recording not kept for History:', error))
     liveConversation.clear()
     resetSessionSetup()
     return session

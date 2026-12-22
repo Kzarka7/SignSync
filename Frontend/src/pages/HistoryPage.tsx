@@ -1,7 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import JSZip from "jszip";
 import { Link, useNavigate } from "react-router-dom";
 import ConfirmDialog from '../components/shared/ConfirmDialog'
 import { deleteSessionSynced } from "../services/historySync";
+import { getLiveRecording } from "../services/liveRecordings";
+import { sessionExport } from "../services/liveExport";
+import { triggerDownload } from "../services/dataset/datasetExport";
+import { useAppSettings } from "../store/appSettingsStore";
 import { useSessionHistory } from "../hooks/useSyncedList";
 import PageHeader from "../components/layout/PageHeader";
 import Page from '../components/layout/Page'
@@ -10,7 +15,7 @@ import FilterBar, {
   RangeFilter,
 } from "../components/history/FilterBar";
 import Button from "../components/shared/Button";
-import { Download, ListChecks, Trash2 } from "lucide-react";
+import { Download, ListChecks, Trash2, TriangleAlert } from "lucide-react";
 import SessionHistoryCard from "../components/history/SessionHistoryCard";
 import Card from "../components/shared/Card";
 import { ConversationSession, SavedSession } from "../types/session";
@@ -111,15 +116,39 @@ export default function HistoryPage() {
   function toggleAllShown() {
     setSelectedIds(allShownSelected ? new Set() : new Set(filteredSessions.map(s => s.id)))
   }
-  function downloadSelected() {
-    const payload = selectedShown.map(s => storedSessions.find(x => x.id === s.id) ?? s)
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `signsync-sessions-${new Date().toISOString().slice(0, 10)}-${payload.length}.json`
-    link.click()
-    URL.revokeObjectURL(url)
+  // Developer mode exports what Live's top bar does: the conversation with its recognition run, when one was kept.
+  const developerMode = useAppSettings(state => state.developerMode)
+  const [exportNotice, setExportNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (!exportNotice) return
+    const timer = setTimeout(() => setExportNotice(null), 10000)
+    return () => clearTimeout(timer)
+  }, [exportNotice])
+  const downloadJson = (json: string, name: string) => triggerDownload(new Blob([json], { type: "application/json" }), name)
+  const recordingOf = (id: string) => getLiveRecording(id).catch(() => null)
+
+  async function downloadSelected() {
+    const sessions = storedSessions.filter(s => selectedShown.some(shown => shown.id === s.id))
+    const name = `signsync-sessions-${new Date().toISOString().slice(0, 10)}-${sessions.length}`
+    setExportNotice(null)
+    if (developerMode) {
+      // One file per session, as the recognition scripts read them. Added one by one: each can be over 20 MB.
+      const zip = new JSZip()
+      let withMovement = 0
+      for (const session of sessions) {
+        const file = sessionExport(await recordingOf(session.id), session)
+        if (file.hasMovement) withMovement++
+        zip.file(file.name, file.json)
+      }
+      if (withMovement < sessions.length) setExportNotice(withMovement === 0 ? t("Only the conversations were exported. No hand and body movement is saved for these sessions.")
+        : t("{n} of {total} sessions were exported without hand and body movement, because none is saved for them.", { n: sessions.length - withMovement, total: sessions.length }))
+      if (withMovement > 0) {
+        try { triggerDownload(await zip.generateAsync({ type: "blob", compression: "DEFLATE" }), `${name}.zip`) }
+        catch { setExportNotice(t("The export failed. Select fewer sessions and try again.")) }
+        return
+      }
+    }
+    downloadJson(JSON.stringify(sessions, null, 2), `${name}.json`)
   }
   function deleteSelected() {
     selectedShown.forEach(s => deleteSessionSynced(s.id))
@@ -127,18 +156,17 @@ export default function HistoryPage() {
     stopSelecting()
   }
 
-  function handleDownload(session: ConversationSession) {
+  async function handleDownload(session: ConversationSession) {
     const stored = storedSessions.find((s) => s.id === session.id);
-    const payload = stored ?? session;
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${session.title.trim().replace(/\s+/g, "-").toLowerCase() || "session"}-${session.id}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    if (!stored) return
+    setExportNotice(null)
+    if (developerMode) {
+      const file = sessionExport(await recordingOf(stored.id), stored)
+      downloadJson(file.json, file.name)
+      if (!file.hasMovement) setExportNotice(t("Only the conversation was exported. No hand and body movement is saved for this session."))
+      return
+    }
+    downloadJson(JSON.stringify(stored, null, 2), `${session.title.trim().replace(/\s+/g, "-").toLowerCase() || "session"}-${session.id}.json`)
   }
 
   return (
@@ -178,7 +206,7 @@ export default function HistoryPage() {
               {selectMode ? (
                 <>
                   <Button size="md" onClick={stopSelecting}>{t("Cancel")}</Button>
-                  <Button size="md" disabled={selectedShown.length === 0} onClick={() => { downloadSelected(); stopSelecting() }}
+                  <Button size="md" disabled={selectedShown.length === 0} onClick={() => { void downloadSelected(); stopSelecting() }}
                     className="min-h-11 justify-center !border-signal/30 !bg-signal-light !text-signal enabled:hover:!border-signal enabled:hover:!bg-signal enabled:hover:!text-white">
                     <Download size={18} aria-hidden="true" />{t('Export ({n})', { n: selectedShown.length })}
                   </Button>
@@ -204,6 +232,11 @@ export default function HistoryPage() {
               )}
             </div>
           </div>
+          {exportNotice && (
+            <p role="status" className="mb-3 mr-[17px] flex items-start gap-2 rounded-xl border border-amber/50 bg-amber-light px-3 py-2 text-base font-medium text-amber-dark sm:mr-[21px]">
+              <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />{exportNotice}
+            </p>
+          )}
           {filteredSessions.length === 0 && (
             <div className="flex flex-col items-center gap-4 rounded-xl2 bg-sky px-5 py-10 text-center text-base leading-relaxed text-text-2">
               {storedSessions.length === 0 ? (

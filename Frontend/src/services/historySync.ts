@@ -2,6 +2,7 @@ import { API_BASE_URL } from './api/client'
 import { createSyncedCollection } from './sync/syncedCollection'
 import * as history from './sessionHistoryStorage'
 import * as corrections from './signCorrections'
+import { clearLiveRecordings, deleteLiveRecording, pruneLiveRecordings } from './liveRecordings'
 import type { SavedSession } from '../types/session'
 import type { SignCorrection } from './signCorrections'
 
@@ -28,7 +29,11 @@ const sessions = createSyncedCollection<SavedSession>({
   baseUrl: () => API_BASE_URL,
   fetch: browserFetch,
   storage: browserStorage(),
-  onChange: notify(HISTORY_CHANGED),
+  onChange: () => {
+    notify(HISTORY_CHANGED)()
+    // A session deleted elsewhere takes its Developer mode recording with it.
+    pruneLiveRecordings(new Set(history.getSessions().map(s => s.id))).catch(() => {})
+  },
 })
 
 const correctionSync = createSyncedCollection<SignCorrection>({
@@ -50,11 +55,13 @@ export function saveSessionSynced(session: SavedSession) {
 
 export function deleteSessionSynced(id: string) {
   history.deleteSession(id)
+  deleteLiveRecording(id).catch(() => {})
   void sessions.removed(id)
 }
 
 export function clearSessionsSynced() {
   history.clearSessions()
+  clearLiveRecordings().catch(() => {})
   void sessions.cleared()
 }
 
