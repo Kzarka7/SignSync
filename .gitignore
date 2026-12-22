@@ -35,3 +35,8 @@ Frontend/public/models/mannequin_backup_*.blend
 # Blender renders (regenerable); keep the approval list
 /blender/renders/**/*.png
 /blender/renders/**/*.mp4
+
+# Avatar review/run folders: candidate scenes, per-sign action files and caches (rebuildable)
+/blender/renders/review_*/**/*.blend*
+/blender/renders/run_*/**/*.blend*
+/blender/renders/run_*/cache/

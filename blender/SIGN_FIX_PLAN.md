@@ -1,7 +1,216 @@
 # Sign fix plan (per sign)
 
-How each annotated sign in [SIGN_FIXES.md](SIGN_FIXES.md) gets fixed. Written 2026-12-08. **Plan only:
-nothing in the mannequin, the actions or the code has changed.** Order and done-checks, no time estimates.
+How each annotated sign in [SIGN_FIXES.md](SIGN_FIXES.md) gets fixed, and what comes next for the avatar.
+Written 2026-12-08, extended 2026-12-22. Order and done-checks, no time estimates.
+
+- **Stages 1–7 are done** (tooling, handshapes, contacts, motion, full re-bake, A–Z). Their design is in
+  "How it is built", their results in "Status", the per-sign targets in "Per sign".
+- **Stages 8–14 below are the current plan. Plan only: none of them has started.**
+
+## Current plan: stages 8–14 (2026-12-22)
+
+Based on all the Blender avatar sessions, the approval list, and a read-only measurement of the saved
+scene and the repaired candidate on 2026-12-22. It also takes over avatar tasks 7–13 of
+[[2026-12-21 Quality Sweep Plan]].
+
+### Where things stand
+
+| Item | State |
+|---|---|
+| Clips | 139 (113 signs + A–Z), exported 2026-12-14 and playing on Learn and Live |
+| Owner approval | **6 of 139 ticked** (FIVE, FOUR, THREE, STAY, STUDENT, WAVE_GREETING). The fixes from the owner's 2026-12-08 notes have never been reviewed as a set |
+| YESTERDAY, NOT_FINE, AGAIN | Repaired in a candidate file, waiting for owner review. Not in the main scene or the app |
+| Idle breathing between replies | Merged (`05cdea4`), not yet watched on Live |
+| Files | Neither `signsync_mannequin_stage7.blend` nor the backups file is in git, so the finished rig has no versioned copy |
+
+### Findings that change the order
+
+1. **Several shipped signs have a sudden elbow jump, and the worst-signs list ranks them too low.** The elbow
+   moves about 30 cm in one frame in HELP, HARD_OF_HEARING and MONEY. This is the kind of fault the owner reported
+   on CORRECT, FRIEND, SAD and SLOW. Those four got the `elbow_smooth` operator on 2026-12-09; no other sign has it.
+   The jumps were already in the stage 7 metrics, but the stage 7 summary didn't call them out.
+2. **Why the ranking missed them:** `QUALITY_SWEEP_WORST.md` gives one point per exceeded limit, whatever the size.
+   An elbow peak of 358 scores the same as 19. HELP scored 4 and HARD_OF_HEARING 3, so neither made the top 10.
+3. **The three repaired signs can't be rebuilt yet.** Their last corrections were keyed straight into the
+   candidate by `refine3.py`. A re-bake from `sign_overrides.json` would lose them.
+4. **The repair fixed contact and fingers, but not all of the motion** (limits: wrist 15, elbow 18 mm/frame²;
+   jerk 29.4 mm/frame³):
+
+   | Sign | Wrist accel, shipped → candidate | Elbow accel | Wrist jerk |
+   |---|---|---|---|
+   | YESTERDAY | 27.4 → 17.6 | 50.6 → 26.3 | 51.9 → 18.4 |
+   | NOT_FINE | 22.8 → 20.2 | 10.9 → 17.5 | 20.9 → **36.5 (worse)** |
+   | AGAIN | 24.9 → 22.6 | 16.8 → 12.5 | 29.4 → 30.3 |
+
+5. **Numbers and some letters hold too long.** Without lead-in/out, NINE lasts 5.0 s, EIGHT 4.7, FIVE 4.3 and
+   TWO 4.1, against a median of 2.2 s for signs. B lasts 3.8 s and L 3.6; most letters last 1.5 s. Live signs
+   numbers above ten digit by digit, so "room 204" and spelled names drag.
+6. **Nobody has checked that the signs are understood.** The metrics find jitter and overlap, not a wrong sign.
+   The recognizer check proposed on 2026-12-03 and a signer check were never run.
+
+### Rules for every stage
+
+- Global rules 1–8 in `SIGN_FIXES.md` apply: front and side, tucked fingers never through the hand, no facial features.
+- The six approved signs stay as they are unless the owner says otherwise.
+- Work headless on a **copy** of the scene. Bring finished actions into the main file by name, keeping a backup
+  action (`_pre11_sign_*`, then `_pre12_…`). First check whether the owner's open Blender has that file loaded or edited.
+- Every fix lives in `sign_overrides.json` or a script, never only in keyframes.
+- Each fix is compared with the shipped version on **all** measures. If one gets worse, say so in the review list.
+- One stage per prompt; ask before starting the next.
+
+### Stage 8: Protect the work and fix the ranking
+
+1. **Back up:** put dated copies of the main and backups `.blend` files in a folder outside the repo that the owner
+   picks. Record size, SHA-256 and clip count here.
+2. **Commit** the small new text files (worst list, metrics CSV, candidate scripts and JSON). Add an ignore rule for
+   `blender/renders/review_*/**/*.blend*` first: each candidate scene is 26 MB and git doesn't ignore it now.
+3. **Move the candidate tools into `blender/`:** the surface-crossing check (`check.py`, `seams.py`) becomes
+   `surface_check.py` for any sign list. `refine3.py` becomes a `nudge` operator (small eased wrist move, hand
+   orientation kept) in `sign_edit.py`.
+4. **Add a jump measure** to `motion_metrics.py`: the largest one-frame elbow and wrist step, with its frame and
+   whether it falls in the lead-in, the sign or the lead-out.
+5. **Re-rank by severity:** score = sum of (value ÷ limit) over the exceeded limits, each capped at 10. Any elbow accel
+   above 60 goes to the top group regardless of score.
+6. **Add one release check,** `release_check.py`, that compares a candidate with the shipped version and lists what
+   got better, what got worse and what is over a limit.
+
+*Done when:* the backups open with 139 `sign_*` actions; re-baking the three candidates from overrides alone matches the
+candidate file within 1 mm at the wrist and passes the surface check; HELP, HARD_OF_HEARING and MONEY lead the new list.
+
+### Stage 9: Remove the sudden jumps
+
+**Group 1, elbow jumps.** Peaks are from the saved scene; the limit is 18.
+
+| Sign | Elbow accel | Frames | Where | Note |
+|---|---:|---|---|---|
+| HELP | 358 (L), 62 (R) | 22–23; 117–119 | lead-in and lead-out | L elbow moves 34 cm in one frame |
+| HARD_OF_HEARING | 310 (R) | 23–25 | lead-in | 30 cm in one frame. It measured 17 on 2026-12-07, so a later edit brought it back |
+| MONEY | 305 (L), 64 (R) | 29–30, 107; 52 | leads; sign | 33 cm in one frame |
+| THANK_YOU | 107 (L), 63 (R) | 116–118 | lead-out | |
+| WAIT | 69 (R) | 34–35 | start of the sign | the wrist jumps too |
+| FAST | 69 (R) | 9–10, 135 | lead-in and lead-out | |
+| HAPPY | 68 (R) | 29–36 | lead-in | R arm is the mirrored one |
+| YESTERDAY | 26 (candidate) | 78–82 | sign | only the elbow part is left |
+
+Per sign:
+1. Bake once with each override operator switched off in turn, to find the one that causes the jump. First suspects: `offset` and `hold`,
+   which move the arm after the lead's elbow path was planned. This is a hypothesis, not yet tested.
+2. Fix the cause if it is shared code, and then re-check every sign that uses that operator.
+3. Otherwise add `elbow_smooth` with `hang: 0.5`, as on CORRECT. It turns the elbow without moving the hand.
+4. Watch the lead-in and lead-out from the front and the side. Learn plays the whole clip, so they are visible there.
+
+**Group 2, wrist jumps** (limit 15). `elbow_smooth` can't fix these, because the hand itself jumps:
+
+| Sign | Wrist accel | First thing to try |
+|---|---:|---|
+| MONEY R | 141 at frame 52 | longer `ease` and a slower release between the two bumps |
+| WAIT R | 68 at 34–35 | ease the hand toward the shoulder earlier; `tap` pulls it there in one step |
+| SUNDAY R | 61 at 146 | blend `regular_circle` out over more frames at the end |
+| NAME L 46, CANT L 45, SCHOOL L 43, CORRECT R 40, LEARN R 39 | | ease the landing over 8–12 frames, as on SLOW |
+| MOTHER 34, EAT 34, IX-2pl 32, HAPPY R 30 | | check on video first; a crisp tap may be correct |
+
+**Group 3, wrist twist** (limit 12°/frame): GOOD_EVENING 103, KNOW 35, DAY 27. Check first whether GOOD_EVENING's
+value is real or an angle wrap in the metric, like the finger metric bug fixed on 2026-12-07.
+
+*Done when:* no sign has an elbow or wrist step that reads as a jump on video; elbow accel ≤ 18, or the owner accepts the
+exception; wrist accel ≤ 15 except on deliberate taps, each listed by name; contact and finger numbers are no worse.
+
+### Stage 10: Remaining contact and finger faults
+
+Work in this order and skip any sign whose video already looks right.
+
+| Fault | Signs | Approach |
+|---|---|---|
+| Touch misses its spot | WAIT (62–75 mm), PLEASE and KNOW (9–10), LEARN (6–9) | Use what worked on NOT_FINE (64 mm → under 1 mm): turn the hand with `aim` and `palm` so the touching part can reach, then `to_spot`. This overturns the stage 7 conclusion that the rig can't reach these spots |
+| Hand through body or arm | DEAF (18 mm, frames 59–61), DAY (36 mm in the other arm), MONEY (24), AGAIN (18, shipped version) | DEAF: bow the chin-to-ear path outward around the cheek. Others: `no_pass` two-way, then the surface check |
+| Loose fingers inside the palm | GIRL (26 mm), UNDERSTAND (7), GRANDFATHER (7), WHO (7), HEARING (6), BOY (6), FAST (3) | Give each phase a held handshape from the library instead of the take's fingers |
+| Handshape changes too fast | GRANDFATHER, WHO, WITHOUT, GOOD_MORNING | Longer blend between the two shapes |
+
+FOUR, STAY, STUDENT and THREE also show finger overlap, but they are approved. Leave them.
+
+*Done when:* touches ≤ 5 mm; body ≤ 4 mm; no visible surface crossing on any whole frame, plus half-frames around
+contacts (the 2026-12-22 check used whole frames only); fingers ≤ 1 mm in the palm, or listed as accepted.
+
+### Stage 11: Owner review in small batches
+
+133 clips have no tick. Reviewing them one file at a time hasn't happened, so make it quicker:
+
+1. Build one video per batch of about 10 signs: front and side, name on screen, each sign at normal speed and then at half speed.
+2. Put the owner's 2026-12-08 note beside each sign, with one line on what changed.
+3. The owner answers **OK** or **what is wrong** per sign. Copy the words as given into `APPROVAL_LIST.md`.
+4. Fix the rejected signs before the next batch, so the same mistake isn't repeated.
+
+| Batch | Signs |
+|---|---|
+| 1 | YESTERDAY, NOT_FINE, AGAIN (ready now) |
+| 2 | The stage 9 signs |
+| 3 | The stage 10 signs |
+| 4 | The other keyframed or re-formed signs: DAY, WHEN, SAD, FRIEND, SLOW, CORRECT, and the *(confirm)* signs NO, UP, MAYBE, WRONG, GOOD_AFTERNOON |
+| 5 | The 12 pronouns |
+| 6 | A–Z, two batches. Look closely at R, G, Q, J, O and X |
+| 7+ | Everything else, no-flag signs last |
+
+*Done when:* every clip is ticked, or has a written reason it isn't.
+
+### Stage 12: Pace and joins
+
+1. **Shorten long holds** with the existing `trim` operator. Check first that the handshape is really still in the
+   part that is cut. Suggested targets for the owner to judge on MARIA, JUAN and "room 204": about 0.7–0.9 s per still
+   letter and 1.0–1.5 s per number. Keep the full movement of J and Z.
+2. FIVE, FOUR and THREE are approved, so trimming them needs the owner's yes, even though the shape doesn't change.
+3. **Watch the joins at 0.5×:** `IX-1 SICK`, `THANK_YOU HELP`, `GOOD_MORNING TEACHER`, `TWO FRIEND`, MARIA, JUAN, SSS and the
+   10-sign sentence. The timing logic passed on 2026-12-22; how it looks was not checked.
+4. If a join snaps, lengthen the fade only for joins with a large pose difference (0.2 → at most 0.35 s) in
+   `avatarSequence.ts`. That is App lane work with a test.
+5. Double letters must show two separate beats.
+
+*Done when:* the owner says the names and the room number read clearly at 1×, and no join snaps at 0.5×.
+
+### Stage 13: Check that the signs are understood
+
+1. **Recognizer check (screening):** turn each avatar clip into the landmark format, run it through joint v3, and list
+   the top 3 guesses per sign. A miss means "look at this clip", not "this clip is wrong". The clips come from
+   dataset recordings the model may have trained on, so report it as a consistency check, never as accuracy.
+2. **People check:** at least two FSL signers, ideally Deaf, watch the clips without names in shuffled order and write what they see,
+   then rate how clear and natural each one is (1–5). Start with the signs used in the demo sentences.
+3. Fix the signs that people misread first, whatever their metrics say.
+
+*Done when:* every sign has a recognizer result, the demo signs have signer results, and misread signs are back in stage 10 or 11.
+
+### Stage 14: Release each approved batch
+
+Run this after every approved batch; don't wait for all 139.
+
+1. Bring the approved actions into the main `.blend` and run `release_check.py`.
+2. Run `export_glb.py`. Skeleton, mesh and rest pose must be unchanged, and only the approved clips may differ.
+3. App lane, in a worktree: `npm run avatar:sync -- --dry-run`, then the sync, `npm test` and the build.
+4. Commit the overrides, scripts, GLB, `clips.json` and synced app files so they can be rolled back together.
+5. Watch the changed signs on Learn, then one sentence and one spelled name on Live with the owner's camera, including the breathing
+   between replies.
+6. Update `APPROVAL_LIST.md`, "Status" below, and the lane row in Project Home.
+
+### Order
+
+Stage 8 → owner reviews batch 1 → stage 9 → release → stage 10 → release → stage 11 batches with a release after each → stage 12.
+Stage 13's recognizer check can run any time after stage 9; the people check comes after the demo signs are approved.
+**If time runs short: stages 8 and 9, batch 1 and one release matter most.** They remove the most visible faults.
+
+### Questions for the owner
+
+1. **Batch 1:** are YESTERDAY, NOT_FINE and AGAIN right? In YESTERDAY the thumb taps the upper chest just inside the
+   shoulder, not the shoulder itself. Videos: `renders/review_2026-12-22/v3/final/`.
+2. **Signing hand:** MOTHER, YES and RIGHT are signed with the left hand, while FATHER and most one-handed signs use the right.
+   Keep them, or make them right-handed? RIGHT has only left-handed recordings, so it would need mirroring. This is separate from the 2026-12-08 rule about hand roles in the notes.
+3. **Finger form:** should the fingers be together in BOY and HEARING? The AGAIN candidate now uses a slightly bent flat hand.
+4. **IX-3** points across the chest to the signer's left. Is that right for "he/she"?
+5. **Numbers:** may the approved FIVE, FOUR and THREE be shortened?
+
+### Left out on purpose
+
+- **New body shape or rig:** changing bones or proportions means re-baking every sign, and the sync blocks it.
+- **Facial expressions:** the mannequin has no face by design. State it as a limit in the paper.
+- **Armpit overlap:** hidden behind the arm. Revisit only if the owner sees it.
+- **Rewriting the retarget pipeline:** the open faults are per-sign, or in operators added since stage 3.
 
 ## Decisions (owner, 2026-12-08)
 
@@ -16,7 +225,7 @@ nothing in the mannequin, the actions or the code has changed.** Order and done-
 
 ## 1. How it is built
 
-Today `bake_sample()` in `retarget_landmarks.py` runs: load take → `smooth_targets` (wrist targets,
+Before stage 1, `bake_sample()` in `retarget_landmarks.py` runs: load take → `smooth_targets` (wrist targets,
 elbow swivel) → `precompute_hands` (`_hq` hand orientation, `_fq` finger rotations per frame) →
 `face_track` → `lead_frames` → contact/collision solve rounds → `land_contacts` / `settle_collisions` →
 fade → pose + key. Everything comes from the take. The plan adds an **override layer** with fixed hook
@@ -248,7 +457,10 @@ measured columns of `APPROVAL_LIST.md`, Notes/OK kept).
     30/68, KNOW wrist twist 29 → 35°/f, PLEASE chest touch 7 → 10 mm. Not changed (form unsure):
     BOY, HEARING, AGAIN's moving hand.
 
-## 2. Order of work
+- **2026-12-22: measured and planned.** All 139 actions re-measured; YESTERDAY, NOT_FINE and AGAIN repaired in a
+  candidate file ([[2026-12-22 Avatar verification]]), not shipped. Stages 8–14 added at the top.
+
+## 2. Order of work (stages 1–7, done)
 
 Each stage ends with: front + side review render, the approval-list metrics, and the regression check
 (signs with no override give identical keys).
@@ -430,7 +642,7 @@ Authored per hook 5, with keys at body spots; right hand dominant; timing from t
 FIVE, FOUR, THREE, STAY, STUDENT, WAVE_GREETING (approved) and IX-1/2/3, POSS-1/2/3 (no notes). They are
 re-baked only in stage 7 with the finger clamp, and must come out visually unchanged.
 
-## 4. Readings to confirm on the first renders
+## 4. Readings to confirm on the first renders (still open, see stage 11 batch 4)
 
 GOOD_AFTERNOON g1 "point in front" (hand forward, not raised), NO's open/closed shapes, UP's base shape,
 MAYBE's finger direction, WRONG's motion (twist only), WHEN's first gesture, tap and circle counts where

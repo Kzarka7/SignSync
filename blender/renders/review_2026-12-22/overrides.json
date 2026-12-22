@@ -1,0 +1,110 @@
+{
+  "YESTERDAY": {
+    "note": "Stage 3: after the head touch the hand turns further down; then the thumb taps the shoulder twice.",
+    "ops": [
+      {
+        "op": "handshape",
+        "side": "R",
+        "shape": "THUMBS_UP"
+      },
+      {
+        "op": "aim",
+        "side": "R",
+        "dir": [
+          0,
+          0,
+          -1
+        ],
+        "amount": 0.4,
+        "max_deg": 30,
+        "phase": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "op": "tap",
+        "side": "R",
+        "point": "thumb_tip",
+        "spot": "shoulder_front",
+        "n": 2,
+        "phase": [
+          0.55,
+          0.95
+        ]
+      }
+    ]
+  },
+  "NOT_FINE": {
+    "note": "Stage 5: first gesture the thumb touches under the chin; transition kept; second gesture fingers spread, thumb out (as FINE).",
+    "ops": [
+      {
+        "op": "to_spot",
+        "side": "R",
+        "point": "thumb_tip",
+        "spot": "under_chin",
+        "when": "near",
+        "phase": [
+          0.0,
+          0.6
+        ]
+      },
+      {
+        "op": "shape_seq",
+        "side": "R",
+        "shapes": [
+          "THUMBS_UP",
+          "OPEN_5_SOFT"
+        ],
+        "at": [
+          0.57
+        ],
+        "blend": 8
+      }
+    ]
+  },
+  "AGAIN": {
+    "note": "Stage 4: left (base) hand flat, held still, palm turned up so the camera barely sees it; the right hand's fingertips land on the left palm (not the wrist).",
+    "ops": [
+      {
+        "op": "handshape",
+        "side": "R",
+        "shape": "BENT_B_SLIGHT"
+      },
+      {
+        "op": "handshape",
+        "shape": "FLAT_B",
+        "side": "L"
+      },
+      {
+        "op": "palm",
+        "side": "L",
+        "dir": [
+          0,
+          -0.3,
+          1
+        ]
+      },
+      {
+        "op": "hold",
+        "side": "L",
+        "ref": "mid"
+      },
+      {
+        "op": "contact",
+        "side": "R",
+        "point": "fingertips",
+        "other_point": "palm",
+        "when": "near",
+        "near": 0.03
+      },
+      {
+        "op": "no_pass",
+        "side": "R",
+        "clear": 0.001,
+        "contacts": true,
+        "two_way": true
+      }
+    ]
+  }
+}

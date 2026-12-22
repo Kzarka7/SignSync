@@ -190,6 +190,46 @@ def metrics(action):
     return out
 
 
+def _peak(seq):
+    """(largest value, its index)."""
+    k = max(range(len(seq)), key=lambda i: seq[i])
+    return seq[k], k
+
+
+def jump_report(action):
+    """Largest one-frame step of each elbow and wrist (mm) and the peak accelerations, each with
+    its action frame and where it falls ('lead-in', 'sign', 'lead-out'). A sudden jump shows as a
+    step far above its neighbours: 'ratio' = the step over the mean of the steps 2-4 frames away."""
+    rows = _sample(action)
+    act = bpy.data.actions[action]
+    f0 = int(round(act.frame_range[0]))
+    n = len(rows)
+    lead = list(act['lead']) if 'lead' in act else None
+
+    def where(fr):
+        if not lead:
+            return '?'
+        k = fr - f0
+        return 'lead-in' if k < lead[0] else ('lead-out' if k >= n - lead[1] else 'sign')
+    out = {'frames': n, 'lead': lead}
+    for s in SIDES:
+        if sum(x.length for x in _d([r[s]['wrist'] * 1000 for r in rows])) < 30:
+            out[s] = {'idle': True}
+            continue
+        d = {}
+        for part in ('elbow', 'wrist'):
+            v = _d([r[s][part] * 1000 for r in rows])
+            st = [x.length for x in v]
+            m, k = _peak(st)
+            near = [st[j] for j in range(max(0, k - 4), min(len(st), k + 5)) if abs(j - k) >= 2]
+            a, ka = _peak([x.length for x in _d(v)])
+            d[part] = {'step_mm': round(m, 1), 'step_frame': f0 + k + 1, 'step_where': where(f0 + k + 1),
+                       'ratio': round(m / max(1.0, sum(near) / max(1, len(near))), 1),
+                       'acc': round(a, 1), 'acc_frame': f0 + ka + 1, 'acc_where': where(f0 + ka + 1)}
+        out[s] = d
+    return out
+
+
 def compare(actions):
     lines = []
     for a in actions:

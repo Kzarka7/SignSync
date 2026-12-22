@@ -1,0 +1,140 @@
+rank,sign,top_group,severity,wrist_acc,elbow_acc,wrist_jerk,twist_vel,finger_acc,palm_mm,finger_mm,drift_deg,body_cross_mm,hands_cross_mm,elbow_peak,wrist_peak,crossings
+1,MONEY,True,36.9,141.5,305.5,219.1,8.8,2.1,0,0.5,0.4,4.0,24.6,"L f29 lead-in, step 328.5 mm","R f52 sign, step 73.9 mm",R-L 24.6 mm @51.5 (117 frames); R-armL 11.7 mm @40.5 (14 frames); R-body 4.0 mm @92 (7 frames)
+2,HELP,True,22.0,28.2,357.8,30.6,9.3,2.1,0,0,0,0,13.6,"L f23 lead-in, step 338.5 mm","L f68 sign, step 56.4 mm",R-L 13.6 mm @68.5 (94 frames); R-armL 5.2 mm @40.5 (39 frames)
+3,HARD_OF_HEARING,True,16.8,7.7,310.4,3.7,10.3,9.8,0,0,12.4,22.1,0,"R f24 lead-in, step 300.0 mm","R f22 lead-in, step 42.3 mm",R-body 22.1 mm @23.5 (1 frames)
+4,WAIT,True,14.0,68.2,68.8,133.5,13.4,1.8,0,0,0,3.2,0,"R f34 sign, step 64.7 mm","R f35 sign, step 67.9 mm",R-body 3.2 mm @99 (5 frames)
+5,THANK_YOU,True,11.3,10.9,106.8,11.6,16.8,2.1,0,0,0,0,5.9,"L f116 lead-out, step 130.3 mm","R f85 sign, step 29.4 mm",R-L 5.9 mm @77 (61 frames)
+6,HAPPY,True,10.6,30.1,68.5,25.8,4.7,2.1,0,0,0,0,7.2,"R f29 lead-in, step 101.0 mm","R f32 lead-in, step 82.6 mm",R-L 7.2 mm @37.5 (7 frames)
+7,FAST,True,7.2,12.6,68.7,7.5,6.1,13.8,3.4,0,0,0,0,"R f135 lead-out, step 66.9 mm","R f35 lead-in, step 62.9 mm",
+8,AGAIN,False,30.0,24.9,16.8,29.4,15.2,5.9,5.9,4.4,67.8,0,25.0,"R f66 sign, step 38.7 mm","R f66 sign, step 44.5 mm",R-L 25.0 mm @74.5 (35 frames); R-armL 11.8 mm @77.5 (4 frames)
+9,YESTERDAY,False,26.6,27.4,50.6,51.9,13.2,34.6,8.7,7.5,17.0,2.6,0,"R f79 sign, step 99.5 mm","R f94 sign, step 51.0 mm",R-body 2.6 mm @90 (28 frames)
+10,GIRL,False,23.0,6.4,10.1,2.2,6.5,8.7,26.3,11.0,30.3,0,0,"R f101 lead-out, step 27.6 mm","R f100 lead-out, step 41.2 mm",
+11,NOT_FINE,False,22.7,22.8,10.9,20.9,9.6,33.9,8.8,8.7,25.1,3.8,0,"R f22 lead-in, step 32.2 mm","R f54 sign, step 41.8 mm",R-body 3.8 mm @26.5 (54 frames)
+12,SCHOOL,False,18.4,43.0,29.1,81.4,13.2,2.1,0,0,0,1.0,21.6,"L f43 sign, step 53.2 mm","L f47 sign, step 52.6 mm",R-armL 21.6 mm @47 (52 frames); R-L 12.4 mm @38 (13 frames); L-body 1.0 mm @51.5 (4 frames)
+13,NAME,False,17.5,46.2,37.5,69.7,5.8,7.3,0,0,0,2.7,21.2,"L f39 sign, step 35.1 mm","L f39 sign, step 41.5 mm",L-body 2.7 mm @33.5 (4 frames); R-L 21.2 mm @57.5 (62 frames); R-body 1.4 mm @38.5 (6 frames)
+14,GRANDFATHER,False,16.9,6.4,8.8,3.8,3.3,39.3,7.0,2.7,59.3,0,0,"R f109 lead-out, step 40.1 mm","R f33 sign, step 44.2 mm",
+15,STUDENT,False,16.0,13.3,10.9,15.8,9.3,5.7,7.0,1.9,70.7,0,0.3,"R f117 lead-out, step 30.1 mm","R f66 sign, step 41.0 mm",R-L 0.3 mm @42.5 (1 frames)
+16,UNDERSTAND,False,15.9,5.0,9.8,1.5,11.6,6.9,7.4,2.8,57.0,0,0,"R f142 lead-out, step 28.5 mm","R f137 lead-out, step 36.0 mm",
+17,DAY,False,15.5,27.1,25.1,20.9,27.1,1.8,0,0,0,0,36.1,"R f30 lead-in, step 50.8 mm","R f71 sign, step 57.6 mm",L-armR 13.3 mm @72.5 (4 frames); R-L 25.0 mm @101 (39 frames); R-armL 36.1 mm @74.5 (44 frames)
+18,FOUR,False,14.0,10.2,10.0,7.7,8.8,22.1,11.2,0,40.2,0,0,"R f146 lead-out, step 25.8 mm","R f27 sign, step 40.2 mm",
+19,GOOD_EVENING,False,12.9,7.9,11.1,2.9,102.5,24.5,0,1.9,24.7,0,0,"R f119 lead-out, step 25.2 mm","R f3 lead-in, step 41.3 mm",
+20,WHO,False,12.6,7.6,10.7,4.4,20.0,37.7,6.6,0.7,30.8,0,0,"R f2 lead-in, step 35.2 mm","R f46 sign, step 41.0 mm",
+21,LEARN,False,12.2,38.6,38.6,42.6,18.2,16.8,0,0.7,0.3,6.4,4.3,"R f41 sign, step 62.8 mm","R f41 sign, step 55.4 mm",R-L 4.3 mm @31.5 (15 frames); R-body 6.4 mm @61.5 (46 frames)
+22,STAY,False,11.9,7.1,10.3,2.6,7.2,2.7,7.2,3.2,15.3,0,0,"L f2 lead-in, step 25.1 mm","R f109 lead-out, step 43.9 mm",
+23,HEARING,False,10.9,4.0,6.7,1.9,5.3,2.8,6.2,1.1,36.0,0,0,"R f132 lead-out, step 27.3 mm","R f65 sign, step 28.6 mm",
+24,BOY,False,10.6,8.8,21.1,7.6,3.3,2.3,5.9,1.6,19.6,0,0,"R f21 lead-in, step 62.2 mm","R f33 lead-in, step 36.4 mm",
+25,SUNDAY,False,10.6,60.9,45.1,118.8,7.2,4.9,0,0,0,0,0,"R f146 sign, step 44.5 mm","R f146 sign, step 60.9 mm",
+26,CORRECT,False,10.0,40.1,19.1,45.6,10.4,1.8,0,0,0,0,7.1,"R f120 sign, step 29.3 mm","R f120 sign, step 40.4 mm",R-L 7.1 mm @127 (76 frames); R-armL 6.1 mm @113 (76 frames)
+27,GOOD,False,9.9,16.4,14.2,11.1,7.5,4.8,0,0,0,0,13.2,"R f84 lead-out, step 30.2 mm","R f83 lead-out, step 41.5 mm",R-L 13.2 mm @67.5 (34 frames)
+28,GRANDMOTHER,False,9.8,7.2,14.3,8.0,6.0,10.2,0.8,1.9,79.3,0,0,"R f21 lead-in, step 46.8 mm","R f35 lead-in, step 34.9 mm",
+29,GOOD_AFTERNOON,False,8.9,7.4,10.8,2.4,9.2,24.9,0,2.0,68.9,0,0,"R f128 lead-out, step 28.8 mm","R f3 lead-in, step 42.2 mm",
+30,WEEK,False,8.9,7.9,10.7,5.3,14.5,6.2,0,0,0,0,11.5,"L f100 lead-out, step 30.9 mm","R f100 lead-out, step 40.1 mm",L-armR 4.5 mm @48 (20 frames); R-L 11.5 mm @61.5 (15 frames)
+31,FAMILY,False,8.8,15.3,9.6,14.6,15.4,2.1,0,0,0.1,0,9.7,"L f2 lead-in, step 30.3 mm","R f73 sign, step 37.3 mm",R-L 9.7 mm @98 (34 frames)
+32,BAD,False,8.4,7.7,10.4,4.7,16.1,5.7,0,0,0,0,10.6,"L f96 lead-out, step 35.0 mm","L f80 lead-out, step 41.2 mm",R-L 10.6 mm @72 (43 frames)
+33,CANT,False,8.4,44.5,22.4,83.2,5.2,6.7,0,0,0,3.5,2.0,"L f35 sign, step 26.4 mm","L f37 sign, step 41.4 mm",L-body 3.5 mm @33.5 (3 frames); R-L 2.0 mm @36.5 (3 frames)
+34,WHY,False,8.4,11.3,44.2,9.0,12.0,13.6,0,0.9,59.6,0.0,0,"R f36 lead-in, step 50.8 mm","R f71 sign, step 38.6 mm",R-body 0.0 mm @24 (2 frames)
+35,DEAF,False,7.3,21.5,16.6,29.1,8.9,5.5,0,0,0,23.6,0,"R f63 sign, step 40.0 mm","R f68 sign, step 41.9 mm",R-body 23.6 mm @59.5 (41 frames)
+36,SLOW,False,7.0,22.2,21.0,23.8,5.3,3.9,0,0,0,0,6.5,"R f111 lead-out, step 44.0 mm","R f74 sign, step 41.8 mm",R-L 3.0 mm @35 (33 frames); R-armL 6.5 mm @80 (44 frames)
+37,GOOD_MORNING,False,6.7,7.0,10.8,3.1,15.4,35.9,0,2.6,16.4,0,0,"R f2 lead-in, step 27.7 mm","R f3 lead-in, step 42.6 mm",
+38,HOW,False,6.7,8.9,10.0,4.5,15.5,3.8,0,0,0,0,8.1,"R f2 lead-in, step 28.2 mm","L f99 lead-out, step 41.4 mm",R-L 8.1 mm @50 (70 frames)
+39,WITHOUT,False,6.2,9.4,8.8,8.1,12.7,36.6,0,0.6,38.9,0,0,"R f2 lead-in, step 30.9 mm","R f21 lead-in, step 40.2 mm",
+40,DONT_UNDERSTAND,False,5.7,10.8,11.3,8.3,20.0,4.5,0,0,29.4,4.5,0,"R f24 lead-in, step 36.6 mm","R f25 lead-in, step 39.2 mm",R-body 4.5 mm @55 (5 frames)
+41,EAT,False,5.6,34.1,30.5,48.4,11.7,3.6,0,0.7,0.2,3.1,0,"R f28 sign, step 45.0 mm","R f28 sign, step 44.0 mm",R-body 3.1 mm @34 (6 frames)
+42,THREE,False,5.6,5.3,10.3,2.1,2.6,11.4,1.4,1.3,28.6,0,0,"R f2 lead-in, step 26.0 mm","R f3 lead-in, step 36.6 mm",
+43,WANT,False,5.6,8.0,10.0,3.5,12.1,6.3,0,0,45.4,0,0,"L f2 lead-in, step 29.4 mm","L f3 lead-in, step 44.0 mm",
+44,COMMUNICATION,False,5.3,5.3,10.4,5.6,3.9,0.6,0,0,0,0,8.0,"R f20 lead-in, step 37.3 mm","R f20 lead-in, step 31.3 mm",R-L 8.0 mm @40.5 (68 frames)
+45,FRIEND,False,4.6,13.6,16.4,12.7,19.4,1.8,0,0,0,3.5,4.4,"L f105 lead-out, step 34.0 mm","L f117 lead-out, step 36.7 mm",R-L 4.4 mm @93 (25 frames); L-body 3.5 mm @84 (2 frames); R-body 2.7 mm @113 (4 frames)
+46,MOTHER,False,4.6,34.2,17.3,31.3,4.0,1.0,0,0,0,4.9,0,"L f44 sign, step 47.0 mm","L f44 sign, step 41.7 mm",L-body 4.9 mm @61 (32 frames)
+47,NO,False,4.6,5.9,10.3,2.1,4.4,14.7,0,0,46.4,0,0,"R f2 lead-in, step 31.1 mm","R f3 lead-in, step 39.7 mm",
+48,NUMBER,False,4.5,24.1,17.0,27.5,11.2,5.1,0,0.5,0.9,4.4,2.7,"R f73 sign, step 37.1 mm","R f73 sign, step 44.2 mm",R-body 2.9 mm @14.5 (2 frames); R-L 2.7 mm @72.5 (33 frames); L-body 4.4 mm @79.5 (4 frames)
+49,KNOW,False,4.4,21.7,17.1,17.2,35.1,2.9,0,0,0,3.1,0,"R f56 sign, step 39.4 mm","R f57 sign, step 57.6 mm",R-body 3.1 mm @66.5 (16 frames)
+50,ROOM,False,4.4,9.0,11.0,6.6,6.4,6.3,0,0,0,0,6.6,"R f95 lead-out, step 36.7 mm","R f16 lead-in, step 44.3 mm",R-L 6.6 mm @48.5 (34 frames)
+51,LEFT,False,4.3,5.3,10.2,3.0,2.8,4.8,0,2.7,15.8,0,0,"R f2 lead-in, step 27.8 mm","R f3 lead-in, step 37.7 mm",
+52,WHEN,False,4.2,7.2,9.8,3.4,13.6,29.2,0,0.7,30.3,0,0,"R f120 lead-out, step 28.0 mm","R f119 lead-out, step 41.0 mm",
+53,X,False,3.7,5.7,10.4,2.1,5.3,12.6,2.3,0.9,14.0,0,0,"R f126 lead-out, step 28.9 mm","R f125 lead-out, step 38.6 mm",
+54,IX-2pl,False,3.1,31.5,16.8,29.5,5.7,5.2,0,0,0,1.8,0,"R f41 sign, step 38.9 mm","R f41 sign, step 43.3 mm",R-body 1.8 mm @40.5 (2 frames)
+55,WITH,False,2.9,8.0,9.5,6.1,3.4,5.7,0,0,0,2.6,4.3,"R f2 lead-in, step 25.3 mm","L f85 lead-out, step 39.6 mm",R-L 4.3 mm @52.5 (22 frames); L-body 2.6 mm @83 (5 frames)
+56,O,False,2.8,6.1,10.2,2.1,1.8,2.0,0,2.8,0,0,0,"R f2 lead-in, step 28.6 mm","R f91 lead-out, step 41.5 mm",
+57,DONT_KNOW,False,2.6,5.7,8.8,3.9,18.7,2.7,0,0,0,4.1,0,"R f22 lead-in, step 38.2 mm","R f33 lead-in, step 37.3 mm",R-body 4.1 mm @41.5 (14 frames)
+58,GO,False,2.5,16.8,10.6,19.7,16.0,4.2,0,0,0,0,0,"L f2 lead-in, step 24.2 mm","R f40 sign, step 40.5 mm",
+59,STOP,False,2.5,9.0,10.2,5.5,13.5,6.2,0,0,0,0,2.1,"R f92 lead-out, step 26.3 mm","L f77 lead-out, step 41.0 mm",R-L 2.1 mm @53.5 (41 frames)
+60,WELCOME,False,2.4,14.7,16.8,12.0,15.7,6.2,0,0,0,4.4,0,"R f30 sign, step 38.4 mm","R f83 sign, step 42.5 mm",R-body 4.4 mm @34 (18 frames)
+61,FIVE,False,2.1,7.0,10.8,2.3,5.9,19.7,0,0,21.0,0,0,"R f173 lead-out, step 26.4 mm","R f172 lead-out, step 39.8 mm",
+62,SIGN,False,2.1,11.1,12.5,10.5,9.8,5.1,0,0,0,2.1,3.1,"R f20 lead-in, step 39.3 mm","R f20 lead-in, step 42.5 mm",L-body 2.1 mm @34.5 (5 frames); R-body 1.9 mm @48 (6 frames); R-L 3.1 mm @47.5 (2 frames)
+63,TEACHER,False,2.1,15.6,12.2,12.4,8.9,16.0,0,0.7,10.6,3.6,0,"R f57 sign, step 45.3 mm","R f57 sign, step 41.4 mm",R-body 3.6 mm @30.5 (6 frames)
+64,WAVE_GREETING,False,1.4,6.4,10.8,4.1,4.6,1.5,0,0,13.7,0,0,"R f134 lead-out, step 28.1 mm","R f3 lead-in, step 41.4 mm",
+65,J,False,1.3,8.8,9.8,4.6,15.1,2.9,0,0,0,0,0,"R f110 lead-out, step 29.2 mm","R f57 sign, step 41.4 mm",
+66,TEN,False,1.3,7.6,10.2,2.5,15.6,3.6,0,0,0,0,0,"R f2 lead-in, step 23.5 mm","R f158 lead-out, step 40.0 mm",
+67,FINE,False,1.2,12.0,10.5,7.2,14.7,1.8,0,0,0,2.2,0,"R f20 lead-in, step 37.4 mm","R f20 lead-in, step 43.7 mm",R-body 2.2 mm @37.5 (30 frames)
+68,HELLO,False,1.1,15.8,8.6,13.2,6.9,3.2,0,0,0,0,0,"R f2 lead-in, step 35.3 mm","R f60 sign, step 39.1 mm",
+69,SICK,False,1.0,15.1,11.5,13.3,9.6,1.1,0,0,0,1.8,0,"L f80 sign, step 39.3 mm","L f80 sign, step 40.0 mm",R-body 1.8 mm @68 (18 frames); L-body 0.8 mm @80.5 (63 frames)
+70,A,False,0,6.1,8.8,2.7,2.7,6.8,0,0,0,0,0,"R f2 lead-in, step 25.1 mm","R f83 lead-out, step 30.8 mm",
+71,B,False,0,6.1,10.3,2.1,6.0,4.5,0,0,0,0,0,"R f164 lead-out, step 28.8 mm","R f3 lead-in, step 43.1 mm",
+72,C,False,0,5.4,10.2,2.5,4.7,1.3,0,0,0,0,0,"R f104 lead-out, step 30.0 mm","R f103 lead-out, step 38.8 mm",
+73,CAN,False,0,8.3,11.3,3.3,9.7,6.0,0,0,0,0,0,"L f2 lead-in, step 24.4 mm","L f2 lead-in, step 41.9 mm",
+74,COME,False,0,8.8,10.4,4.8,8.6,4.5,0,0,0,0,0,"R f91 lead-out, step 21.8 mm","R f44 sign, step 36.6 mm",
+75,D,False,0,7.8,11.0,2.6,1.2,5.9,0,0.5,0.5,0,0,"R f85 lead-out, step 25.8 mm","R f84 lead-out, step 42.8 mm",
+76,DOWN,False,0,10.2,10.2,6.4,4.8,5.1,0,0.7,0.5,0,0,"R f90 lead-out, step 29.5 mm","R f41 sign, step 41.9 mm",
+77,DRINK,False,0,7.0,9.9,4.3,2.0,1.4,0,0,0,2.6,0,"R f2 lead-in, step 40.8 mm","R f85 lead-out, step 41.0 mm",R-body 2.6 mm @83 (4 frames)
+78,E,False,0,5.7,10.0,1.9,5.0,3.4,0,0,0,0,0,"R f137 lead-out, step 28.9 mm","R f136 lead-out, step 41.4 mm",
+79,EIGHT,False,0,6.1,10.9,2.1,4.9,4.1,0,1.0,0.6,0,0,"R f2 lead-in, step 27.6 mm","R f2 lead-in, step 39.5 mm",
+80,F,False,0,7.6,10.6,2.7,8.4,2.8,0,0,0.1,0,0,"R f2 lead-in, step 26.8 mm","R f126 lead-out, step 43.6 mm",
+81,FATHER,False,0,14.5,12.1,14.9,3.2,0.7,0,0,0,3.0,0,"R f51 sign, step 39.9 mm","R f51 sign, step 39.3 mm",R-body 3.0 mm @61 (44 frames)
+82,FRIDAY,False,0,10.4,10.3,7.6,7.2,3.4,0,0,0.1,0,0,"R f147 lead-out, step 28.2 mm","R f91 sign, step 43.0 mm",
+83,G,False,0,6.7,10.8,2.2,6.8,4.0,0,0,0,0,0,"R f2 lead-in, step 27.0 mm","R f3 lead-in, step 42.0 mm",
+84,H,False,0,5.7,10.3,2.0,8.0,5.0,0,0,0,0,0,"R f2 lead-in, step 27.6 mm","R f3 lead-in, step 41.2 mm",
+85,HAVE,False,0,8.7,11.6,4.8,6.0,1.7,0,0,9.0,0,0,"L f85 lead-out, step 33.6 mm","R f3 lead-in, step 43.9 mm",
+86,I,False,0,7.0,11.0,2.3,6.3,2.9,0,0,0,0,0,"R f2 lead-in, step 26.0 mm","R f3 lead-in, step 40.6 mm",
+87,IX-1,False,0,8.4,10.7,6.7,4.1,6.2,0,0,0,0,0,"R f100 lead-out, step 33.3 mm","R f3 lead-in, step 44.3 mm",
+88,IX-1pl,False,0,10.7,9.9,11.5,5.1,4.3,0,0,0,0,0,"R f2 lead-in, step 32.7 mm","R f41 sign, step 41.9 mm",
+89,IX-2,False,0,7.9,10.9,3.1,0.5,5.4,0,0,0,0,0,"R f125 lead-out, step 27.6 mm","R f3 lead-in, step 45.1 mm",
+90,IX-3,False,0,8.8,9.7,7.0,3.7,3.6,0,0,0,0,0,"R f135 lead-out, step 41.3 mm","R f118 lead-out, step 42.3 mm",
+91,IX-3pl,False,0,7.1,11.3,5.7,3.1,5.2,0,0,0,0,0,"R f2 lead-in, step 24.2 mm","R f2 lead-in, step 38.2 mm",
+92,K,False,0,7.0,11.3,2.5,6.0,4.7,0,0,0,0,0,"R f2 lead-in, step 24.2 mm","R f3 lead-in, step 41.6 mm",
+93,L,False,0,12.9,17.7,6.0,9.2,2.0,0,0,0,0,0,"R f150 lead-out, step 45.0 mm","R f147 lead-out, step 43.3 mm",
+94,M,False,0,8.7,10.3,3.8,6.3,3.8,0,0,0,0,0,"R f115 lead-out, step 29.9 mm","R f26 lead-in, step 39.3 mm",
+95,MAYBE,False,0,10.0,10.4,10.9,10.9,4.8,0,0,0,0,0,"R f137 lead-out, step 26.0 mm","L f96 sign, step 31.6 mm",
+96,MONDAY,False,0,7.1,10.6,4.5,5.3,3.8,0,0,0,0,0,"R f2 lead-in, step 28.6 mm","R f46 sign, step 37.6 mm",
+97,N,False,0,5.7,10.2,2.0,3.8,3.6,0,0,0,0,0,"R f2 lead-in, step 27.9 mm","R f3 lead-in, step 41.1 mm",
+98,NEED,False,0,7.6,11.6,3.3,2.8,5.4,0,0,0,0,0,"R f97 lead-out, step 32.5 mm","R f2 lead-in, step 41.4 mm",
+99,NINE,False,0,6.3,10.2,2.2,5.9,2.4,0,0,0.1,0,0,"R f199 lead-out, step 31.8 mm","R f198 lead-out, step 40.0 mm",
+100,ONE,False,0,7.1,10.8,2.6,5.9,5.1,0,0,0,0,0,"R f2 lead-in, step 28.3 mm","R f136 lead-out, step 41.1 mm",
+101,P,False,0,4.9,9.2,1.5,4.8,2.5,0,0,0,0,0,"R f2 lead-in, step 25.8 mm","R f7 lead-in, step 38.5 mm",
+102,PARENTS,False,0,12.5,10.7,7.3,6.8,1.2,0,0,0,0,0,"R f77 sign, step 38.1 mm","R f74 sign, step 40.3 mm",
+103,PERSON,False,0,9.8,11.8,10.3,2.4,7.5,0,0,0,0,0,"L f2 lead-in, step 27.0 mm","L f14 lead-in, step 43.1 mm",
+104,PLEASE,False,0,8.3,9.9,4.0,4.3,4.9,0,0,0,2.7,0,"R f143 lead-out, step 27.7 mm","R f126 lead-out, step 40.8 mm",R-body 2.7 mm @88.5 (27 frames)
+105,POSS-1,False,0,6.9,10.4,2.8,4.5,5.7,0,0,0,0,0,"R f2 lead-in, step 28.5 mm","R f3 lead-in, step 41.1 mm",
+106,POSS-1pl,False,0,8.6,11.1,4.8,11.5,6.5,0,0,0,0,0,"R f2 lead-in, step 41.1 mm","R f2 lead-in, step 48.1 mm",
+107,POSS-2,False,0,8.5,11.3,4.0,11.8,7.5,0,0,0,0.1,0,"R f77 lead-out, step 27.0 mm","R f77 lead-out, step 41.1 mm",R-body 0.1 mm @61.5 (1 frames)
+108,POSS-2pl,False,0,7.4,9.8,5.8,9.3,3.9,0,0,0,0,0,"R f2 lead-in, step 43.8 mm","R f74 sign, step 46.2 mm",
+109,POSS-3,False,0,5.6,10.2,2.0,3.1,3.9,0,0,0,0,0,"R f2 lead-in, step 25.3 mm","R f3 lead-in, step 39.7 mm",
+110,POSS-3pl,False,0,6.6,7.8,3.6,4.5,3.1,0,0,0,0,0,"R f2 lead-in, step 43.2 mm","R f78 lead-out, step 46.9 mm",
+111,Q,False,0,5.4,10.0,2.0,4.1,3.2,0,0,0,0,0,"R f101 lead-out, step 36.1 mm","R f96 lead-out, step 39.2 mm",
+112,R,False,0,5.9,10.4,2.1,5.6,5.7,0,0,0,0,0,"R f2 lead-in, step 35.1 mm","R f91 lead-out, step 41.1 mm",
+113,RIGHT,False,0,5.7,10.3,2.1,2.2,4.9,0,0,0,0,0,"L f2 lead-in, step 27.1 mm","L f3 lead-in, step 38.1 mm",
+114,S,False,0,5.7,10.5,2.1,5.5,3.8,0,0,0,0,0,"R f93 lead-out, step 33.0 mm","R f92 lead-out, step 39.3 mm",
+115,SAD,False,0,14.7,16.3,9.5,7.9,4.0,0,0,0,0.3,0,"L f126 lead-out, step 27.2 mm","R f107 lead-out, step 39.8 mm",L-body 0.3 mm @96 (3 frames)
+116,SATURDAY,False,0,8.7,9.6,8.9,9.3,4.5,0,0,0,0,0,"R f144 lead-out, step 28.3 mm","L f18 lead-in, step 42.7 mm",
+117,SEVEN,False,0,6.1,10.7,2.2,5.0,3.6,0,0,0,0,0,"R f83 lead-out, step 37.2 mm","R f3 lead-in, step 39.4 mm",
+118,SIX,False,0,8.2,9.7,3.5,4.3,3.0,0,0,0,0,0,"R f118 lead-out, step 25.7 mm","R f26 lead-in, step 33.1 mm",
+119,SORRY,False,0,6.3,9.6,4.2,5.3,3.8,0,0,0,0.9,0,"R f2 lead-in, step 30.3 mm","R f89 sign, step 40.7 mm",R-body 0.9 mm @92 (4 frames)
+120,T,False,0,7.8,11.0,2.6,2.4,5.5,0,0,0,0,0,"R f85 lead-out, step 25.5 mm","R f84 lead-out, step 42.4 mm",
+121,THURSDAY,False,0,10.1,14.4,4.8,7.0,3.2,0,0,0,0,0,"R f34 lead-in, step 45.6 mm","R f27 lead-in, step 41.2 mm",
+122,TIRED,False,0,5.2,9.1,2.4,6.4,1.5,0,0,0,0,0,"R f125 lead-out, step 44.0 mm","R f27 lead-in, step 40.9 mm",
+123,TODAY,False,0,8.1,12.3,6.6,11.4,5.5,0,0,0,2.3,0,"L f2 lead-in, step 26.7 mm","L f56 sign, step 41.0 mm",R-body 2.3 mm @18 (3 frames)
+124,TOMORROW,False,0,13.6,14.6,11.3,11.9,3.0,0,0,0,2.9,0,"R f64 sign, step 29.4 mm","R f65 sign, step 43.4 mm",R-body 2.9 mm @63.5 (73 frames)
+125,TUESDAY,False,0,6.3,10.1,1.9,2.0,3.3,0,0,0,0,0,"R f163 lead-out, step 34.9 mm","R f3 lead-in, step 41.7 mm",
+126,TWO,False,0,7.5,10.9,2.9,7.2,8.0,0,0,0,0,0,"R f164 lead-out, step 26.9 mm","R f164 lead-out, step 41.4 mm",
+127,U,False,0,6.3,10.3,2.0,6.8,5.7,0,0,0,0,0,"R f126 lead-out, step 29.5 mm","R f3 lead-in, step 42.3 mm",
+128,UP,False,0,9.1,9.8,6.8,5.9,6.2,0,0,0,0,0,"R f2 lead-in, step 33.1 mm","R f44 sign, step 41.5 mm",
+129,V,False,0,6.2,10.6,2.2,4.1,6.2,0,0,0,0,0,"R f122 lead-out, step 27.5 mm","R f121 lead-out, step 40.0 mm",
+130,W,False,0,6.9,10.8,2.3,5.5,4.2,0,0,0,0,0,"R f116 lead-out, step 27.3 mm","R f115 lead-out, step 42.3 mm",
+131,WATER,False,0,8.2,10.5,6.9,3.4,2.4,0,0,0,1.2,0,"R f113 lead-out, step 30.2 mm","R f27 sign, step 40.4 mm",R-body 1.2 mm @91 (2 frames)
+132,WEDNESDAY,False,0,6.6,11.1,4.1,5.7,3.9,0,0,0,0,0,"R f2 lead-in, step 28.7 mm","R f3 lead-in, step 40.6 mm",
+133,WHAT,False,0,7.3,10.4,2.5,9.0,5.1,0,0,0,0,0,"R f2 lead-in, step 25.3 mm","R f131 lead-out, step 40.2 mm",
+134,WHERE,False,0,5.3,13.6,2.9,7.8,2.1,0,0,0,0,0,"R f16 lead-in, step 29.4 mm","R f20 lead-in, step 24.9 mm",
+135,WHICH,False,0,7.3,10.5,2.5,5.2,3.2,0,0,0,0,0,"R f138 lead-out, step 23.3 mm","R f3 lead-in, step 40.7 mm",
+136,WRONG,False,0,7.7,11.8,4.1,9.3,6.6,0,0,0,0,0,"R f115 lead-out, step 45.8 mm","R f113 sign, step 38.9 mm",
+137,Y,False,0,6.9,10.4,2.4,6.6,2.9,0,0,0,0,0,"R f88 lead-out, step 27.2 mm","R f87 lead-out, step 41.8 mm",
+138,YES,False,0,4.8,9.0,2.0,9.6,2.3,0,0,0,0,0,"L f2 lead-in, step 34.7 mm","L f7 lead-in, step 39.7 mm",
+139,Z,False,0,9.5,15.8,6.1,4.9,5.1,0,0,0,0,0,"R f32 lead-in, step 54.0 mm","R f56 sign, step 42.3 mm",

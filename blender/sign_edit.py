@@ -1291,6 +1291,50 @@ def _elbow_smooth(o, ctx):
     ctx['info'].setdefault('elbow_smooth', []).extend(log)
 
 
+# ---------------------------------------------------------------- stage 8: small exact moves
+
+# These run after every other corrections op and after settle_spots, which would otherwise move
+# the hand again. They are small on purpose: check them with surface_check.py.
+LATE_OPS = {'nudge'}
+_BODY_TOLS = (TOUCH_BODY_TOL, SPOT_SETTLE_TOL)
+
+
+@op('strict_body', 'corrections')
+def _strict_body(o, ctx):
+    """No depth at all inside the body for this sign (the defaults leave 3 mm): {"op":
+    "strict_body", "side": edited hand, "tol": m (default 0), "passes": extra forward clearance
+    passes over the touch frames after the settle (default 3)}. Applied by run_hook, wherever the
+    op is in the list (YESTERDAY, NOT_FINE)."""
+    return None
+
+
+@op('nudge', 'corrections')
+def _nudge(o, ctx):
+    """Small wrist move; the hand's orientation in space is kept: {"op": "nudge", "side": ...,
+    "d": [x, y, z] m (avatar space, not mirrored), "frames": [a, b, c, e]}: action frames, eased in
+    over a..b, full b..c, eased out c..e. Or {"path": {"26": [x, y, z], ...}}: one move per action
+    frame, no easing (reproduces hand-keyed corrections). Frame numbers count from the lead-in, so
+    check them again if an earlier op changes the timing."""
+    allf, corrs = ctx['allf'], ctx['corrs']
+    path = {int(k): Vector(v) for k, v in o.get('path', {}).items()}
+    if not path:
+        a, b, c, e = o['frames']
+        d = Vector(o['d'])
+    for s in _sides(o):
+        for i, f in enumerate(allf):
+            fr = f['_frame']
+            if path:
+                v = path.get(fr)
+                if v is None:
+                    continue
+            else:
+                if fr <= a or fr >= e:
+                    continue
+                u = min(1.0, (fr - a) / max(1, b - a), (e - fr) / max(1, e - c))
+                v = d * (0.5 - 0.5 * math.cos(math.pi * u))
+            corrs[i][s] = corrs[i][s] + v
+
+
 # ---------------------------------------------------------------- stage 5: motion
 
 def _lerp_frame(f0, f1, a):
@@ -1687,10 +1731,13 @@ def check(label, entry):
 
 
 def run_hook(hook, entry, ctx):
+    global TOUCH_BODY_TOL, SPOT_SETTLE_TOL
     edited = set()
+    strict = next((o for o in entry.get('ops', []) if o['op'] == 'strict_body'), None)
+    TOUCH_BODY_TOL, SPOT_SETTLE_TOL = (float(strict.get('tol', 0.0)),) * 2 if strict else _BODY_TOLS
     for o in entry.get('ops', []):
         h, fn = OPS[o['op']]
-        if h == hook:
+        if h == hook and o['op'] not in LATE_OPS:
             fn(o, ctx)
             if h == 'corrections':
                 edited.update(_sides(o))
@@ -1702,10 +1749,20 @@ def run_hook(hook, entry, ctx):
                 _mirror_hands(o, ctx)
     if hook == 'corrections' and edited:
         ctx['info']['spot_settle_m'] = round(settle_spots(ctx, sorted(edited)), 4)
+        if strict:
+            for s in _sides(strict):
+                fr = ctx.get('_protect', {}).get(s, ())
+                for _ in range(int(strict.get('passes', 3))):
+                    if not fr or _lift_out(ctx, s, fr, lambda i: _FWD) < 1e-5:
+                        break
         # ops marked "after_settle": true run once more after the settle (a no_pass whose hands
         # the settle's forward push moved back into each other: FRIEND 2.8 mm)
         for o in entry.get('ops', []):
             if o.get('after_settle') and OPS[o['op']][0] == 'corrections':
+                OPS[o['op']][1](o, ctx)
+    if hook == 'corrections':
+        for o in entry.get('ops', []):
+            if o['op'] in LATE_OPS:
                 OPS[o['op']][1](o, ctx)
         for fn, args in ctx.pop('_checks', []):
             fn(ctx, *args)
