@@ -127,6 +127,13 @@ test('common reply words use a sign the avatar already has (plan E4 follow-up)',
   assert.equal(show('I have 2 friends.'), 'IX-1 HAVE TWO FRIEND')
 })
 
+test('Filipino first-person refusals keep the actor and negation through contraction', () => {
+  assert.equal(show('Ayoko!'), 'IX-1 WANT NO')
+  assert.equal(show('Ayokong kumain.'), 'IX-1 WANT EAT NO')
+  assert.equal(show('AYOKO ng tubig.'), show('Ayaw ko ng tubig.'))
+  assert.equal(show('Ayokong kumain.'), show('Ayaw kong kumain.'))
+})
+
 test('a saved reply records the avatar signs in order, fingerspelled names as fs-NAME, and words with no sign (plan F3)', () => {
   const { avatarRecord } = load('src/services/signs/textToGlosses.ts')
   const tokens = textToGlosses('My name is Maria, thank you')

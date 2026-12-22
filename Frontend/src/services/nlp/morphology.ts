@@ -2,9 +2,10 @@
 // dictionary-guided: a candidate base form is only used when the sign
 // lexicon knows it, so "is" never becomes "i" and unknown words stay as typed.
 
-// English contractions, expanded before lookup so negation is visible:
+// Expand contractions before lookup so negation is visible:
 // "don't know" -> "do not know", "can't" -> "can not".
 const CONTRACTIONS: Readonly<Record<string, string>> = {
+  ayoko: 'ayaw ko', ayokong: 'ayaw kong',
   "can't": 'can not', cant: 'can not', cannot: 'can not', "won't": 'will not', "shan't": 'shall not',
   "i'm": 'i am', im: 'i am', "let's": 'let us',
 }
