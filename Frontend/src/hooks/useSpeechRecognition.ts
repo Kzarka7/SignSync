@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ISpeechRecognitionService } from '../services/speech/speechRecognitionService'
 import { AutoSpeechRecognitionService } from '../services/speech/speechEngine'
+import { joinWords } from '../services/speech/joinWords'
 import {
   getSpeechOutputSettings, SPEECH_INPUT_TAGS, subscribeSpeechOutputSettings, updateSpeechOutputSettings, type SpeechLanguage,
 } from '../services/speech/speechOutputSettings'
@@ -11,7 +12,6 @@ export const MIC_RETRY_MS = 5000
 export const MIC_RETRY_SETTLE_MS = 3000
 // "aborted" only means the mic was stopped (by staff or by SignSync speaking): never a failure.
 export const isMicFailure = (message: string | null | undefined) => !!message && !/aborted/i.test(message)
-const joinWords = (before: string, after: string) => [before.trim(), after.trim()].filter(Boolean).join(' ')
 
 export function useSpeechRecognition() {
   const [isListening, setIsListening] = useState(false)
@@ -74,9 +74,11 @@ export function useSpeechRecognition() {
         failed = true
         setError(message)
         setIsListening(false)
-        if (!wanted.current || !isMicFailure(message)) return
-        // Pause only the microphone; the rest of Live keeps going. Try again by itself.
+        // Always stopped: the browser engine restarts itself after an "aborted" (another tab took the microphone)
+        // and would keep listening behind a microphone that shows as off.
         service.stop()
+        if (!wanted.current || !isMicFailure(message)) { clearTimers(); setRetrying(false); return }
+        // Pause only the microphone; the rest of Live keeps going. Try again by itself.
         setRetrying(true)
         if (settleTimer.current) clearTimeout(settleTimer.current)
         settleTimer.current = null
@@ -105,9 +107,12 @@ export function useSpeechRecognition() {
     begin(false)
   }
 
+  // Failed and waiting to try again, or trying and not yet known to work.
+  const isRetrying = () => wanted.current && !!(retryTimer.current || settleTimer.current)
+
   function stop() {
     // Staff turned the mic off: no retry, and a pending failure notice goes with it.
-    const wasRetrying = wanted.current && !!retryTimer.current
+    const wasRetrying = isRetrying()
     wanted.current = false
     clearTimers()
     serviceRef.current?.stop()
@@ -120,6 +125,7 @@ export function useSpeechRecognition() {
   // Stops the mic and returns the best text for everything heard, or null to keep the current transcript.
   async function finish(): Promise<{ text: string; confidence: number | null } | null> {
     const service = serviceRef.current
+    if (isRetrying()) setError(null)
     wanted.current = false
     clearTimers()
     setRetrying(false)
@@ -168,5 +174,8 @@ export function useSpeechRecognition() {
   // The engine (and Whisper model) behind the last start's text, saved on the spoken message (plan F3).
   const engineUsed = () => serviceRef.current?.engineUsed?.() ?? null
 
-  return { isListening, isPaused, isFinishing, transcript, confidence, error, start, stop, finish, reset, pause, resume, inputLanguage, setInputLanguage, engineUsed, retrying }
+  // Staff has the mic on: listening, or paused by a failure and trying again. Retries do not flip it.
+  const micOn = isListening || retrying
+
+  return { isListening, micOn, isPaused, isFinishing, transcript, confidence, error, start, stop, finish, reset, pause, resume, inputLanguage, setInputLanguage, engineUsed, retrying }
 }

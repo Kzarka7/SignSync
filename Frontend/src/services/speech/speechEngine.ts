@@ -1,6 +1,7 @@
 import type { TranscriptUpdate } from '../../types/speech'
 import type { SpeechEngineUsed } from '../../types/message'
 import { API_BASE_URL } from '../api/client'
+import { joinWords } from './joinWords'
 import { whisperHint } from './whisperHint'
 import { createSpeechRecognitionService, type ISpeechRecognitionService } from './speechRecognitionService'
 import { getSpeechOutputSettings, SPEECH_INPUT_TAGS, type SpeechEngine, type SpeechLanguage } from './speechOutputSettings'
@@ -83,13 +84,21 @@ export class ServerSpeechRecognitionService implements ISpeechRecognitionService
     navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
       if (this.stopped) { stream.getTracks().forEach(track => track.stop()); return }
       this.stream = stream
+      // Blocked in the address bar or unplugged while on: the recording just ends, with no error of its own.
+      // stop() from here does not fire "ended". The next try says which of the two it was (plan F2).
+      stream.getTracks().forEach(track => track.addEventListener?.('ended', () => {
+        if (!this.stopped) onError?.('The microphone was disconnected.')
+      }))
       const recorder = new MediaRecorder(stream)
       this.recorder = recorder
       recorder.ondataavailable = event => { if (event.data.size) this.chunks.push(event.data) }
       recorder.start(500)
       if (this.paused) recorder.pause()
       this.timer = setInterval(() => { void this.send(onUpdate, onError) }, SERVER_SEND_EVERY_MS)
-    }).catch(() => onError?.('The browser blocked the microphone.'))
+    }).catch(error => {
+      if (this.stopped) return
+      onError?.((error as DOMException | undefined)?.name === 'NotFoundError' ? 'Speech recognition error: audio-capture' : 'The browser blocked the microphone.')
+    })
   }
 
   private async send(onUpdate: (update: TranscriptUpdate) => void, onError?: (message: string) => void) {
@@ -196,11 +205,13 @@ function engineService(kind: EngineKind, language: SpeechLanguage): ISpeechRecog
 }
 
 // The microphone service Live uses (useSpeechRecognition). Picks the engine on start; in "auto", an online
-// failure for lack of network moves this start to the offline engines once.
+// failure for lack of network moves this start to the offline engines once; the words heard online stay in front.
 export class AutoSpeechRecognitionService implements ISpeechRecognitionService {
   private inner: ISpeechRecognitionService | null = null
   private stopped = false
   private paused = false
+  private heard = ''
+  private heardOnline = ''
   kind: EngineKind | null = null
 
   constructor(private readonly language: SpeechLanguage, private readonly choose = chooseEngine) {}
@@ -215,9 +226,14 @@ export class AutoSpeechRecognitionService implements ISpeechRecognitionService {
       this.kind = choice.kind
       const inner = engineService(choice.kind, this.language)
       this.inner = inner
-      inner.start(onUpdate, message => {
+      inner.start(update => {
+        const text = joinWords(this.heardOnline, update.text)
+        this.heard = text
+        onUpdate({ ...update, text })
+      }, message => {
         if (!fellBack && choice.kind === 'online' && /network/i.test(message)) {
           inner.stop()
+          this.heardOnline = this.heard
           void this.choose(this.language, { online: false }).then(next => begin(next, true))
           return
         }
@@ -232,7 +248,10 @@ export class AutoSpeechRecognitionService implements ISpeechRecognitionService {
   async finish(): Promise<TranscriptUpdate | null> {
     this.stopped = true
     const inner = this.inner
-    if (inner?.finish) return inner.finish()
+    if (inner?.finish) {
+      const final = await inner.finish()
+      return final?.text ? { ...final, text: joinWords(this.heardOnline, final.text) } : final
+    }
     inner?.stop()
     return null
   }

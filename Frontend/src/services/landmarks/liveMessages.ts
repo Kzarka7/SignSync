@@ -43,6 +43,7 @@ export function micNotice(raw: string, retrying: boolean): string {
   const parts =
     /not-allowed|service-not-allowed|blocked the microphone|cannot record/i.test(raw)
       ? [t('Microphone paused: the browser blocked it.'), t('Allow the microphone with the icon in the address bar.')]
+    : /microphone was disconnected/i.test(raw) ? [t('Microphone paused: it was unplugged or blocked.')]
     : /audio-capture/i.test(raw) ? [t('Microphone paused: no microphone was found.'), t('Plug one in.')]
     : /server is not running|server answered|failed to fetch|networkerror|load failed/i.test(raw)
       ? [t("Microphone paused: the SignSync server isn't responding."), t('Start the backend.')]

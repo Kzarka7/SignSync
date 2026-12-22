@@ -115,7 +115,10 @@ export function useContinuousLiveRecognition(onAccepted: (entry: LabTranscriptEn
     const alphabet = !LIVE_SINGLE_MODEL && mode === 'fingerspelling'
     const modelMode = liveModelFor(mode)
     const confirmation = getRecognitionConfirmation()
-    const token=++generation.current, transport=createDiagnosticPredictor(modelMode)
+    const token=++generation.current, transport=createDiagnosticPredictor(modelMode, {
+      // Plan F2: the server went away between two signs. Pause and reconnect now, not at the next sign (which would be lost).
+      onLost: message => { if (token===generation.current) interrupt(message) },
+    })
     // A restart keeps the last failure on screen until it works.
     predictor.current=transport; setLoading(true); if (!resume) setError(null); setStatus('Loading model…')
     try {

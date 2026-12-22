@@ -21,10 +21,12 @@ interface ReplyComposerProps {
 // Speak with the microphone or type; what was heard lands in the field so it
 // can be checked or fixed before Send. Enter sends.
 export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) {
-  const { isListening, isPaused, isFinishing, transcript, confidence, start, stop, finish, reset, retrying } = speech
-  // Plan F2: a mic paused by a failure is still on for staff: its button stops the retries, and the words
+  // Plan F2: a mic paused by a failure is still on for staff (micOn): its button stops the retries, and the words
   // heard so far stay in the box.
-  const micOn = isListening || retrying
+  const { isListening, micOn, isPaused, isFinishing, transcript, confidence, start, stop, finish, reset, retrying } = speech
+  // The mic is known to work. A retry is not, until it hears something or raises no error for a while: the text box
+  // stays meanwhile, so each try does not take it from someone typing, and auto-send waits.
+  const listening = isListening && !retrying
   const [text, setText] = useState('')
   const heard = useRef('')
   const [autoSendMs, setAutoSendMs] = useState(() => getSpeechOutputSettings().autoSendMs)
@@ -34,15 +36,16 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   // Send would send them, and the microphone turns off (keeping it on re-sent the same words in a loop). Not while
   // SignSync speaks (the mic is paused then). Plan E3: "stopped talking" is the later of the last new words and the
   // last voice the mic level showed (useVoiceActivity), so a slow phrase the engine has not written yet is not cut.
-  const voice = useVoiceActivity(isListening && autoSendMs > 0)
+  const voice = useVoiceActivity(listening && autoSendMs > 0)
   const lastTextAt = useRef(0)
-  // New words, or the mic resuming after SignSync spoke (its own voice is not the person's), restart the countdown.
-  useEffect(() => { lastTextAt.current = performance.now() }, [transcript, isPaused])
+  // New words, the mic resuming after SignSync spoke (its own voice is not the person's), or the mic coming back from
+  // a failure (the person may be mid-sentence) restart the countdown.
+  useEffect(() => { lastTextAt.current = performance.now() }, [transcript, isPaused, listening])
   const latest = useRef({ confidence, onSubmit, finish, reset })
   latest.current = { confidence, onSubmit, finish, reset }
   useEffect(() => {
     const value = transcript.trim()
-    if (!isListening || isPaused || !autoSendMs || !value) return
+    if (!listening || isPaused || !autoSendMs || !value) return
     let sent = false
     const timer = setInterval(() => {
       if (sent || autoSendWait({ now: performance.now(), lastTextAt: lastTextAt.current, lastVoiceAt: voice.lastVoiceAt(),
@@ -59,15 +62,21 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
       })
     }, AUTO_SEND_CHECK_MS)
     return () => clearInterval(timer)
-  }, [isListening, isPaused, transcript, autoSendMs, voice])
+  }, [listening, isPaused, transcript, autoSendMs, voice])
 
   // While the microphone listens, the field shows what it hears.
   useEffect(() => {
-    if (isListening && transcript) {
+    if (listening && transcript) {
       heard.current = transcript
       setText(transcript)
     }
-  }, [isListening, transcript])
+  }, [listening, transcript])
+
+  // Typing while the mic is paused by a failure: staff chose to type this reply, so the retries stop.
+  function edit(value: string) {
+    if (retrying) stop()
+    setText(value)
+  }
 
   function toggleMic() {
     if (isListening) void finish().then(final => { if (final) { heard.current = final.text; setText(final.text) } })
@@ -94,7 +103,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
   }
 
   // Mic errors are shown with the other warnings at the stage's top left.
-  const status = isFinishing ? t('Finishing the last words…') : retrying && !isListening ? t("Microphone paused. It tries again by itself.") : (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
+  const status = isFinishing ? t('Finishing the last words…') : retrying ? t("Microphone paused. It tries again by itself.") : (isListening ? (isPaused ? t("Paused while SignSync speaks…") : t("Listening… press the microphone again to stop.")) : null)
 
   return (
     <form onSubmit={submit} className="border-t border-border pt-3" aria-label={t("Reply")}>
@@ -103,7 +112,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
           what is heard, the same size and type as the Sign recognition sentence (owner
           2026-12-17), without a confidence bar. Stopping brings the text box back with
           the words in it, to check or fix before Send. */}
-      {isListening ? (
+      {listening ? (
         <div className="heard-in tint-card rounded-lg px-3 py-2.5" data-heard>
           <p className={`flex min-h-11 items-center font-display font-extrabold leading-tight [overflow-wrap:anywhere] ${text ? 'text-2xl text-ink lg:text-3xl' : 'gap-2 text-base font-normal text-text-2'}`}>
             {text ? <span className="line-clamp-3">{text}</span>
@@ -117,7 +126,7 @@ export default function ReplyComposer({ speech, onSubmit }: ReplyComposerProps) 
         <input
           id="live-reply"
           value={text}
-          onChange={event => setText(event.target.value)}
+          onChange={event => edit(event.target.value)}
           placeholder={t("Type a reply")}
           autoComplete="off"
           className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-base text-ink placeholder:text-text-2 focus-visible:outline-offset-2 focus-visible:[outline-width:3px]"

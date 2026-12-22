@@ -164,6 +164,8 @@ const HAND_OVERLAY_MAX_SHIFT = 0.12;
 export type CaptureProfile = "720p" | "fast";
 // Plan F2: an unplugged camera is retried this often (and whenever a device is plugged in).
 export const CAMERA_RETRY_MS = 3000;
+// An attempt to open the camera that hangs longer than this is given up and started again.
+const CAMERA_OPEN_LIMIT_MS = 15000;
 export const CAMERA_LOST_MESSAGE = "The camera was disconnected. Plug it back in; it reconnects by itself.";
 
 const CAPTURE_CONSTRAINTS: Record<CaptureProfile, MediaTrackConstraints> = {
@@ -454,6 +456,8 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   const [cameraLost, setCameraLost] = useState(false);
   const cameraLostRef = useRef(false);
   const [reconnect, setReconnect] = useState(0);
+  // When the current attempt to open the camera began, or null: a webcam can take longer than CAMERA_RETRY_MS.
+  const openingSinceRef = useRef<number | null>(null);
 
   const toggleCamera = () => setEnabled((prev) => !prev);
   const getLatestFrame = () => latestFrameRef.current;
@@ -568,6 +572,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
       // Camera acquisition only. If this fails, there's genuinely nothing
       // to show - hide the video and report it honestly.
       try {
+        openingSinceRef.current = performance.now();
         stream = await navigator.mediaDevices.getUserMedia({
           // Actual settings depend on the camera; they are reported below.
           video: CAPTURE_CONSTRAINTS[captureProfile],
@@ -604,6 +609,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
           await videoRef.current.play();
         }
         if (cancelled) return;
+        openingSinceRef.current = null;
         if (cameraLostRef.current) {
           cameraLostRef.current = false;
           setCameraLost(false);
@@ -612,6 +618,7 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
         setCameraReady(true);
       } catch (err) {
         if (cancelled) return;
+        openingSinceRef.current = null;
         // Release the stream if one was acquired before the failure (e.g.
         // video.play() rejected) - leaving it open here would lock the
         // camera for every subsequent attempt, even with nothing else
@@ -1469,7 +1476,11 @@ export function useCameraFeed(options?: UseCameraFeedOptions): CameraFeedState {
   // Plan F2: while the camera is lost, try again every CAMERA_RETRY_MS and as soon as a device is plugged in.
   useEffect(() => {
     if (!enabled || !cameraLost) return;
-    const again = () => setReconnect((n) => n + 1);
+    // An attempt still opening is left alone: starting over each time would never let a slow camera finish.
+    const again = () => {
+      const since = openingSinceRef.current;
+      if (since === null || performance.now() - since > CAMERA_OPEN_LIMIT_MS) setReconnect((n) => n + 1);
+    };
     const timer = setInterval(again, CAMERA_RETRY_MS);
     const devices = navigator.mediaDevices;
     devices?.addEventListener?.("devicechange", again);

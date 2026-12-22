@@ -25,6 +25,7 @@ function micSetup() {
   }
   const h = hookHarness('src/hooks/useSpeechRecognition.ts', 'useSpeechRecognition', name => {
     if (name.endsWith('/speechEngine')) return { AutoSpeechRecognitionService: Service }
+    if (name.endsWith('/joinWords')) return load('src/services/speech/joinWords.ts')
     if (name.endsWith('/speechOutputSettings')) return { getSpeechOutputSettings: () => ({ inputLanguage: 'en' }),
       subscribeSpeechOutputSettings: () => () => {}, updateSpeechOutputSettings: value => value, SPEECH_INPUT_TAGS: {} }
     return {}
@@ -139,6 +140,38 @@ test('an unplugged camera says so, keeps trying, and comes back by itself when i
   assert.equal(feed.cameraLost, false)
   assert.equal(feed.error, null)
   assert.equal(deviceChange, null, 'no more retries once it is back')
+  h.unmount()
+})
+
+test('a camera that takes longer to open than the retry interval still comes back', async () => {
+  const root = path.join(__dirname, '../src')
+  let ended, opens = [], deviceChange
+  const track = () => ({ stop() {}, getSettings: () => ({}), addEventListener(type, fn) { if (type === 'ended') ended = fn } })
+  const stream = () => { const t = track(); return { getTracks: () => [t], getVideoTracks: () => [t] } }
+  let slow = false
+  const h = hookHarness(path.join(root, 'hooks/useCameraFeed.ts'), 'useCameraFeed', name => {
+    if (name === '@mediapipe/tasks-vision') return { FilesetResolver: { forVisionTasks: async () => ({}) } }
+    if (name.endsWith('/visionRuntime')) return { HAND_LANDMARKER_THRESHOLDS: {}, createHandLandmarker: async () => ({ close() {} }),
+      createPoseLandmarker: async () => ({ close() {} }), buildFrameSample: () => ({}) }
+    return load(path.resolve(root, 'hooks', name + '.ts'))
+  }, () => [{ landmarkMode: 'both' }], {
+    navigator: { mediaDevices: { getUserMedia: () => slow ? new Promise(resolve => opens.push(() => resolve(stream()))) : Promise.resolve(stream()),
+      addEventListener(type, fn) { if (type === 'devicechange') deviceChange = fn }, removeEventListener() {} } },
+    document: { hidden: false, createElement: () => ({ getContext: () => null }) }, performance: { now: () => 1 }, requestAnimationFrame: () => 1,
+  })
+  const settle = async () => { h.render(); await new Promise(resolve => setImmediate(resolve)); return h.render() }
+  h.render().videoRef.current = { videoWidth: 1280, videoHeight: 720, readyState: 2, play: async () => {},
+    requestVideoFrameCallback: () => 1, cancelVideoFrameCallback() {} }
+  h.render().toggleCamera(); await settle()
+  slow = true; ended(); await settle()
+  // Plugged in: the webcam announces its video and audio devices, and the 3 s retry comes round while it is opening.
+  deviceChange(); await settle(); deviceChange(); await settle()
+  h.tickIntervals(); await settle()
+  assert.equal(opens.length, 1, 'an attempt that is still opening is not thrown away')
+  opens[0]()
+  const feed = await settle()
+  assert.equal(feed.cameraReady, true)
+  assert.equal(feed.cameraLost, false)
   h.unmount()
 })
 

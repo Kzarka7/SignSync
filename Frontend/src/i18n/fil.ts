@@ -1011,6 +1011,7 @@ export const FIL: Record<string, string> = {
   'Sign recognition paused after an error. It restarts by itself.': 'Nakahinto ang pagkilala ng senyas dahil sa isang error. Kusa itong magpapatuloy.',
   'Microphone paused: the browser blocked it.': 'Nakahinto ang mikropono: hinarangan ito ng browser.',
   'Allow the microphone with the icon in the address bar.': 'Payagan ang mikropono gamit ang icon sa address bar.',
+  'Microphone paused: it was unplugged or blocked.': 'Nakahinto ang mikropono: natanggal o hinarangan ito.',
   'Microphone paused: no microphone was found.': 'Nakahinto ang mikropono: walang nakitang mikropono.',
   'Plug one in.': 'Magkabit ng mikropono.',
   "Microphone paused: the SignSync server isn't responding.": 'Nakahinto ang mikropono: hindi sumasagot ang SignSync server.',

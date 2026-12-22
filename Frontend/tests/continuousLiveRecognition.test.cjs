@@ -29,9 +29,9 @@ function setup(mode = 'signs', globals = {}, profile = 'legacy', harnessGlobals 
     if(name.endsWith('/useLiveCameraSettings'))return {useLiveCameraSettings:()=>({handDelegate:'GPU',landmarkMode:'both',mirror:false,maxDistance:'normal'})}
     if(name.endsWith('/liveCameraSettings'))return load(path.resolve('src/services/liveCameraSettings.ts'))
     if(name.endsWith('/mirrorSample'))return load(path.resolve('src/services/landmarks/mirrorSample.ts'))
-    if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:modelMode=>{
+    if(name.endsWith('/diagnosticPredictor'))return {createDiagnosticPredictor:(modelMode,options)=>{
       let resolve,reject
-      const transport={modelMode,connect:()=>new Promise((done,fail)=>{resolve=done;reject=fail}),ready:()=>resolve({}),fail:message=>reject(Error(message)),predict:async()=>{},close(){this.closed=true}}
+      const transport={modelMode,lost:message=>options?.onLost?.(message),connect:()=>new Promise((done,fail)=>{resolve=done;reject=fail}),ready:()=>resolve({}),fail:message=>reject(Error(message)),predict:async()=>{},close(){this.closed=true}}
       transports.push(transport);return transport
     }}
     if(name.endsWith('/recognitionDiagnostics'))return {createDiagnosticSession:options=>{
@@ -276,6 +276,22 @@ test('a run stopped by a lost server restarts by itself, without the countdown, 
   assert.equal(h.render().resuming,false)
   timers.run();h.render()
   assert.equal(transports.length,3,'a stopped run never restarts')
+  h.unmount()
+})
+test('a server lost between two signs is noticed at once, not at the next sign (plan F2)',async()=>{
+  const timers=manualTimers()
+  const {h,transports}=setup('signs',{},'legacy',timers.globals)
+  const start=h.render().start();transports[0].ready();await start
+  transports[0].lost('Candidate disconnected. Start a new run.')
+  let live=h.render()
+  assert.equal(live.resuming,true)
+  assert.match(live.error,/disconnected/)
+  timers.run();h.render();transports[1].ready();await new Promise(r=>setImmediate(r))
+  live=h.render()
+  assert.equal(live.running,true)
+  // A connection that staff already stopped says nothing.
+  h.render().stop();transports[1].lost('Candidate disconnected.')
+  assert.equal(h.render().resuming,false)
   h.unmount()
 })
 test('a lost camera pauses recognition, which restarts once the camera sees the signer again (plan F2)',async()=>{

@@ -71,6 +71,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
   // Echo guard (plan E7): results that already existed while paused are SignSync's own voice, even when the
   // engine finalizes them after resume (it can lag the audio by about a second).
   private echoBelow = 0
+  // Words shown but not finalized yet, and how many results the engine has given so far.
+  private interim = ''
+  private resultCount = 0
 
   constructor(private readonly lang: string, private readonly processLocally = false) {}
 
@@ -87,6 +90,8 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     this.manuallyStopped = false
     this.paused = false
     this.echoBelow = 0
+    this.interim = ''
+    this.resultCount = 0
 
     const recognition = new SpeechRecognitionCtor()
     recognition.continuous = true
@@ -105,6 +110,7 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // submission, silently refilling the box with the same words and
       // forcing a second submit for the same speech.
       if (this.manuallyStopped) return
+      this.resultCount = event.results.length
       // Heard while paused = the app's own voice; drop it. Earlier words
       // stay in finalTranscript, so the transcript continues on resume.
       if (this.paused) { this.echoBelow = event.results.length; return }
@@ -121,7 +127,9 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
         }
       }
 
-      const combined = `${this.finalTranscript}${interimTranscript}`.trim()
+      this.interim = interimTranscript
+      // Chrome starts each later phrase with a space of its own.
+      const combined = `${this.finalTranscript}${interimTranscript}`.replace(/\s+/g, ' ').trim()
       onUpdate({ text: combined, isFinal: interimTranscript === '' && this.finalTranscript !== '',
         confidence: averageSpeechConfidence(this.finalConfidences) })
     }
@@ -140,8 +148,10 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
       // continuous = true. Restart automatically unless the user
       // actually pressed stop.
       if (!this.manuallyStopped) {
+        this.keepInterim()
         // A restarted engine numbers its results from zero again.
         this.echoBelow = 0
+        this.resultCount = 0
         recognition.start()
       }
     }
@@ -150,13 +160,27 @@ class RealSpeechRecognitionService implements ISpeechRecognitionService {
     recognition.start()
   }
 
+  // Words the engine has not finalized are kept as they are shown: their final version will not be read.
+  private keepInterim() {
+    if (this.interim.trim()) this.finalTranscript += `${this.interim} `
+    this.interim = ''
+  }
+
   stop() {
     this.manuallyStopped = true
     this.recognition?.stop()
     this.recognition = null
   }
 
-  pause() { this.paused = true }
+  // SignSync starts speaking. What the person said so far stays, also a phrase the engine has not finalized: from
+  // here on that phrase can take in SignSync's voice, so everything it still says about it is skipped.
+  pause() {
+    if (!this.paused) {
+      this.keepInterim()
+      this.echoBelow = this.resultCount
+    }
+    this.paused = true
+  }
   resume() { this.paused = false }
 }
 

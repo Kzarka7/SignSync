@@ -238,6 +238,7 @@ function loadSpeechEngine(made) {
         const service = { lang, options, start(onUpdate, onError) { this.onError = onError }, stop() { this.stopped = true }, pause() {}, resume() {} }
         made.push(service); return service
       } }
+      if (name.endsWith('/joinWords')) return load('src/services/speech/joinWords.ts')
       return {}
     } }
   vm.runInNewContext(code, context)

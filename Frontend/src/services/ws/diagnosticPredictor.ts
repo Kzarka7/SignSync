@@ -9,7 +9,12 @@ export type DiagnosticBackendInfo = {
 
 // A dedicated candidate-only connection prevents raw overlapping predictions
 // from entering useTranslationStream's automatic conversation transcript.
-export function createDiagnosticPredictor(mode: LabRecognitionMode | 'p4-candidate' = 'p4-candidate') {
+export function createDiagnosticPredictor(mode: LabRecognitionMode | 'p4-candidate' = 'p4-candidate', {
+  onLost,
+}: {
+  // The ready connection was lost while no request was waiting (a waiting request is rejected instead).
+  onLost?: (message: string) => void
+} = {}) {
   const recognizerId = mode === 'p4-candidate' ? DIAGNOSTIC_RECOGNIZER_ID
     : mode === 'lab-alphabet' ? 'lab-alphabet-j460-v2-seed43-graph-diagnostics'
     : mode === 'lab-stage2' ? 'lab-stage2-rerun-20261109-seeds42-43-44-no-hold-graph-diagnostics'
@@ -21,12 +26,14 @@ export function createDiagnosticPredictor(mode: LabRecognitionMode | 'p4-candida
   let timer: ReturnType<typeof setTimeout> | null = null
   let rejectConnection: ((error: Error) => void) | null = null
   const clearTimer = () => { if (timer) clearTimeout(timer); timer = null }
-  const fail = (message: string) => {
+  const fail = (message: string, closing = false) => {
+    const lostWhileIdle = ready && !pending && !closing
     clearTimer(); ready = false
     const error = Error(message)
     rejectConnection?.(error); rejectConnection = null
     pending?.reject(error); pending = null
     socket.disconnect(); closed = true
+    if (lostWhileIdle) onLost?.(message)
   }
   return {
     connect() {
@@ -72,6 +79,6 @@ export function createDiagnosticPredictor(mode: LabRecognitionMode | 'p4-candida
         timer = setTimeout(() => fail('Diagnostic inference timed out. Start a new run.'), 30000)
       })
     },
-    close() { fail('Diagnostics stopped') },
+    close() { fail('Diagnostics stopped', true) },
   }
 }

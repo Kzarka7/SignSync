@@ -34,6 +34,7 @@ import type { SpeechLanguage } from '../services/speech/speechOutputSettings'
 import { useAppSettings } from '../store/appSettingsStore'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { useSignToSpeech } from '../hooks/useSignToSpeech'
+import { useEchoGuard } from '../hooks/useEchoGuard'
 import { useBackendHealth } from '../hooks/useBackendHealth'
 import { useSlowCamera } from '../hooks/useSlowCamera'
 import { SLOW_CAMERA_MESSAGE } from '../services/landmarks/slowCamera'
@@ -49,8 +50,6 @@ import LiveCaption from '../components/live/LiveCaption'
 import { CAPTION_HOLD_MS, captionSource, messageSpeech, pickCaption, unspokenStaffMessages, type CaptionReplay } from '../services/liveCaption'
 import { readingPhase, liveStatus } from '../services/liveReading'
 import SignerCard from '../components/live/SignerCard'
-
-const ECHO_GUARD_TAIL_MS = 300
 
 export default function LiveConversationPage() {
   const navigate = useNavigate()
@@ -283,10 +282,11 @@ export default function LiveConversationPage() {
   useEffect(() => {
     if (!capture.running) { flushSigns(); endUtterance() }
   }, [capture.running, flushSigns, endUtterance])
-  // Staff opening the microphone is a turn change too.
+  // Staff opening the microphone is a turn change too. micOn: a blocked mic trying again every few seconds is not,
+  // so it never cuts the signer's sentence.
   useEffect(() => {
-    if (speech.isListening) endUtterance()
-  }, [speech.isListening, endUtterance])
+    if (speech.micOn) endUtterance()
+  }, [speech.micOn, endUtterance])
   // Hands out of view lets a finished sentence end without waiting out the pause.
   const handsDown = feed.enabled && feed.cameraReady && !feed.handsDetected
   useEffect(() => setHandsDown(handsDown), [handsDown, setHandsDown])
@@ -378,20 +378,9 @@ export default function LiveConversationPage() {
   }
   const replay = replayStates(activeReplay)
 
-  // Echo guard: an open mic must not transcribe SignSync's own voice. The
-  // mic is muted while speaking and for a short tail after, since the
-  // engine's end event fires slightly before the audio fully stops.
-  const speechRef = useRef(speech)
-  speechRef.current = speech
-  useEffect(() => {
-    if (!speech.isListening) return
-    if (synthesis.isSpeaking) {
-      speechRef.current.pause()
-      return
-    }
-    const timer = setTimeout(() => speechRef.current.resume(), ECHO_GUARD_TAIL_MS)
-    return () => clearTimeout(timer)
-  }, [synthesis.isSpeaking, speech.isListening])
+  useEchoGuard(speech, synthesis.isSpeaking)
+  // The mic works: not while a failed one is only trying again.
+  const staffListening = speech.isListening && !speech.retrying
 
   // Tap-to-correct on a recognized sign: fix the caption now and keep the
   // model's guess next to the real sign for later dataset review.
@@ -501,7 +490,7 @@ export default function LiveConversationPage() {
     lastMessage: captionFrom.message, shownAt: captionFrom.shownAt, now: captionNow,
   })
   const captionStatus = liveStatus({ phase: reading, handsVisible: feed.handsDetected, pendingSigns: pendingGlosses.length,
-    staffListening: speech.isListening, staffHearing: !!speech.transcript?.trim() })
+    staffListening, staffHearing: !!speech.transcript?.trim() })
 
   // Warnings that are not about the picture itself, shown with the camera's at the top left.
   const stageNotices = [
@@ -613,7 +602,7 @@ export default function LiveConversationPage() {
             caption, so the head and hands are never covered. */}
         <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : avatar.letter?.clip ? avatar.letter.char : null}
-            active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} still={captureActive} />
+            active={avatar.isPlaying || staffListening || avatar.isRendering} onEngine={avatar.bindEngine} still={captureActive} />
           {/* Fingerspelled names. While the avatar signs a letter (its A-Z clip), a small
               tag at the waist names it and leaves the hands clear; a letter with no
               clip is shown large over the resting avatar instead. */}

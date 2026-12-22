@@ -7,7 +7,7 @@ const model = 'p4-sign-rest-idle-nine-run-ensemble-graph-diagnostics'
 const readyStatus = { type: 'status', payload: { state: 'ready', recognizerId: model,
   execution: 'graph', diagnosticsProtocol: 1, runs: ['member'] } }
 
-function setup(mode = 'p4-candidate') {
+function setup(mode = 'p4-candidate', options) {
   const socket = { endpoint: 'ws://localhost:8000/ws/translate?model=p4-candidate&diagnostics=1',
     disconnects: 0, connect(fn) { this.emit = fn }, disconnect() { this.disconnects++ }, sendSign() { return true } }
   const timers = new Map(); let counter = 0
@@ -18,7 +18,7 @@ function setup(mode = 'p4-candidate') {
   vm.runInNewContext(code, { exports, URL, require: () => ({ createTranslationSocket(selected, diagnostics) {
     assert.equal(selected, mode); assert.equal(diagnostics, true); return socket
   } }), setTimeout(callback) { timers.set(++counter, callback); return counter }, clearTimeout(id) { timers.delete(id) } })
-  return { client: exports.createDiagnosticPredictor(mode), socket, timers }
+  return { client: exports.createDiagnosticPredictor(mode, options), socket, timers }
 }
 
 test('lab selections verify their own checkpoint identity and reject the other model', async () => {
@@ -125,4 +125,20 @@ test('a wrong prediction identity is rejected even after a valid handshake', asy
   socket.emit({ type: 'prediction', payload: { requestId: 'first', label: 'WHO', model: 'old-backend' } })
   await rejected
   assert.equal(socket.disconnects, 1)
+})
+
+test('a connection lost with no request waiting is reported once; a request or a close reports it their own way', async () => {
+  const lost = []
+  const open = async () => { const s = setup('p4-candidate', { onLost: message => lost.push(message) }); const c = s.client.connect(); s.socket.emit(readyStatus); await c; return s }
+  const gone = { type: 'status', payload: { state: 'disconnected' } }
+  const idle = await open()
+  idle.socket.emit(gone); idle.socket.emit(gone)
+  assert.equal(lost.length, 1); assert.match(lost[0], /disconnected/)
+  const busy = await open()
+  const answer = busy.client.predict({ requestId: 'one' })
+  busy.socket.emit(gone)
+  await assert.rejects(answer, /disconnected/)
+  const closed = await open()
+  closed.client.close()
+  assert.equal(lost.length, 1)
 })
