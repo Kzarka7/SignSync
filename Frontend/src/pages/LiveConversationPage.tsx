@@ -613,7 +613,7 @@ export default function LiveConversationPage() {
             caption, so the head and hands are never covered. */}
         <div className="relative h-[24rem] md:absolute md:inset-x-0 md:top-[calc(var(--live-topbar,4rem)+0.75rem)] md:bottom-[5.5rem] md:h-auto md:[@media(max-height:700px)]:bottom-[4.5rem]">
           <AvatarView size="stage" label={avatar.current >= 0 ? avatar.signs[avatar.current] ?? null : avatar.letter?.clip ? avatar.letter.char : null}
-            active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} />
+            active={avatar.isPlaying || speech.isListening || avatar.isRendering} onEngine={avatar.bindEngine} still={captureActive} />
           {/* Fingerspelled names. While the avatar signs a letter (its A-Z clip), a small
               tag at the waist names it and leaves the hands clear; a letter with no
               clip is shown large over the resting avatar instead. */}

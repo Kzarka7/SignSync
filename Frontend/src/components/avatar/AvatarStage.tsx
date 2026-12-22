@@ -11,17 +11,19 @@ export interface AvatarStageProps {
   mirror?: boolean
   view?: AvatarView
   zoom?: number
+  /** Hold the resting avatar still (no idle breathing); replies still play. */
+  still?: boolean
   className?: string
   label?: string
 }
 
-export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', zoom = 1, className = '', label }: AvatarStageProps) {
+export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', zoom = 1, still = false, className = '', label }: AvatarStageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<AvatarViewer | null>(null)
   const callbacks = useRef({ onEngine, onStatus })
   callbacks.current = { onEngine, onStatus }
-  const display = useRef({ mirror, view, zoom })
-  display.current = { mirror, view, zoom }
+  const display = useRef({ mirror, view, zoom, still })
+  display.current = { mirror, view, zoom, still }
 
   useEffect(() => {
     const element = canvas.current
@@ -39,6 +41,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
       v.setMirror(display.current.mirror)
       v.setView(display.current.view)
       v.setZoom(display.current.zoom)
+      v.setStill(display.current.still)
       const size = () => v.resize(element.clientWidth, element.clientHeight)
       size()
       resize = new ResizeObserver(size)
@@ -70,6 +73,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
   useEffect(() => { viewer.current?.setMirror(mirror) }, [mirror])
   useEffect(() => { viewer.current?.setView(view) }, [view])
   useEffect(() => { viewer.current?.setZoom(zoom) }, [zoom])
+  useEffect(() => { viewer.current?.setStill(still) }, [still])
 
   return <canvas ref={canvas} className={`block h-full w-full ${className}`} role="img" aria-label={label} />
 }

@@ -29,13 +29,15 @@ interface AvatarViewProps {
   onEngine?: (engine: AvatarEngine | null) => void
   mirror?: boolean
   view?: View
+  /** Hold the resting avatar still, e.g. while sign recognition needs the GPU. */
+  still?: boolean
   /** Force the sign card instead of the 3D avatar. */
   placeholder?: boolean
   /** Drawn on the dark stage backdrop (Learn): light text, sign card on its own paper. */
   onDark?: boolean
 }
 
-export default function AvatarView({ label, active = true, size = 'md', onEngine, mirror, view, placeholder = false, onDark = false }: AvatarViewProps) {
+export default function AvatarView({ label, active = true, size = 'md', onEngine, mirror, view, still, placeholder = false, onDark = false }: AvatarViewProps) {
   const enabled = useAppSettings(s => s.avatar3d)
   const webgl = useMemo(() => webglAvailable(), [])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -64,7 +66,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
     <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">
       <div className={`relative w-full ${stage ? 'h-full' : big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
         <Suspense fallback={loadingCard}>
-          <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view} zoom={stage ? STAGE_ZOOM : 1}
+          <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view} still={still} zoom={stage ? STAGE_ZOOM : 1}
             label={label ? t('Avatar signing {sign}', { sign: label.replace(/_/g, ' ') }) : t('Sign avatar')} />
         </Suspense>
         {status === 'loading' && <div className="pointer-events-none absolute inset-0">{loadingCard}</div>}

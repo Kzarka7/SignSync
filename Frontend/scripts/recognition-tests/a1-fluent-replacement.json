@@ -1,12 +1,12 @@
 {
-  "about": "Copy beside the two new desk exports. Each replacement take covers S1 through S10 once.",
+  "about": "Copy beside the two new desk exports. R4 covers S1-S5 and R5 covers S6-S10, each sentence once, as in the A1 recording sheet and the nightly live_eval.",
   "groups": [
     {
       "name": "A1 R4 fluent",
       "signer": "P1",
       "kind": "sentences",
       "style": "fluent",
-      "intended": "GOOD_MORNING IX-2 HOW | IX-1 FINE THANK_YOU | IX-1 DEAF | ROOM WHERE | IX-1 NEED HELP | IX-1 SICK | TEACHER WHERE | IX-1 DONT_UNDERSTAND AGAIN PLEASE | TOMORROW SCHOOL GO | IX-2 NAME WHAT",
+      "intended": "GOOD_MORNING IX-2 HOW | IX-1 FINE THANK_YOU | IX-1 DEAF | ROOM WHERE | IX-1 NEED HELP",
       "files": ["A1-P1-R4.json"]
     },
     {
@@ -14,7 +14,7 @@
       "signer": "P1",
       "kind": "sentences",
       "style": "fluent",
-      "intended": "GOOD_MORNING IX-2 HOW | IX-1 FINE THANK_YOU | IX-1 DEAF | ROOM WHERE | IX-1 NEED HELP | IX-1 SICK | TEACHER WHERE | IX-1 DONT_UNDERSTAND AGAIN PLEASE | TOMORROW SCHOOL GO | IX-2 NAME WHAT",
+      "intended": "IX-1 SICK | TEACHER WHERE | IX-1 DONT_UNDERSTAND AGAIN PLEASE | TOMORROW SCHOOL GO | IX-2 NAME WHAT",
       "files": ["A1-P1-R5.json"]
     }
   ]

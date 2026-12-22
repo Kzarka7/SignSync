@@ -25,6 +25,32 @@ test('resting chest lift cycles smoothly from neutral to four millimetres and ba
   }
 })
 
+test('while recognition runs the resting avatar finishes its breath, then stops drawing (plan C9)', () => {
+  const breath = new seq.RestingBreath()
+  close(breath.step(1000), 0)
+  assert.equal(breath.step(1040), null)            // between the 12 fps frames
+  close(breath.step(3000), .004)                   // top of the breath
+  breath.still = true
+  assert.equal(breath.wanted, true)                // no jump from the raised chest
+  close(breath.step(4000), .002)
+  assert.equal(breath.step(5001), 0)               // ends in the rest pose
+  assert.equal(breath.wanted, false)
+  breath.still = false                             // recognition stopped: breathing comes back from rest
+  assert.equal(breath.wanted, true)
+  close(breath.step(9000), 0)
+})
+
+test('an avatar resting for the first time during recognition never starts to breathe', () => {
+  const breath = new seq.RestingBreath()
+  breath.still = true
+  assert.equal(breath.wanted, false)
+  breath.still = false
+  breath.step(0)
+  breath.still = true
+  breath.reset()                                   // a reply plays: afterwards it rests without breathing
+  assert.equal(breath.wanted, false)
+})
+
 test('middle signs skip their lead-in and lead-out; the ends keep them', () => {
   const { segments, missing } = planSequence(['HELLO', 'THANK_YOU', 'WHERE'], clips)
   eq(missing, [])

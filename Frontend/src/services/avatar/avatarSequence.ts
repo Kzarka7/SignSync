@@ -32,10 +32,51 @@ export const REST_FADE = 0.3    // back to the idle pose
 export const MIN_CORE = 0.4     // shortest part of a clip worth playing after trimming leads
 export const LOOP_PAUSE = 0.6   // rest between repeats in loop mode
 
+const BREATH_MS = 4000
+const BREATH_FRAME_MS = 80      // about 12 drawn frames a second is enough for breathing
+
 // A four-second breath raises the chest by at most four millimetres.
 // Use wall time so changing sign speed never changes the resting rhythm.
 export function restingChestLift(elapsedMs: number) {
-  return 0.002 * (1 - Math.cos(Math.PI * elapsedMs / 2000))
+  return 0.002 * (1 - Math.cos(2 * Math.PI * elapsedMs / BREATH_MS))
+}
+
+/**
+ * When the resting avatar breathes. While `still` is on (sign recognition is
+ * running) it finishes the breath it is in, so the chest never jumps, and then
+ * draws nothing until recognition stops: the camera models get the GPU.
+ */
+export class RestingBreath {
+  still = false
+  private started: number | null = null
+  private last = 0
+  private nextFrame = 0
+
+  /** Resting still has something to draw: breathing is allowed, or a breath is not finished yet. */
+  get wanted() { return !this.still || this.started !== null }
+  get active() { return this.started !== null }
+
+  /** The chest lift to draw at `now`, or null between frames. The final frame of a breath is 0 (the rest pose). */
+  step(now: number): number | null {
+    if (this.started === null) {
+      this.started = now
+      this.last = 0
+      this.nextFrame = now
+    }
+    const elapsed = now - this.started
+    const finished = Math.floor(elapsed / BREATH_MS) > Math.floor(this.last / BREATH_MS)
+    this.last = elapsed
+    if (this.still && finished) {
+      this.reset()
+      return 0
+    }
+    if (now < this.nextFrame) return null
+    this.nextFrame = now + BREATH_FRAME_MS
+    return restingChestLift(elapsed)
+  }
+
+  /** A sign starts: the next rest begins a new breath. */
+  reset() { this.started = null }
 }
 
 export function planSequence(labels: readonly string[], clips: Readonly<Record<string, ClipTiming>>, blend = BLEND): { segments: Segment[]; missing: string[] } {
