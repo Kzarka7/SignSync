@@ -13,6 +13,7 @@ import { t } from '../../i18n'
 interface LiveTopbarProps {
   onEnd: () => void
   // Developer mode only (finding L14): a JSON export is not a mid-conversation task.
+  // The only export in Live: the conversation with the latest recognition run (services/liveExport.ts).
   onExport?: () => void
   // Sign recognition state, so the status never claims detection that isn't running.
   recognition: { running: boolean; starting: boolean; label: string }
@@ -81,7 +82,7 @@ export default function LiveTopbar({ onEnd, onExport, recognition, children, ext
         </Button>
         {/* Developer export sits with End: both close out the session's data. */}
         {onExport && (
-          <Button size="sm" variant="primary" className="icon-btn" onClick={onExport} aria-label={t("Export JSON")} title={t("Export JSON")}>
+          <Button size="sm" variant="primary" className="icon-btn" onClick={onExport} aria-label={t("Export conversation and diagnostics")} title={t("Export conversation and diagnostics")}>
             <Download size={16} aria-hidden="true" />
           </Button>
         )}

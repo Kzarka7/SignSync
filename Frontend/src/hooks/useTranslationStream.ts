@@ -175,14 +175,6 @@ export function useTranslationStream(externalRecognition = false) {
     socketRef.current?.disconnect()
     clearPending()
   }
-  const exportSession = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(messages, null, 2)], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'signsync-conversation.json'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
   // Speech confidence is the browser's own measure (see speechConfidence.ts);
   // without one the message carries no score. Nothing else is measured for
   // speech, so there is no 'translation' score.
@@ -214,6 +206,6 @@ export function useTranslationStream(externalRecognition = false) {
     setError(null)
     setMode(next)
   }
-  return { messages, endSession, exportSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage, correctGloss, chooseMeaning,
+  return { messages, endSession, submitSpeech, submitPhrase, submitFingerspelling, connection, error, mode, selectMode, appendConfirmedSign, appendSignedUtterance, correctMessage, correctGloss, chooseMeaning,
     prediction, busy, sendSign, addPrediction, reconnect: () => setAttempt(a => a + 1) }
 }

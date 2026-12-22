@@ -38,6 +38,7 @@ import { useBackendHealth } from '../hooks/useBackendHealth'
 import { useSlowCamera } from '../hooks/useSlowCamera'
 import { SLOW_CAMERA_MESSAGE } from '../services/landmarks/slowCamera'
 import { getSpeechOutputSettings } from '../services/speech/speechOutputSettings'
+import { CONVERSATION_ONLY_NOTICE, liveExport } from '../services/liveExport'
 import { friendlyRecognitionError, micNotice, recognitionPausedNotice } from '../services/landmarks/liveMessages'
 import { t } from '../i18n'
 import { AlertTriangle, ChevronDown, ChevronUp, Video, VideoOff } from 'lucide-react'
@@ -64,7 +65,7 @@ export default function LiveConversationPage() {
   }, [isReadyToBegin, navigate])
 
   const stream = useTranslationStream(true)
-  const { messages, endSession, exportSession, submitFingerspelling, correctMessage, correctGloss, chooseMeaning } = stream
+  const { messages, endSession, submitFingerspelling, correctMessage, correctGloss, chooseMeaning } = stream
   const [recognitionMode, setRecognitionMode] = useState<'signs' | 'fingerspelling'>('signs')
   const [draft, setDraft] = useState('')
   const currentDraft = useRef<{ text: string; letterScores: number[] }>({ text: '', letterScores: [] })
@@ -320,17 +321,23 @@ export default function LiveConversationPage() {
     }
   }, [messages, speak, staffLanguage])
 
-  // Developer mode (plan E1): the latest recognition run as the Recognition Lab's camera export, with this conversation's
-  // messages, so Live sentences can be replayed (scripts/replayCameraDiagnostics.cjs) without signing them again.
-  function exportDiagnostics() {
-    const report = capture.diagnosticsReport()
-    if (!report) return
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...report, liveMessages: messages })], { type: 'application/json' }))
+  // Developer mode (plan E1): the top bar's one export. It has this conversation and the latest recognition run, so Live
+  // sentences can be replayed without signing them again. Without a run it says that no movement was saved.
+  const [exportNotice, setExportNotice] = useState(false)
+  useEffect(() => {
+    if (!exportNotice) return
+    const timer = setTimeout(() => setExportNotice(false), 8000)
+    return () => clearTimeout(timer)
+  }, [exportNotice])
+  function exportLive() {
+    const file = liveExport(capture.diagnosticsReport(), messages)
+    const url = URL.createObjectURL(new Blob([file.json], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `signsync-camera-diagnostics-live-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
+    link.download = file.name
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setExportNotice(!file.hasMovement)
   }
 
   function replayMessage(message: ConversationMessage) {
@@ -494,6 +501,7 @@ export default function LiveConversationPage() {
 
   // Warnings that are not about the picture itself, shown with the camera's at the top left.
   const stageNotices = [
+    exportNotice ? t(CONVERSATION_ONLY_NOTICE) : null,
     feed.enabled && feed.cameraReady && !feed.error && !feed.modelError && !feed.poseDetected ? t("Keep both shoulders in view.") : null,
     cameraSlow ? t(SLOW_CAMERA_MESSAGE) : null,
     // Plan F2: each broken part says it is paused and, when it is, that it tries again by itself. A lost
@@ -577,7 +585,7 @@ export default function LiveConversationPage() {
             and belongs to the stage: it scrolls away with it when the
             conversation is in view. */}
         <div ref={topbarRef} className="relative z-30 md:absolute md:inset-x-3 md:top-3">
-        <LiveTopbar onSettings={() => setSettingsOpen(true)} onEnd={handleEnd} onExport={developerMode ? exportSession : undefined} recognition={{ running: capture.running,
+        <LiveTopbar onSettings={() => setSettingsOpen(true)} onEnd={handleEnd} onExport={developerMode ? exportLive : undefined} recognition={{ running: capture.running,
           starting: capture.loading || capture.countdown !== null, label: recognitionLabel }}
         >
           {/* Joint v3 profile: one model, so no Signs / Fingerspelling choice (liveRecognitionPolicy.ts). */}
@@ -725,7 +733,7 @@ export default function LiveConversationPage() {
         <ConversationStats messages={messages} elapsedSeconds={elapsedSeconds}
           onShowMessage={showMessage} className="md:max-lg:hidden lg:h-full" />
         {/* Developer mode: the recognizer's decisions, right of Statistics (Live settings turns it on). */}
-        {diagnosticsOn && <DiagnosticLog lines={capture.diagnosticLog} running={capture.running} onExport={exportDiagnostics} className="min-h-[20rem] lg:col-span-2 xl:col-span-1 md:h-full" />}
+        {diagnosticsOn && <DiagnosticLog lines={capture.diagnosticLog} running={capture.running} className="min-h-[20rem] lg:col-span-2 xl:col-span-1 md:h-full" />}
       </div>
 
     </div>
