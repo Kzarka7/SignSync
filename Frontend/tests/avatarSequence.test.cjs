@@ -16,6 +16,15 @@ const clips = {
 const eq = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b)
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`)
 
+test('resting chest lift cycles smoothly from neutral to four millimetres and back', () => {
+  for (const offset of [0, 4000, 8000]) {
+    close(seq.restingChestLift(offset), 0)
+    close(seq.restingChestLift(offset + 1000), .002)
+    close(seq.restingChestLift(offset + 2000), .004)
+    close(seq.restingChestLift(offset + 3000), .002)
+  }
+})
+
 test('middle signs skip their lead-in and lead-out; the ends keep them', () => {
   const { segments, missing } = planSequence(['HELLO', 'THANK_YOU', 'WHERE'], clips)
   eq(missing, [])

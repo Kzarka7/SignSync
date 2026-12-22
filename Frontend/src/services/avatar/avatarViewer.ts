@@ -1,6 +1,5 @@
 // three.js viewer + player for the signing avatar. Implements AvatarEngine.
-// Draws only while something moves and the canvas is on screen; otherwise it
-// renders one frame and stops, so Live recognition keeps the CPU/GPU.
+// Resting motion renders at a lower cadence to leave headroom for recognition.
 import {
   AnimationAction, AnimationClip, AnimationMixer, AnimationUtils, Bone, Clock, DirectionalLight, Group,
   HemisphereLight, LoopOnce, Plane, LoopRepeat, MathUtils, Object3D, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
@@ -8,7 +7,7 @@ import {
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { AvatarAsset } from './avatarAsset'
 import type { AvatarEngine, AvatarPlayOptions, AvatarView } from './avatarEngine'
-import { planSequence, SequenceRunner, REST_FADE, type ClipTiming, type RunnerStep, type Segment } from './avatarSequence'
+import { planSequence, restingChestLift, SequenceRunner, REST_FADE, type ClipTiming, type RunnerStep, type Segment } from './avatarSequence'
 
 const FOV = 26
 const MAX_PIXEL_RATIO = 1.5
@@ -35,6 +34,10 @@ export class AvatarViewer implements AvatarEngine {
   private visible = true
   private raf = 0
   private disposed = false
+  private readonly chest: Object3D | undefined
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  private restStarted = 0
+  private nextIdleFrame = 0
 
   constructor(readonly canvas: HTMLCanvasElement, private readonly asset: AvatarAsset) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
@@ -42,6 +45,7 @@ export class AvatarViewer implements AvatarEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
 
     this.model = cloneSkinned(asset.scene)
+    this.chest = this.model.getObjectByName('chest')
     this.holder.add(this.model)
     this.scene.add(this.holder)
     this.scene.add(new HemisphereLight(0xffffff, 0x9aa7b4, 1.6))
@@ -64,6 +68,8 @@ export class AvatarViewer implements AvatarEngine {
 
     this.measureFrame(key, fill)
     this.applyView()
+    this.reducedMotion.addEventListener('change', this.wake)
+    this.wake()
   }
 
   // ---- AvatarEngine -------------------------------------------------------
@@ -128,6 +134,7 @@ export class AvatarViewer implements AvatarEngine {
 
   dispose() {
     this.disposed = true
+    this.reducedMotion.removeEventListener('change', this.wake)
     cancelAnimationFrame(this.raf)
     this.mixer.stopAllAction()
     this.mixer.uncacheRoot(this.model)
@@ -188,15 +195,32 @@ export class AvatarViewer implements AvatarEngine {
     this.retiring.push({ action, at: this.mixer.time + fade + 0.05 })
   }
 
-  private wake() {
+  private readonly wake = () => {
     if (this.disposed || this.raf || !this.visible) return
     this.clock.start()
     this.raf = requestAnimationFrame(this.tick)
   }
 
-  private readonly tick = () => {
+  private readonly tick = (now: number) => {
     this.raf = 0
-    if (this.disposed) return
+    if (this.disposed || !this.visible) return
+    if (!this.runner && !this.current && !this.retiring.length && this.chest && !this.reducedMotion.matches) {
+      if (!this.restStarted) this.restStarted = now
+      if (now >= this.nextIdleFrame) {
+        this.nextIdleFrame = now + 80
+        const y = this.chest.position.y
+        this.chest.position.y = y + restingChestLift(now - this.restStarted)
+        this.renderOnce()
+        this.chest.position.y = y
+      }
+      this.raf = requestAnimationFrame(this.tick)
+      return
+    }
+    if (this.restStarted) {
+      this.clock.start()
+      this.restStarted = 0
+      this.nextIdleFrame = 0
+    }
     const dt = Math.min(this.clock.getDelta(), 0.1) * this.speed
     if (this.runner) this.apply(this.runner.update(dt))
     this.mixer.update(dt)
@@ -207,7 +231,7 @@ export class AvatarViewer implements AvatarEngine {
     })
     this.renderer.render(this.scene, this.camera)
     const moving = this.runner !== null || this.retiring.length > 0
-    if (moving && this.visible) this.raf = requestAnimationFrame(this.tick)
+    if ((moving || (this.chest && !this.reducedMotion.matches)) && this.visible) this.raf = requestAnimationFrame(this.tick)
     else this.clock.stop()
   }
 

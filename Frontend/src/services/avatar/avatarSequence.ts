@@ -32,6 +32,12 @@ export const REST_FADE = 0.3    // back to the idle pose
 export const MIN_CORE = 0.4     // shortest part of a clip worth playing after trimming leads
 export const LOOP_PAUSE = 0.6   // rest between repeats in loop mode
 
+// A four-second breath raises the chest by at most four millimetres.
+// Use wall time so changing sign speed never changes the resting rhythm.
+export function restingChestLift(elapsedMs: number) {
+  return 0.002 * (1 - Math.cos(Math.PI * elapsedMs / 2000))
+}
+
 export function planSequence(labels: readonly string[], clips: Readonly<Record<string, ClipTiming>>, blend = BLEND): { segments: Segment[]; missing: string[] } {
   const missing: string[] = []
   const kept: { index: number; label: string; clip: ClipTiming }[] = []
