@@ -66,6 +66,9 @@ const as = <P extends SignInfo['pos']>(label: string, _p: P) => info(label) as I
 const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
 const PERSON_NOUNS = new Set(['BOY', 'GIRL', 'PERSON', 'FRIEND', 'STUDENT', 'TEACHER', 'FAMILY', 'MOTHER', 'FATHER',
   'GRANDMOTHER', 'GRANDFATHER', 'PARENTS'])
+// A place is where someone goes, comes or stays, never the one who does it.
+const PLACE_NOUNS = new Set(['SCHOOL', 'ROOM'])
+const PLACE_VERBS = new Set(['GO', 'COME', 'STAY'])
 const COMMAND_VERBS = new Set(['COME', 'GO', 'WAIT', 'STOP', 'STAY', 'HELP', 'EAT', 'DRINK', 'LEARN'])
 
 // ---------- 1. segmentation ----------
@@ -209,10 +212,14 @@ function parseClause(signed: readonly string[]): Clause | null {
         if (!clause.wh) clause.yesNo = true
       }
     }
-    // Subject: a pointing sign before the verb if there is one, else the first phrase before it.
-    const subjectIndex = Math.max(0, before.findIndex(p => p.pron))
-    clause.subject = before.splice(subjectIndex, 1)[0]
-    const objects = [...before, ...after]   // a phrase left before the verb is a topicalized object
+    // Subject: a pointing sign before the verb if there is one, else the first phrase before it that can do the action.
+    // TOMORROW SCHOOL GO: the school is where, not who, and no one was signed: "Go to school tomorrow."
+    const action = clause.verb2 ?? clause.verb
+    const canAct = (p: NounPhrase) => !(action && PLACE_VERBS.has(action) && p.noun && PLACE_NOUNS.has(p.noun))
+    const pointed = before.findIndex(p => p.pron)
+    const subjectIndex = pointed >= 0 ? pointed : before.findIndex(canAct)
+    if (subjectIndex >= 0) clause.subject = before.splice(subjectIndex, 1)[0]
+    const objects = [...before, ...after]   // a phrase left before the verb is a topicalized object or place
     if (objects.length > 1) return null
     clause.object = objects[0]
   } else if (clause.adjs.length) {

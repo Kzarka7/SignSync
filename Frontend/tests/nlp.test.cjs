@@ -181,6 +181,30 @@ test('signs -> text adds no meaning: no subject, no "you" in questions, no "ka" 
   assert.equal(say('WHERE GO', 'en').text, 'Where go?')
 })
 
+// A1 sentence S9 (P1, 2026-12-22) read "The school will go tomorrow."
+test('signs -> text: a place signed before GO, COME or STAY is where, not who', () => {
+  const cases = { // Filipino: D5 drafts, fluent check pending
+    'TOMORROW SCHOOL GO': ['Go to school tomorrow.', 'Pupunta sa paaralan bukas.'],
+    'SCHOOL GO': ['Go to school.', 'Pumunta sa paaralan.'],
+    'ROOM TWO GO': ['Go to room 2.', 'Pumunta sa kuwarto 2.'],
+    'SCHOOL STAY': ['Stay at school.', 'Manatili sa paaralan.'],
+    'SCHOOL WANT GO': ['Want to go to school.', 'Gustong pumunta sa paaralan.'],
+    'SCHOOL GO WHO': ['Who is going to school?', 'Sino ang pumupunta sa paaralan?'],
+    // Someone signed: they are the one who goes, in either order.
+    'TOMORROW SCHOOL IX-1 GO': ['I will go to school tomorrow.', 'Pupunta ako sa paaralan bukas.'],
+    'TOMORROW IX-1 SCHOOL GO': ['I will go to school tomorrow.', 'Pupunta ako sa paaralan bukas.'],
+    'SCHOOL MOTHER GO': ['Mother is going to school.', 'Pumupunta ang nanay sa paaralan.'],
+    // A place is still what a sentence can be about.
+    'SCHOOL GOOD': ['The school is good.', 'Mabuti ang paaralan.'],
+    'SCHOOL HAVE WATER': ['The school has water.', 'May tubig ang paaralan.'],
+    'TEACHER GO': ['The teacher is going.', 'Pumupunta ang guro.'],
+  }
+  for (const [signs, [en, fil]] of Object.entries(cases)) {
+    assert.equal(say(signs, 'en').text, en, `${signs} (en)`)
+    assert.equal(say(signs, 'fil').text, fil, `${signs} (fil)`)
+  }
+})
+
 test('signs -> text: what the signer signed still reads as a sentence', () => {
   const cases = {
     'IX-2 HOW': ['How are you?', 'Kumusta ka?'],

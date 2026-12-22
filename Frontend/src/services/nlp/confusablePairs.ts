@@ -41,6 +41,8 @@ export const CONFUSABLE_PAIRS: readonly (readonly [string, string])[] = [
   ['PERSON', 'SATURDAY'], ['R', 'RIGHT'], ['GRANDMOTHER', 'GRANDPARENTS'], ['DRINK', 'WELCOME'], ['SLOW', 'W'],
   ['MONDAY', 'YES'], ['IX-3pl', 'Z'], ['GOOD_MORNING', 'POSS-2'], ['COMMUNICATION', 'DRINK'], ['LEARN', 'SLOW'],
   ['DRINK', 'NUMBER'],
+  // Owner 2026-12-22: NAME was read as CORRECT in both of P1's S10 recordings (IX-2 NAME WHAT, 94% and 99%).
+  ['CORRECT', 'NAME'],
 ]
 
 const partners = new Map<string, Set<string>>()

@@ -54,6 +54,13 @@ test('WAVE_GREETING reads as HELLO or GOODBYE from the context', () => {
   assert.equal(decode('THANK_YOU WAVE_GREETING').signs[1].decodedBy, 'class')
 })
 
+test('NAME read as CORRECT is put back when only NAME fits the sentence', () => {
+  const final = text => decodeSigns(signs(text), {}, { allowDrops: true }).signs.map(sign => sign.reading).join(' ')
+  assert.equal(final('POSS-2 CORRECT@.94 WHAT@.998'), 'POSS-2 NAME WHAT')
+  assert.equal(final('IX-2 CORRECT@.94'), 'IX-2 CORRECT', 'a sentence that already fits is kept')
+  assert.equal(final('POSS-2 CORRECT@.996 WHAT@.998'), 'POSS-2 CORRECT WHAT', 'a confident sign is never changed')
+})
+
 test('letter runs become words, split by a long pause', () => {
   assert.deepEqual([...decode('J O N').labels], ['FS:JON'])
   assert.deepEqual([...decode('J O N', {}, 5000).labels], ['FS:J', 'FS:O', 'FS:N'])
