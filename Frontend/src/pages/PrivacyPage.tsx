@@ -125,6 +125,7 @@ export default function PrivacyPage() {
             <Button type="button" variant="danger" onClick={() => setPending('preferences')}><RotateCcw size={18} aria-hidden="true" />{t("Reset settings and learning progress")}</Button>
             <p className="text-base text-text-2">{t("Puts every setting back to its default and clears your Learn page progress.")}</p>
           </div>
+          {developerMode && <p className="text-base text-text-2">{t("Developer: when a conversation ends, the hand and body points of its latest recognition run are saved in this browser so History can export them. The newest 20 are kept, and deleting a session deletes its points. They are not part of the data copy above.")}</p>}
           {developerMode && <p className="text-base text-text-2">{t("Developer: Dataset Collector recordings are stored separately and are not affected. Manage them in the Dataset Collector.")}</p>}
         </Card>
       </section>
@@ -133,7 +134,7 @@ export default function PrivacyPage() {
         <Card className="space-y-3 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch]">
           <h2 id="privacy-not-kept-heading" className="text-xl font-bold text-ink">{t("What SignSync does not keep")}</h2>
           <ul className="list-disc space-y-2 pl-5 text-base text-text-2">
-            <li>{t("Camera video is never recorded or uploaded. The browser finds hand and body points (landmarks) in each frame, and only those points are sent to the SignSync server to recognize the sign. They are not saved.")}</li>
+            <li>{t("Camera video is never recorded or uploaded. The browser finds hand and body points (landmarks) in each frame, and only those points are sent to the SignSync server to recognize the sign. They are not saved unless Developer mode is on.")}</li>
             <li>{t("SignSync does not record or save microphone audio.")}</li>
             <li>{t("There are no accounts, names or contact details, and no tracking or analytics.")}</li>
           </ul>
