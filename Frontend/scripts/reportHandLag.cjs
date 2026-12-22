@@ -19,6 +19,7 @@
 // Local developer tooling: reads exports, changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
+const exportFiles = require('./cameraExportFiles.cjs')
 
 const SETTINGS = { raisedFraction: .45, loweredFraction: .6, fallbackHipY: 2.3, mergeGapMs: 250, searchBeforeMs: 1000, searchAfterMs: 2000 }
 const SIDES = ['left', 'right']
@@ -159,8 +160,7 @@ if (require.main === module) {
   const args = process.argv.slice(2)
   const jsonAt = args.indexOf('--json')
   const jsonOut = jsonAt >= 0 ? args.splice(jsonAt, 2)[1] : null
-  const files = args.flatMap(input => fs.statSync(input).isDirectory()
-    ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
+  const files = exportFiles(args)
   if (!files.length) { console.error('Usage: node scripts/reportHandLag.cjs <export.json | folder> [...] [--json out.json]'); process.exit(1) }
   const all = { entries: [], exits: [], fps: null }
   const out = []

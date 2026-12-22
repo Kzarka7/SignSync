@@ -14,10 +14,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-function exportFiles(inputs) {
-  return inputs.flatMap(input => fs.statSync(input).isDirectory()
-    ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
-}
+const exportFiles = require('./cameraExportFiles.cjs')
 
 // fps over the frames for which `pick(frame)` holds: frames / the time each took to arrive after the one before.
 function fpsWhere(frames, pick) {
@@ -46,6 +43,26 @@ function medianAndP90(values) {
   return { median: Math.round(at(0.5)), p90: Math.round(at(0.9)), count: sorted.length }
 }
 
+// Quality sweep 19. Use elapsed recording time, including stalls across a
+// block boundary. Keep the final partial block for the end-of-session check.
+function sessionBlocks(frames) {
+  const blockMs = 600000
+  const start = frames[0]?.timestamp
+  const duration = frames.at(-1)?.timestamp - start
+  if (!(duration > blockMs)) return []
+  const blocks = Array.from({ length: Math.ceil(duration / blockMs) }, (_, index) => ({
+    startMinute: index * 10,
+    durationS: Math.min(blockMs, duration - index * blockMs) / 1000,
+    intervals: 0,
+  }))
+  for (let i = 1; i < frames.length; i++) {
+    const elapsed = frames[i].timestamp - start
+    const index = Math.ceil(elapsed / blockMs) - 1
+    if (blocks[index]) blocks[index].intervals++
+  }
+  return blocks.map(block => ({ ...block, fps: +(block.intervals / block.durationS).toFixed(2) }))
+}
+
 function measure(data) {
   const camera = data.cameraPerformance ?? {}
   const frames = data.frames ?? []
@@ -72,6 +89,7 @@ function measure(data) {
     ...(camera.trackerDiagnostics && { trackerDiagnostics: camera.trackerDiagnostics }),
     frames: frames.length,
     durationS: +(durationMs / 1000).toFixed(1),
+    sessionBlocks: sessionBlocks(frames),
     browserFps: camera.browserPresentedFps ?? null,
     processedFps: camera.processedFps ?? (durationMs > 0 ? +((frames.length - 1) / (durationMs / 1000)).toFixed(2) : null),
     handMs: average.handMs ?? null,
@@ -121,6 +139,18 @@ function table(runs) {
     )
   }
   const width = 26
+  const blockCount = Math.max(...runs.map(run => run.sessionBlocks.length))
+  for (let index = 0; index < blockCount; index++) {
+    rows.push([`FPS from min ${index * 10}`, run => run.sessionBlocks[index]?.fps])
+  }
+  if (blockCount) {
+    rows.push(['Final / initial FPS', run => {
+      const blocks = run.sessionBlocks
+      if (!blocks[0]?.intervals) return null
+      const rate = block => block.intervals / block.durationS
+      return (100 * rate(blocks.at(-1)) / rate(blocks[0])).toFixed(2) + '%'
+    }])
+  }
   const columns = runs.map(r => r.name)
   const colWidth = Math.max(24, ...runs.flatMap(r => rows.map(([, get]) => show(get(r)).length))) + 2
   const lines = [''.padEnd(width) + columns.map(c => c.padEnd(colWidth)).join('')]

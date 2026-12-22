@@ -64,10 +64,7 @@ function withSettings(data, override) {
     confirmationMs: override.acceptanceMs, confirmationWindows, confirmationHistory: confirmationWindows + 2 } }
 }
 
-function exportFiles(inputs) {
-  return inputs.flatMap(input => fs.statSync(input).isDirectory()
-    ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
-}
+const exportFiles = require('./cameraExportFiles.cjs')
 
 // One backend connection per model, renewed before the backend's 1000-request limit per connection; readings are
 // cached by the exact model input (the model is deterministic).

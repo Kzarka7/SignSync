@@ -10,8 +10,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-const files = process.argv.slice(2).flatMap(input => fs.statSync(input).isDirectory()
-  ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
+const exportFiles = require('./cameraExportFiles.cjs')
+const files = exportFiles(process.argv.slice(2))
 if (!files.length) { console.error('Usage: node scripts/reportHandPresence.cjs <export.json | folder> [...]'); process.exit(1) }
 
 const BANDS = ['forehead/face', 'chin/chest', 'low']

@@ -14,6 +14,7 @@
 // Local developer tooling: reads exports, changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
+const exportFiles = require('./cameraExportFiles.cjs')
 
 function analyzeExport(data) {
   const rows = data.rows ?? []
@@ -68,8 +69,7 @@ if (require.main === module) {
   const args = process.argv.slice(2)
   const jsonAt = args.indexOf('--json')
   const jsonOut = jsonAt >= 0 ? args.splice(jsonAt, 2)[1] : null
-  const files = args.flatMap(input => fs.statSync(input).isDirectory()
-    ? fs.readdirSync(input).filter(f => /^signsync-camera-diagnostics-.*\.json$/.test(f)).sort().map(f => path.join(input, f)) : [input])
+  const files = exportFiles(args)
   if (!files.length) { console.error('Usage: node scripts/reportSignDelay.cjs <export.json | folder> [...] [--json out.json]'); process.exit(1) }
   const all = [], out = []
   for (const file of files) {

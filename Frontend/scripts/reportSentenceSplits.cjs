@@ -21,7 +21,7 @@
 // tooling: changes nothing.
 const fs = require('node:fs')
 const path = require('node:path')
-const { replay, createPredictor } = require('./replayCameraDiagnostics.cjs')
+const { replay, createPredictor, createLocalPredictor } = require('./replayCameraDiagnostics.cjs')
 const { simulate } = require('./replaySentences.cjs')
 const { runFromReplay } = require('./replaySet.cjs')
 const load = require('./loadTypeScript.cjs')
@@ -141,6 +141,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--skip') args.skip.push(argv[++i])
+    else if (a === '--local') args.local = true
     else if (a === '--cache') args.cache = argv[++i]
     else if (a === '--endpoint') args.endpoint = argv[++i]
     else if (a === '--out') args.out = argv[++i]
@@ -155,7 +156,7 @@ async function main() {
   if (!args.manifests.length) throw Error('Usage: node scripts/reportSentenceSplits.cjs <manifest.json> [...] [--skip <group>] [--cache c.json] (see the header)')
   const groups = args.manifests.flatMap(file => readManifest(file, args.skip))
   const cache = new Map(args.cache && fs.existsSync(args.cache) ? Object.entries(JSON.parse(fs.readFileSync(args.cache, 'utf8'))) : [])
-  const predictor = createPredictor(args.endpoint, cache)
+  const predictor = args.local ? createLocalPredictor(cache) : createPredictor(args.endpoint, cache)
   const replayed = []
   try {
     for (const group of groups) {

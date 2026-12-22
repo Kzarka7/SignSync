@@ -8,6 +8,24 @@ const path = require('node:path')
 
 const { scoreItem, summarize, confusions, readSet, exactSentences } = require('../scripts/replaySet.cjs')
 const { measure } = require('../scripts/reportCameraPerformance.cjs')
+const exportFiles = require('../scripts/cameraExportFiles.cjs')
+
+test('session FPS counts stalls across ten-minute boundaries and retains the final partial block', () => {
+  const frames = [0, 300000, 600000, 1100000, 1500000].map(ms => ({ timestamp: ms + 12345 }))
+  const blocks = measure({ frames }).sessionBlocks
+  assert.deepEqual(blocks.map(b => [b.durationS, b.intervals]), [[600, 2], [600, 1], [300, 1]])
+  assert.deepEqual(measure({ frames: frames.slice(0, 3) }).sessionBlocks, [])
+})
+
+test('camera reports discover desk, outdoor and deployment takes alongside legacy diagnostics', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'camera-report-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const names = ['A1-P1-R4.json', 'A1-P1-R4&R5.json', 'C1-outside-battery.json', 'C4-main.json',
+    'C5-plugged.json', 'C6-throttled.json', 'C8-exit.json', 'C9-gpu-1.json', 'signsync-camera-diagnostics-live-a.json']
+  for (const name of [...names, 'a2.json', 'history.json']) fs.writeFileSync(path.join(dir, name), '{}')
+  assert.deepEqual(exportFiles([dir]).map(file => path.basename(file)), names.sort())
+  assert.deepEqual(exportFiles([path.join(dir, 'history.json')]), [path.join(dir, 'history.json')])
+})
 
 const item = (expect, extra = {}) => ({ file: 'run.json', signer: 'P1', style: 'paused', expect: expect.split('|').map(s => s.trim().split(/\s+/)), text: null, ...extra })
 const utterance = (signs, endMs, lastSignMs, sentence = '', reason = 'pause') => ({ confirmed: signs.split(' '), endMs, lastSignMs, sentence, reason })
