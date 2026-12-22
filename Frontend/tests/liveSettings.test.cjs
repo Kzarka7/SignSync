@@ -164,13 +164,36 @@ test('session setup: the name is required, Begin waits for it, and the field say
   assert.doesNotMatch(card({ block: null, warning: true }), /disabled=""/)
 })
 
-test('diagnostic log: the export button shows with Developer mode rows and a handler (plan E1)', () => {
+test('Live has one export, in the top bar: conversation and latest run together (plan E1)', () => {
+  const { liveExport, CONVERSATION_ONLY_NOTICE } = load(path.resolve('src/services/liveExport.ts'))
+  const now = new Date('2026-12-22T01:02:03.456Z')
+  const messages = [{ id: 'm', text: 'Hello.' }]
+  const report = { format: 'signsync-continuous-diagnostics', summary: { frameCount: 2 }, frames: [1, 2], cameraPerformance: { fps: 30 } }
+  const full = liveExport(report, messages, now)
+  assert.equal(full.name, 'signsync-camera-diagnostics-live-2026-12-22T01-02-03-456Z.json')
+  assert.equal(full.hasMovement, true)
+  assert.deepEqual(JSON.parse(full.json), { ...report, liveMessages: messages })
+  // No run, or a run with no frames: the messages alone, named so it can't pass for a recording.
+  for (const none of [null, { ...report, summary: { frameCount: 0 }, frames: [] }]) {
+    const only = liveExport(none, messages, now)
+    assert.equal(only.name, 'signsync-conversation-only-2026-12-22T01-02-03-456Z.json')
+    assert.equal(only.hasMovement, false)
+    assert.deepEqual(JSON.parse(only.json), messages)
+  }
+  const { FIL } = load(path.resolve('src/i18n/fil.ts'))
+  assert.ok(FIL[CONVERSATION_ONLY_NOTICE])
+
+  // The Diagnostic log has no export of its own, and the top bar's does not depend on the log being on.
   const { diagnosticLines } = load(path.resolve('src/services/liveDiagnostics.ts'))
   const Log = load(path.resolve('src/components/live/DiagnosticLog.tsx')).default
   const lines = diagnosticLines([{ endMs: 1000, reason: 'confirming', prediction: { label: 'GO', score: .9 } }])
-  assert.match(renderToStaticMarkup(React.createElement(Log, { lines, running: true, onExport() {} })), /Export diagnostics JSON/)
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Log, { lines, running: true })), /Export diagnostics JSON/)
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Log, { lines: [], running: true, onExport() {} })), /Export diagnostics JSON/)
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Log, { lines, running: true })), /<button/)
+  const topbar = fs.readFileSync(path.resolve('src/components/live/LiveTopbar.tsx'), 'utf8')
+  assert.match(topbar, /aria-label=\{t\("Export conversation and diagnostics"\)\}/)
+  const page = fs.readFileSync(path.resolve('src/pages/LiveConversationPage.tsx'), 'utf8')
+  assert.match(page, /onExport=\{developerMode \? exportLive : undefined\}/)
+  assert.match(page, /setExportNotice\(!file\.hasMovement\)/)
+  assert.equal((page.match(/onExport=/g) ?? []).length, 1)
   const hook = fs.readFileSync(path.resolve('src/hooks/useContinuousLiveRecognition.ts'), 'utf8')
   assert.match(hook, /lastSession\.current\?\.report\(\)/)
 })
