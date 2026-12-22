@@ -8,7 +8,7 @@ SignSync runs on one Windows PC as a single program. The backend serves the buil
 - **Microsoft Edge or Google Chrome.** Speech to text and the Filipino voices need one of these.
 - **Python 3.12** with the live recognition packages. The project uses `.venv-gru` in the SignSync folder.
 - **Node.js 20 or newer** to build the app (developed on Node 24).
-- **The model files.** The backend loads the trained models from a `SignSync Dataset` folder next to the `SignSync` folder. To keep them somewhere else, set `SIGNSYNC_DATASET_ROOT`.
+- **The model files.** The backend loads the trained models from a `SignSync Dataset` folder next to the `SignSync` folder. To keep them somewhere else, set `SIGNSYNC_DATASET_ROOT`. Live needs only one model folder (20 MB): `SignSync Dataset\models\candidates\signs112_alphabet26_motion_e_v3m`, at that same path on the PC. The Recognition Lab's other models need their own folders.
 
 ## First-time setup
 
@@ -21,6 +21,8 @@ cd Frontend; npm ci; cd ..
 ```
 
 `Backend\.venv` alone is not enough for Live recognition: it lacks numpy and TensorFlow.
+
+If PowerShell answers "running scripts is disabled on this system", type `npm.cmd` instead of `npm`, here and below (`npm.cmd ci`, `npm.cmd start`). It is the same program.
 
 ## Start and stop
 
@@ -112,27 +114,30 @@ When a session or correction is deleted, the server keeps a small deletion recor
 
 The deployment PC is an i5 10th gen laptop with a GTX 1050 Ti. Live needs the browser to run on that graphics card, not the Intel one. Plan step C5 in [[2026-12-17 Live Function Improvement Plan]].
 
+**Use Edge or Chrome for these runs, not Brave.** Brave hides the graphics card's name from every page and always answers "plugged in, 100%", so its exports cannot show either.
+
 **Set the browser to the GTX 1050 Ti once:** Windows Settings → System → Display → Graphics. Add Edge or Chrome, choose **High performance** (it names the NVIDIA card), and restart the browser.
 
 **Measure, once plugged in and once on battery:**
 
-1. Start SignSync. With Developer mode on, open Live settings and turn on **Diagnostic log**. Start Live and sign for about a minute: a few signs with pauses.
-2. Press **Export diagnostics JSON**. The file is `signsync-camera-diagnostics-live-<time>.json`.
-3. In `Frontend`, run the reports on the exports:
+1. Start SignSync. Turn on **Settings → Developer → Developer mode** (each browser keeps its own). In good light, start Live and sign for about a minute: a few signs with pauses. For the battery run, unplug first and leave Windows' battery saver off.
+2. Press **Export conversation and diagnostics** (the download icon in the top bar). The file is `signsync-camera-diagnostics-live-<time>.json`; rename it to `C5-plugged.json` or `C5-battery.json`. Export before you press Start again: the file holds the latest run only. If you ended the conversation first, History has the same export.
+3. In `Frontend`, on this PC or after copying the files back, run the reports on the exports:
    - `node scripts/reportCameraPerformance.cjs <export or folder>`: processed fps, hand and pose model times (landmark time), slowest frame, battery, the GPU the browser uses, and the sign model request time.
    - `node --max-old-space-size=8192 scripts/reportSignDelay.cjs <export or folder>`: the delay from the end of a sign to the word.
 4. Check that **GPU (browser)** names the GTX 1050 Ti and **Battery** says plugged in or battery as intended. If it names Intel UHD, the Graphics setting above did not take.
-5. Copy the numbers into the table below.
+   If **Browser fps** is only about 20, the camera itself slowed down, usually from dim light. Add light and repeat: that run says nothing about the PC.
+5. Copy the numbers into the table below. The second column names the report line to copy.
 
 The fps and end-of-sign targets come from the plan (C5, C7). The hand-model and request targets are proposals, to be confirmed against the first plugged-in run.
 
-| Measure | Target | Plugged in | On battery |
-|---|---|---|---|
-| Camera fps (processed) | at least 25 | | |
-| Hand model ms per frame (landmark time) | under 20 | | |
-| Sign model request ms (median / slowest 10%) | under 150 / under 300 | | |
-| End of sign → word ms (median) | under 600 | | |
-| Whisper final pass ms | set with plan E1 | | |
+| Measure | Report line | Target | Plugged in | On battery |
+|---|---|---|---|---|
+| Camera fps (processed) | Processed fps | at least 25 | | |
+| Hand model ms per frame (landmark time) | Hand model ms/frame | under 20 | | |
+| Sign model request ms (median / slowest 10%) | Sign model request ms | under 150 / under 300 | | |
+| End of sign → word ms (median) | `reportSignDelay.cjs`: end of sign → word (0 = the word came while still signing) | under 600 | | |
+| Whisper final pass ms | next section, step 4: `wait med` of `whisper-small`, the slower language | set with plan E1 | | not needed |
 
 Under about 15 fps for a few seconds, Live shows "Camera is slow: plug in the laptop or close other apps." (plan C6).
 
@@ -140,11 +145,11 @@ The Whisper final pass is not timed in the Live exports; it is measured with the
 
 ## Whisper on the GPU (deployment PC)
 
-Whisper is the offline speech-to-text engine: Live uses it when Whisper is turned on in Settings or there is no internet. The browser engine stays the default (plan E1). On this laptop's CPU, Whisper small takes about 10 s per phrase. On the GTX 1050 Ti it should be several times faster, which is what decides whether `small` or `medium` reads the final pass. Plan step E1 in [[2026-12-17 Live Function Improvement Plan]], check 12 on [[2026-12-21 Camera Check Sheet]].
+Whisper is the offline speech-to-text engine: Live uses it when Whisper is turned on in Settings or there is no internet. The browser engine stays the default (plan E1). On this laptop's CPU, Whisper small takes about 10 s per phrase. On the GTX 1050 Ti it should be faster, and how much is what decides whether `small` or `medium` reads the final pass. Plan step E1 in [[2026-12-17 Live Function Improvement Plan]], check 12 on [[2026-12-21 Camera Check Sheet]].
 
-The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) with `int8` precision, which the GTX 1050 Ti supports. What it lacks are two NVIDIA libraries: cuBLAS 12 and cuDNN 9. The install script adds them with pip, into the backend's Python. The CUDA Toolkit is not needed.
+The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) with `int8` precision, which the GTX 1050 Ti supports. What it lacks is one NVIDIA library, cuBLAS 12. The install script adds it with pip, into the backend's Python. The CUDA Toolkit and cuDNN are not needed.
 
-1. **Driver.** Install a current NVIDIA driver for the GTX 1050 Ti (GeForce Game Ready or Studio, from nvidia.com or GeForce Experience). It must support CUDA 12: in PowerShell, `nvidia-smi` shows **CUDA Version: 12.x** or higher in its top right corner.
+1. **Driver.** In PowerShell, `nvidia-smi` must show **CUDA Version: 12.x** or higher in its top right corner. If it does, keep the driver. If not, get one from nvidia.com by choosing the GeForce GTX 1050 Ti by name. NVIDIA stopped new features for this card in late 2025 and now gives it security updates only, so an offered version lower than for newer cards is correct.
 2. **Libraries and models.** While online, from the SignSync folder:
 
    ```powershell
@@ -155,7 +160,7 @@ The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) wit
    powershell -ExecutionPolicy Bypass -File scripts\install-offline-speech.ps1 -Cuda -Model medium
    ```
 
-   The first run downloads about 1 GB of NVIDIA libraries plus the small model; the second adds the medium model (about 1.5 GB). Each run ends with a GPU check. It should show `"cuda_devices": 1`, `"compute_type_ok": true`, and every entry under `"dlls"` as `true`. The check alone, at any time, from the `Backend` folder:
+   The first run downloads the NVIDIA library (about 550 MB) and the base and small models (about 630 MB); the second adds the medium model (about 1.5 GB). Base is needed too: it writes the live words. Each run ends with a GPU check. It should show `"cuda_devices": 1`, `"compute_type_ok": true`, and every entry under `"dlls"` as `true`. The check alone, at any time, from the `Backend` folder:
 
    ```powershell
    ..\.venv-gru\Scripts\python.exe -c "import json; from app import speech; print(json.dumps(speech.cuda_check(), indent=2))"
@@ -163,14 +168,14 @@ The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) wit
 
    - `cuda_devices` 0: the driver is missing or too old (step 1).
    - A `dlls` entry `false`: run the script with `-Cuda` again.
-3. **Restart the backend** (Ctrl+C, then `npm start`). Open `http://127.0.0.1:8000/api/speech/status`. It should show `"device": "cuda"`. If it shows `cpu`, the backend log has a line "Whisper could not use the GPU (…)" with the reason.
-4. **A2 rerun.** Copy the A2 clips folder (`Downloads/Recognition Tests/2026-12-19/SPEECH/A2_ready`) to the PC, then from the `Backend` folder:
+3. **Restart the backend** (Ctrl+C, then `npm start`). Open `http://127.0.0.1:8000/api/speech/status`; the first time it takes a while, because it loads both models and runs a short test on the GPU. It should show `"device": "cuda"`, which means that test worked. If it shows `cpu`, the backend log has a line "Whisper could not use the GPU (…)" with the reason.
+4. **A2 rerun.** Copy the A2 clips folder (`SignSync Exports/Recognition Tests/2026-12-19/SPEECH/A2_ready`) to the PC. Stop SignSync (Ctrl+C) and close the browser, because the card has only 4 GB of memory. Then from the `Backend` folder:
 
    ```powershell
    ..\.venv-gru\Scripts\python.exe -m scripts.score_speech_set --folder "<A2_ready folder>" --models small,medium --hint on --browser "<A2_ready folder>\browser.json" --out "<A2_ready folder>\a2_gpu.json"
    ```
 
-   Each model prints `Whisper <model> loaded on cuda` first; `cpu` there means its times are CPU times. The table gives the error rate and the wait after speech per model and language. Put the final pass's median wait in the **Whisper final pass ms** row above.
+   Each model prints `Whisper <model> loaded on cuda` first; `cpu` there means its times are CPU times. The table gives the error rate and the wait after speech per model and language. Put the final pass's median wait in the **Whisper final pass ms** row above. In Live it can be somewhat longer, since the browser shares the card. Copy `a2_gpu.json` back, then delete the clips from this PC: they are voice recordings.
 5. **Try medium for the final pass.** If medium is clearly better and its wait is acceptable, start SignSync with it:
 
    ```powershell
@@ -185,4 +190,12 @@ The backend already picks the GPU by itself (`SIGNSYNC_WHISPER_DEVICE=auto`) wit
 $env:SIGNSYNC_WHISPER_DEVICE = 'cpu'; npm start
 ```
 
-Not yet tried on the PC. This laptop has no NVIDIA card, so the GPU path is untested. It is also unconfirmed that CTranslate2's CUDA build covers the GTX 1050 Ti's older (Pascal) chip. Step 3, and the `cuda` line in step 4, are the real test.
+**Does it still support the GTX 1050 Ti (a Pascal chip)?** Checked 2026-12-22:
+
+| Part | Pascal | Source |
+|---|---|---|
+| CTranslate2 4.9 for Windows (Whisper's engine) | Yes: its build lists the chip (61), and `int8` works on it | [build script](https://github.com/OpenNMT/CTranslate2/blob/v4.9.4/python/tools/prepare_build_environment_windows.sh), [quantization](https://opennmt.net/CTranslate2/quantization.html) |
+| cuBLAS 12 | Yes: CUDA 12 keeps Pascal, CUDA 13 drops it | [Tom's Hardware](https://www.tomshardware.com/pc-components/gpus/nvidia-to-drop-cuda-support-for-maxwell-pascal-and-volta-gpus-with-the-next-major-toolkit-release) |
+| cuDNN | No, since 9.11. Not used by CTranslate2 4.9, so no longer installed | [cuDNN 9.11 notes](https://docs.nvidia.com/deeplearning/cudnn/backend/v9.11.0/release-notes.html) |
+
+`Backend/requirements-speech.txt` keeps CTranslate2 on 4.9 for this reason. Not yet tried on the PC: this laptop has no NVIDIA card, so step 3 and the `cuda` line in step 4 are the real test.
