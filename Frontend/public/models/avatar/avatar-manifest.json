@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "6b608ed8",
-  "file": "signsync_avatar.6b608ed8.glb",
-  "bytes": 3397096,
-  "sourceBytes": 10109056,
-  "exportedAt": "2026-12-14T11:16:10.538Z",
+  "version": "12ac6596",
+  "file": "signsync_avatar.12ac6596.glb",
+  "bytes": 3316756,
+  "sourceBytes": 9414732,
+  "exportedAt": "2026-12-24T17:22:43.154Z",
   "leads": true,
   "accuracy": {
-    "maxJointErrorMm": 0.628,
-    "worst": "middle_03.L in sign_AGAIN at 0.90 s",
+    "maxJointErrorMm": 0.439,
+    "worst": "index_03.R in sign_IX-2pl at 2.03 s",
     "meshPositionMm": 0,
     "meshNormalDeg": 1.085,
     "meshWeight": 0
@@ -71,729 +71,729 @@
   "clips": {
     "A": {
       "clip": "sign_A",
-      "duration": 3.5,
-      "leadIn": 0.967,
-      "leadOut": 1.067
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "AGAIN": {
       "clip": "sign_AGAIN",
-      "duration": 3.867,
-      "leadIn": 0.667,
-      "leadOut": 0.9
+      "duration": 3.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "B": {
       "clip": "sign_B",
-      "duration": 5.467,
-      "leadIn": 0.833,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "BAD": {
       "clip": "sign_BAD",
-      "duration": 3.2,
-      "leadIn": 0.8,
-      "leadOut": 0.7
+      "duration": 3.833,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "BOY": {
       "clip": "sign_BOY",
-      "duration": 4.267,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "C": {
       "clip": "sign_C",
-      "duration": 3.467,
-      "leadIn": 1.167,
-      "leadOut": 0.833
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "CAN": {
       "clip": "sign_CAN",
-      "duration": 3.167,
-      "leadIn": 0.633,
-      "leadOut": 0.633
+      "duration": 2.8,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "CANT": {
       "clip": "sign_CANT",
-      "duration": 3.033,
-      "leadIn": 0.667,
-      "leadOut": 0.6
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "COME": {
       "clip": "sign_COME",
-      "duration": 3.033,
-      "leadIn": 0.833,
-      "leadOut": 0.733
+      "duration": 3.267,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "COMMUNICATION": {
       "clip": "sign_COMMUNICATION",
-      "duration": 4.367,
-      "leadIn": 1.167,
-      "leadOut": 1.2
+      "duration": 3.967,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "CORRECT": {
       "clip": "sign_CORRECT",
-      "duration": 5.167,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "D": {
       "clip": "sign_D",
-      "duration": 2.833,
-      "leadIn": 0.7,
-      "leadOut": 0.667
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "DAY": {
       "clip": "sign_DAY",
-      "duration": 4.367,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 4.167,
+      "leadIn": 1.067,
+      "leadOut": 1.067
     },
     "DEAF": {
       "clip": "sign_DEAF",
-      "duration": 4.433,
-      "leadIn": 0.633,
-      "leadOut": 0.833
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "DONT_KNOW": {
       "clip": "sign_DONT_KNOW",
-      "duration": 3.8,
-      "leadIn": 1.2,
-      "leadOut": 1.033
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "DONT_UNDERSTAND": {
       "clip": "sign_DONT_UNDERSTAND",
-      "duration": 4.433,
-      "leadIn": 0.967,
-      "leadOut": 0.767
+      "duration": 3.433,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "DOWN": {
       "clip": "sign_DOWN",
-      "duration": 3,
-      "leadIn": 0.9,
-      "leadOut": 0.7
+      "duration": 3.267,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "DRINK": {
       "clip": "sign_DRINK",
-      "duration": 3.533,
-      "leadIn": 0.767,
-      "leadOut": 0.867
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "E": {
       "clip": "sign_E",
-      "duration": 4.567,
-      "leadIn": 0.867,
-      "leadOut": 0.833
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "EAT": {
       "clip": "sign_EAT",
-      "duration": 3.433,
-      "leadIn": 0.733,
-      "leadOut": 0.8
+      "duration": 2.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "EIGHT": {
       "clip": "sign_EIGHT",
-      "duration": 6.233,
-      "leadIn": 0.733,
-      "leadOut": 0.8
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "F": {
       "clip": "sign_F",
-      "duration": 4.233,
-      "leadIn": 0.667,
-      "leadOut": 0.7
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FAMILY": {
       "clip": "sign_FAMILY",
-      "duration": 4,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 3.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FAST": {
       "clip": "sign_FAST",
-      "duration": 4.767,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FATHER": {
       "clip": "sign_FATHER",
-      "duration": 4.633,
-      "leadIn": 1,
-      "leadOut": 1.2
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FINE": {
       "clip": "sign_FINE",
-      "duration": 3.3,
-      "leadIn": 0.8,
-      "leadOut": 0.633
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FIVE": {
       "clip": "sign_FIVE",
-      "duration": 5.767,
-      "leadIn": 0.767,
-      "leadOut": 0.7
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FOUR": {
       "clip": "sign_FOUR",
-      "duration": 4.867,
-      "leadIn": 0.667,
-      "leadOut": 0.667
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FRIDAY": {
       "clip": "sign_FRIDAY",
-      "duration": 4.9,
-      "leadIn": 0.733,
-      "leadOut": 0.633
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "FRIEND": {
       "clip": "sign_FRIEND",
-      "duration": 4.633,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.4,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "G": {
       "clip": "sign_G",
-      "duration": 3,
-      "leadIn": 0.733,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GIRL": {
       "clip": "sign_GIRL",
-      "duration": 3.367,
-      "leadIn": 0.8,
-      "leadOut": 0.767
+      "duration": 3.567,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GO": {
       "clip": "sign_GO",
-      "duration": 2.633,
-      "leadIn": 0.767,
-      "leadOut": 0.767
+      "duration": 3.267,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GOOD": {
       "clip": "sign_GOOD",
-      "duration": 3.367,
-      "leadIn": 0.767,
-      "leadOut": 0.733
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GOOD_AFTERNOON": {
       "clip": "sign_GOOD_AFTERNOON",
-      "duration": 4.267,
-      "leadIn": 0.7,
-      "leadOut": 0.7
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GOOD_EVENING": {
       "clip": "sign_GOOD_EVENING",
-      "duration": 3.967,
-      "leadIn": 0.667,
-      "leadOut": 0.7
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GOOD_MORNING": {
       "clip": "sign_GOOD_MORNING",
-      "duration": 4.367,
-      "leadIn": 0.733,
-      "leadOut": 0.767
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GRANDFATHER": {
       "clip": "sign_GRANDFATHER",
-      "duration": 3.633,
-      "leadIn": 1.033,
-      "leadOut": 1
+      "duration": 3.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "GRANDMOTHER": {
       "clip": "sign_GRANDMOTHER",
-      "duration": 4.2,
-      "leadIn": 1.2,
-      "leadOut": 0.9
+      "duration": 3.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "H": {
       "clip": "sign_H",
-      "duration": 3.367,
-      "leadIn": 0.833,
-      "leadOut": 0.867
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HAPPY": {
       "clip": "sign_HAPPY",
-      "duration": 3.933,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.867,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HARD_OF_HEARING": {
       "clip": "sign_HARD_OF_HEARING",
-      "duration": 4.067,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HAVE": {
       "clip": "sign_HAVE",
-      "duration": 3.133,
-      "leadIn": 0.633,
-      "leadOut": 0.633
+      "duration": 2.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HEARING": {
       "clip": "sign_HEARING",
-      "duration": 4.4,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.4,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HELLO": {
       "clip": "sign_HELLO",
-      "duration": 3.3,
-      "leadIn": 1.033,
+      "duration": 3.2,
+      "leadIn": 0.933,
       "leadOut": 0.933
     },
     "HELP": {
       "clip": "sign_HELP",
-      "duration": 4.6,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "HOW": {
       "clip": "sign_HOW",
-      "duration": 3.9,
-      "leadIn": 0.767,
-      "leadOut": 0.8
+      "duration": 3.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "I": {
       "clip": "sign_I",
-      "duration": 2.9,
-      "leadIn": 0.7,
-      "leadOut": 0.733
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-1": {
       "clip": "sign_IX-1",
-      "duration": 3.333,
-      "leadIn": 0.667,
-      "leadOut": 0.633
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-1pl": {
       "clip": "sign_IX-1pl",
-      "duration": 3.567,
-      "leadIn": 0.733,
-      "leadOut": 0.867
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-2": {
       "clip": "sign_IX-2",
-      "duration": 4.167,
-      "leadIn": 0.7,
-      "leadOut": 0.667
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-2pl": {
       "clip": "sign_IX-2pl",
-      "duration": 3.467,
-      "leadIn": 0.667,
-      "leadOut": 0.833
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-3": {
       "clip": "sign_IX-3",
-      "duration": 4.5,
-      "leadIn": 1.067,
-      "leadOut": 0.833
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "IX-3pl": {
       "clip": "sign_IX-3pl",
-      "duration": 3.467,
-      "leadIn": 0.667,
-      "leadOut": 0.833
+      "duration": 3.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "J": {
       "clip": "sign_J",
-      "duration": 3.667,
-      "leadIn": 1.033,
-      "leadOut": 0.733
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "K": {
       "clip": "sign_K",
-      "duration": 2.933,
-      "leadIn": 0.7,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "KNOW": {
       "clip": "sign_KNOW",
-      "duration": 3.567,
-      "leadIn": 1,
-      "leadOut": 1
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "L": {
       "clip": "sign_L",
-      "duration": 5.667,
-      "leadIn": 0.833,
-      "leadOut": 1.2
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "LEARN": {
       "clip": "sign_LEARN",
-      "duration": 3,
-      "leadIn": 0.767,
-      "leadOut": 1
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "LEFT": {
       "clip": "sign_LEFT",
-      "duration": 2.633,
-      "leadIn": 0.833,
-      "leadOut": 0.833
+      "duration": 3.267,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "M": {
       "clip": "sign_M",
-      "duration": 3.833,
-      "leadIn": 1.133,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "MAYBE": {
       "clip": "sign_MAYBE",
-      "duration": 4.567,
-      "leadIn": 1.2,
-      "leadOut": 0.733
+      "duration": 4.1,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "MONDAY": {
       "clip": "sign_MONDAY",
-      "duration": 4.367,
-      "leadIn": 0.767,
-      "leadOut": 1.2
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "MONEY": {
       "clip": "sign_MONEY",
-      "duration": 4.467,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "MOTHER": {
       "clip": "sign_MOTHER",
-      "duration": 4.367,
-      "leadIn": 0.8,
-      "leadOut": 1.2
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "N": {
       "clip": "sign_N",
-      "duration": 3.133,
-      "leadIn": 0.833,
-      "leadOut": 0.833
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NAME": {
       "clip": "sign_NAME",
-      "duration": 2.833,
-      "leadIn": 0.733,
-      "leadOut": 0.7
+      "duration": 3.067,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NEED": {
       "clip": "sign_NEED",
-      "duration": 3.233,
-      "leadIn": 0.667,
-      "leadOut": 0.667
+      "duration": 3.333,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NINE": {
       "clip": "sign_NINE",
-      "duration": 6.633,
-      "leadIn": 0.9,
-      "leadOut": 0.767
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NO": {
       "clip": "sign_NO",
-      "duration": 4,
-      "leadIn": 0.8,
-      "leadOut": 0.9
+      "duration": 3.1,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NOT_FINE": {
       "clip": "sign_NOT_FINE",
-      "duration": 4,
-      "leadIn": 0.833,
-      "leadOut": 0.667
+      "duration": 4.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "NUMBER": {
       "clip": "sign_NUMBER",
-      "duration": 3.067,
-      "leadIn": 0.667,
-      "leadOut": 0.633
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "O": {
       "clip": "sign_O",
-      "duration": 3.067,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "ONE": {
       "clip": "sign_ONE",
-      "duration": 4.567,
-      "leadIn": 0.733,
-      "leadOut": 0.7
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "P": {
       "clip": "sign_P",
-      "duration": 3.633,
-      "leadIn": 0.967,
-      "leadOut": 1.2
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "PARENTS": {
       "clip": "sign_PARENTS",
-      "duration": 4.433,
-      "leadIn": 1.033,
-      "leadOut": 0.8
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "PERSON": {
       "clip": "sign_PERSON",
-      "duration": 3.133,
-      "leadIn": 0.633,
-      "leadOut": 0.6
+      "duration": 3.2,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "PLEASE": {
       "clip": "sign_PLEASE",
-      "duration": 4.767,
-      "leadIn": 0.767,
-      "leadOut": 0.767
+      "duration": 4.533,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-1": {
       "clip": "sign_POSS-1",
-      "duration": 3.8,
-      "leadIn": 0.7,
-      "leadOut": 0.7
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-1pl": {
       "clip": "sign_POSS-1pl",
-      "duration": 2.867,
-      "leadIn": 0.6,
-      "leadOut": 0.8
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-2": {
       "clip": "sign_POSS-2",
-      "duration": 2.567,
-      "leadIn": 0.633,
-      "leadOut": 0.6
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-2pl": {
       "clip": "sign_POSS-2pl",
-      "duration": 3.933,
-      "leadIn": 0.8,
-      "leadOut": 1
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-3": {
       "clip": "sign_POSS-3",
-      "duration": 4.3,
-      "leadIn": 0.833,
-      "leadOut": 0.867
+      "duration": 3.367,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "POSS-3pl": {
       "clip": "sign_POSS-3pl",
-      "duration": 3.4,
+      "duration": 3.233,
       "leadIn": 0.933,
-      "leadOut": 1
+      "leadOut": 0.933
     },
     "Q": {
       "clip": "sign_Q",
-      "duration": 3.367,
-      "leadIn": 1.033,
-      "leadOut": 0.867
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "R": {
       "clip": "sign_R",
-      "duration": 3.067,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "RIGHT": {
       "clip": "sign_RIGHT",
-      "duration": 3.3,
-      "leadIn": 0.8,
+      "duration": 3.267,
+      "leadIn": 0.933,
       "leadOut": 0.933
     },
     "ROOM": {
       "clip": "sign_ROOM",
-      "duration": 3.167,
-      "leadIn": 0.633,
-      "leadOut": 0.633
+      "duration": 3.533,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "S": {
       "clip": "sign_S",
-      "duration": 3.1,
-      "leadIn": 0.833,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SAD": {
       "clip": "sign_SAD",
-      "duration": 4.267,
-      "leadIn": 1.2,
-      "leadOut": 0.867
+      "duration": 3.567,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SATURDAY": {
       "clip": "sign_SATURDAY",
-      "duration": 4.8,
-      "leadIn": 0.7,
-      "leadOut": 0.767
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SCHOOL": {
       "clip": "sign_SCHOOL",
-      "duration": 4.5,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SEVEN": {
       "clip": "sign_SEVEN",
-      "duration": 3.467,
-      "leadIn": 0.767,
-      "leadOut": 0.8
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SICK": {
       "clip": "sign_SICK",
-      "duration": 4.767,
-      "leadIn": 1.2,
-      "leadOut": 1
+      "duration": 3.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SIGN": {
       "clip": "sign_SIGN",
-      "duration": 3.4,
-      "leadIn": 0.8,
-      "leadOut": 0.7
+      "duration": 3.733,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SIX": {
       "clip": "sign_SIX",
-      "duration": 3.933,
-      "leadIn": 1.167,
-      "leadOut": 0.867
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SLOW": {
       "clip": "sign_SLOW",
-      "duration": 3.767,
-      "leadIn": 0.833,
-      "leadOut": 1.033
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "SORRY": {
       "clip": "sign_SORRY",
-      "duration": 4.633,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 3.8,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "STAY": {
       "clip": "sign_STAY",
-      "duration": 3.667,
-      "leadIn": 0.767,
-      "leadOut": 0.733
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "STOP": {
       "clip": "sign_STOP",
-      "duration": 3.067,
-      "leadIn": 0.9,
-      "leadOut": 0.667
+      "duration": 2.9,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "STUDENT": {
       "clip": "sign_STUDENT",
-      "duration": 3.9,
+      "duration": 4.133,
       "leadIn": 0.833,
-      "leadOut": 0.667
+      "leadOut": 0.933
     },
     "SUNDAY": {
       "clip": "sign_SUNDAY",
-      "duration": 5.767,
-      "leadIn": 0.7,
-      "leadOut": 0.733
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "T": {
       "clip": "sign_T",
-      "duration": 2.833,
-      "leadIn": 0.7,
-      "leadOut": 0.667
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TEACHER": {
       "clip": "sign_TEACHER",
       "duration": 3.7,
-      "leadIn": 1.2,
-      "leadOut": 0.733
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TEN": {
       "clip": "sign_TEN",
-      "duration": 5.3,
-      "leadIn": 0.667,
-      "leadOut": 0.667
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "THANK_YOU": {
       "clip": "sign_THANK_YOU",
-      "duration": 4.4,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "THREE": {
       "clip": "sign_THREE",
-      "duration": 5.233,
-      "leadIn": 0.8,
-      "leadOut": 0.833
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "THURSDAY": {
       "clip": "sign_THURSDAY",
-      "duration": 4.7,
-      "leadIn": 1.133,
-      "leadOut": 0.867
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TIRED": {
       "clip": "sign_TIRED",
-      "duration": 4.167,
-      "leadIn": 1,
-      "leadOut": 0.9
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TODAY": {
       "clip": "sign_TODAY",
-      "duration": 3.067,
-      "leadIn": 0.633,
-      "leadOut": 0.667
+      "duration": 3.633,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TOMORROW": {
       "clip": "sign_TOMORROW",
-      "duration": 3.933,
-      "leadIn": 0.867,
-      "leadOut": 0.733
+      "duration": 3.633,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TUESDAY": {
       "clip": "sign_TUESDAY",
-      "duration": 5.433,
-      "leadIn": 0.8,
-      "leadOut": 0.833
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "TWO": {
       "clip": "sign_TWO",
-      "duration": 5.467,
-      "leadIn": 0.733,
-      "leadOut": 0.667
+      "duration": 3.033,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "U": {
       "clip": "sign_U",
-      "duration": 4.2,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "UNDERSTAND": {
       "clip": "sign_UNDERSTAND",
-      "duration": 4.733,
-      "leadIn": 0.967,
-      "leadOut": 0.867
+      "duration": 2.867,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "UP": {
       "clip": "sign_UP",
-      "duration": 3.233,
-      "leadIn": 0.733,
-      "leadOut": 1.1
+      "duration": 3.267,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "V": {
       "clip": "sign_V",
-      "duration": 4.067,
-      "leadIn": 0.8,
-      "leadOut": 0.767
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "W": {
       "clip": "sign_W",
-      "duration": 3.867,
-      "leadIn": 0.733,
-      "leadOut": 0.733
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WAIT": {
       "clip": "sign_WAIT",
-      "duration": 4.3,
-      "leadIn": 0.867,
-      "leadOut": 0.8
+      "duration": 3.4,
+      "leadIn": 1.067,
+      "leadOut": 1.067
     },
     "WANT": {
       "clip": "sign_WANT",
       "duration": 3.2,
-      "leadIn": 0.667,
-      "leadOut": 0.667
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WATER": {
       "clip": "sign_WATER",
-      "duration": 3.767,
-      "leadIn": 0.8,
-      "leadOut": 0.733
+      "duration": 3.133,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WAVE_GREETING": {
       "clip": "sign_WAVE_GREETING",
@@ -803,105 +803,105 @@
     },
     "WEDNESDAY": {
       "clip": "sign_WEDNESDAY",
-      "duration": 4.4,
-      "leadIn": 0.733,
-      "leadOut": 0.8
+      "duration": 3.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WEEK": {
       "clip": "sign_WEEK",
-      "duration": 3.333,
-      "leadIn": 0.833,
-      "leadOut": 0.633
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WELCOME": {
       "clip": "sign_WELCOME",
-      "duration": 3.433,
-      "leadIn": 0.833,
-      "leadOut": 0.667
+      "duration": 3.533,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WHAT": {
       "clip": "sign_WHAT",
-      "duration": 4.4,
-      "leadIn": 0.767,
-      "leadOut": 0.7
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WHEN": {
       "clip": "sign_WHEN",
-      "duration": 4,
-      "leadIn": 0.9,
-      "leadOut": 0.7
+      "duration": 3.5,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WHERE": {
       "clip": "sign_WHERE",
-      "duration": 5.433,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 4.067,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WHICH": {
       "clip": "sign_WHICH",
-      "duration": 4.6,
-      "leadIn": 0.7,
-      "leadOut": 0.7
+      "duration": 4.1,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WHO": {
       "clip": "sign_WHO",
-      "duration": 4.033,
-      "leadIn": 0.767,
+      "duration": 3.5,
+      "leadIn": 0.933,
       "leadOut": 0.933
     },
     "WHY": {
       "clip": "sign_WHY",
-      "duration": 4.333,
-      "leadIn": 1.2,
-      "leadOut": 0.767
+      "duration": 3.8,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WITH": {
       "clip": "sign_WITH",
-      "duration": 3.467,
-      "leadIn": 0.733,
-      "leadOut": 0.867
+      "duration": 2.467,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WITHOUT": {
       "clip": "sign_WITHOUT",
-      "duration": 3.867,
-      "leadIn": 0.867,
-      "leadOut": 1.2
+      "duration": 3.333,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "WRONG": {
       "clip": "sign_WRONG",
-      "duration": 4.967,
-      "leadIn": 1.2,
-      "leadOut": 1.2
+      "duration": 3.3,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "X": {
       "clip": "sign_X",
-      "duration": 4.2,
-      "leadIn": 0.8,
-      "leadOut": 0.8
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "Y": {
       "clip": "sign_Y",
-      "duration": 2.933,
-      "leadIn": 0.733,
-      "leadOut": 0.733
+      "duration": 2.767,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "YES": {
       "clip": "sign_YES",
-      "duration": 4.533,
-      "leadIn": 1,
-      "leadOut": 1.133
+      "duration": 2.967,
+      "leadIn": 0.933,
+      "leadOut": 0.933
     },
     "YESTERDAY": {
       "clip": "sign_YESTERDAY",
-      "duration": 4.867,
-      "leadIn": 1.2,
-      "leadOut": 0.8
+      "duration": 3.767,
+      "leadIn": 0.933,
+      "leadOut": 1.067
     },
     "Z": {
       "clip": "sign_Z",
       "duration": 3.367,
-      "leadIn": 1.2,
-      "leadOut": 0.7
+      "leadIn": 0.933,
+      "leadOut": 0.933
     }
   }
 }
