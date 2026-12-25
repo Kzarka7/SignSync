@@ -14,7 +14,7 @@ export const ENGLISH_WORDS: Readonly<Record<string, string>> = {
   'POSS-1pl': 'our', 'POSS-2pl': 'your', 'POSS-3pl': 'their',
 }
 
-// Every label of the live 100-sign model plus PARENTS and the 12 pronouns.
+// Every label of the live 100-sign model plus PARENTS, GRANDPARENTS and the 12 pronouns.
 export const FILIPINO: Readonly<Record<string, string>> = {
   AGAIN: 'ulit', BAD: 'masama', BOY: 'batang lalaki', CAN: 'kaya', CANT: 'hindi kaya', COME: 'halika',
   COMMUNICATION: 'komunikasyon', CORRECT: 'tama', DAY: 'araw', DEAF: 'bingi', DONT_KNOW: 'hindi alam',
@@ -22,7 +22,7 @@ export const FILIPINO: Readonly<Record<string, string>> = {
   FAMILY: 'pamilya', FAST: 'mabilis', FATHER: 'tatay', FINE: 'mabuti', FIVE: 'lima', FOUR: 'apat',
   FRIDAY: 'Biyernes', FRIEND: 'kaibigan', GIRL: 'batang babae', GO: 'punta', GOOD: 'mabuti',
   GOOD_AFTERNOON: 'magandang hapon', GOOD_EVENING: 'magandang gabi', GOOD_MORNING: 'magandang umaga',
-  GRANDFATHER: 'lolo', GRANDMOTHER: 'lola', HAPPY: 'masaya', HARD_OF_HEARING: 'mahina ang pandinig',
+  GRANDFATHER: 'lolo', GRANDMOTHER: 'lola', GRANDPARENTS: 'mga lolo at lola', HAPPY: 'masaya', HARD_OF_HEARING: 'mahina ang pandinig',
   HAVE: 'mayroon', HEARING: 'nakakarinig', HELLO: 'kumusta', HELP: 'tulong', HOW: 'paano', KNOW: 'alam',
   LEARN: 'matuto', LEFT: 'kaliwa', MAYBE: 'siguro', MONDAY: 'Lunes', MONEY: 'pera', MOTHER: 'nanay',
   NAME: 'pangalan', NEED: 'kailangan', NINE: 'siyam', NO: 'hindi', NOT_FINE: 'hindi mabuti',

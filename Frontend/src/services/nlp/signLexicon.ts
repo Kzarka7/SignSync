@@ -69,6 +69,7 @@ export const SIGN_LEXICON: Readonly<Record<string, SignInfo>> = {
   GRANDMOTHER: noun('grandmother', 'grandmothers', 'lola', { family: true }),
   GRANDFATHER: noun('grandfather', 'grandfathers', 'lolo', { family: true }),
   PARENTS: noun('parents', 'parents', 'mga magulang', { pluralOnly: true }),
+  GRANDPARENTS: noun('grandparents', 'grandparents', 'mga lolo at lola', { pluralOnly: true }),
   SCHOOL: noun('school', 'schools', 'paaralan', { place: true }), ROOM: noun('room', 'rooms', 'kuwarto', { identifier: true }),
   WATER: noun('water', 'water', 'tubig', { mass: true }), MONEY: noun('money', 'money', 'pera', { mass: true }),
   COMMUNICATION: noun('communication', 'communication', 'komunikasyon', { mass: true }),

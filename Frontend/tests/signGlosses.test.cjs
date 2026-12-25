@@ -8,12 +8,12 @@ const { textToGlosses, glossLabels } = load('src/services/signs/textToGlosses.ts
 const { FILIPINO } = load('src/services/speech/signSpeech.ts')
 const show = text => textToGlosses(text).map(t => t.kind === 'sign' ? t.label : `[${t.text}]`).join(' ')
 
-test('the catalog matches the avatar GLB: 100 live signs, PARENTS, 12 pronouns and A-Z', () => {
+test('the catalog matches the avatar GLB: 100 live signs, PARENTS, GRANDPARENTS, 12 pronouns and A-Z', () => {
   assert.equal(catalog.LIVE_SIGN_LABELS.length, 100)
-  assert.equal(catalog.AVATAR_SIGN_LABELS.length, 113)
-  assert.equal(new Set(catalog.AVATAR_SIGN_LABELS).size, 113)
-  assert.equal(catalog.AVATAR_CLIP_LABELS.length, 139)
-  assert.equal(new Set(catalog.AVATAR_CLIP_LABELS).size, 139)
+  assert.equal(catalog.AVATAR_SIGN_LABELS.length, 114)
+  assert.equal(new Set(catalog.AVATAR_SIGN_LABELS).size, 114)
+  assert.equal(catalog.AVATAR_CLIP_LABELS.length, 140)
+  assert.equal(new Set(catalog.AVATAR_CLIP_LABELS).size, 140)
   assert.ok(catalog.ALPHABET_LABELS.every(catalog.isLetterLabel))
   assert.ok(!catalog.AVATAR_SIGN_LABELS.some(catalog.isLetterLabel), 'no sign label looks like a letter')
   const glb = '../blender/export/signsync_avatar.glb'
@@ -21,9 +21,11 @@ test('the catalog matches the avatar GLB: 100 live signs, PARENTS, 12 pronouns a
     const bytes = fs.readFileSync(glb)
     const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
     const animations = json.animations.map(a => a.name.replace(/^sign_/, ''))
-    assert.deepEqual([...catalog.AVATAR_SIGN_LABELS].sort(), animations.filter(a => !catalog.isLetterLabel(a)).sort())
-    // The Blender export may be older than the letter clips (blender/ is committed by its own lane);
-    // the synced manifest test (avatarSync.test.cjs) requires all 26.
+    // The Blender export may be older than GRANDPARENTS (2026-12-26) and the letter clips (blender/ is
+    // committed by its own lane); the synced manifest test (avatarSync.test.cjs) requires all of them.
+    const signs = animations.filter(a => !catalog.isLetterLabel(a))
+    const expected = catalog.AVATAR_SIGN_LABELS.filter(label => label !== 'GRANDPARENTS' || signs.includes(label))
+    assert.deepEqual([...expected].sort(), signs.sort())
     const letters = animations.filter(catalog.isLetterLabel).sort()
     if (letters.length) assert.deepEqual(letters, [...catalog.ALPHABET_LABELS])
   }
@@ -40,6 +42,8 @@ test('every avatar sign is in exactly one category and has a meaning and a Filip
   assert.equal(catalog.signMeaning('IX-1'), 'I/Me')
   assert.ok(catalog.relatedSigns('MOTHER').includes('PARENTS'))
   assert.ok(!catalog.relatedSigns('MOTHER').includes('MOTHER'))
+  assert.ok(catalog.relatedSigns('PARENTS').includes('GRANDPARENTS'))
+  assert.equal(catalog.categoryOf('GRANDPARENTS'), catalog.categoryOf('PARENTS'))
 })
 
 test('speech becomes signs, longest phrase first, in English and Filipino, in FSL order', () => {
@@ -49,6 +53,8 @@ test('speech becomes signs, longest phrase first, in English and Filipino, in FS
   assert.equal(show('My mother is sick today'), 'TODAY POSS-1 MOTHER SICK')
   assert.equal(show('Nasaan ang paaralan?'), 'SCHOOL WHERE')
   assert.equal(show('I have 3 friends'), 'IX-1 HAVE THREE FRIEND')
+  assert.equal(show('Where are my grandparents?'), 'POSS-1 GRANDPARENTS WHERE')
+  assert.equal(show('Nasaan ang mga lolo at lola?'), 'GRANDPARENTS WHERE')
 })
 
 test('words without a sign are kept as words, never guessed', () => {

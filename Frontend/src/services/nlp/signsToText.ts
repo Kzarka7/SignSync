@@ -65,7 +65,7 @@ const as = <P extends SignInfo['pos']>(label: string, _p: P) => info(label) as I
 
 const SILENT = new Set(['REST', 'IDLE', 'IDLE_MOVEMENT'])
 const PERSON_NOUNS = new Set(['BOY', 'GIRL', 'PERSON', 'FRIEND', 'STUDENT', 'TEACHER', 'FAMILY', 'MOTHER', 'FATHER',
-  'GRANDMOTHER', 'GRANDFATHER', 'PARENTS'])
+  'GRANDMOTHER', 'GRANDFATHER', 'PARENTS', 'GRANDPARENTS'])
 // A place is where someone goes, comes or stays, never the one who does it.
 const PLACE_NOUNS = new Set(['SCHOOL', 'ROOM'])
 const PLACE_VERBS = new Set(['GO', 'COME', 'STAY'])

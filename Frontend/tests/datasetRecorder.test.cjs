@@ -210,8 +210,8 @@ test('live collector exports exact samples that produce the same wall-clock grid
 
 test('sign collection offers vocabulary, indexing, possessive, and fingerspelling labels', () => {
   const recorder = recorderHarness({ signsOnly: true }).render()
-  // 113 earlier labels + the 26-sign 2026-11 batch.
-  assert.equal(recorder.knownLabels.length, 139)
+  // 113 earlier labels + the 26-sign 2026-11 batch + GRANDPARENTS (2026-12-26, listed like PARENTS).
+  assert.equal(recorder.knownLabels.length, 140)
   assert.equal(new Set(recorder.knownLabels).size, recorder.knownLabels.length)
   assert.equal(recorder.knownLabels.includes('SLEEP'), false)
   assert.equal(recorder.knownLabels.includes('BATHROOM'), false)

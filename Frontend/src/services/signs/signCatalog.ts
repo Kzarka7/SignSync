@@ -12,9 +12,9 @@ WAVE_GREETING WEDNESDAY WEEK WELCOME WHAT WHEN WHERE WHICH WHO WHY WITH WITHOUT 
 export const PRONOUN_LABELS: readonly string[] = ['IX-1', 'IX-2', 'IX-3', 'IX-1pl', 'IX-2pl', 'IX-3pl',
   'POSS-1', 'POSS-2', 'POSS-3', 'POSS-1pl', 'POSS-2pl', 'POSS-3pl']
 
-// Signs baked as sign_* animations in blender/export/signsync_avatar.glb:
-// the 100 live signs, PARENTS (composed from FATHER + MOTHER) and the 12 pronouns.
-export const AVATAR_SIGN_LABELS: readonly string[] = [...LIVE_SIGN_LABELS, 'PARENTS', ...PRONOUN_LABELS]
+// Signs with a sign_* animation in the avatar GLB: the 100 live signs, PARENTS (composed from
+// FATHER + MOTHER), GRANDPARENTS (from GRANDFATHER + GRANDMOTHER) and the 12 pronouns.
+export const AVATAR_SIGN_LABELS: readonly string[] = [...LIVE_SIGN_LABELS, 'PARENTS', 'GRANDPARENTS', ...PRONOUN_LABELS]
 const AVATAR_SET = new Set(AVATAR_SIGN_LABELS)
 
 export const ALPHABET_LABELS: readonly string[] = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
@@ -52,7 +52,7 @@ export const SIGN_CATEGORIES: readonly SignCategory[] = SIGN_LABEL_GROUPS
   .filter(group => group.labels.length > 0)
 
 const RELATED: readonly (readonly string[])[] = [
-  ['MOTHER', 'FATHER', 'PARENTS', 'GRANDMOTHER', 'GRANDFATHER', 'FAMILY'],
+  ['MOTHER', 'FATHER', 'PARENTS', 'GRANDMOTHER', 'GRANDFATHER', 'GRANDPARENTS', 'FAMILY'],
   ['GOOD_MORNING', 'GOOD_AFTERNOON', 'GOOD_EVENING', 'HELLO', 'WAVE_GREETING'],
   ['KNOW', 'DONT_KNOW', 'UNDERSTAND', 'DONT_UNDERSTAND'],
   ['FINE', 'NOT_FINE', 'GOOD', 'BAD'],

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "12ac6596",
-  "file": "signsync_avatar.12ac6596.glb",
-  "bytes": 3316756,
-  "sourceBytes": 9414732,
-  "exportedAt": "2026-12-24T17:22:43.154Z",
+  "version": "2d754279",
+  "file": "signsync_avatar.2d754279.glb",
+  "bytes": 3338472,
+  "sourceBytes": 9510324,
+  "exportedAt": "2026-12-25T18:08:26.240Z",
   "leads": true,
   "accuracy": {
-    "maxJointErrorMm": 0.439,
-    "worst": "index_03.R in sign_IX-2pl at 2.03 s",
+    "maxJointErrorMm": 0.43,
+    "worst": "middle_02.R in sign_AGAIN at 1.77 s",
     "meshPositionMm": 0,
     "meshNormalDeg": 1.085,
     "meshWeight": 0
@@ -131,7 +131,7 @@
     },
     "CORRECT": {
       "clip": "sign_CORRECT",
-      "duration": 3.233,
+      "duration": 2.8,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -185,7 +185,7 @@
     },
     "EAT": {
       "clip": "sign_EAT",
-      "duration": 2.733,
+      "duration": 3.8,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -245,7 +245,7 @@
     },
     "FRIEND": {
       "clip": "sign_FRIEND",
-      "duration": 3.4,
+      "duration": 3.833,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -303,6 +303,12 @@
       "leadIn": 0.933,
       "leadOut": 0.933
     },
+    "GRANDPARENTS": {
+      "clip": "sign_GRANDPARENTS",
+      "duration": 4.233,
+      "leadIn": 0.933,
+      "leadOut": 0.933
+    },
     "H": {
       "clip": "sign_H",
       "duration": 2.767,
@@ -347,7 +353,7 @@
     },
     "HOW": {
       "clip": "sign_HOW",
-      "duration": 3.733,
+      "duration": 3.433,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -377,7 +383,7 @@
     },
     "IX-2pl": {
       "clip": "sign_IX-2pl",
-      "duration": 3.367,
+      "duration": 3.233,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -389,7 +395,7 @@
     },
     "IX-3pl": {
       "clip": "sign_IX-3pl",
-      "duration": 3.233,
+      "duration": 3.367,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -449,7 +455,7 @@
     },
     "MONEY": {
       "clip": "sign_MONEY",
-      "duration": 3.3,
+      "duration": 4.033,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -485,7 +491,7 @@
     },
     "NO": {
       "clip": "sign_NO",
-      "duration": 3.1,
+      "duration": 3.3,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -497,7 +503,7 @@
     },
     "NUMBER": {
       "clip": "sign_NUMBER",
-      "duration": 3.767,
+      "duration": 4.133,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -815,7 +821,7 @@
     },
     "WELCOME": {
       "clip": "sign_WELCOME",
-      "duration": 3.533,
+      "duration": 3.667,
       "leadIn": 0.933,
       "leadOut": 0.933
     },

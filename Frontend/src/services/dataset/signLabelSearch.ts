@@ -30,8 +30,8 @@ export const SIGN_LABEL_GROUPS = [
   ] },
   { title: 'Questions', labels: ['WHAT', 'WHY', 'WHERE', 'WHEN', 'WHO', 'WHICH', 'HOW'] },
   { title: 'People and family', labels: [
-    'PERSON', 'FRIEND', 'FAMILY', 'MOTHER', 'FATHER', 'PARENTS', 'GRANDMOTHER', 'GRANDFATHER', 'DEAF',
-    'HEARING', 'HARD_OF_HEARING', 'NAME', 'BOY', 'GIRL',
+    'PERSON', 'FRIEND', 'FAMILY', 'MOTHER', 'FATHER', 'PARENTS', 'GRANDMOTHER', 'GRANDFATHER', 'GRANDPARENTS',
+    'DEAF', 'HEARING', 'HARD_OF_HEARING', 'NAME', 'BOY', 'GIRL',
   ] },
   { title: 'Indexing', labels: indexingPrompts.map(([label]) => label) },
   { title: 'Possessives', labels: possessivePrompts.map(([label]) => label) },
