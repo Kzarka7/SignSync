@@ -8,7 +8,10 @@ import {
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { AvatarAsset } from './avatarAsset'
 import type { AvatarEngine, AvatarPlayOptions, AvatarView } from './avatarEngine'
-import { planSequence, RestingBreath, SequenceRunner, REST_FADE, type ClipTiming, type RunnerStep, type Segment } from './avatarSequence'
+import {
+  planSequence, PoseMix, RestingBreath, SequenceRunner, REST_FADE,
+  type ClipMoment, type ClipTiming, type RunnerStep, type Segment,
+} from './avatarSequence'
 
 const FOV = 26
 const MAX_PIXEL_RATIO = 1.5
@@ -25,8 +28,12 @@ export class AvatarViewer implements AvatarEngine {
   private readonly idle: AnimationAction
   private readonly altClips = new Map<string, AnimationClip>()
   private readonly frame = { center: new Vector3(), height: 1, waist: 0, width: 1, forward: new Vector3(0, 0, 1), right: new Vector3(-1, 0, 0) }
-  private current: { action: AnimationAction; label: string } | null = null
-  private retiring: { action: AnimationAction; at: number }[] = []
+  private readonly mix: PoseMix<AnimationAction>
+  /** The signs in the drawn pose and where each stops: its last pose, held until the change to the next one is over. */
+  private readonly ends = new Map<AnimationAction, number>()
+  /** A copy of the skeleton that is never drawn, to measure where the hands are at any moment of a clip. */
+  private probe: { model: Object3D; mixer: AnimationMixer } | null = null
+  private readonly wrists = new Map<string, Vector3[]>()
   private runner: SequenceRunner | null = null
   private options: AvatarPlayOptions | null = null
   private speed = 1
@@ -65,6 +72,7 @@ export class AvatarViewer implements AvatarEngine {
     this.idle = this.mixer.clipAction(idleClip)
     this.idle.setLoop(LoopRepeat, Infinity).play()
     this.mixer.update(0)
+    this.mix = new PoseMix(this.idle)
 
     this.measureFrame(key, fill)
     this.applyView()
@@ -79,7 +87,7 @@ export class AvatarViewer implements AvatarEngine {
   }
 
   play(labels: readonly string[], options: AvatarPlayOptions) {
-    const { segments, missing } = planSequence(labels, this.timing)
+    const { segments, missing } = planSequence(labels, this.timing, this.handWay)
     this.options = options
     this.speed = options.speed
     this.runner = new SequenceRunner(segments, options.loop ?? false)
@@ -144,6 +152,7 @@ export class AvatarViewer implements AvatarEngine {
     cancelAnimationFrame(this.raf)
     this.mixer.stopAllAction()
     this.mixer.uncacheRoot(this.model)
+    this.probe?.mixer.stopAllAction()
     this.renderer.dispose()
   }
 
@@ -171,34 +180,82 @@ export class AvatarViewer implements AvatarEngine {
     action.setLoop(LoopOnce, 1)
     action.clampWhenFinished = true
     action.time = segment.from
+    if (segment.wait > 0) action.startAt(this.mixer.time + segment.wait)
     action.play()
-    const previous = this.current?.action ?? this.idle
-    if (previous === this.idle) this.idle.reset().play()
-    previous.crossFadeTo(action, segment.fade, false)
-    if (this.current) this.retire(this.current.action, segment.fade)
-    this.current = { action, label: segment.label }
+    this.ends.set(action, segment.to)
+    this.mix.start(action, segment.fade, segment)
   }
 
   private rest(fade: number) {
-    if (!this.current) return
-    this.idle.reset().play()
-    this.current.action.crossFadeTo(this.idle, fade, false)
-    this.retire(this.current.action, fade)
-    this.current = null
+    if (this.mix.target !== this.idle) this.mix.start(this.idle, fade)
   }
 
-  /** A repeated sign (AGAIN AGAIN) can't crossfade an action into itself: use a copy of the clip. */
+  /** A sign that still shows (AGAIN AGAIN, or the same sign chosen again) keeps its pose: the new one plays on a copy of the clip. */
   private actionFor(label: string) {
-    let clip = this.asset.clips.get(label) as AnimationClip
-    if (this.current?.label === label && this.mixer.existingAction(clip) === this.current.action) {
-      if (!this.altClips.has(label)) this.altClips.set(label, clip.clone())
-      clip = this.altClips.get(label) as AnimationClip
-    }
-    return this.mixer.clipAction(clip)
+    const clip = this.asset.clips.get(label) as AnimationClip
+    const action = this.mixer.clipAction(clip)
+    if (!this.mix.shows(action)) return action
+    if (!this.altClips.has(label)) this.altClips.set(label, clip.clone())
+    return this.mixer.clipAction(this.altClips.get(label) as AnimationClip)
   }
 
-  private retire(action: AnimationAction, fade: number) {
-    this.retiring.push({ action, at: this.mixer.time + fade + 0.05 })
+  /** Moves the signs on by dt clip seconds and poses the model. */
+  private pose(dt: number) {
+    this.ends.forEach((end, action) => {
+      if (action.paused || action.time + dt < end) return
+      action.time = end
+      action.paused = true
+    })
+    const shares = this.mix.update(dt)
+    this.idle.setEffectiveWeight(shares.get(this.idle) ?? 0)
+    this.ends.forEach((_, action) => {
+      const share = shares.get(action)
+      if (share !== undefined) action.setEffectiveWeight(share)
+      else {
+        action.stop()
+        this.ends.delete(action)
+      }
+    })
+    this.mixer.update(dt)
+  }
+
+  /** How far the farther hand has to go between two moments of the clips, in metres; the change between two signs takes longer for a long way. */
+  private readonly handWay = (from: ClipMoment, to: ClipMoment) => {
+    const start = this.wristsAt(from)
+    const end = this.wristsAt(to)
+    return Math.max(...start.map((wrist, i) => wrist.distanceTo(end[i])))
+  }
+
+  private wristsAt({ label, time }: ClipMoment) {
+    const key = `${label} ${time}`
+    let found = this.wrists.get(key)
+    if (!found) {
+      const probe = this.probeAt(label)
+      probe.pose(time)
+      found = ['hand.L', 'hand.R'].map(name => probe.bone(name)?.getWorldPosition(new Vector3()) ?? new Vector3())
+      this.wrists.set(key, found)
+    }
+    return found
+  }
+
+  /** One clip on the copy of the skeleton that is only measured. */
+  private probeAt(label: string) {
+    if (!this.probe) {
+      const copy = cloneSkinned(this.asset.scene)
+      this.probe = { model: copy, mixer: new AnimationMixer(copy) }
+    }
+    const { model, mixer } = this.probe
+    mixer.stopAllAction()
+    const action = mixer.clipAction(this.asset.clips.get(label) as AnimationClip).play()
+    return {
+      // three.js drops the dot from bone names when it loads the file.
+      bone: (name: string) => model.getObjectByName(name.replace('.', '')) ?? model.getObjectByName(name),
+      pose: (time: number) => {
+        action.time = time
+        mixer.update(0)
+        model.updateMatrixWorld(true)
+      },
+    }
   }
 
   private readonly wake = () => {
@@ -210,7 +267,8 @@ export class AvatarViewer implements AvatarEngine {
   private readonly tick = (now: number) => {
     this.raf = 0
     if (this.disposed || !this.visible) return
-    if (!this.runner && !this.current && !this.retiring.length && this.chest && !this.reducedMotion.matches && this.breath.wanted) {
+    const resting = !this.runner && !this.mix.changing && this.mix.target === this.idle
+    if (resting && this.chest && !this.reducedMotion.matches && this.breath.wanted) {
       const lift = this.breath.step(now)
       if (lift !== null) {
         const y = this.chest.position.y
@@ -228,14 +286,9 @@ export class AvatarViewer implements AvatarEngine {
     }
     const dt = Math.min(this.clock.getDelta(), 0.1) * this.speed
     if (this.runner) this.apply(this.runner.update(dt))
-    this.mixer.update(dt)
-    this.retiring = this.retiring.filter(r => {
-      if (this.mixer.time < r.at) return true
-      if (r.action !== this.current?.action) r.action.stop()
-      return false
-    })
+    this.pose(dt)
     this.renderer.render(this.scene, this.camera)
-    const moving = this.runner !== null || this.retiring.length > 0
+    const moving = this.runner !== null || this.mix.changing
     if ((moving || (this.chest && !this.reducedMotion.matches && this.breath.wanted)) && this.visible) this.raf = requestAnimationFrame(this.tick)
     else this.clock.stop()
   }

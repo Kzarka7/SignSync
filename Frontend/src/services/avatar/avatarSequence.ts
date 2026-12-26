@@ -1,6 +1,6 @@
 // Plans and times a sequence of sign clips for the 3D avatar. Pure logic (no
 // three.js), so it is unit-tested; the viewer (avatarViewer.ts) turns the
-// commands into AnimationMixer crossfades.
+// commands into poses.
 //
 // Each baked sign clip starts and ends in the same relaxed pose: a lead-in
 // (rest -> sign) and a lead-out (sign -> rest). In a sentence, signs in the
@@ -8,6 +8,12 @@
 // from sign to sign instead of dropping to rest every time. The lead lengths
 // come from the avatar manifest (Blender sidecar); without them every sign
 // plays whole.
+//
+// How long the change from one sign to the next takes depends on how far the
+// hands have to go (the viewer measures it on the clips): 0.2 s when they are
+// close, up to 0.4 s when they are far apart, so the arms don't jump. Two equal
+// letters in a row stand at the same place; a small dip between them shows that
+// there are two.
 
 export interface ClipTiming {
   duration: number
@@ -22,11 +28,32 @@ export interface Segment {
   /** Clip-time window to play, in seconds. */
   from: number
   to: number
-  /** Crossfade into this segment, in clip seconds. */
+  /** Length of the change into this segment, in clip seconds. */
   fade: number
+  /** The change begins this long before the segment before it ends... */
+  tail: number
+  /** ...and this segment waits in its first pose this long after the change has begun, so nothing of either sign is lost. */
+  wait: number
+  /** The change starts and stops softly (long ways); short ones are a plain crossfade. */
+  eased: boolean
+  /** Share of the resting pose in the middle of the change: the hand dips and comes back up. 0 = none. */
+  dip: number
 }
 
-export const BLEND = 0.2        // crossfade between two signs
+/** A moment of a clip: the last pose of one sign, the first pose of the next. */
+export interface ClipMoment { label: string; time: number }
+/** How far the farther hand has to travel between two moments, in metres. */
+export type HandWay = (from: ClipMoment, to: ClipMoment) => number
+
+export const BLEND = 0.2        // change between two signs when the hands are close
+export const LONG_BLEND = 0.4   // and when they are far apart
+const NEAR = 0.15               // metres; up to here a change takes BLEND
+const PER_METRE = 0.8           // seconds more for every further metre: LONG_BLEND is reached at 40 cm
+const LONG_OVERLAP = 0.1        // how much of each sign still plays during a long change
+export const LETTER_DIP = 0.09  // share of the resting pose between two equal letters: the hand goes about 3 cm down and up
+const DIP_TIME = 0.4            // the dip takes this long, in the last and first 0.3 s of the two still letters
+const DIP_OVERLAP = 0.3
+const SAME_PLACE = 0.03         // metres; a letter that moves (J, Z) comes back by itself and needs no dip
 export const ENTRY_FADE = 0.25  // from the idle pose into the first sign
 export const REST_FADE = 0.3    // back to the idle pose
 export const MIN_CORE = 0.4     // shortest part of a clip worth playing after trimming leads
@@ -79,7 +106,20 @@ export class RestingBreath {
   reset() { this.started = null }
 }
 
-export function planSequence(labels: readonly string[], clips: Readonly<Record<string, ClipTiming>>, blend = BLEND): { segments: Segment[]; missing: string[] } {
+const isLetter = (label: string) => /^[A-Z]$/.test(label)
+
+/** The change between two neighbours: its length, and how much of either sign it may overlap. */
+function change(before: ClipMoment, after: ClipMoment, way: number) {
+  if (before.label === after.label && isLetter(after.label) && way < SAME_PLACE) {
+    return { fade: DIP_TIME, overlap: DIP_OVERLAP, dip: LETTER_DIP }
+  }
+  const fade = Math.min(LONG_BLEND, Math.max(BLEND, BLEND + (way - NEAR) * PER_METRE))
+  return { fade, overlap: Math.max(LONG_OVERLAP, 2 * BLEND - fade), dip: 0 }
+}
+
+export function planSequence(
+  labels: readonly string[], clips: Readonly<Record<string, ClipTiming>>, way: HandWay = () => 0,
+): { segments: Segment[]; missing: string[] } {
   const missing: string[] = []
   const kept: { index: number; label: string; clip: ClipTiming }[] = []
   labels.forEach((label, index) => {
@@ -93,8 +133,19 @@ export function planSequence(labels: readonly string[], clips: Readonly<Record<s
     let to = k < kept.length - 1 && clip.leadOut != null ? clip.duration - clip.leadOut : clip.duration
     if (to - from < MIN_CORE) { from = 0; to = clip.duration }
     const length = to - from
-    const fade = k === 0 ? Math.min(ENTRY_FADE, length / 2) : Math.min(blend, length / 2, (segments[k - 1].to - segments[k - 1].from) / 2)
-    segments.push({ index, label, from, to, fade })
+    const before = segments[k - 1]
+    if (!before) {
+      segments.push({ index, label, from, to, fade: Math.min(ENTRY_FADE, length / 2), tail: 0, wait: 0, eased: false, dip: 0 })
+      return
+    }
+    const last = { label: before.label, time: before.to }
+    const first = { label, time: from }
+    const { fade, overlap, dip } = change(last, first, way(last, first))
+    // A change never takes more than half of either sign.
+    const tail = Math.min(overlap, (before.to - before.from) / 2)
+    const head = Math.min(overlap, length / 2)
+    if (fade > BLEND) segments.push({ index, label, from, to, fade, tail, wait: fade - head, eased: true, dip })
+    else segments.push({ index, label, from, to, fade: Math.min(tail, head), tail: Math.min(tail, head), wait: 0, eased: false, dip })
   })
   return { segments, missing }
 }
@@ -115,8 +166,8 @@ export interface RunnerStep {
 /**
  * Walks the segments in clip time. update(dt) takes clip seconds (real
  * seconds x speed), so speed changes need nothing here. A segment hands
- * over to the next one `next.fade` seconds before its end, so the
- * crossfade finishes exactly when it ends.
+ * over to the next one `next.tail` seconds before its end; the next one
+ * waits `next.wait` seconds in its first pose before it goes on.
  */
 export class SequenceRunner {
   private k = -1
@@ -148,10 +199,10 @@ export class SequenceRunner {
         continue
       }
       const seg = this.segments[this.k]
-      const length = seg.to - seg.from
+      const length = seg.wait + seg.to - seg.from
       const next = this.segments[this.k + 1]
       if (next) {
-        const handoff = length - next.fade
+        const handoff = length - next.tail
         if (this.t < handoff) return step
         merge(step, this.enter(this.k + 1, this.t - handoff))
         continue
@@ -180,4 +231,51 @@ export class SequenceRunner {
 function merge(into: RunnerStep, from: RunnerStep) {
   into.commands.push(...from.commands)
   into.events.push(...from.events)
+}
+
+/**
+ * How much of each clip is in the drawn pose. One change at a time takes
+ * whatever shows towards the next clip, so the shares always add up to 1 and
+ * the avatar never jumps, also when a new sign cuts a change short.
+ */
+export class PoseMix<T> {
+  private shares: Map<T, number>
+  private running: { from: ReadonlyMap<T, number>; length: number; eased: boolean; dip: number; at: number } | null = null
+
+  constructor(private readonly rest: T) {
+    this.shares = new Map([[rest, 1]])
+    this.target = rest
+  }
+
+  /** The clip that shows now, or that the running change leads to. */
+  target: T
+  get changing() { return this.running !== null }
+  shows(clip: T) { return this.shares.has(clip) }
+
+  start(target: T, length: number, { eased = false, dip = 0 }: { eased?: boolean; dip?: number } = {}) {
+    this.running = { from: this.shares, length, eased, dip, at: 0 }
+    this.target = target
+    // The new clip belongs to the pose from now on, with nothing of it to see yet.
+    if (!this.shares.has(target)) this.shares = new Map(this.shares).set(target, 0)
+  }
+
+  /** The shares `dt` clip seconds later. */
+  update(dt: number): ReadonlyMap<T, number> {
+    const run = this.running
+    if (!run) return this.shares
+    run.at += dt
+    const p = run.length > 0 ? Math.min(1, run.at / run.length) : 1
+    if (p >= 1) {
+      this.running = null
+      return this.shares = new Map([[this.target, 1]])
+    }
+    const done = run.eased ? p * p * (3 - 2 * p) : p
+    const dip = run.dip * Math.sin(Math.PI * p) ** 2
+    const next = new Map<T, number>()
+    const add = (clip: T, share: number) => next.set(clip, (next.get(clip) ?? 0) + share)
+    run.from.forEach((share, clip) => add(clip, share * (1 - done) * (1 - dip)))
+    add(this.target, done * (1 - dip))
+    if (dip > 0) add(this.rest, dip)
+    return this.shares = next
+  }
 }

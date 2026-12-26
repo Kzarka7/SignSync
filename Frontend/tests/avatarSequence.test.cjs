@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const load = require('../scripts/loadTypeScript.cjs')
 
 const seq = load('src/services/avatar/avatarSequence.ts')
-const { planSequence, SequenceRunner, BLEND, ENTRY_FADE, REST_FADE, LOOP_PAUSE } = seq
+const { planSequence, SequenceRunner, PoseMix, BLEND, LONG_BLEND, LETTER_DIP, ENTRY_FADE, REST_FADE, LOOP_PAUSE } = seq
 
 const clips = {
   HELLO: { duration: 3, leadIn: 0.6, leadOut: 0.7 },
@@ -142,6 +142,144 @@ test('fades never exceed half of either neighbouring segment', () => {
   const { segments } = planSequence(['SHORT', 'SHORT', 'SHORT'], clips)
   for (const s of segments) assert.ok(s.fade <= (s.to - s.from) / 2 + 1e-9)
   close(segments[1].fade, Math.min(BLEND, 0.6))
+})
+
+// ---- changes between signs: longer for a long way, a dip between equal letters
+
+const letters = { E: { duration: 2.8, leadIn: 0.93, leadOut: 0.93 }, L: { duration: 2.8, leadIn: 0.93, leadOut: 0.93 }, A: { duration: 2.8, leadIn: 0.93, leadOut: 0.93 } }
+const wayOf = metres => () => metres
+const playedFor = (segments) => {
+  const runner = new SequenceRunner(segments)
+  runner.start()
+  let t = 0
+  while (!runner.done && t < 60) { runner.update(1 / 1000); t += 1 / 1000 }
+  return t
+}
+
+test('a change takes longer the further the hands have to go: 0.2 s when close, at most 0.4 s', () => {
+  const fade = metres => planSequence(['HELLO', 'WHERE'], clips, wayOf(metres)).segments[1].fade
+  for (const [metres, seconds] of [[0, .2], [.1, .2], [.15, .2], [.275, .3], [.4, .4], [.71, .4], [5, .4]]) close(fade(metres), seconds)
+  assert.equal(BLEND, 0.2)
+  assert.equal(LONG_BLEND, 0.4)
+})
+
+test('a short change is the plain crossfade it always was: both signs keep moving, nothing waits', () => {
+  const [, next] = planSequence(['HELLO', 'WHERE'], clips, wayOf(.12)).segments
+  eq([next.fade, next.tail, next.wait, next.eased, next.dip], [BLEND, BLEND, 0, false, 0])
+})
+
+test('the way is measured from the last pose of one sign to the first pose of the next', () => {
+  const asked = []
+  planSequence(['HELLO', 'NOPE', 'THANK_YOU', 'WHERE'], clips, (from, to) => { asked.push([from, to]); return 0 })
+  eq(asked, [
+    [{ label: 'HELLO', time: 3 - 0.7 }, { label: 'THANK_YOU', time: 0.8 }],
+    [{ label: 'THANK_YOU', time: 4 - 0.5 }, { label: 'WHERE', time: 0.5 }],
+  ])
+})
+
+test('in a long change the signs wait for each other: only 0.1 s of each overlaps, the sentence gets longer by the rest', () => {
+  const near = planSequence(['HELLO', 'THANK_YOU', 'WHERE'], clips, wayOf(0)).segments
+  const far = planSequence(['HELLO', 'THANK_YOU', 'WHERE'], clips, wayOf(.7)).segments
+  for (const s of far.slice(1)) {
+    close(s.tail, .1)               // the sign before still plays 0.1 s of its end ...
+    close(s.fade - s.wait, .1)      // ... and this one the first 0.1 s of its start
+    assert.equal(s.eased, true)
+  }
+  assert.equal(JSON.stringify(far.map(s => [s.from, s.to])), JSON.stringify(near.map(s => [s.from, s.to])))  // the signs themselves are not touched
+  assert.ok(Math.abs(playedFor(far) - playedFor(near) - 2 * (LONG_BLEND - BLEND) - 2 * 0.2) < .01)
+})
+
+test('a long change starts 0.1 s before the sign ends and the next sign starts after its wait', () => {
+  const { segments } = planSequence(['HELLO', 'WHERE'], clips, wayOf(.7))
+  const runner = new SequenceRunner(segments)
+  runner.start()
+  const hello = segments[0].to - segments[0].from
+  eq(runner.update(hello - .11).events, [])
+  eq(runner.update(.02).events, [{ type: 'signStart', index: 1 }])
+  const where = segments[1].to - segments[1].from
+  assert.equal(runner.update(segments[1].wait + where - .02).events.length, 0)
+  eq(runner.update(.02).events, [{ type: 'finished' }])
+})
+
+test('two equal letters get a dip between them and take no more time than before', () => {
+  const { segments } = planSequence(['E', 'L', 'L', 'A'], letters, wayOf(0))
+  eq(segments.map(s => s.dip), [0, 0, LETTER_DIP, 0])
+  close(segments[2].fade, .4)
+  close(segments[2].wait, .1)
+  const plain = planSequence(['E', 'L', 'E', 'A'], letters, wayOf(0)).segments
+  assert.ok(Math.abs(playedFor(segments) - playedFor(plain)) < .01)
+})
+
+test('only still letters dip: not J or Z, which move back by themselves, and not a repeated sign', () => {
+  eq(planSequence(['L', 'L'], letters, wayOf(.18)).segments.map(s => s.dip), [0, 0])
+  eq(planSequence(['HELLO', 'HELLO'], clips, wayOf(0)).segments.map(s => s.dip), [0, 0])
+})
+
+test('a change never takes more than half of a short sign', () => {
+  const { segments } = planSequence(['HELLO', 'SHORT', 'WHERE'], { ...clips, SHORT: { duration: 1.3, leadIn: .45, leadOut: .45 } }, wayOf(.7))
+  const short = segments[1].to - segments[1].from
+  assert.ok(segments[1].fade - segments[1].wait <= short / 2 + 1e-9 && segments[2].tail <= short / 2 + 1e-9)
+})
+
+// ---- the shares of the clips in the drawn pose
+
+const total = shares => [...shares.values()].reduce((sum, x) => sum + x, 0)
+
+test('a crossfade is linear, always adds up to 1 and ends with only the new clip', () => {
+  const mix = new PoseMix('idle')
+  mix.start('A', .2)
+  assert.equal(mix.shows('A'), true)
+  assert.equal(mix.changing, true)
+  for (const share of [.25, .5, .75]) {
+    const now = mix.update(.05)
+    close(now.get('A'), share)
+    close(total(now), 1)
+  }
+  eq([...mix.update(.06)], [['A', 1]])
+  assert.equal(mix.changing, false)
+  assert.equal(mix.target, 'A')
+})
+
+test('a long change starts and stops softly', () => {
+  const mix = new PoseMix('idle')
+  mix.start('A', .4, { eased: true })
+  const steps = Array.from({ length: 10 }, () => mix.update(.04).get('A'))
+  assert.ok(steps[0] < .04 && steps[8] > .96 && steps[9] === 1)
+  close(steps[4], .5)
+})
+
+test('a new sign in the middle of a change takes over from what shows, without a jump', () => {
+  const mix = new PoseMix('idle')
+  mix.start('A', .2)
+  const before = new Map(mix.update(.05))          // idle 0.75, A 0.25
+  mix.start('B', .2)
+  const after = mix.update(1e-6)
+  for (const clip of ['idle', 'A']) assert.ok(Math.abs(after.get(clip) - before.get(clip)) < 1e-4)
+  assert.ok(after.get('B') < 1e-4)
+  close(total(mix.update(.1)), 1)
+  eq([...mix.update(.2)], [['B', 1]])
+})
+
+test('back to a clip that still shows: its share only grows', () => {
+  const mix = new PoseMix('idle')
+  mix.start('A', .2)
+  mix.update(.1)
+  mix.start('idle', .3)
+  let last = 0
+  for (let i = 0; i < 6; i++) { const share = mix.update(.05).get('idle'); assert.ok(share >= last - 1e-12); last = share }
+  eq([...mix.update(.05)], [['idle', 1]])
+})
+
+test('the dip between equal letters takes up to 9 % of the resting pose and is gone at the end', () => {
+  const mix = new PoseMix('idle')
+  mix.start('L', .001)
+  mix.update(1)
+  mix.start('L2', .4, { eased: true, dip: LETTER_DIP })
+  const rest = Array.from({ length: 8 }, () => { const now = mix.update(.05); close(total(now), 1); return now.get('idle') ?? 0 })
+  close(rest[3], LETTER_DIP)                       // the middle
+  assert.ok(rest[0] > 0 && rest[0] < .02 && rest[6] < .02 && rest[7] < 1e-9)
+  assert.equal(Math.max(...rest), rest[3])
+  eq([...mix.update(.001)], [['L2', 1]])
 })
 
 test('the synced manifest gives every catalog sign and letter a playable clip', () => {
