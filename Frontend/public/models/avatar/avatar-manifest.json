@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "2d754279",
-  "file": "signsync_avatar.2d754279.glb",
-  "bytes": 3338472,
-  "sourceBytes": 9510324,
-  "exportedAt": "2026-12-25T18:08:26.240Z",
+  "version": "0adc6cae",
+  "file": "signsync_avatar.0adc6cae.glb",
+  "bytes": 3337632,
+  "sourceBytes": 9483108,
+  "exportedAt": "2026-12-26T05:58:21.505Z",
   "leads": true,
   "accuracy": {
     "maxJointErrorMm": 0.43,
@@ -245,7 +245,7 @@
     },
     "FRIEND": {
       "clip": "sign_FRIEND",
-      "duration": 3.833,
+      "duration": 3.333,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -425,7 +425,7 @@
     },
     "LEARN": {
       "clip": "sign_LEARN",
-      "duration": 3.767,
+      "duration": 3.3,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -503,7 +503,7 @@
     },
     "NUMBER": {
       "clip": "sign_NUMBER",
-      "duration": 4.133,
+      "duration": 3.633,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -563,7 +563,7 @@
     },
     "POSS-2pl": {
       "clip": "sign_POSS-2pl",
-      "duration": 3.367,
+      "duration": 3.233,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -575,7 +575,7 @@
     },
     "POSS-3pl": {
       "clip": "sign_POSS-3pl",
-      "duration": 3.233,
+      "duration": 3.367,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -719,7 +719,7 @@
     },
     "THURSDAY": {
       "clip": "sign_THURSDAY",
-      "duration": 3.767,
+      "duration": 3.067,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
@@ -767,7 +767,7 @@
     },
     "UP": {
       "clip": "sign_UP",
-      "duration": 3.267,
+      "duration": 3.3,
       "leadIn": 0.933,
       "leadOut": 0.933
     },
