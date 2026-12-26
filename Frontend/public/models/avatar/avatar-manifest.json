@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "0adc6cae",
-  "file": "signsync_avatar.0adc6cae.glb",
-  "bytes": 3337632,
+  "version": "216dd07a",
+  "file": "signsync_avatar.216dd07a.glb",
+  "bytes": 3338000,
   "sourceBytes": 9483108,
-  "exportedAt": "2026-12-26T05:58:21.505Z",
+  "exportedAt": "2026-12-26T07:01:10.329Z",
   "leads": true,
   "accuracy": {
     "maxJointErrorMm": 0.43,
