@@ -2,7 +2,7 @@
 // is downloaded only when a page shows the avatar.
 import { useEffect, useRef } from 'react'
 import { loadAvatarAsset } from '../../services/avatar/avatarAsset'
-import type { AvatarEngine, AvatarView } from '../../services/avatar/avatarEngine'
+import type { AvatarEngine, AvatarFraming, AvatarView } from '../../services/avatar/avatarEngine'
 import { AvatarViewer } from '../../services/avatar/avatarViewer'
 
 export interface AvatarStageProps {
@@ -11,19 +11,21 @@ export interface AvatarStageProps {
   mirror?: boolean
   view?: AvatarView
   zoom?: number
+  /** 'sign': as large as the box allows, with the whole sign inside it (Learn). */
+  framing?: AvatarFraming
   /** Hold the resting avatar still (no idle breathing); replies still play. */
   still?: boolean
   className?: string
   label?: string
 }
 
-export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', zoom = 1, still = false, className = '', label }: AvatarStageProps) {
+export default function AvatarStage({ onEngine, onStatus, mirror = false, view = 'front', zoom = 1, framing = 'figure', still = false, className = '', label }: AvatarStageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<AvatarViewer | null>(null)
   const callbacks = useRef({ onEngine, onStatus })
   callbacks.current = { onEngine, onStatus }
-  const display = useRef({ mirror, view, zoom, still })
-  display.current = { mirror, view, zoom, still }
+  const display = useRef({ mirror, view, zoom, framing, still })
+  display.current = { mirror, view, zoom, framing, still }
 
   useEffect(() => {
     const element = canvas.current
@@ -41,6 +43,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
       v.setMirror(display.current.mirror)
       v.setView(display.current.view)
       v.setZoom(display.current.zoom)
+      v.setFraming(display.current.framing)
       v.setStill(display.current.still)
       const size = () => v.resize(element.clientWidth, element.clientHeight)
       size()
@@ -73,6 +76,7 @@ export default function AvatarStage({ onEngine, onStatus, mirror = false, view =
   useEffect(() => { viewer.current?.setMirror(mirror) }, [mirror])
   useEffect(() => { viewer.current?.setView(view) }, [view])
   useEffect(() => { viewer.current?.setZoom(zoom) }, [zoom])
+  useEffect(() => { viewer.current?.setFraming(framing) }, [framing])
   useEffect(() => { viewer.current?.setStill(still) }, [still])
 
   return <canvas ref={canvas} className={`block h-full w-full ${className}`} role="img" aria-label={label} />

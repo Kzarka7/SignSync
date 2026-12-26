@@ -25,6 +25,7 @@ interface AvatarViewProps {
   /** The sign shown or playing now (caption under the avatar). */
   label: string | null
   active?: boolean
+  /** 'lg' (Learn) runs from edge to edge of its container; 'stage' (Live) fills it. */
   size?: 'md' | 'lg' | 'stage'
   onEngine?: (engine: AvatarEngine | null) => void
   mirror?: boolean
@@ -54,7 +55,7 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
     const card = <SignPlaceholder label={label} size={stage ? 'lg' : size} active={active} />
     // On the dark stage the sign card sits on its own paper so its text stays readable.
     return stage || onDark
-      ? <div className="flex h-full w-full items-center justify-center"><div className="rounded-xl2 bg-surface p-6 shadow-lg">{card}</div></div>
+      ? <div className={`flex h-full w-full items-center justify-center ${stage ? '' : 'px-4 pt-6'}`}><div className="rounded-xl2 bg-surface p-6 shadow-lg">{card}</div></div>
       : card
   }
 
@@ -64,20 +65,22 @@ export default function AvatarView({ label, active = true, size = 'md', onEngine
   )
   return (
     <div className={`flex w-full flex-col items-center text-center ${stage ? 'h-full' : ''}`} aria-live="polite">
-      <div className={`relative w-full ${stage ? 'h-full' : big ? 'h-[320px] max-w-[420px]' : 'h-[230px] max-w-[380px]'}`}>
+      <div className={`relative w-full ${stage ? 'h-full' : big ? 'h-[22rem]' : 'h-[230px] max-w-[380px]'}`}>
         <Suspense fallback={loadingCard}>
           <AvatarStage onEngine={onEngine} onStatus={onStatus} mirror={mirror} view={view} still={still} zoom={stage ? STAGE_ZOOM : 1}
+            framing={big ? 'sign' : 'figure'} className={big ? 'avatar-fade' : ''}
             label={label ? t('Avatar signing {sign}', { sign: label.replace(/_/g, ' ') }) : t('Sign avatar')} />
         </Suspense>
         {status === 'loading' && <div className="pointer-events-none absolute inset-0">{loadingCard}</div>}
       </div>
       {label && !stage && (
-        <>
-          <p className={`mt-2 font-bold tracking-wide ${onDark ? 'text-white' : 'text-ink'} ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
+        // On Learn the name moves up into the part where the avatar has faded out.
+        <div className={big ? 'relative -mt-3 px-4' : 'mt-2'}>
+          <p className={`font-bold tracking-wide ${onDark ? 'text-white' : 'text-ink'} ${big ? 'text-3xl' : 'text-xl'}`}>{label.replace(/_/g, ' ')}</p>
           <p className={`text-base ${onDark ? 'text-on-trust-soft' : 'text-text-2'}`}>
             {isLetterLabel(label) ? t('Fingerspelling') : <>{signMeaning(label)}{signFilipino(label) ? ` · ${signFilipino(label)}` : ''}</>}
           </p>
-        </>
+        </div>
       )}
     </div>
   )

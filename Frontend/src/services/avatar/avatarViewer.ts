@@ -7,14 +7,25 @@ import {
 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { AvatarAsset } from './avatarAsset'
-import type { AvatarEngine, AvatarPlayOptions, AvatarView } from './avatarEngine'
+import type { AvatarEngine, AvatarFraming, AvatarPlayOptions, AvatarView } from './avatarEngine'
+import { distanceFor, easeStep, restingRoom, type FigurePoint } from './avatarFraming'
 import {
   planSequence, PoseMix, RestingBreath, SequenceRunner, REST_FADE,
   type ClipMoment, type ClipTiming, type RunnerStep, type Segment,
 } from './avatarSequence'
 
 const FOV = 26
+const TAN = Math.tan(MathUtils.degToRad(FOV / 2))
 const MAX_PIXEL_RATIO = 1.5
+const STEP_SECONDS = 0.6  // the camera steps back for a wide sign while the arm is still coming up
+
+// The outermost parts of a sign: fingertips (metres beyond the last finger joint), knuckles, wrists and elbows with their thickness.
+const OUTLINE = [
+  ...['thumb_03', 'index_03', 'middle_03', 'ring_03', 'pinky_03'].map(name => ({ name, beyond: 0.028, thick: 0.01 })),
+  ...['index_01', 'pinky_01'].map(name => ({ name, beyond: 0, thick: 0.02 })),
+  { name: 'hand', beyond: 0, thick: 0.03 },
+  { name: 'forearm', beyond: 0, thick: 0.08 },
+]
 
 export class AvatarViewer implements AvatarEngine {
   private readonly renderer: WebGLRenderer
@@ -27,7 +38,7 @@ export class AvatarViewer implements AvatarEngine {
   private readonly timing: Record<string, ClipTiming>
   private readonly idle: AnimationAction
   private readonly altClips = new Map<string, AnimationClip>()
-  private readonly frame = { center: new Vector3(), height: 1, waist: 0, width: 1, forward: new Vector3(0, 0, 1), right: new Vector3(-1, 0, 0) }
+  private readonly frame = { center: new Vector3(), height: 1, waist: 0, width: 1, torso: 1, forward: new Vector3(0, 0, 1), right: new Vector3(-1, 0, 0) }
   private readonly mix: PoseMix<AnimationAction>
   /** The signs in the drawn pose and where each stops: its last pose, held until the change to the next one is over. */
   private readonly ends = new Map<AnimationAction, number>()
@@ -39,6 +50,11 @@ export class AvatarViewer implements AvatarEngine {
   private speed = 1
   private view: AvatarView = 'front'
   private zoom = 1
+  private framing: AvatarFraming = 'figure'
+  /** Learn: the sign the picture makes room for, and the camera's step to its new place. */
+  private room: FigurePoint[] = []
+  private step: { from: number; to: number; at: number } | null = null
+  private readonly reaches = new Map<string, FigurePoint[]>()
   private visible = true
   private raf = 0
   private disposed = false
@@ -91,6 +107,7 @@ export class AvatarViewer implements AvatarEngine {
     this.options = options
     this.speed = options.speed
     this.runner = new SequenceRunner(segments, options.loop ?? false)
+    if (this.framing === 'sign') this.makeRoom(segments.flatMap(s => this.reachOf(s.label)))
     this.apply(this.runner.start())
     this.wake()
     return { missing }
@@ -127,6 +144,14 @@ export class AvatarViewer implements AvatarEngine {
     this.renderOnce()
   }
 
+  /** 'sign' (Learn): the figure is as large as the box allows, and the camera steps back only for a sign that needs more room. */
+  setFraming(framing: AvatarFraming) {
+    this.framing = framing
+    this.step = null
+    this.applyView()
+    this.renderOnce()
+  }
+
   /** Sign recognition is running: finish the current breath, then stop drawing until a reply or until it is off. */
   setStill(still: boolean) {
     this.breath.still = still
@@ -142,6 +167,7 @@ export class AvatarViewer implements AvatarEngine {
     if (width <= 0 || height <= 0) return
     this.renderer.setSize(width, height, false)
     this.camera.aspect = width / height
+    this.step = null
     this.applyView()
     this.renderOnce()
   }
@@ -238,6 +264,29 @@ export class AvatarViewer implements AvatarEngine {
     return found
   }
 
+  /** Where the hands and elbows go in a sign, ways in and out included. */
+  private reachOf(label: string) {
+    let found = this.reaches.get(label)
+    if (!found) {
+      found = []
+      const { center, waist, forward, right } = this.frame
+      const probe = this.probeAt(label)
+      const parts = ['.L', '.R'].flatMap(side => OUTLINE.map(part => ({ ...part, bone: probe.bone(part.name + side) })))
+      const p = new Vector3()
+      for (let time = 0; time <= this.timing[label].duration; time += 1 / 15) {
+        probe.pose(time)
+        for (const { bone, beyond, thick } of parts) {
+          if (!bone) continue
+          p.set(0, beyond, 0).applyMatrix4(bone.matrixWorld).sub(center)
+          const up = p.y + center.y - waist
+          if (up > 0) found.push({ side: Math.abs(p.dot(right)) + thick, up: up + thick, ahead: p.dot(forward) })
+        }
+      }
+      this.reaches.set(label, found)
+    }
+    return found
+  }
+
   /** One clip on the copy of the skeleton that is only measured. */
   private probeAt(label: string) {
     if (!this.probe) {
@@ -258,6 +307,21 @@ export class AvatarViewer implements AvatarEngine {
     }
   }
 
+  /** The camera goes where all of the sign is in the picture; it takes a soft step, or jumps with reduced motion. */
+  private makeRoom(room: FigurePoint[]) {
+    const from = this.signDistance()
+    this.step = null
+    this.room = room
+    const to = this.signDistance()
+    if (Math.abs(to - from) < 0.002 || this.reducedMotion.matches) this.applyView()
+    else this.step = { from, to, at: 0 }
+  }
+
+  private signDistance() {
+    if (this.step) return this.step.from + (this.step.to - this.step.from) * easeStep(this.step.at / STEP_SECONDS)
+    return distanceFor([...restingRoom(this.frame.torso), ...this.room], TAN, Math.max(this.camera.aspect, 0.01))
+  }
+
   private readonly wake = () => {
     if (this.disposed || this.raf || !this.visible) return
     this.clock.start()
@@ -267,7 +331,7 @@ export class AvatarViewer implements AvatarEngine {
   private readonly tick = (now: number) => {
     this.raf = 0
     if (this.disposed || !this.visible) return
-    const resting = !this.runner && !this.mix.changing && this.mix.target === this.idle
+    const resting = !this.runner && !this.step && !this.mix.changing && this.mix.target === this.idle
     if (resting && this.chest && !this.reducedMotion.matches && this.breath.wanted) {
       const lift = this.breath.step(now)
       if (lift !== null) {
@@ -284,11 +348,17 @@ export class AvatarViewer implements AvatarEngine {
       this.clock.start()
       this.breath.reset()
     }
-    const dt = Math.min(this.clock.getDelta(), 0.1) * this.speed
+    const seconds = Math.min(this.clock.getDelta(), 0.1)
+    if (this.step) {
+      this.step.at += seconds
+      this.applyView()
+      if (this.step.at >= STEP_SECONDS) this.step = null
+    }
+    const dt = seconds * this.speed
     if (this.runner) this.apply(this.runner.update(dt))
     this.pose(dt)
     this.renderer.render(this.scene, this.camera)
-    const moving = this.runner !== null || this.mix.changing
+    const moving = this.runner !== null || this.mix.changing || this.step !== null
     if ((moving || (this.chest && !this.reducedMotion.matches && this.breath.wanted)) && this.visible) this.raf = requestAnimationFrame(this.tick)
     else this.clock.stop()
   }
@@ -315,6 +385,7 @@ export class AvatarViewer implements AvatarEngine {
       // Resting hands hang below it and are cut off; that is intended.
       const waist = pos('spine')?.y ?? pelvis.y + 0.15 * torso
       const top = head.y + 0.6 * torso  // room for hands raised above the head
+      this.frame.torso = torso
       this.frame.waist = waist
       this.frame.center.set(pelvis.x, (top + waist) / 2, pelvis.z)
       this.frame.height = top - waist
@@ -351,14 +422,13 @@ export class AvatarViewer implements AvatarEngine {
 
   private applyView() {
     const { center, height, width, waist, forward, right } = this.frame
-    const tan = Math.tan(MathUtils.degToRad(FOV / 2))
-    const vertical = height / 2 / tan
-    const horizontal = width / 2 / tan / Math.max(this.camera.aspect, 0.01)
+    const vertical = height / 2 / TAN
+    const horizontal = width / 2 / TAN / Math.max(this.camera.aspect, 0.01)
     // Zoom trims head room only; the width (signs reach out) is never cut.
-    const distance = Math.max(vertical / this.zoom, horizontal) * 1.05
+    const distance = this.framing === 'sign' ? this.signDistance() : Math.max(vertical / this.zoom, horizontal) * 1.05
     // Level camera whose bottom edge sits on the waist: a wide panel shows
     // more room above the head, never more below the waist.
-    const target = new Vector3(center.x, waist + distance * tan, center.z)
+    const target = new Vector3(center.x, waist + distance * TAN, center.z)
     const dir = this.view === 'side' ? right : forward
     this.camera.position.copy(target).addScaledVector(dir, distance)
     this.camera.lookAt(target)

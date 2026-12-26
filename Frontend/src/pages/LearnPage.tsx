@@ -139,13 +139,14 @@ export default function LearnPage() {
         </div>
 
         <aside ref={detail} className="order-first scroll-mt-4 lg:order-none lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto custom-scrollbar" aria-label={t('Sign {sign}', { sign: pretty(selected) })}>
-          <Card className="tint-card space-y-4">
-            {/* The same stage backdrop as Live, so the mannequin looks the same in both places. */}
-            <div className="live-stage rounded-xl px-3 py-6">
+          <Card className="tint-card overflow-hidden !p-0">
+            {/* The same stage backdrop as Live, so the mannequin looks the same in both places. It runs
+                from edge to edge of the card, so no sign is cut off; only the text below has padding. */}
+            <div className="live-stage pb-5">
               <AvatarView label={selected} size="lg" onEngine={setEngine} mirror={mirror} view="front" onDark />
               {/* Three groups that never split: speed, view (front or mirrored), and playback (Replay, Play/Pause). */}
               {engine && playable && (
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5" aria-label={t("Avatar controls")}>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 px-3" aria-label={t("Avatar controls")}>
                   <div role="group" aria-label={t('Speed')} className={GROUP}>
                     {LEARN_SPEEDS.map(s => (
                       <button key={s} type="button" aria-pressed={learnSpeed === s} onClick={() => setLearnSpeed(s)} className={chip(learnSpeed === s)}>{s}x</button>
@@ -171,24 +172,26 @@ export default function LearnPage() {
                 </div>
               )}
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
-              {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
-              {!isLetter && signFilipino(selected) && <><dt className="text-text-2">{t("Filipino")}</dt><dd className="font-semibold text-ink">{signFilipino(selected)}</dd></>}
-              {!isLetter && categoryOf(selected) && <><dt className="text-text-2">{t("Category")}</dt><dd className="text-ink">{t(categoryOf(selected) ?? '')}</dd></>}
-            </dl>
-            {playable && <p className="text-sm leading-relaxed text-text-2">{t("The avatar is a preview: its signing is still being checked. Follow a signer when the two differ.")}</p>}
-            {engine && !playable && <p className="text-base text-text-2">{t("The avatar has no animation for this one yet.")}</p>}
-            {related.length > 0 && (
-              <div>
-                <p className="mb-1.5 text-base text-text-2">{t("Related signs")}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {related.map(label => (
-                    <button key={label} type="button" onClick={() => choose(label)}
-                      className="rounded-md border border-border bg-white px-2.5 py-1 text-sm font-semibold text-trust hover:bg-sky">{pretty(label)}</button>
-                  ))}
+            <div className="space-y-4 p-5">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
+                {!isLetter && <><dt className="text-text-2">{t("Meaning")}</dt><dd className="font-semibold text-ink">{signMeaning(selected)}</dd></>}
+                {!isLetter && signFilipino(selected) && <><dt className="text-text-2">{t("Filipino")}</dt><dd className="font-semibold text-ink">{signFilipino(selected)}</dd></>}
+                {!isLetter && categoryOf(selected) && <><dt className="text-text-2">{t("Category")}</dt><dd className="text-ink">{t(categoryOf(selected) ?? '')}</dd></>}
+              </dl>
+              {playable && <p className="text-sm leading-relaxed text-text-2">{t("The avatar is a preview: its signing is still being checked. Follow a signer when the two differ.")}</p>}
+              {engine && !playable && <p className="text-base text-text-2">{t("The avatar has no animation for this one yet.")}</p>}
+              {related.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-base text-text-2">{t("Related signs")}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {related.map(label => (
+                      <button key={label} type="button" onClick={() => choose(label)}
+                        className="rounded-md border border-border bg-white px-2.5 py-1 text-sm font-semibold text-trust hover:bg-sky">{pretty(label)}</button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </Card>
         </aside>
       </div>

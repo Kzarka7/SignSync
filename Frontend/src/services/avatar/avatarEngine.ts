@@ -40,6 +40,8 @@ export interface AvatarManifest {
 }
 
 export type AvatarView = 'front' | 'side'
+/** 'figure': head to waist with room around (Live). 'sign': as large as the box allows, with the whole sign inside it (Learn). */
+export type AvatarFraming = 'figure' | 'sign'
 
 /** WebGL check without creating a renderer (cheap; called before loading three.js). */
 export function webglAvailable(): boolean {
