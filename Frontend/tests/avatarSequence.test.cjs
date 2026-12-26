@@ -210,6 +210,17 @@ test('two equal letters get a dip between them and take no more time than before
   assert.ok(Math.abs(playedFor(segments) - playedFor(plain)) < .01)
 })
 
+test('two equal numbers get the same dip as two equal letters ("Room 55"), different numbers do not', () => {
+  const names = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN']
+  const numbers = Object.fromEntries(['ROOM', ...names].map(name => [name, letters.L]))
+  eq(planSequence(['ROOM', 'FIVE', 'FIVE'], numbers, wayOf(0)).segments.map(s => s.dip), [0, 0, LETTER_DIP])
+  for (const name of names) eq(planSequence([name, name], numbers, wayOf(0)).segments.map(s => s.dip), [0, LETTER_DIP], name)
+  eq(planSequence(['FIVE', 'SIX', 'FIVE'], numbers, wayOf(0)).segments.map(s => s.dip), [0, 0, 0])
+  eq(planSequence(['ROOM', 'ROOM'], numbers, wayOf(0)).segments.map(s => s.dip), [0, 0])  // a word signed twice moves by itself
+  const plain = planSequence(['FIVE', 'SIX'], numbers, wayOf(0)).segments
+  assert.ok(Math.abs(playedFor(planSequence(['FIVE', 'FIVE'], numbers, wayOf(0)).segments) - playedFor(plain)) < .01)
+})
+
 test('only still letters dip: not J or Z, which move back by themselves, and not a repeated sign', () => {
   eq(planSequence(['L', 'L'], letters, wayOf(.18)).segments.map(s => s.dip), [0, 0])
   eq(planSequence(['HELLO', 'HELLO'], clips, wayOf(0)).segments.map(s => s.dip), [0, 0])

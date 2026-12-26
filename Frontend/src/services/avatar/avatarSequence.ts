@@ -12,8 +12,8 @@
 // How long the change from one sign to the next takes depends on how far the
 // hands have to go (the viewer measures it on the clips): 0.2 s when they are
 // close, up to 0.4 s when they are far apart, so the arms don't jump. Two equal
-// letters in a row stand at the same place; a small dip between them shows that
-// there are two.
+// letters or numbers in a row stand at the same place ("Ella", "Room 55"); a small
+// dip between them shows that there are two.
 
 export interface ClipTiming {
   duration: number
@@ -50,8 +50,8 @@ export const LONG_BLEND = 0.4   // and when they are far apart
 const NEAR = 0.15               // metres; up to here a change takes BLEND
 const PER_METRE = 0.8           // seconds more for every further metre: LONG_BLEND is reached at 40 cm
 const LONG_OVERLAP = 0.1        // how much of each sign still plays during a long change
-export const LETTER_DIP = 0.09  // share of the resting pose between two equal letters: the hand goes about 3 cm down and up
-const DIP_TIME = 0.4            // the dip takes this long, in the last and first 0.3 s of the two still letters
+export const LETTER_DIP = 0.09  // share of the resting pose between two equal letters or numbers: the hand goes about 3 cm down and up
+const DIP_TIME = 0.4            // the dip takes this long, in the last and first 0.3 s of the two still hands
 const DIP_OVERLAP = 0.3
 const SAME_PLACE = 0.03         // metres; a letter that moves (J, Z) comes back by itself and needs no dip
 export const ENTRY_FADE = 0.25  // from the idle pose into the first sign
@@ -106,11 +106,13 @@ export class RestingBreath {
   reset() { this.started = null }
 }
 
-const isLetter = (label: string) => /^[A-Z]$/.test(label)
+const NUMBERS: ReadonlySet<string> = new Set(['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN'])
+/** Letters and numbers: spelled one after the other at one place, so two equal ones need a dip between them. */
+const isSpelled = (label: string) => /^[A-Z]$/.test(label) || NUMBERS.has(label)
 
 /** The change between two neighbours: its length, and how much of either sign it may overlap. */
 function change(before: ClipMoment, after: ClipMoment, way: number) {
-  if (before.label === after.label && isLetter(after.label) && way < SAME_PLACE) {
+  if (before.label === after.label && isSpelled(after.label) && way < SAME_PLACE) {
     return { fade: DIP_TIME, overlap: DIP_OVERLAP, dip: LETTER_DIP }
   }
   const fade = Math.min(LONG_BLEND, Math.max(BLEND, BLEND + (way - NEAR) * PER_METRE))
